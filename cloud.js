@@ -178,7 +178,7 @@ else (async()=>{
   gate.open('Checking sign-in\u2026',false);
   A.onAuthStateChanged(auth,u=>{
     R.user=u?{email:u.email,name:u.displayName,uid:u.uid}:null;
-    if(u){ localStorage.setItem(HINT,'1'); gate.close(); sync(u); }
+    if(u){ localStorage.setItem(HINT,'1'); gate.close(); sync(u); try{ window.dispatchEvent(new Event('rr-user')); }catch(e){} }
     else { localStorage.removeItem(HINT); signInScreen(R.error); }
     ping();
   });

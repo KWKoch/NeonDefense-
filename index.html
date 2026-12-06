@@ -4581,11 +4581,26 @@ function claimWelcome(){
    second try cannot claim again. P.rdm.tg1 only remembers the answer on this account so the button goes away. */
 const GIFT_URL='https://script.google.com/macros/s/AKfycbyvYfcyR4Q3DhYuwuxOOZf2UME_4gPgkVneApzep7zil5nQVJJEpDdLYJ83in1PM04YAQ/exec';
 let giftBusy=false;
+/* While TESTERS_OPEN every signed-in account is added to the test group list (email + phone type) on its first login, so the gift check always finds it. The service adds the email
+   only if it is not already there, so asking again is harmless. */
+const DEVNAME=/android/i.test(navigator.userAgent)?'Android':/iphone|ipad|ipod/i.test(navigator.userAgent)?'iPhone':'Other';
+async function regTester(force){
+  try{
+    if(!GIFT_URL||!TESTERS_OPEN||!window.RRcloud||!RRcloud.user) return false;
+    const k='nd_reg_'+RRcloud.user.uid; if(!force&&localStorage.getItem(k)) return true;
+    const t=await RRcloud.token(); if(!t) return false;
+    const r=await (await fetch(GIFT_URL+'?reg=1&dev='+DEVNAME+'&t='+encodeURIComponent(t))).json();
+    if(r&&r.ok){ localStorage.setItem(k,'1'); return true; }
+  }catch(e){}
+  return false;
+}
+window.addEventListener('rr-user',()=>{ regTester(); });
 const giftReady=()=>!!GIFT_URL&&!(P.rdm&&P.rdm.tg1)&&!!(window.RRcloud&&RRcloud.user);
 async function claimGift(){
   if(giftBusy) return; giftBusy=true;
   try{
     const t=await RRcloud.token(); if(!t){ toast('Sign in first.'); return; }
+    await regTester(true);   /* make sure this account is on the list before checking it */
     const r=await (await fetch(GIFT_URL+'?t='+encodeURIComponent(t))).json();
     P.rdm=P.rdm||{};
     if(r&&r.ok){ P.rdm.tg1=1; P.gems=(P.gems||0)+(+r.gems||0); logEv('gift','tg1'); save(); Music.up(); toast('+'+r.gems+' gems. Thanks for joining the test group!'); }
@@ -5490,15 +5505,16 @@ if(!P.intro){ playCinematic(()=>{ P.intro=1; save(); coachArmory(); }); }
 requestAnimationFrame(frame);
 
 /* test hook for headless checks */
+regTester();
 window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 139</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 140</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=139; let busy=false, shown=false;
+(function(){ const BUILD=140; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
