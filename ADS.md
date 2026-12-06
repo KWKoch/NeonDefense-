@@ -25,3 +25,17 @@ Ads are **off** until `ADS_CLIENT_ID` in `ads.js` is set. With it empty, nothing
 - Game loop and audio pause in `beforeAd`, resume in `afterAd`. If the ad script fails to load, the game is unaffected.
 
 API docs: https://developers.google.com/ad-placement/apis · tag params: https://support.google.com/adsense/answer/9955214
+
+## `website` branch (public site, ads prepared)
+Branch purpose: the public production website at `neon.squatchsquad.games`. `testing` stays the branch GitHub Pages serves for
+Keith's own testing until Pages is switched (repo Settings -> Pages -> Branch -> `website`). `production` remains app-store only.
+Ads on this branch use AdSense H5 Games Ads (`ads.js`, publisher `ca-pub-4954431316761739`, `ads.txt` and the
+`google-adsense-account` meta tag already present). Test mode is off.
+
+Before switching Pages to this branch:
+1. AdSense approves `squatchsquad.games` and H5 Games Ads. Until then rewarded ads never become available, so keep `ADS_LIVE=false`
+   in `index.html` (Free gems stays a plain daily claim). Interstitials simply never fire.
+2. Turn on Google's consent message (AdSense -> Privacy & messaging) for EEA/UK/CH visitors. It is served by the AdSense script, no code needed.
+3. Publish the privacy policy at a stable URL (the game links `https://kwkoch.github.io/privacy.html` today) and confirm the studio apex
+   serves `ads.txt` with the line above.
+4. Preview with `?adtest=on`, confirm interstitial and rewarded flows pause/resume audio, then set `ADS_LIVE=true` and run `./bump.sh`.
