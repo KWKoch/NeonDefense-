@@ -128,6 +128,7 @@ else (async()=>{
     }catch(e){ R.status='offline'; clearTimeout(retry); retry=setTimeout(flushNow,15000); }
     busy=false; ping(); if(again){ again=false; setTimeout(flushNow,200); } return ok; };
   R.flush=()=>{ clearTimeout(timer); return flushNow(); };
+  R.token=()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve(null);   /* Google-signed ID token; lets the signup-gift service confirm which account is asking */
   R.push=()=>{ if(!auth.currentUser) return; clearTimeout(timer); timer=setTimeout(flushNow,1500); };
   addEventListener('online',()=>{ if(auth.currentUser) flushNow(); });
   /* The server copy is the account's source of truth. This device only keeps a cache of it so the game can boot instantly and play offline.
