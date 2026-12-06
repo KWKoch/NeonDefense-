@@ -128,6 +128,8 @@ else (async()=>{
     }catch(e){ R.status='offline'; clearTimeout(retry); retry=setTimeout(flushNow,15000); }
     busy=false; ping(); if(again){ again=false; setTimeout(flushNow,200); } return ok; };
   R.flush=()=>{ clearTimeout(timer); return flushNow(); };
+  /* test accounts only (the game checks the email): delete this account's cloud save and clear the device copy, so the next load starts as a brand-new player on the same sign-in */
+  R.reset=async()=>{ const u=auth.currentUser; if(!u) return false; try{ clearTimeout(timer); await F.deleteDoc(mine(u)); wipeLocal(); try{ localStorage.removeItem(SKEY); Object.keys(localStorage).filter(k=>/^nd[_-]/.test(k)&&k!==HINT).forEach(k=>localStorage.removeItem(k)); sessionStorage.removeItem('nd-synced'); }catch(e){} location.reload(); return true; }catch(e){ return false; } };
   R.token=()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve(null);   /* Google-signed ID token; lets the signup-gift service confirm which account is asking */
   R.push=()=>{ if(!auth.currentUser) return; clearTimeout(timer); timer=setTimeout(flushNow,1500); };
   addEventListener('online',()=>{ if(auth.currentUser) flushNow(); });

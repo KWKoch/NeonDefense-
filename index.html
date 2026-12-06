@@ -488,6 +488,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .hyb.lock{opacity:.55}.hyb.open rect{stroke:var(--c)}.hyb.can rect{stroke:var(--c);filter:drop-shadow(0 0 5px var(--c))}.hyb.own rect{fill:var(--c);stroke:var(--c)}.hyb.own .hn,.hyb.own .hs{fill:#05030c}.hyb.sel rect{stroke:#fff;stroke-width:3}
 .troot rect{fill:#0e0a1f;stroke:var(--c);stroke-width:2}.troot text{fill:#fff;font:700 13px system-ui,sans-serif}
 .tcol{fill:var(--c);font:700 11px system-ui,sans-serif}.tsub{fill:#8b86b3;font:600 9.5px system-ui,sans-serif}
+.tree .tpanel{position:fixed; left:50%; transform:translateX(-50%); bottom:84px; width:min(92vw,420px); z-index:40; box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 8px 30px rgba(0,0,0,.7); margin:0}
 .tpanel{border:1px solid var(--c);border-radius:14px;padding:11px 12px;background:#0e0a1f;margin-top:8px}.tpanel .tt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tpanel .tt b{color:var(--c)}
 .treq,.tcost{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.treq .ok,.tcost .ok{color:var(--mint)}.treq .no,.tcost .no{color:#ff7a90}.tcost span{white-space:nowrap}.tcost span.ok{color:var(--c)}
 .tnhint{text-align:center;margin-top:6px}
@@ -1371,9 +1372,10 @@ const LOADK='nd_loadout_v1', LOADMAX=2, EQW=['mine','field','chain','saw','morta
 /* No weapon comes free: each one is bought once with Ember crystals, then equipped. Players who already upgraded a weapon keep it. */
 const WPRICE={mortar:15,mine:25,field:35,chain:50,saw:70};
 const wOwned=w=>!!((P.wown&&P.wown[w])||UPS.some(u=>u.tab===w&&L(u.id)>0));
+function crySpendAny(n){ let left=n; for(const t of CTYPES.slice().sort((a,b)=>cry(b)-cry(a))){ if(left<=0) break; left-=crySpend(t,left); } return left<=0; }
 function buyWeapon(w){
-  if(!WPRICE[w]||wOwned(w)||cry('pow')<WPRICE[w]) return false;
-  crySpend('pow',WPRICE[w]); P.wown=P.wown||{}; P.wown[w]=1;
+  if(!WPRICE[w]||wOwned(w)||cryAll()<WPRICE[w]) return false;
+  crySpendAny(WPRICE[w]); P.wown=P.wown||{}; P.wown[w]=1;
   if(loadout().length<LOADMAX) toggleEquip(w);
   save(); return true;
 }
@@ -1789,7 +1791,7 @@ function openOrb(){
   orbOpen=true; g.setAttribute('aria-expanded','true');
   const sc=document.createElement('div'); sc.id='orbScrim'; sc.addEventListener('pointerdown',closeOrb); document.body.appendChild(sc);
   const o=document.createElement('div'); o.id='orb'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Sound settings');
-  o.innerHTML='<h2>Sound</h2>'+orbRow('m','Music','note','#ff2bd6')+orbRow('s','Sound FX','spk','#00f0ff')+'<button type="button" class="oreplay" data-glow="1">Glow: '+(GLOW.on?'On':'Off')+'</button><button type="button" class="oreplay ocine">Replay opening story</button><button type="button" class="oreplay">Replay tutorials</button><button type="button" class="odone">Done</button>';
+  o.innerHTML='<h2>Sound</h2>'+orbRow('m','Music','note','#ff2bd6')+orbRow('s','Sound FX','spk','#00f0ff')+'<button type="button" class="oreplay" data-glow="1">Glow: '+(GLOW.on?'On':'Off')+'</button><button type="button" class="oreplay ocine">Replay opening story</button>'+(isTestAcct()?'<button type="button" class="oreplay otreset">Reset this test account</button>':'')+'<button type="button" class="oreplay">Replay tutorials</button><button type="button" class="odone">Done</button>';
   document.body.appendChild(o);
   const r=g.getBoundingClientRect(), w=o.offsetWidth, left=Math.max(10,Math.min(innerWidth-w-10,r.right-w));
   o.style.left=left+'px'; o.style.top=(r.bottom+10)+'px'; o.style.setProperty('--ox',(r.left+r.width/2-left)+'px');
@@ -1797,6 +1799,7 @@ function openOrb(){
     if(e.target.closest('.odone')){ closeOrb(); return; }
     const gb=e.target.closest('[data-glow]'); if(gb){ glowSet(!GLOW.on,true); gb.textContent='Glow: '+(GLOW.on?'On':'Off'); return; }
     if(e.target.closest('.ocine')){ closeOrb(); playCinematic(()=>{}); return; }
+    const rb=e.target.closest('.otreset'); if(rb){ if(!rb.dataset.sure){ rb.dataset.sure='1'; rb.textContent='Tap again to wipe everything'; setTimeout(()=>{ if(rb.isConnected){ delete rb.dataset.sure; rb.textContent='Reset this test account'; } },5000); return; } rb.textContent='Wiping...'; Promise.resolve(window.RRcloud&&RRcloud.reset&&RRcloud.reset()).then(ok=>{ if(!ok) toast('Could not reset right now. Try again.'); }); return; }
     if(e.target.closest('.oreplay')){ coachReplay(); return; }
     const t=e.target.closest('[data-tog]'); if(!t) return;
     const k=t.dataset.tog, c=Music.get(), next=!(k==='m'?c.mOn:c.sOn);
@@ -4476,7 +4479,10 @@ function adGems(){
   const pay=()=>{ if(adLeft()<=0) return; if(P.adDay!==today()){ P.adDay=today(); P.adN=0; } P.adN++; P.gems=(P.gems||0)+AD_GEMS; logEv('adgems',''); save(); Music.up(); toast('+'+AD_GEMS+' gems'); renderArmory(); };
   if(ADS_LIVE) rewardFlow('free_gems',pay); else pay();
 }
-const Billing={ready:false, buy(sku){ if(PAID_SOON){ toast('Coming soon'); return; } if(Billing.ready&&Billing.native) return Billing.native(sku,()=>grantSku(sku)); toast('Store purchases open with the Android and iOS release. Nothing was charged.'); }};
+/* Test accounts: the owner's email can wipe its save and run the paid flows (starter pack, gem bundles) without being charged, to experience a brand-new player's path again and again. */
+const TEST_EMAILS=['keith.wyat.koch@gmail.com'];
+const isTestAcct=()=>!!(window.RRcloud&&RRcloud.user&&RRcloud.user.email&&TEST_EMAILS.indexOf(String(RRcloud.user.email).toLowerCase())>=0);
+const Billing={ready:false, buy(sku){ if(isTestAcct()){ grantSku(sku); toast('Test purchase: nothing was charged'); return; } if(PAID_SOON){ toast('Coming soon'); return; } if(Billing.ready&&Billing.native) return Billing.native(sku,()=>grantSku(sku)); toast('Store purchases open with the Android and iOS release. Nothing was charged.'); }};
 function grantSku(sku){
   if(sku==='g100') P.gems+=100; else if(sku==='g550') P.gems+=550; else if(sku==='g1200') P.gems+=1200;
   else if(sku==='pass'){ P.prem=P.prem||{}; P.prem[seasonNo()]=1; }
@@ -4646,10 +4652,12 @@ const PACKS=[
 const PACK_TW={pow:36,tmp:25,rch:19.5,cap:19.5};   /* crates from rewards spread like this: flatter than level drops (CW), so they fill the gaps levels leave */
 function openPack(id){
   const pk=PACKS.find(x=>x.id===id); if(!pk) return; P.pk=P.pk||{s:0,m:0,l:0,f:0};
-  const t=CT[UI.pt]?UI.pt:'pow', free=id==='s'&&!P.pk.f, cost=free?0:pk.cost;
+  const free=id==='s'&&!P.pk.f, cost=free?0:pk.cost;
   if((P.gems||0)<cost){ toast('You do not have enough gems. Play levels and claim daily rewards to earn more.'); return; }
-  P.gems-=cost; if(free) P.pk.f=1; cryAdd(t,pk.cry);
-  logEv('pack',id+':'+t+(free?':free':'')); save(); Music.up(); toast(pk.name+': +'+pk.cry+' '+CT[t].name+' crystals'); renderArmory();
+  P.gems-=cost; if(free) P.pk.f=1;
+  const got={}; for(let i=0;i<pk.cry;i++){ const k=rollType(); got[k]=(got[k]||0)+1; }   /* every crystal is its own roll, weighted by how common the type is */
+  cryAddMap(got);
+  logEv('pack',id+(free?':free':'')); save(); Music.up(); showGain(pk.name,got);
 }
 /* a calm summary of what a reward paid */
 function showGain(title,got){
@@ -4660,13 +4668,12 @@ function showGain(title,got){
   const b=o.querySelector('button'); if(b) b.focus({preventScroll:true});
 }
 function crateHtml(){
-  const g=P.gems||0, t=CT[UI.pt]?UI.pt:'pow';
-  let h='<div class="card" style="--c:'+CT[t].color+'"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:'+CT[t].color+'">'+CT[t].name+'</span></div>'
-    +'<div class="cv">Pick a crystal type. Each crate holds exactly the crystals shown.</div>'
-    +'<div class="ptseg" role="group" aria-label="Crystal type">'+CTYPES.map(k=>'<button type="button" data-pt="'+k+'" style="--c:'+CT[k].color+'" aria-pressed="'+(k===t)+'">'+ico(k,14)+'<span>'+CT[k].name+'</span></button>').join('')+'</div>'
+  const g=P.gems||0;
+  let h='<div class="card" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">Random mix</span></div>'
+    +'<div class="cv">Each crate pays out crystals of all four types, drawn at random. Common types come up more often than rare ones.</div>'
     +'<div class="crates">';
   PACKS.forEach(pk=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost;
-    h+='<button class="crate" type="button" data-pack="'+pk.id+'" style="--c:'+CT[t].color+'" '+(g<cost?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' '+CT[t].name+' crystals for '+(free?'free':cost+' gems')+'">'
+    h+='<button class="crate" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(g<cost?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' random crystals for '+(free?'free':cost+' gems')+'">'
       +'<span class="crn">'+pk.name+'</span><span class="crv">'+ico('crystal',20)+'<b>'+pk.cry+'</b></span>'
       +'<span class="crp">'+(free?'Free once':'<span style="color:var(--gemc)">'+ico('gem',13)+cost+'</span>')+'</span></button>'; });
   return h+'</div></div>';
@@ -4686,8 +4693,10 @@ function shopHtml(){
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
   h+=crateHtml();
   h+=seasonHtml();
-  h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(PAID_SOON?' Coming soon.':'')+'</div><div class="card'+(PAID_SOON?' soon':'')+'"><div class="pbs">'
-    +[['g100',100],['g550',550],['g1200',1200]].map(b=>PAID_SOON?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>').join('')+'</div></div>';
+  const payLive=!PAID_SOON||isTestAcct();
+  if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
+  h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
+    +[['g100',100],['g550',550],['g1200',1200]].map(b=>!payLive?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>').join('')+'</div></div>';
   return h+'</div>';
 }
 /* level drops: each drop rolls a crystal type and a luck tier, and pays CVAL crystals of that type. Returns {type: crystals}. */
@@ -4761,17 +4770,17 @@ function loadoutHtml(){
   eq.forEach(w=>{ h+='<button class="lslot on" type="button" data-eq="'+w+'" aria-label="Unequip '+WNAME[w]+'">'+ico(w,16)+'<span>'+WNAME[w]+'</span><i aria-hidden="true">\u00d7</i></button>'; });
   for(let i=eq.length;i<LOADMAX;i++) h+='<span class="lslot empty">Empty</span>';
   h+='</div>';
-  if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cry('pow')>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+'>Unlock '+WNAME[tab]+' <small>'+ico('crystal',11)+pr+' Ember</small></button><div class="note">'+WNAME[tab]+' is locked. Buy it once with Ember crystals ('+cry('pow')+' of '+pr+'), then equip it before a battle.</div></div>'; return h; }
+  if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+'>Unlock '+WNAME[tab]+' <small>'+ico('crystal',11)+pr+' crystals</small></button><div class="note">'+WNAME[tab]+' is locked. Buy it once with crystals of any type ('+cryAll()+' of '+pr+'), then equip it before a battle.</div></div>'; return h; }
   if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip '+WNAME[tab]:full?'Loadout full. Unequip a weapon first.':'Equip '+WNAME[tab])+'</button>';
   h+='<div class="note">The turret is always with you. Equip up to '+LOADMAX+' more weapons here before you start a battle. They cannot be changed during a run.</div></div>';
   return h;
 }
 function lineBuyHtml(u){
-  const lv=L(u.id), maxed=lv>=u.max, ct=CT[u.ty], need=maxed?0:upCost(u,lv), have=cry(u.ty), ok=!maxed&&have>=need;
+  const lv=L(u.id), maxed=lv>=u.max, ct=CT[u.ty], need=maxed?0:upCost(u,lv), have=cry(u.ty), lockedW=EQW.indexOf(u.tab)>=0&&!wOwned(u.tab), ok=!maxed&&have>=need&&!lockedW;
   return '<div class="upanel tpanel" style="--c:'+ct.color+'"><div class="tt"><b>'+u.name+'</b><span class="chip" style="--c:'+ct.color+'">'+ct.name+'</span></div>'
     +'<div class="urow"><div class="uv">'+u.txt(lv)+(maxed?'':' <em>\u2192</em> '+u.txt(lv+1))+'</div>'
-    +'<button class="btn sm ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max':'Upgrade <small>'+ico('crystal',11)+need+'</small>')+'</button></div>'
-    +(maxed?'':'<div class="note">'+ct.name+' crystals: <b style="color:var(--fg)">'+have+'</b> of '+need+(ok?'':' &middot; '+(need-have)+' more')+'</div>')+'</div>';
+    +'<button class="btn sm ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max':'Confirm <small>'+ico('crystal',11)+need+'</small>')+'</button><button class="btn sm" type="button" data-tnx="1">Cancel</button></div>'
+    +(lockedW?'<div class="note" style="color:var(--red)">Unlock this weapon first (button above the tree).</div>':'')+(maxed?'':'<div class="note">Spend '+need+' '+ct.name+' crystals on this upgrade? '+ct.name+' crystals: <b style="color:var(--fg)">'+have+'</b> of '+need+(ok?'':' &middot; '+(need-have)+' more')+'</div>')+'</div>';
 }
 function tnPanelHtml(n){
   const st=tnState(n), got=tnOwned(n), types=tnTypes(n.w,n);
@@ -4781,7 +4790,7 @@ function tnPanelHtml(n){
     +'<div class="treq">'+st.req.map(r=>'<span class="'+(r.got?'ok':'no')+'">'+(r.got?'\u2713 ':'\u2022 ')+r.txt+'</span>').join('')+'</div>'
     +'<div class="tcost">'+st.cost.map(c=>'<span class="'+(cry(c.t)>=c.n?'ok':'no')+'" style="--c:'+CT[c.t].color+'">'+ico('crystal',12)+c.n+' '+CT[c.t].name+' <small>('+cry(c.t)+')</small></span>').join('')+'</div>'
     +(got?'<div class="note" style="color:var(--mint)">Unlocked. Its bonus is always on.</div>'
-      :'<button class="btn sm ubuy" data-tnbuy="'+n.w+':'+n.id+'" type="button" style="--c:'+col+'" '+(st.can?'':'disabled')+'>'+(st.open?(st.afford?'Unlock':'Need more crystals'):'Locked')+'</button>')+'</div>';
+      :'<button class="btn sm ubuy" data-tnbuy="'+n.w+':'+n.id+'" type="button" style="--c:'+col+'" '+(st.can?'':'disabled')+'>'+(st.open?(st.afford?'Confirm unlock':'Need more crystals'):'Locked')+'</button> <button class="btn sm" type="button" data-tnx="1">Cancel</button>')+'</div>';
 }
 function treeHtml(w){
   const T=TREE[w], lines=T.lines.map(id=>UPS.find(u=>u.id===id)), n=lines.length, W=340;
@@ -5053,7 +5062,7 @@ armoryEl.addEventListener('contextmenu',e=>{ if(e.target.id==='pv'||e.target.clo
 armoryEl.addEventListener('click',e=>{
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tier],[data-eq]'); if(!t) return;
+  const t=e.target.closest('[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq]'); if(!t) return;
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.ac){ UI.ac=t.dataset.ac; renderArmory(); const c1=$('content'); if(c1) c1.scrollTop=0; return; }
@@ -5067,6 +5076,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.a0){ UI.a0=t.dataset.a0; renderArmory(); return; }
   if(t.dataset.ag){ const q=t.dataset.ag.split(':'); UI.ag[q[0]]=q[1]; renderArmory(); return; }
   if(t.dataset.uc){ UI.uc=UI.uc===t.dataset.uc?'':t.dataset.uc; UI.tn=''; renderArmory(); return; }
+  if(t.dataset.tnx){ UI.tn=''; UI.uc=''; renderArmory(); return; }
   if(t.dataset.tn){ UI.tn=UI.tn===t.dataset.tn?'':t.dataset.tn; UI.uc=''; renderArmory(); return; }
   if(t.dataset.tnbuy){ const q=t.dataset.tnbuy.split(':'); if(buyTn(q[0],q[1])){ Music.up(); renderArmory(); } return; }
   if(t.dataset.pt){ UI.pt=t.dataset.pt; renderArmory(); return; }
@@ -5511,10 +5521,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 140</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 141</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=140; let busy=false, shown=false;
+(function(){ const BUILD=141; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
