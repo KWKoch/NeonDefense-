@@ -472,6 +472,17 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .nav .ic{flex:none; width:22px; height:22px}
 .nd .btn{padding-left:12px; padding-right:12px; letter-spacing:.06em; min-width:0; flex:none}
 .ucat{min-width:0}
+.tree{margin:6px 0 10px}.tree svg{width:100%;height:auto;display:block;overflow:visible}
+.tl{stroke:#2a2250;stroke-width:3;stroke-linecap:round}.tl.on{stroke:var(--c);filter:drop-shadow(0 0 3px var(--c))}
+.tn{cursor:pointer;outline:none}.trunk circle{fill:#0e0a1f;stroke:#2a2250;stroke-width:2.5}.trunk text{fill:#8b86b3;font:700 11px system-ui,sans-serif;pointer-events:none}
+.trunk.on circle{fill:var(--c);stroke:var(--c);filter:drop-shadow(0 0 4px var(--c))}.trunk.on text{fill:#05030c}.trunk.sel circle{stroke:#fff;stroke-width:3}
+.hyb rect{fill:#0e0a1f;stroke:#2a2250;stroke-width:2}.hyb .hn{fill:#e8e6ff;font:700 11px system-ui,sans-serif;pointer-events:none}.hyb .hs{fill:#8b86b3;font:600 9.5px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.hyb.lock{opacity:.55}.hyb.open rect{stroke:var(--c)}.hyb.can rect{stroke:var(--c);filter:drop-shadow(0 0 5px var(--c))}.hyb.own rect{fill:var(--c);stroke:var(--c)}.hyb.own .hn,.hyb.own .hs{fill:#05030c}.hyb.sel rect{stroke:#fff;stroke-width:3}
+.troot rect{fill:#0e0a1f;stroke:var(--c);stroke-width:2}.troot text{fill:#fff;font:700 13px system-ui,sans-serif}
+.tcol{fill:var(--c);font:700 11px system-ui,sans-serif}.tsub{fill:#8b86b3;font:600 9.5px system-ui,sans-serif}
+.tpanel{border:1px solid var(--c);border-radius:14px;padding:11px 12px;background:#0e0a1f;margin-top:8px}.tpanel .tt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tpanel .tt b{color:var(--c)}
+.treq,.tcost{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.treq .ok,.tcost .ok{color:var(--mint)}.treq .no,.tcost .no{color:#ff7a90}.tcost span{white-space:nowrap}.tcost span.ok{color:var(--c)}
+.tnhint{text-align:center;margin-top:6px}
 
 #introov{position:fixed; z-index:60; background:rgba(0,0,0,.92)}
 #introov[hidden]{display:none}
@@ -1255,7 +1266,7 @@ const newPW=()=>({best:0,sel:1,perf:{},eclr:{},stars:{}});
 const newSt=()=>({v:1,enc:{},kill:{},leak:{},rz:{},hold:{},w:{},world:{},ach:{},pw:{}});
 function pw(o){ return o.prog[o.world]||(o.prog[o.world]=newPW()); }
 const newP=()=>{
-  const o={rdm:{},ce:newCry(),cs:newCry(),lv:{},cm:{},gems:0,pass:0,starter:0,chestDay:'',passDay:'',adDay:'',adN:0,ledger:[],world:'belt',own:{belt:true},prog:{},seen:{},st:newSt(),pk:{s:0,m:0,l:0,f:0},intro:0,en:EN_MAX,enV:2,enT:Date.now(),tester:0,tw:0,prem:{},ss:null};
+  const o={tn:{},rdm:{},ce:newCry(),cs:newCry(),lv:{},cm:{},gems:0,pass:0,starter:0,chestDay:'',passDay:'',adDay:'',adN:0,ledger:[],world:'belt',own:{belt:true},prog:{},seen:{},st:newSt(),pk:{s:0,m:0,l:0,f:0},intro:0,en:EN_MAX,enV:2,enT:Date.now(),tester:0,tw:0,prem:{},ss:null};
   Object.defineProperty(o,'best',{get(){ return pw(o).best; },set(v){ pw(o).best=v; },enumerable:false});
   Object.defineProperty(o,'sel',{get(){ return pw(o).sel; },set(v){ pw(o).sel=v; },enumerable:false});
   return o;
@@ -1271,7 +1282,7 @@ function vaultOf(p){
   for(const k in (p.cm||{})) add('cm:'+k,p.cm[k]);
   for(const k in (p.own||{})) if(p.own[k]) add('world:'+k,1);
   const c=p.cmd; if(c&&c.own) for(const k in c.own) add('cmd:'+k,(+c.own[k]||0)+1);
-  add('pass',p.pass); add('starter',p.starter); add('tester',p.tester); add('welcome',p.tw); for(const k in (p.rdm||{})) if(p.rdm[k]) add('rdm:'+k,1);
+  add('pass',p.pass); add('starter',p.starter); add('tester',p.tester); add('welcome',p.tw); for(const k in (p.rdm||{})) if(p.rdm[k]) add('rdm:'+k,1); for(const k in (p.tn||{})) if(p.tn[k]) add('tn:'+k,1);
   for(const k in (p.prem||{})) if(p.prem[k]) add('prem:'+k,1);
   for(const k in ((p.st||{}).ach||{})) add('ach:'+k,1);
   for(const k in (p.prog||{})) add('best:'+k,(p.prog[k]||{}).best);
@@ -1290,6 +1301,7 @@ function vaultHeal(){
     else if(t==='tester') P.tester=1;
     else if(t==='welcome') P.tw=1;
     else if(t==='rdm'){ P.rdm=P.rdm||{}; P.rdm[id]=1; }
+    else if(t==='tn'){ P.tn=P.tn||{}; P.tn[id]=1; }
     else if(t==='prem'){ P.prem=P.prem||{}; P.prem[id]=1; }
     else if(t==='ach'){ P.st.ach=P.st.ach||{}; if(!P.st.ach[id]) P.st.ach[id]=Date.now(); }
     else if(t==='best'){ const q=P.prog[id]||(P.prog[id]=newPW()); q.best=Math.max(+q.best||0,n); }
@@ -1305,6 +1317,7 @@ function hydrate(s){
     if(o.seenW&&typeof o.seenW==='object') P.seenW=o.seenW; if(o.cm&&typeof o.cm==='object') P.cm=o.cm;
     if(isFinite(+o.gems)) P.gems=Math.max(0,Math.floor(+o.gems)); P.pass=+o.pass||0; P.starter=o.starter?1:0; P.chestDay=o.chestDay||''; P.passDay=o.passDay||''; P.adDay=o.adDay||''; P.adN=Math.max(0,Math.floor(+o.adN||0)); P.ledger=Array.isArray(o.ledger)?o.ledger.slice(-100):[];
     if(o.rdm&&typeof o.rdm==='object') P.rdm=o.rdm;
+    if(o.tn&&typeof o.tn==='object') P.tn=o.tn;
     if(o.st&&typeof o.st==='object') P.st=Object.assign(newSt(),o.st);
     P.tester=o.tester?1:0; P.tw=o.tw?1:0; P.prem={}; if(o.prem&&typeof o.prem==='object') for(const k in o.prem) if(o.prem[k]) P.prem[k]=1;
     P.ss=(o.ss&&typeof o.ss==='object')?{n:Math.floor(+o.ss.n||0),pts:Math.max(0,Math.floor(+o.ss.pts||0)),cf:Math.floor(+o.ss.cf||0),cp:Math.floor(+o.ss.cp||0)}:null;
@@ -1378,6 +1391,58 @@ function flushNow(){ try{ if(window.RRcloud&&RRcloud.flush) RRcloud.flush(); }ca
 addEventListener('pagehide',()=>{ try{ save(); }catch(e){} flushNow(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ try{ save(); }catch(e){} flushNow(); } });
 const L=id=>P.lv[id]||0;
+
+/* ================= talent tree =================
+   Each weapon is a tree. The trunks are its three upgrade lines (Ember = power, Ion = speed, and the third line), shown as milestone nodes that light up as the line levels.
+   Below them, hybrid skills merge two trunks: they open when BOTH trunks reach their middle milestone, and cost crystals of BOTH types. The capstone needs all three hybrids and
+   all three crystal types. A hybrid scales the weapon's stats (a multiplier on the stat's output), so nothing else in the game has to know about it. Owned nodes live in P.tn. */
+const TREE={
+  turret:{lines:['dmg','rate','barrels'],nodes:[
+    {id:'pt',a:0,b:1,name:'Overclock',eff:{dmg:1.10,rate:0.92}},
+    {id:'px',a:0,b:2,name:'Heavy Barrels',eff:{dmg:1.10,slide:1.15}},
+    {id:'tx',a:1,b:2,name:'Servo Drive',eff:{rate:0.92,slide:1.25}},
+    {id:'ap',cap:1,name:'Apex Turret',eff:{dmg:1.15,rate:0.90,slide:1.20}}]},
+  field:{lines:['fdps','frech','fdur'],nodes:[
+    {id:'pt',a:0,b:1,name:'Warp Surge',eff:{fdps:1.12,frech:0.92}},
+    {id:'px',a:0,b:2,name:'Slow Burn',eff:{fdps:1.10,fdur:1.20}},
+    {id:'tx',a:1,b:2,name:'Rift Cycle',eff:{frech:0.90,fdur:1.15}},
+    {id:'ap',cap:1,name:'Event Horizon',eff:{fdps:1.15,frech:0.90,fdur:1.20}}]},
+  chain:{lines:['cdmg','ccool','cfk'],nodes:[
+    {id:'pt',a:0,b:1,name:'Storm Surge',eff:{cdmg:1.12,ccool:0.92}},
+    {id:'px',a:0,b:2,name:'Forked Fury',eff:{cdmg:1.14}},
+    {id:'tx',a:1,b:2,name:'Capacitor Bank',eff:{ccool:0.88}},
+    {id:'ap',cap:1,name:'Thunder God',eff:{cdmg:1.15,ccool:0.90}}]},
+  mortar:{lines:['mortdmg','mortrech','mortrad'],nodes:[
+    {id:'pt',a:0,b:1,name:'Rapid Barrage',eff:{mortdmg:1.10,mortrech:0.92}},
+    {id:'px',a:0,b:2,name:'Big Boom',eff:{mortdmg:1.10,mortrad:1.12}},
+    {id:'tx',a:1,b:2,name:'Blast Cycle',eff:{mortrech:0.90,mortrad:1.12}},
+    {id:'ap',cap:1,name:'Siege Master',eff:{mortdmg:1.15,mortrech:0.90,mortrad:1.20}}]}
+};
+const TNSTAT={dmg:'damage',rate:'fire rate',slide:'swivel speed',fdps:'burn',frech:'recharge',fdur:'duration',cdmg:'bolt damage',ccool:'recharge',mortdmg:'shell damage',mortrech:'reload',mortrad:'blast size'};
+const TNBY={};   /* stat id -> [[owned-key, factor]] */
+Object.keys(TREE).forEach(w=>TREE[w].nodes.forEach(n=>{ n.w=w; n.key=w+'_'+n.id; for(const s in n.eff) (TNBY[s]=TNBY[s]||[]).push([n.key,n.eff[s]]); }));
+Object.keys(TNBY).forEach(s=>{ const f=ST[s], by=TNBY[s]; ST[s]=l=>{ let m=1; const t=P.tn; if(t) for(let i=0;i<by.length;i++) if(t[by[i][0]]) m*=by[i][1]; return f(l)*m; }; });
+const tnOwned=n=>!!(P.tn&&P.tn[n.key]);
+const tnEffTxt=n=>Object.keys(n.eff).map(s=>{ const f=n.eff[s]; return (f<1?Math.round((1-f)*100)+'% faster ':'+'+Math.round((f-1)*100)+'% ')+TNSTAT[s]; }).join(', ');
+/* a trunk's milestone levels: up to four, spread over the line (a two-level line has two) */
+const tnThr=u=>{ const k=Math.min(4,u.max); return Array.from({length:k},(_,i)=>Math.ceil(u.max*(i+1)/k)); };
+const tnNeed=u=>{ const t=tnThr(u); return t[Math.ceil(t.length/2)-1]; };   /* the middle milestone, needed to open a hybrid */
+const tnTypes=(w,n)=>n.cap?['pow','tmp',UPS.find(u=>u.id===TREE[w].lines[2]).ty]:[UPS.find(u=>u.id===TREE[w].lines[n.a]).ty,UPS.find(u=>u.id===TREE[w].lines[n.b]).ty];
+const tnPrice=(t,cap)=>{ const n=upStage(), c=(UPC0+(UPC1-UPC0)*(n-1)/(LEVELS-1))*(cap?10:6)*typeClear(t,n); return Math.max(8,niceN(c)); };   /* crystals of one type for one hybrid (about six trunk levels' worth; the capstone about ten) */
+function tnState(n){
+  const T=TREE[n.w], lines=T.lines.map(id=>UPS.find(u=>u.id===id)), types=tnTypes(n.w,n);
+  const cost=types.map(t=>({t:t,n:tnPrice(t,n.cap)}));
+  let req=[], ok=true;
+  if(n.cap){ T.nodes.filter(x=>!x.cap).forEach(x=>{ const got=tnOwned(x); req.push({txt:x.name,got:got}); if(!got) ok=false; }); }
+  else [n.a,n.b].forEach(i=>{ const u=lines[i], need=tnNeed(u), got=L(u.id)>=need; req.push({txt:u.name+' level '+need,got:got}); if(!got) ok=false; });
+  const afford=cost.every(c=>cry(c.t)>=c.n);
+  return {cost:cost,req:req,open:ok,afford:afford,can:ok&&afford&&!tnOwned(n)};
+}
+function buyTn(w,id){
+  const n=TREE[w]&&TREE[w].nodes.find(x=>x.id===id); if(!n||tnOwned(n)) return false;
+  const st=tnState(n); if(!st.can) return false;
+  st.cost.forEach(c=>crySpend(c.t,c.n)); P.tn=P.tn||{}; P.tn[n.key]=1; logEv('tree',n.key); save(); return true;
+}
 
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
@@ -4528,7 +4593,7 @@ function buyUp(id){
 }
 
 /* ================= home (armory) ================= */
-const UI={cm:'',cmm:'',cmw:'cmd',cmv:'info',cmf:'all',nav:'battle',elite:false,cx:'mobs',ac:'wpn',uc:'',a0:'',pt:'pow',ag:{wpn:'turret',disc:'survey',odds:'rate'}};
+const UI={tn:'',cm:'',cmm:'',cmw:'cmd',cmv:'info',cmf:'all',nav:'battle',elite:false,cx:'mobs',ac:'wpn',uc:'',a0:'',pt:'pow',ag:{wpn:'turret',disc:'survey',odds:'rate'}};
 let tab='turret', confirmReset=false;
 const worldOpen=i=>{ if(i===0) return true; if((((P.prog[WORLDS[i].id])||{}).best||0)>0) return true; /* already played: stays open */ return (((P.prog[WORLDS[i-1].id]||{}).best||0)>=LEVELS)&&starsOfWorld(WORLDS[i-1].id)>=ECON.gate; };
 const curWorld=()=>WORLDS.find(w=>w.id===P.world)||WORLDS[0];
@@ -4582,12 +4647,67 @@ function loadoutHtml(){
   h+='<div class="note">The turret is always with you. Equip up to '+LOADMAX+' more weapons here before you start a battle. They cannot be changed during a run.</div></div>';
   return h;
 }
+function lineBuyHtml(u){
+  const lv=L(u.id), maxed=lv>=u.max, ct=CT[u.ty], need=maxed?0:upCost(u,lv), have=cry(u.ty), ok=!maxed&&have>=need;
+  return '<div class="upanel tpanel" style="--c:'+ct.color+'"><div class="tt"><b>'+u.name+'</b><span class="chip" style="--c:'+ct.color+'">'+ct.name+'</span></div>'
+    +'<div class="urow"><div class="uv">'+u.txt(lv)+(maxed?'':' <em>\u2192</em> '+u.txt(lv+1))+'</div>'
+    +'<button class="btn sm ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max':'Upgrade <small>'+ico('crystal',11)+need+'</small>')+'</button></div>'
+    +(maxed?'':'<div class="note">'+ct.name+' crystals: <b style="color:var(--fg)">'+have+'</b> of '+need+(ok?'':' &middot; '+(need-have)+' more')+'</div>')+'</div>';
+}
+function tnPanelHtml(n){
+  const st=tnState(n), got=tnOwned(n), types=tnTypes(n.w,n);
+  const col=n.cap?'#f5d36b':CT[types[0]].color;
+  return '<div class="upanel tpanel" style="--c:'+col+'"><div class="tt"><b>'+n.name+'</b><span class="chip" style="--c:'+col+'">'+(n.cap?'Capstone':'Hybrid')+'</span></div>'
+    +'<div class="uv">'+tnEffTxt(n)+'</div>'
+    +'<div class="treq">'+st.req.map(r=>'<span class="'+(r.got?'ok':'no')+'">'+(r.got?'\u2713 ':'\u2022 ')+r.txt+'</span>').join('')+'</div>'
+    +'<div class="tcost">'+st.cost.map(c=>'<span class="'+(cry(c.t)>=c.n?'ok':'no')+'" style="--c:'+CT[c.t].color+'">'+ico('crystal',12)+c.n+' '+CT[c.t].name+' <small>('+cry(c.t)+')</small></span>').join('')+'</div>'
+    +(got?'<div class="note" style="color:var(--mint)">Unlocked. Its bonus is always on.</div>'
+      :'<button class="btn sm ubuy" data-tnbuy="'+n.w+':'+n.id+'" type="button" style="--c:'+col+'" '+(st.can?'':'disabled')+'>'+(st.open?(st.afford?'Unlock':'Need more crystals'):'Locked')+'</button>')+'</div>';
+}
+function treeHtml(w){
+  const T=TREE[w], lines=T.lines.map(id=>UPS.find(u=>u.id===id)), n=lines.length, W=340;
+  const cx=i=>Math.round(W*(i+1)/(n+1)), TY=108, DY=48, HY=338, CY=420, H=468;
+  const wc=(TABS.find(t=>t.id===w)||{}).color||'#00f0ff';
+  const hx={pt:62,px:170,tx:278,ap:170}, hy=nd=>nd.cap?CY:HY;
+  let g='', ln='', nd='';
+  const lineSeg=(x1,y1,x2,y2,on,c)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="tl'+(on?' on':'')+'" style="--c:'+c+'"/>';
+  /* root and trunks */
+  nd+='<g class="troot"><rect x="85" y="8" width="170" height="30" rx="15" style="--c:'+wc+'"/><text x="170" y="28" text-anchor="middle">'+(WNAME[w]||w)+'</text></g>';
+  lines.forEach((u,i)=>{
+    const x=cx(i), lv=L(u.id), thr=tnThr(u), c=CT[u.ty].color, sel=UI.uc===u.id;
+    ln+=lineSeg(170,38,x,50,lv>0,c)+lineSeg(x,50,x,54,lv>0,c)+lineSeg(x,84,x,TY-15,lv>0,c);
+    nd+='<text x="'+x+'" y="62" text-anchor="middle" class="tcol" style="--c:'+c+'">'+u.name+'</text><text x="'+x+'" y="76" text-anchor="middle" class="tsub">'+CT[u.ty].name+' \u00b7 '+(lv>=u.max?'MAX':lv+'/'+u.max)+'</text>';
+    thr.forEach((t,k)=>{
+      const y=TY+k*DY, on=lv>=t;
+      if(k<thr.length-1) ln+=lineSeg(x,y,x,y+DY,lv>=thr[k+1],c);
+      nd+='<g class="tn trunk'+(on?' on':'')+(sel?' sel':'')+'" data-uc="'+u.id+'" role="button" tabindex="0" aria-label="'+u.name+' milestone '+t+'" style="--c:'+c+'"><circle cx="'+x+'" cy="'+y+'" r="15"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+t+'</text></g>';
+    });
+    /* feed to the hybrids */
+    const by=TY+(thr.length-1)*DY+15;
+    T.nodes.forEach(h=>{ if(h.cap) return; if(h.a===i||h.b===i){ const hxp=hx[h.id], on=L(u.id)>=tnNeed(u); ln+=lineSeg(x,by,hxp,HY-24,on,c); } });
+  });
+  /* hybrids and capstone */
+  T.nodes.forEach(h=>{
+    const x=hx[h.id], y=hy(h), own=tnOwned(h), st=tnState(h), sel=UI.tn===h.key, wd=h.cap?124:98, col=h.cap?'#f5d36b':CT[tnTypes(w,h)[0]].color, c2=h.cap?'#f5d36b':CT[tnTypes(w,h)[1]].color;
+    if(h.cap) T.nodes.filter(z=>!z.cap).forEach(z=>{ ln+=lineSeg(hx[z.id],HY+24,x,CY-24,tnOwned(z),'#f5d36b'); });
+    nd+='<g class="tn hyb'+(own?' own':st.open?' open':' lock')+(sel?' sel':'')+(st.can?' can':'')+'" data-tn="'+h.key+'" role="button" tabindex="0" aria-label="'+h.name+'" style="--c:'+col+';--c2:'+c2+'"><rect x="'+(x-wd/2)+'" y="'+(y-24)+'" width="'+wd+'" height="48" rx="12"/>'
+      +'<text x="'+x+'" y="'+(y-3)+'" text-anchor="middle" class="hn">'+h.name+'</text>'
+      +'<text x="'+x+'" y="'+(y+13)+'" text-anchor="middle" class="hs">'+(own?'Unlocked':st.open?(st.can?'Ready':'Open'):'Locked')+'</text></g>';
+  });
+  let panel='';
+  const ou=UI.uc&&lines.find(u=>u.id===UI.uc), on=UI.tn&&T.nodes.find(h=>h.key===UI.tn);
+  if(on) panel=tnPanelHtml(on); else if(ou) panel=lineBuyHtml(ou);
+  else panel='<div class="note tnhint">Tap a trunk to upgrade it. Hybrids open when both trunks reach their middle milestone and cost both crystal types.</div>';
+  return '<div class="tree"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+(WNAME[w]||w)+' talent tree">'+ln+nd+'</svg>'+panel+'</div>';
+}
 function arsenalHtml(){
   /* Weapons across the top (wraps to more rows), the four crystal balances, then each upgrade; tap one for its next level and Upgrade button. */
   let h='<div class="wpns" role="tablist" aria-label="Weapon">'+TABS.filter(t=>t.id!=='bestiary').map(t=>'<button class="wpn" role="tab" data-tab="'+t.id+'" style="--c:'+t.color+'" aria-selected="'+(tab===t.id)+'" type="button">'+ico(TABICO[t.id],18)+'<span>'+t.name+'</span></button>').join('')+'<button class="wpn'+(cmdUnlocked()?'':' lk')+'" role="tab" data-tab="command" style="--c:#ffc400" aria-selected="'+(tab==='command')+'" type="button">'+ico('bolt',18)+'<span>Command</span></button></div>';
   if(tab==='command') return h+commandHtml();
-  h+=loadoutHtml()+cryStrip()+'<div class="note">Upgrade prices grow with the furthest level you\'ve reached.</div><div class="ucats">';
-  UPS.filter(u=>u.tab===tab&&!upHidden(u)).forEach(u=>{
+  h+=loadoutHtml()+cryStrip()+'<div class="note">Upgrade prices grow with the furthest level you\'ve reached.</div>';
+  if(TREE[tab]) h+=treeHtml(tab);
+  h+='<div class="ucats">';
+  if(!TREE[tab]) UPS.filter(u=>u.tab===tab&&!upHidden(u)).forEach(u=>{
     const lv=L(u.id), maxed=lv>=u.max, ct=CT[u.ty], need=maxed?0:upCost(u,lv), have=cry(u.ty), ok=!maxed&&have>=need, open=UI.uc===u.id;
     h+='<div class="ucat'+(open?' open':'')+'" style="--c:'+ct.color+'">'
       +'<button class="uh" type="button" data-uc="'+u.id+'" aria-expanded="'+open+'"><span class="un">'+ico(u.ty,16)+u.name+'</span>'
@@ -4813,7 +4933,7 @@ armoryEl.addEventListener('contextmenu',e=>{ if(e.target.id==='pv'||e.target.clo
 armoryEl.addEventListener('click',e=>{
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tier],[data-eq]'); if(!t) return;
+  const t=e.target.closest('[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tier],[data-eq]'); if(!t) return;
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.ac){ UI.ac=t.dataset.ac; renderArmory(); const c1=$('content'); if(c1) c1.scrollTop=0; return; }
@@ -4825,7 +4945,9 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.tab){ tab=t.dataset.tab; UI.uc=''; renderArmory(); return; }
   if(t.dataset.a0){ UI.a0=t.dataset.a0; renderArmory(); return; }
   if(t.dataset.ag){ const q=t.dataset.ag.split(':'); UI.ag[q[0]]=q[1]; renderArmory(); return; }
-  if(t.dataset.uc){ UI.uc=UI.uc===t.dataset.uc?'':t.dataset.uc; renderArmory(); return; }
+  if(t.dataset.uc){ UI.uc=UI.uc===t.dataset.uc?'':t.dataset.uc; UI.tn=''; renderArmory(); return; }
+  if(t.dataset.tn){ UI.tn=UI.tn===t.dataset.tn?'':t.dataset.tn; UI.uc=''; renderArmory(); return; }
+  if(t.dataset.tnbuy){ const q=t.dataset.tnbuy.split(':'); if(buyTn(q[0],q[1])){ Music.up(); renderArmory(); } return; }
   if(t.dataset.pt){ UI.pt=t.dataset.pt; renderArmory(); return; }
   if(t.dataset.gem){ buyGems(t.dataset.gem); return; }
   if(t.dataset.adgems){ adGems(); return; }
@@ -5196,10 +5318,10 @@ window.__rr={claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEqu
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 137</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 138</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=137; let busy=false, shown=false;
+(function(){ const BUILD=138; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
