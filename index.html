@@ -936,14 +936,14 @@ body.menu{background:
   <footer id="dock">
     <div id="row0">
       <button type="button" class="tool" id="toolMine" style="--c:var(--orange)" aria-pressed="false" aria-label="Mine layer" hidden><span class="ts" id="mineS"></span><span class="tt" id="mineT"></span><i class="tp" id="mineP"></i></button>
-      <div class="tool" id="toolMortar" style="--c:#ffc400" aria-label="Mortar" title="Mortar. The AI fires it automatically. Hold and drag to aim a shot yourself." hidden><span class="ts" id="mortS"></span><span class="tt" id="mortT"></span><i class="tp" id="mortP"></i></div>
+      <div class="tool" id="toolMortar" style="--c:#ffc400" aria-label="Mortar" title="Mortar. Fires automatically." hidden><span class="ts" id="mortS"></span><span class="tt" id="mortT"></span><i class="tp" id="mortP"></i></div>
       <button type="button" class="tool" id="toolField" style="--c:var(--violet)" aria-pressed="false" aria-label="Dimensional field" hidden><span class="ts" id="fieldS"></span><span class="tt" id="fieldT"></span><i class="tp" id="fieldP"></i></button>
-      <div class="tool" id="toolChain" style="--c:var(--yellow)" aria-label="Chain lightning" title="Chain lightning. The AI fires it automatically. Hold and drag to aim a shot yourself." hidden><span class="ts" id="chainS"></span><span class="tt" id="chainT"></span><i class="tp" id="chainP"></i></div>
-      <div class="tool" id="toolSaw" style="--c:var(--lime)" aria-label="Buzz saw" title="Buzz saw. The AI launches it automatically. Hold and drag to aim a throw yourself." hidden><span class="ts" id="sawS"></span><span class="tt" id="sawT"></span><i class="tp" id="sawP"></i></div>
+      <div class="tool" id="toolChain" style="--c:var(--yellow)" aria-label="Chain lightning" title="Chain lightning. Fires automatically." hidden><span class="ts" id="chainS"></span><span class="tt" id="chainT"></span><i class="tp" id="chainP"></i></div>
+      <div class="tool" id="toolSaw" style="--c:var(--lime)" aria-label="Buzz saw" title="Buzz saw. Launches automatically." hidden><span class="ts" id="sawS"></span><span class="tt" id="sawT"></span><i class="tp" id="sawP"></i></div>
     </div>
     <div id="cmdDock"><button type="button" class="cmo" id="cmdA2" hidden></button><button type="button" class="cmo" id="cmdA1" hidden></button></div>
     <div id="row1">
-      <span id="hint">Hold anywhere on the field to aim the turret. Hold a weapon icon and drag to place that weapon.</span>
+      <span id="hint">Hold anywhere on the field to steer the turret. Your base defenses fire on their own.</span>
       <div style="display:flex;gap:6px">
         <button type="button" class="mini" id="shopBtn">Perks</button>
         <button type="button" class="mini" id="spdBtn" aria-label="Game speed">1x</button>
@@ -1909,8 +1909,8 @@ function grabEnd(fire){
 const WSHORT={turret:'Turret',mine:'Mines',field:'Field',chain:'Chain',saw:'Saw',mortar:'Mortar'};
 function ctlHtml(){
   const rows=WCTL.filter(w=>w!=='turret').map(w=>{ const on=isManual(w); return '<button type="button" class="cw'+(on?' man':'')+'" data-cw="'+w+'" aria-pressed="'+on+'" aria-label="'+WSHORT[w]+': '+(on?'manual':'auto')+'" style="--c:'+WCOL[w]+'">'+ico(w,18)+'<b>'+WSHORT[w]+'</b><i>'+(on?'Manual':'Auto')+'</i></button>'; }).join('');
-  return '<h2 class="ch2">Weapon control</h2><p class="cnote">Auto means the AI fires the weapon for you. During a battle you can still hold a weapon icon and drag onto the field to aim a single shot yourself. Manual means the AI never fires the weapon, so you have to fire it yourself.</p>'
-    +'<button type="button" class="call'+(CTL.all?' on':'')+'" data-call="1" aria-pressed="'+CTL.all+'">All weapons manual</button><div class="cgrid">'+rows+'</div>';
+  return '<h2 class="ch2">Base defense</h2><p class="cnote">Your base defenses (mines, field, chain lightning, saw and mortar) fire on their own. Set one to Manual only if you never want the AI to fire it. You steer the turret.</p>'
+    +'<button type="button" class="call'+(CTL.all?' on':'')+'" data-call="1" aria-pressed="'+CTL.all+'">All base defenses manual</button><div class="cgrid">'+rows+'</div>';
 }
 function ctlToggle(t){
   if(t.dataset.call){ CTL.all=!CTL.all; }
@@ -2527,23 +2527,23 @@ const CMDBY={};
 const CMD_CAP=60, CMD_REFUND=0.75;
 const CTREE=[
  {n:'Barrage',nodes:[
-  {id:'a1',n:'Heavy Ordnance',max:3,fx:{wdmg:0.11},t:'+11% weapon damage per level'},
+  {id:'a1',n:'Heavy Ordnance',max:3,fx:{wdmg:0.11},t:'+11% base defense damage per level'},
   {id:'a2',n:'Wide Payloads',max:3,fx:{blast:0.12},t:'+12% blast damage per level'},
   {id:'a3',n:'Orbital Link',max:3,fx:{pow1:0.18},t:'+18% power on your first ability per level'},
   {id:'a4',n:'Strike Wing',max:2,fx:{strikes:1},t:'+1 strike on strike abilities per level'},
   {id:'a5',n:'Siege Crits',max:3,fx:{crit:0.06},t:'+6% critical chance per level'},
-  {id:'a9',n:'Annihilation',cap:1,max:1,fx:{wdmg:0.45,pow1:0.45},t:'+45% weapon damage, +45% first ability power'}]},
+  {id:'a9',n:'Annihilation',cap:1,max:1,fx:{wdmg:0.45,pow1:0.45},t:'+45% base defense damage, +45% first ability power'}]},
  {n:'Control',nodes:[
   {id:'c1',n:'Gravity Well',max:3,fx:{cd1:-0.11},t:'-11% first ability cooldown per level'},
   {id:'c2',n:'Time Lag',max:3,fx:{cd2:-0.11},t:'-11% second ability cooldown per level'},
-  {id:'c3',n:'Rapid Deploy',max:3,fx:{wcd:-0.09},t:'-9% weapon recharge time per level'},
+  {id:'c3',n:'Rapid Deploy',max:3,fx:{wcd:-0.09},t:'-9% base defense recharge time per level'},
   {id:'c4',n:'Pinning Fire',max:2,fx:{pierce:1},t:'+1 turret pierce per level'},
   {id:'c5',n:'Stasis Field',max:3,fx:{pow2:0.18},t:'+18% power on your second ability per level'},
-  {id:'c9',n:'Total Control',cap:1,max:1,fx:{wcd:-0.18,cd1:-0.15,cd2:-0.15},t:'-18% weapon recharge, -15% both ability cooldowns'}]},
+  {id:'c9',n:'Total Control',cap:1,max:1,fx:{wcd:-0.18,cd1:-0.15,cd2:-0.15},t:'-18% base defense recharge, -15% both ability cooldowns'}]},
  {n:'Tempo',nodes:[
   {id:'t1',n:'Overclock',max:3,fx:{rate:0.11},t:'+11% turret fire rate per level'},
   {id:'t2',n:'Hair Trigger',max:3,fx:{crit:0.08},t:'+8% critical chance per level'},
-  {id:'t3',n:'Fast Hands',max:3,fx:{wcd:-0.08},t:'-8% weapon recharge time per level'},
+  {id:'t3',n:'Fast Hands',max:3,fx:{wcd:-0.08},t:'-8% base defense recharge time per level'},
   {id:'t4',n:'Hot Barrels',max:3,fx:{dmg:0.09},t:'+9% turret damage per level'},
   {id:'t5',n:'Dual Cycle',max:3,fx:{cd1:-0.08,cd2:-0.08},t:'-8% both ability cooldowns per level'},
   {id:'t9',n:'Perpetual Motion',cap:1,max:1,fx:{rate:0.38,dmg:0.22},t:'+38% fire rate, +23% turret damage'}]},
@@ -2595,7 +2595,7 @@ const FXL=(k,o)=>Object.assign({k:k},o);
   nm:['Bad Code','Backdoor','Zero Day','Long Lag','Fast Hack','Rootkit','Heavy Virus','Quick Crash','Blackout'],look:{hull:'spire',brl:'coil',side:'orbs',fx:'runes'}},
  /* ---- Epic ---- */
  {id:'corvus',name:'Adm. Corvus',role:'Fleet',color:'#2e6bff',tier:2,pas:{blast:0.3,cd1:-0.1},wk:{rate:-0.1},
-  ab:[{n:'Orbital Barrage',ic:'mortar',cd:44,d:'Calls down six orbital strikes on the thickest clusters of mobs.',fx:[FXL('strike',{n:6,R:110,frac:0.4})]},{n:'Reinforce',ic:'cards',cd:50,d:'Recharges every weapon, speeds up your other ability\'s cooldown, and repairs the city.',fx:[FXL('rally',{cd:0.5}),FXL('heal',{v:0.1})]}],
+  ab:[{n:'Orbital Barrage',ic:'mortar',cd:44,d:'Calls down six orbital strikes on the thickest clusters of mobs.',fx:[FXL('strike',{n:6,R:110,frac:0.4})]},{n:'Reinforce',ic:'cards',cd:50,d:'Recharges every base defense, speeds up your other ability\'s cooldown, and repairs the city.',fx:[FXL('rally',{cd:0.5}),FXL('heal',{v:0.1})]}],
   nm:['Heavy Shells','Fleet Doctrine','Flag Officer','Wide Barrage','Fast Guns','Broadside Fleet','Quick Logistics','Deep Reserve','Grand Admiral'],look:{hull:'crown',brl:'cannon',side:'pods',fx:'halo'}},
  {id:'nyx',name:'Nyx',role:'Reaper',color:'#ff2e63',tier:2,pas:{dmg:0.22,crit:0.12},wk:{hp:-0.25},
   ab:[{n:'Reap',ic:'lock',cd:34,d:'Kills every wounded mob outright and takes a large chunk of health from bosses.',fx:[FXL('execute',{thr:0.3,boss:0.12})]},{n:'Harvest',ic:'aim',cd:42,d:'Strikes down the three toughest mobs on the field.',fx:[FXL('smite',{n:3,frac:0.5,boss:0.2})]}],
@@ -2608,13 +2608,13 @@ const FXL=(k,o)=>Object.assign({k:k},o);
   nm:['Armour Piercing','Thick Hull','Siege Master','Heavy Shell','Quick Load','Wall Breaker','Deep Breach','Fast Rams','Fortress Fall'],look:{hull:'slab',brl:'cannon',side:'drums',fx:'flames'}},
  /* ---- Legendary ---- */
  {id:'aurora',name:'Aurora Prime',role:'Celestial',color:'#fff1b8',tier:3,pas:{sh:0.3,hp:0.2,shRg:0.3},wk:{dmg:-0.1},
-  ab:[{n:'Genesis',ic:'spk',cd:60,d:'Fully repairs the city, fully restores the shield, makes the city untouchable for 3 seconds, and recharges every weapon.',fx:[FXL('heal',{v:1}),FXL('shield',{v:1}),FXL('invuln',{t:3}),FXL('rally',{})]},{n:'Judgement',ic:'wave',cd:48,d:'Burns every mob for nearly half of its health.',fx:[FXL('nova',{frac:0.45,boss:0.25})]}],
+  ab:[{n:'Genesis',ic:'spk',cd:60,d:'Fully repairs the city, fully restores the shield, makes the city untouchable for 3 seconds, and recharges every base defense.',fx:[FXL('heal',{v:1}),FXL('shield',{v:1}),FXL('invuln',{t:3}),FXL('rally',{})]},{n:'Judgement',ic:'wave',cd:48,d:'Burns every mob for nearly half of its health.',fx:[FXL('nova',{frac:0.45,boss:0.25})]}],
   nm:['Halo','Grace','Ascension','Long Dawn','Quick Prayer','Rebirth','Holy Fire','Fast Verdict','Divinity'],look:{hull:'crown',brl:'rail',side:'wings',fx:'halo'}},
  {id:'krait',name:'Overlord Krait',role:'Warlord',color:'#ff1a75',tier:3,pas:{dmg:0.3,rate:0.2,blast:0.2},wk:{hp:-0.2,sh:-0.2},
   ab:[{n:'War Machine',ic:'bolt',cd:44,d:'The turret fires 2.5 times as fast and hits 50% harder for 7 seconds.',fx:[FXL('haste',{t:7,rate:2.5,dmg:1.5})]},{n:'Annihilate',ic:'mortar',cd:52,d:'Drops eight strikes that flatten the thickest clusters of mobs.',fx:[FXL('strike',{n:8,R:110,frac:0.45})]}],
   nm:['Blood Rounds','War Cry','Conqueror','Long Rampage','Quick Rage','Total War','Heavy Wrath','Fast Fury','Overlord'],look:{hull:'wedge',brl:'twin',side:'pods',fx:'flames'}},
  {id:'chrona',name:'Chrona',role:'Timekeeper',color:'#6a5cff',tier:3,pas:{cd1:-0.2,cd2:-0.2,rate:0.15,crit:0.1},wk:{hp:-0.15},
-  ab:[{n:'Stasis',ic:'tmp',cd:54,d:'Stops time and freezes every mob for 3.5 seconds.',fx:[FXL('freeze',{t:3.5})]},{n:'Rewind',ic:'cards',cd:60,d:'Repairs 40% of the city, grows the shield back over 5 seconds, recharges every weapon, and shortens your cooldowns.',fx:[FXL('heal',{v:0.4}),FXL('regen',{t:5,v:0.15}),FXL('rally',{cd:0.4})]}],
+  ab:[{n:'Stasis',ic:'tmp',cd:54,d:'Stops time and freezes every mob for 3.5 seconds.',fx:[FXL('freeze',{t:3.5})]},{n:'Rewind',ic:'cards',cd:60,d:'Repairs 40% of the city, grows the shield back over 5 seconds, recharges every base defense, and shortens your cooldowns.',fx:[FXL('heal',{v:0.4}),FXL('regen',{t:5,v:0.15}),FXL('rally',{cd:0.4})]}],
   nm:['Fast Hands','Time Slip','Temporal Lord','Long Moment','Quick Tick','Paradox','Deep Echo','Short Loop','Eternity'],look:{hull:'dome',brl:'coil',side:'orbs',fx:'rings'}}
 ].forEach(s=>CMDS.push(mkCmd(s)));
 CMDS.forEach(c=>{ if(!(c.tier>0)) c.tier=0; });
@@ -2925,11 +2925,11 @@ const COACH={
     {sel:'.pvgo',ok:'.pvwrap [data-act="deploy"]',act:'tap',t:'Deploy',x:'Tap Battle to start level 1. Each run costs a little energy, and your energy refills on its own over time.'}
   ],
   /* each menu explains itself the first time you open it */
-  nav_arsenal:[{sel:'#content .wpns',t:'Arsenal',x:'Spend crystals here to upgrade your turret and each of your weapons. You can equip up to '+LOADMAX+' weapons for a battle, and you must do it here before you start. Commanders unlock at level '+CMD_LVL+'.'}],
+  nav_arsenal:[{sel:'#content .wpns',t:'Arsenal',x:'Spend crystals here to upgrade your turret and unlock base defenses. You can equip up to '+LOADMAX+' base defenses for a battle, and you must do it here before you start. Commanders unlock at level '+CMD_LVL+'.'}],
   nav_codex:[{t:'Codex',x:'The Codex lists every mob you have met and the damage types each one is weak to. It also tracks your achievements.'}],
   gift:[{sel:'.nav [data-nav="shop"]',t:'Your tester gift is waiting',x:'Thanks for joining the test group. Open the Shop to claim your free gems. There is one gift for each account.'}],
   gift2:[{sel:'[data-gift="1"]',t:'Claim your gift',x:'Tap here to add your free gems to your account. You can only claim it once.'}],
-  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'The shop has a daily chest, free gems, crystal crates, and the season pass. Crystals are used to upgrade your weapons and commanders.'}],
+  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'The shop has a daily chest, free gems, crystal crates, and the season pass. Crystals are used to upgrade your turret and base defenses, and to recruit commanders.'}],
   nav_worlds:[{t:'Worlds',x:'Earn stars to open new worlds. Each world is attacked by a different enemy faction.'}],
   command:[
     {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'You can bring one commander into each battle. Every commander has a buff, a weakness, and two abilities that you tap during the level.'},
@@ -2943,7 +2943,7 @@ const COACH={
     {demo:'steer',t:'Hold to aim',x:'Press and hold anywhere on the field, and the turret will follow your finger. When you let go, the AI takes over again.'}
   ],
   grab:[
-    {sel:'#row0 .tool[data-w]:not([hidden])',demo:'drag',t:'Fire a weapon',x:'Hold a weapon icon, drag onto the field, and let go to fire at that spot. The AI fires your weapons for you, but a shot you aim yourself recharges 35% faster.'}
+    {sel:'#row0 .tool[data-w]:not([hidden])',t:'Base defense',x:'Your base defenses fire on their own. The icons show when each one is ready, so you can focus on steering the turret.'}
   ],
   cmdrun:[
     {sel:'#cmdA1',demo:'ability',t:'Commander ability',x:'Tap an ability when it glows. The cooldowns are long, so save your abilities for the moments when you need them. You can also press Q and E on a keyboard.'}
@@ -3815,7 +3815,7 @@ function drawGrab(){
     const w=GR.w, col=WCOL[w], rdy=wReady(w), x=GR.x, y=GR.y;
     ctx.textAlign='center'; ctx.font='700 15px "Chakra Petch", monospace';
     if(GR.out){ ctx.globalAlpha=0.95; ctx.fillStyle=C.red; ctx.fillText('Release here to cancel the shot.',W/2,GROUND-110); ctx.restore(); return; }
-    ctx.globalAlpha=1; ctx.fillStyle=col; ctx.fillText(rdy?'Release to fire':'Release to queue the shot. It fires when the weapon is ready.',W/2,GROUND-110);
+    ctx.globalAlpha=1; ctx.fillStyle=col; ctx.fillText(rdy?'Release to fire':'Release to queue the shot. It fires when the base defense is ready.',W/2,GROUND-110);
     ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='600 12px "Chakra Petch", monospace'; ctx.fillText('Drag back down to the icons to cancel the shot.',W/2,GROUND-92);
     ctx.globalAlpha=rdy?1:0.7; ctx.strokeStyle=col; ctx.lineWidth=1.4;
     if(w==='mine'){ const R=mineR(), cx=clamp(x,24,W-24), cy=clamp(y,200-TOPX,GROUND-50); ctx.globalAlpha*=0.5; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.arc(cx,cy,R,0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; drawMine({x:cx,y:cy,t:1},true); }
@@ -4331,7 +4331,7 @@ function renderTools(){
 }
 function setMode(m){
   G.mode='auto'; input.active=false;
-  $('hint').textContent='Hold anywhere on the field to aim the turret. Hold a weapon icon and drag to place that weapon.';
+  $('hint').textContent='Hold anywhere on the field to steer the turret. Your base defenses fire on their own.';
 }
 function arm(kind){
   if(G.state!=='playing') return;
@@ -4826,7 +4826,7 @@ function battleHtml(){
     +'<div class="pvwrap"><canvas id="pv" data-act="deploy" aria-label="Preview of this level\'s enemies. Tap to start."></canvas>'+(el?'<span class="pvtag">ELITE</span>':'')+(pr.perf[n]&&!el?'<span class="pvstar" title="Perfected">'+ico('pow',20)+'</span>':'')
     +(lockElite?'<div class="pvlock">'+ico('lock',30)+'<span>Clear level '+n+' without taking any base damage to unlock Elite.</span></div>':'<button class="btn big go pvgo" data-act="deploy" type="button" data-lock="0">Battle</button>')+'</div>'
     +'<button class="chev r" data-act="next" type="button" aria-label="Next level" '+(n>=maxSel?'disabled':'')+'>'+ico('chev',30)+'</button></div>'
-    +'<button class="loadrow" type="button" data-nav="arsenal">'+(loadout().length?'<span>Weapons</span>'+loadout().map(w=>'<b>'+ico(w,14)+' '+WNAME[w]+'</b>').join('')+'<span>Change</span>':'<span>No weapons equipped. Tap to equip up to '+LOADMAX+'.</span>')+'</button>'
+    +'<button class="loadrow" type="button" data-nav="arsenal">'+(loadout().length?'<span>Base defense</span>'+loadout().map(w=>'<b>'+ico(w,14)+' '+WNAME[w]+'</b>').join('')+'<span>Change</span>':'<span>No base defense equipped. Tap to equip up to '+LOADMAX+'.</span>')+'</button>'
     +'<div class="brief">'+briefFor(wd,n,el)+'</div>'
     +(el?'':'<div class="goals">'+goalsFor(wd,n).map((t,k)=>'<span class="gl'+(((pr.stars||{})[n]|0)>>k&1?' on':'')+'">'+ico('pow',13)+t+'</span>').join('')+'</div>')
     +'<div class="facts"><span title="Waves">'+ico('wave',18)+waveCount(n)+'</span><span title="Crystals per clear">'+ico('crystal',18)+'~'+Math.round(cnt*dropVal(n,el))+'</span>'+(el?'<span style="color:var(--red)" title="Elite costs double energy">'+ico('bolt',18)+'x2</span>':'')+'</div>'
@@ -4848,15 +4848,15 @@ function loadoutHtml(){
   for(let i=eq.length;i<LOADMAX;i++) h+='<span class="lslot empty">Empty</span>';
   h+='</div>';
   if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+'>Unlock '+WNAME[tab]+' <small>'+ico('crystal',11)+pr+' crystals</small></button><div class="note">'+WNAME[tab]+' is locked. Buy it once with crystals of any type ('+cryAll()+' of '+pr+'), then equip it before a battle.</div></div>'; return h; }
-  if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip '+WNAME[tab]:full?'Loadout full. Unequip a weapon first.':'Equip '+WNAME[tab])+'</button>';
-  h+='<div class="note">The turret is always with you. Equip up to '+LOADMAX+' more weapons here before you start a battle. They cannot be changed during a run.</div></div>';
+  if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip '+WNAME[tab]:full?'Loadout full. Unequip a base defense first.':'Equip '+WNAME[tab])+'</button>';
+  h+='<div class="note">The turret is always with you. Equip up to '+LOADMAX+' base defenses here before you start a battle. They cannot be changed during a run.</div></div>';
   return h;
 }
 function lineBuyHtml(u){
   const lv=L(u.id), maxed=lv>=u.max, ct=CT[u.ty], need=maxed?0:upCost(u,lv), have=cry(u.ty), lockedW=EQW.indexOf(u.tab)>=0&&!wOwned(u.tab), ok=!maxed&&have>=need&&!lockedW;
   return '<div class="upanel tpanel" style="--c:'+ct.color+'"><div class="tt"><div class="hd"><b>'+u.name+'</b><span class="chip" style="--c:'+ct.color+'">'+ct.name+'</span></div><button class="tclose" type="button" data-tnx="1" aria-label="Close">\u00d7</button></div>'
     +'<div class="uv">'+u.txt(lv)+(maxed?'':' <em>\u2192</em> '+u.txt(lv+1))+'</div>'
-    +(lockedW?'<div class="note" style="color:var(--red)">Unlock this weapon first (button above the tree).</div>':'')
+    +(lockedW?'<div class="note" style="color:var(--red)">Unlock this base defense first (button above the tree).</div>':'')
     +(maxed?'':'<div class="note">'+ct.name+' crystals: <b style="color:var(--fg)">'+have+'</b> of '+need+(ok?'':' &middot; '+(need-have)+' more')+'</div>')
     +'<button class="btn ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max level':'Upgrade <small>'+ico('crystal',13)+need+'</small>')+'</button></div>';
 }
@@ -5221,8 +5221,8 @@ const CARDS=[
  {id:'frag',w:'turret',t:2,max:3,name:'Explosive Rounds',txt:l=>'Shots splash for +'+(l*30)+'% blast damage',lv:EVO_LV,ovl:1},
  {id:'deep',w:'turret',t:2,max:1,name:'Deep Pierce',txt:l=>'+2 more pierce',lv:EVO_LV},
  {id:'super',w:'turret',t:3,max:3,name:'Supercharge',txt:l=>'Every '+(22-l*3)+' seconds, the turret overdrives for 4 seconds with double fire rate and +50% damage',lv:ULT_LV},
- {id:'tmine',w:'mine',t:1,max:1,unlock:true,name:'Mine Layer',desc:'New weapon. Drops proximity mines that damage everything near the blast. The AI places them for you, or you can tap the Mine button and drag to place them yourself. It deals blast damage.'},
- {id:'tfield',w:'field',t:1,max:1,unlock:true,name:'Dimensional Field',desc:'New weapon. Lays an energy bar that slows mobs and burns them while they pass through it. The AI places the bar for you, or you can tap Field and drag to place it yourself. It deals energy damage.'},
+ {id:'tmine',w:'mine',t:1,max:1,unlock:true,name:'Mine Layer',desc:'New base defense. Drops proximity mines that damage everything near the blast. The AI places them for you. It deals blast damage.'},
+ {id:'tfield',w:'field',t:1,max:1,unlock:true,name:'Dimensional Field',desc:'New base defense. Lays an energy bar that slows mobs and burns them while they pass through it. The AI places the bar for you. It deals energy damage.'},
  {id:'mine',w:'mine',t:1,max:5,name:'Mine Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% blast damage'},
  {id:'marea',w:'mine',t:1,max:4,name:'Blast Area',txt:l=>'+'+Math.round((Math.pow(1.12,l)-1)*100)+'% blast radius'},
  {id:'mcount',w:'mine',t:1,max:5,name:'Mines per Drop',txt:l=>(1+l)+' mines per drop'},
@@ -5237,21 +5237,21 @@ const CARDS=[
  {id:'fchill',w:'field',t:2,max:2,name:'Deep Chill',txt:l=>'Evolve: slows mobs 15% more, and mobs caught for over 1.2 seconds freeze solid',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fpull']},
  {id:'fpull',w:'field',t:2,max:1,name:'Gravity Well',txt:l=>'Evolve: the field drags mobs to its center and packs them together for blasts',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fchill']},
  {id:'fstorm',w:'field',t:3,max:1,name:'Storm Field',txt:l=>'Ultimate: the field zaps a mob inside it every 0.6 seconds',ult:1,lv:ULT_LV,mst:ULT_MST,any:['fchill','fpull']},
- {id:'tchain',w:'chain',t:1,max:1,unlock:true,name:'Chain Lightning',desc:'New weapon. Chain lightning fires automatically. Each bolt hits the lowest mob on the field and then arcs to nearby mobs. It deals energy damage.'},
+ {id:'tchain',w:'chain',t:1,max:1,unlock:true,name:'Chain Lightning',desc:'New base defense. Chain lightning fires automatically. Each bolt hits the lowest mob on the field and then arcs to nearby mobs. It deals energy damage.'},
  {id:'cpow',w:'chain',t:1,max:5,name:'Bolt Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% lightning damage'},
  {id:'cjump',w:'chain',t:1,max:4,name:'Extra Jumps',txt:l=>'+'+(l*2)+' jumps'},
  {id:'crate',w:'chain',t:1,max:4,name:'Quick Discharge',txt:l=>'-'+Math.round((1-Math.pow(0.95,l))*100)+'% cooldown'},
  {id:'cfork',w:'chain',t:2,max:1,name:'Forked Lightning',txt:l=>'Evolve: each jump splits in two, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cshock']},
  {id:'cshock',w:'chain',t:2,max:1,name:'Overload',txt:l=>'Evolve: bolts stun whatever they hit for 0.7 seconds, and the first target takes +60% damage',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cfork']},
  {id:'cstorm',w:'chain',t:3,max:1,name:'Thunderstorm',txt:l=>'Ultimate: every 15 seconds, lightning strikes every mob on screen',ult:1,lv:ULT_LV,mst:ULT_MST,any:['cfork','cshock']},
- {id:'tsaw',w:'saw',t:1,max:1,unlock:true,name:'Buzz Saw',desc:'New weapon. A big saw blade launches itself and bounces off the walls, slicing through every mob it touches until its damage runs out. It deals kinetic damage.'},
+ {id:'tsaw',w:'saw',t:1,max:1,unlock:true,name:'Buzz Saw',desc:'New base defense. A big saw blade launches itself and bounces off the walls, slicing through every mob it touches until its damage runs out. It deals kinetic damage.'},
  {id:'spow',w:'saw',t:1,max:5,name:'Saw Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% saw damage'},
  {id:'scount',w:'saw',t:1,max:3,name:'Extra Saw',txt:l=>(1+l)+' saws at once'},
  {id:'sspeed',w:'saw',t:1,max:3,name:'Long Life',txt:l=>'+'+l+'s saw lifetime'},
  {id:'sfire',w:'saw',t:2,max:1,name:'Molten Saw',txt:l=>'Evolve: hits burst into flame for blast damage and burning',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sbleed']},
  {id:'sbleed',w:'saw',t:2,max:1,name:'Serrated Edge',txt:l=>'Evolve: hits cause a 4-second bleed, and the damage stacks',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sfire']},
  {id:'sbig',w:'saw',t:3,max:1,name:'Mega Saw',txt:l=>'Ultimate: the saw is 60% bigger and hits 50% harder',ult:1,lv:ULT_LV,mst:ULT_MST,any:['sfire','sbleed']},
- {id:'tmortar',w:'mortar',t:1,max:1,unlock:true,name:'Mortar',desc:'New weapon. The AI controls the mortar. It picks clusters and big targets and leads its shots. It holds two shells and reloads slowly. It deals blast damage.'},
+ {id:'tmortar',w:'mortar',t:1,max:1,unlock:true,name:'Mortar',desc:'New base defense. The AI controls the mortar. It picks clusters and big targets and leads its shots. It holds two shells and reloads slowly. It deals blast damage.'},
  {id:'mortpow',w:'mortar',t:1,max:3,name:'Shell Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% shell damage'},
  {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*6)+'% blast radius'},
  {id:'mortcap',w:'mortar',t:1,max:2,name:'Ammo Rack',txt:l=>(2+l)+' shells loaded'},
@@ -5262,7 +5262,7 @@ const CARDS=[
  {id:'shard',w:'turret',t:1,max:1,tag:'TWIST',wt:5,name:'Fragmentation',txt:l=>'Rounds fragment when they hit a mob: 4 glowing shards spray off the impact at random angles and each cuts for 20% damage'},
  {id:'mecho',w:'mine',t:1,max:1,tag:'TWIST',wt:5,name:'Echo Mines',txt:l=>'Every mine blast repeats 0.8 seconds later at 60% power'},
  {id:'ssplit',w:'saw',t:1,max:1,tag:'TWIST',wt:5,name:'Splinter Saw',txt:l=>'When the saw cuts a mob it throws 2 mini saws that last 1.5 seconds (once per second)'},
- {id:'chunt',w:'chain',t:1,max:1,tag:'TWIST',wt:5,name:"Hunter's Chain",txt:l=>'The first strike hits the toughest mob near your aim; the jumps hunt the weakest mobs nearby'},
+ {id:'chunt',w:'chain',t:1,max:1,tag:'TWIST',wt:5,name:"Hunter's Chain",txt:l=>'The first strike hits the toughest mob in range; the jumps hunt the weakest mobs nearby'},
  {id:'cmshock',w:'mine',t:1,max:1,tag:'COMBO',wt:5,name:'Shock Mines',cond:()=>hasTool('chain'),txt:l=>'Needs Chain Lightning. Every mine blast arcs lightning to the 3 nearest mobs'},
  {id:'cmcond',w:'chain',t:1,max:1,tag:'COMBO',wt:5,name:'Conduction',cond:()=>hasTool('field'),txt:l=>'Needs the Dimensional Field. Chain lightning deals +60% to mobs standing in a field'},
  {id:'cmexpo',w:'turret',t:1,max:1,tag:'COMBO',wt:5,name:'Exposed',cond:()=>hasTool('field'),txt:l=>'Needs the Dimensional Field. Turret shots deal +40% to mobs standing in a field'},
@@ -5270,14 +5270,14 @@ const CARDS=[
  {id:'focus',w:'base',t:1,max:1,tag:'AIM',wt:4,name:'Focus',cond:()=>wcount()>0,txt:l=>'While you drag a weapon into place, time slows to 40% (9 seconds of focus this level)'},
  {id:'ovc',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Overcharge',txt:l=>'Your next 30 turret volleys deal 2.5x damage'},
  {id:'cold',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Cold Snap',txt:l=>'Every 15 to 30 seconds (random) a cold snap hits for 5 seconds and every mob moves 45% slower'},
- {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every weapon reloads instantly, right now'},
+ {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every base defense reloads instantly, right now'},
  {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
 ];
 const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
-const CARD_HIDE=['barrel','mortcap','cjump','pierce','deep','fwidb','mcount','fcount','scount'];   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+const CARD_HIDE=['focus','barrel','mortcap','cjump','pierce','deep','fwidb','mcount','fcount','scount'];   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
@@ -5351,11 +5351,11 @@ function renderCards(){
 /* ---- teaching pauses: a first-time mob or weapon stops the game until the player acknowledges it ---- */
 const TEACH=()=>!navigator.webdriver||window.__forceTeach;
 const WTEACH={
-  mine:{kind:'Blast',good:'Packs of mobs and armored hulls.',bad:'Fast darts and blast-proof plating.',how:'It plants itself where mobs bunch up. Hold the icon and drag onto the field to plant one yourself.'},
-  field:{kind:'Energy',good:'Fast or heavy mobs. Slowed mobs also take more damage from every other weapon.',bad:'Ionized levels, where energy damage is weakened.',how:'It lays a slow zone across the field. Hold the icon and drag onto the field to place it where you want.'},
-  chain:{kind:'Energy',good:'Crowds, because the bolt jumps from mob to mob.',bad:'Shield drones and Ionized levels.',how:'It fires on its own at the mobs farthest from the turret. Hold the icon and drag onto the field to pick the first target.'},
-  saw:{kind:'Kinetic',good:'Tight groups and soft mobs.',bad:'Hard plating and bosses.',how:'It launches itself and ricochets around the field. Hold the icon and drag onto the field to throw it yourself.'},
-  mortar:{kind:'Blast',good:'Big targets and clusters of mobs.',bad:'Fast movers.',how:'It lobs shells at clusters of mobs, and a flare marks each landing spot. Hold the icon and drag onto the field to choose the spot yourself.'}
+  mine:{kind:'Blast',good:'Packs of mobs and armored hulls.',bad:'Fast darts and blast-proof plating.',how:'It plants itself where mobs bunch up. Its icon shows when it is ready.'},
+  field:{kind:'Energy',good:'Fast or heavy mobs. Slowed mobs also take more damage from every other weapon.',bad:'Ionized levels, where energy damage is weakened.',how:'It lays a slow zone across the field. Its icon shows when it is ready.'},
+  chain:{kind:'Energy',good:'Crowds, because the bolt jumps from mob to mob.',bad:'Shield drones and Ionized levels.',how:'It fires on its own at the mobs farthest from the turret. Its icon shows when it is ready.'},
+  saw:{kind:'Kinetic',good:'Tight groups and soft mobs.',bad:'Hard plating and bosses.',how:'It launches itself and ricochets around the field. Its icon shows when it is ready.'},
+  mortar:{kind:'Blast',good:'Big targets and clusters of mobs.',bad:'Fast movers.',how:'It lobs shells at clusters of mobs, and a flare marks each landing spot. Its icon shows when it is ready.'}
 };
 function teachRes(res){ const lst=(a)=>a.filter(x=>!shelved(x)).join(', '), nm={k:'Kinetic ('+lst(['turret','saw'])+')',b:'Blast ('+lst(['mine','mortar'])+')',e:'Energy ('+lst(['field','chain'])+')'}, w=[],r=[]; for(const k of ['k','b','e']){ if(res[k]>=1.3) w.push(nm[k]); else if(res[k]<=0.7) r.push(nm[k]); } return {w:w,r:r}; }
 function queueTeach(it){ if(!TEACH()) return; if(!G.teachQ) G.teachQ=[]; G.teachQ.push(it); if(G.state==='playing') openTeach(); }
@@ -5400,7 +5400,7 @@ function rerollCards(){ if(G.state!=='cards'||G.rerolls<=0) return; G.rerolls--;
 /* perks list (button / U key) */
 function renderShop(){
   let h='<div class="wrap"><div class="ahead"><h1>Perks</h1></div>'
-    +'<div class="note" style="margin-bottom:12px">These are the upgrades you have picked this run. Weapons are equipped in the Arsenal before a battle.</div>';
+    +'<div class="note" style="margin-bottom:12px">These are the upgrades you have picked this run. Base defenses are equipped in the Arsenal before a battle.</div>';
   Object.keys(WEAPN).forEach(w=>{
     if(w!=='turret'&&w!=='base'&&!hasTool(w)) return;
     const own=CARDS.filter(c=>c.w===w&&!c.unlock&&bst(c.id)>0);
@@ -5619,10 +5619,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 154</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 155</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=154; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=155; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
