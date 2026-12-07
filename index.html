@@ -1108,8 +1108,8 @@ const ST={
   mortdmg:l=>14*Math.pow(1.18,l), mortrad:l=>64+l*8, mortrech:l=>7*Math.pow(0.9,l), mortmax:l=>2+l
 };
 const fslowLv=l=>Math.min(6,Math.floor(l/4));
-/* Manual weapons: only the turret is automatic. Mines, the rift field, chain lightning, the saw and the mortar fire only when the player aims them, and in return
-   every one hits harder and wider (MAN.d on damage, MAN.r on blast and size). MAN.ai is a test switch for the balance simulator, which lets the AI stand in for a player. */
+/* The player steers the turret; mines, the rift field, chain lightning, the saw and the mortar are AI-controlled (any can be set to Manual, and a held drag still fires a hands-on shot). The multipliers below
+   keep every one hitting harder and wider (MAN.d on damage, MAN.r on blast and size). MAN.ai is a test switch for the balance simulator, which lets the AI stand in for a player. */
 const MAN={d:1.6,r:1.25,ai:false};
 const CP=1.14;   /* in-run +% cards are filler now: each Power pick is +14% (it was +40%); behaviour, tactic, combo and manual-aim cards are the real draw */
 const cmW=k=>{ try{ return (G&&G.cm&&G.cm.M)?G.cm.M[k]:1; }catch(e){ return 1; } };
@@ -1848,11 +1848,11 @@ const WCOL={turret:C.cyan,mine:C.orange,field:C.violet,chain:C.yellow,saw:C.lime
 const CTL={all:false,w:{}};
 try{ const j=JSON.parse(NDStore.get(CTLK)||'null'); if(j){ CTL.all=!!j.all; for(const k of WCTL) if(j.w&&j.w[k]) CTL.w[k]=1; } }catch(e){}
 function ctlSave(){ NDStore.set(CTLK,JSON.stringify(CTL)); toolKey=''; }
-const isManual=w=>!!(!MAN.ai||CTL.all||CTL.w[w]);   /* nothing fires itself: the turret and every weapon wait for the player (MAN.ai is the simulator's test switch) */
+const isManual=w=>w==='turret'?!!(!MAN.ai||CTL.all||CTL.w[w]):!!(CTL.all||CTL.w[w]);   /* the player drives the turret; every other weapon is AI-controlled unless the player sets it to Manual (MAN.ai is the simulator's test switch for the turret) */
 const GR={w:null,live:false,x:W/2,y:GROUND-200,out:false,tm:0,hadPin:false,sup:false,pid:-1};
 G.pin={};
 const held=w=>GR.w===w||!!G.pin[w];
-const aiOff=w=>!MAN.ai||isManual(w)||held(w);
+const aiOff=w=>isManual(w)||held(w);
 function wReady(w){
   if(!hasTool(w)) return false;
   if(w==='mine') return canMine();
@@ -1908,7 +1908,7 @@ function grabEnd(fire){
 }
 const WSHORT={turret:'Turret',mine:'Mines',field:'Field',chain:'Chain',saw:'Saw',mortar:'Mortar'};
 function ctlHtml(){
-  const rows=WCTL.map(w=>{ const on=isManual(w); return '<button type="button" class="cw'+(on?' man':'')+'" data-cw="'+w+'" aria-pressed="'+on+'" aria-label="'+WSHORT[w]+': '+(on?'manual':'auto')+'" style="--c:'+WCOL[w]+'">'+ico(w,18)+'<b>'+WSHORT[w]+'</b><i>'+(on?'Manual':'Auto')+'</i></button>'; }).join('');
+  const rows=WCTL.filter(w=>w!=='turret').map(w=>{ const on=isManual(w); return '<button type="button" class="cw'+(on?' man':'')+'" data-cw="'+w+'" aria-pressed="'+on+'" aria-label="'+WSHORT[w]+': '+(on?'manual':'auto')+'" style="--c:'+WCOL[w]+'">'+ico(w,18)+'<b>'+WSHORT[w]+'</b><i>'+(on?'Manual':'Auto')+'</i></button>'; }).join('');
   return '<h2 class="ch2">Weapon control</h2><p class="cnote">Auto means the AI fires the weapon for you. During a battle you can still hold a weapon icon and drag onto the field to aim a single shot yourself. Manual means the AI never fires the weapon, so you have to fire it yourself.</p>'
     +'<button type="button" class="call'+(CTL.all?' on':'')+'" data-call="1" aria-pressed="'+CTL.all+'">All weapons manual</button><div class="cgrid">'+rows+'</div>';
 }
@@ -2527,23 +2527,23 @@ const CMDBY={};
 const CMD_CAP=60, CMD_REFUND=0.75;
 const CTREE=[
  {n:'Barrage',nodes:[
-  {id:'a1',n:'Heavy Ordnance',max:3,fx:{wdmg:0.11},t:'+11% manual weapon damage per level'},
+  {id:'a1',n:'Heavy Ordnance',max:3,fx:{wdmg:0.11},t:'+11% weapon damage per level'},
   {id:'a2',n:'Wide Payloads',max:3,fx:{blast:0.12},t:'+12% blast damage per level'},
   {id:'a3',n:'Orbital Link',max:3,fx:{pow1:0.18},t:'+18% power on your first ability per level'},
   {id:'a4',n:'Strike Wing',max:2,fx:{strikes:1},t:'+1 strike on strike abilities per level'},
   {id:'a5',n:'Siege Crits',max:3,fx:{crit:0.06},t:'+6% critical chance per level'},
-  {id:'a9',n:'Annihilation',cap:1,max:1,fx:{wdmg:0.45,pow1:0.45},t:'+45% manual weapon damage, +45% first ability power'}]},
+  {id:'a9',n:'Annihilation',cap:1,max:1,fx:{wdmg:0.45,pow1:0.45},t:'+45% weapon damage, +45% first ability power'}]},
  {n:'Control',nodes:[
   {id:'c1',n:'Gravity Well',max:3,fx:{cd1:-0.11},t:'-11% first ability cooldown per level'},
   {id:'c2',n:'Time Lag',max:3,fx:{cd2:-0.11},t:'-11% second ability cooldown per level'},
-  {id:'c3',n:'Rapid Deploy',max:3,fx:{wcd:-0.09},t:'-9% manual weapon recharge time per level'},
+  {id:'c3',n:'Rapid Deploy',max:3,fx:{wcd:-0.09},t:'-9% weapon recharge time per level'},
   {id:'c4',n:'Pinning Fire',max:2,fx:{pierce:1},t:'+1 turret pierce per level'},
   {id:'c5',n:'Stasis Field',max:3,fx:{pow2:0.18},t:'+18% power on your second ability per level'},
   {id:'c9',n:'Total Control',cap:1,max:1,fx:{wcd:-0.18,cd1:-0.15,cd2:-0.15},t:'-18% weapon recharge, -15% both ability cooldowns'}]},
  {n:'Tempo',nodes:[
   {id:'t1',n:'Overclock',max:3,fx:{rate:0.11},t:'+11% turret fire rate per level'},
   {id:'t2',n:'Hair Trigger',max:3,fx:{crit:0.08},t:'+8% critical chance per level'},
-  {id:'t3',n:'Fast Hands',max:3,fx:{wcd:-0.08},t:'-8% manual weapon recharge time per level'},
+  {id:'t3',n:'Fast Hands',max:3,fx:{wcd:-0.08},t:'-8% weapon recharge time per level'},
   {id:'t4',n:'Hot Barrels',max:3,fx:{dmg:0.09},t:'+9% turret damage per level'},
   {id:'t5',n:'Dual Cycle',max:3,fx:{cd1:-0.08,cd2:-0.08},t:'-8% both ability cooldowns per level'},
   {id:'t9',n:'Perpetual Motion',cap:1,max:1,fx:{rate:0.38,dmg:0.22},t:'+38% fire rate, +23% turret damage'}]},
@@ -2943,7 +2943,7 @@ const COACH={
     {demo:'steer',t:'Hold to aim',x:'Press and hold anywhere on the field, and the turret will follow your finger. When you let go, the AI takes over again.'}
   ],
   grab:[
-    {sel:'#row0 .tool[data-w]:not([hidden])',demo:'drag',t:'Fire a weapon',x:'Hold a weapon icon, drag onto the field, and let go to fire at that spot. A shot you aim yourself recharges 35% faster than one the AI fires.'}
+    {sel:'#row0 .tool[data-w]:not([hidden])',demo:'drag',t:'Fire a weapon',x:'Hold a weapon icon, drag onto the field, and let go to fire at that spot. The AI fires your weapons for you, but a shot you aim yourself recharges 35% faster.'}
   ],
   cmdrun:[
     {sel:'#cmdA1',demo:'ability',t:'Commander ability',x:'Tap an ability when it glows. The cooldowns are long, so save your abilities for the moments when you need them. You can also press Q and E on a keyboard.'}
@@ -5619,10 +5619,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 153</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 154</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=153; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=154; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
