@@ -3417,10 +3417,10 @@ function updateEnemies(dt){
     const d=dt*e.slow;
     e.t+=d; e.flash=Math.max(0,e.flash-dt); e.ft=Math.max(0,e.ft-dt); e.rot+=e.spin*d;
     if(e.type==='invader'){ e.x=e.form.ox+e.col*56; e.y=e.form.oy+e.row*50; e.vx=e.form.dir*e.form.vx; }
-    else if(e.type==='dart'){ e.vx=Math.cos(e.t*2.6+e.ph)*110; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; }
-    else if(e.type==='swarm'||e.type==='hatch'){ e.vx=Math.cos(e.t*3+e.ph*0.2)*55; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; }
+    else if(e.type==='dart'){ e.vx=Math.cos(e.t*2.6+e.ph)*55; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; }
+    else if(e.type==='swarm'||e.type==='hatch'){ e.vx=Math.cos(e.t*3+e.ph*0.2)*28; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; }
     else if(e.type==='leech'){
-      if(!e.latched){ e.vx=Math.sin(e.t*3+e.ph)*60; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; if(e.y>=TURRET_Y-70){ e.latched=true; e.y=TURRET_Y-70; float(e.x,e.y-22,'LATCHED',C.red); } }
+      if(!e.latched){ e.vx=Math.sin(e.t*3+e.ph)*30; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; if(e.y>=TURRET_Y-70){ e.latched=true; e.y=TURRET_Y-70; float(e.x,e.y-22,'LATCHED',C.red); } }
       else { e.vx=0; const di=shieldAbsorb(e.dmg*0.45*d); G.hp=Math.max(0,G.hp-di); if(di>0){ G.shake=Math.max(G.shake,0.08); if(Math.random()<0.04) cityHit(e.x,di*8); } if(G.hp<=0) gameOver(); }
     }
     else if(e.type==='egg'){
@@ -3432,7 +3432,7 @@ function updateEnemies(dt){
       }
     }
     else if(e.type==='phantom'){
-      e.bt=(e.bt===undefined?1.0+Math.random()*0.8:e.bt)-d; e.y+=e.vy*d; e.x=clamp(e.x+Math.sin(e.t*2+e.ph)*20*d,e.r,W-e.r);
+      e.bt=(e.bt===undefined?1.0+Math.random()*0.8:e.bt)-d; e.y+=e.vy*d; e.x=clamp(e.x+Math.sin(e.t*2+e.ph)*10*d,e.r,W-e.r);
       if(e.bt<=0){ e.bt=2.1; burst(e.x,e.y,e.color,8,140); e.x=rnd(e.r+24,W-e.r-24); burst(e.x,e.y,e.color,8,140); }
     }
     else if(e.type==='tender'){
@@ -5718,10 +5718,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 158</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 159</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=158; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=159; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
