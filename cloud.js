@@ -27,10 +27,11 @@ function gsiButton(box,fallback){
 const gate={
   open(msg,showBtns,err){
     $('gate').hidden=false; $('gateMsg').textContent=msg||''; $('gateErr').textContent=err||'';
+    try{ let v=$('gateVer'); if(!v){ v=document.createElement('div'); v.id='gateVer'; v.style.cssText='margin-top:14px;font-size:11px;opacity:.5;text-align:center'; $('gateErr').parentNode.appendChild(v); } v.textContent='build '+(window.__BUILD||'')+(IOS?' \u00b7 iOS':''); }catch(e){}
     const b=$('gateBtns'); b.innerHTML='';
     if(showBtns){
       const mk=(a,label)=>{ const x=document.createElement('button'); x.className='btn big'; x.type='button'; x.textContent=label; x.onclick=()=>R.action(a); b.appendChild(x); };
-      if(IOS) gsiButton(b,()=>mk('google','Sign in with Google')); else mk('google','Sign in with Google');
+      if(IOS) gsiButton(b,()=>{ $('gateErr').textContent=nice({code:'nd/ios-gis'}); }); else mk('google','Sign in with Google');
       if(APPLE_ENABLED) mk('apple','Sign in with Apple');
     }
   },
@@ -106,7 +107,7 @@ else (async()=>{
       o.ledger=[].concat(a.ledger||[],(b.ledger||[]).filter(x=>!(a.ledger||[]).some(y=>y.t===x.t&&y.k===x.k))).sort((x,y)=>x.t-y.t).slice(-100);
       return JSON.stringify(o); }catch(e){ return score(cj)>score(lj||'{}')?cj:lj; } };
   const code=e=>(e&&e.code)||'error';
-  const nice=e=>code(e)==='nd/ios-popup'?'Sign-in was blocked. In Safari, allow pop-ups for this site, or open neon.squatchsquad.games in Safari and sign in there.':code(e).replace('auth/','').replace(/-/g,' ');
+  const nice=e=>code(e)==='nd/ios-gis'?'Google sign-in could not load. Turn off any content blocker or private browsing for this site, then reload.':code(e)==='nd/ios-popup'?'Sign-in was blocked. In Safari, allow pop-ups for this site, or open neon.squatchsquad.games in Safari and sign in there.':code(e).replace('auth/','').replace(/-/g,' ');
   /* Until the new rules (stats + ledger fields) are published, fall back to the plain save so cloud sync never breaks. */
   let slim=false;
   /* gems + gt sit next to the blob so the security rules can cap how fast the balance grows (see firestore.rules).
@@ -177,6 +178,7 @@ else (async()=>{
     const p=provider(a);
     /* iPhone/iPad: the redirect sign-in loses its state when Safari partitions storage (the "missing initial state" error), so Apple devices always use the popup, even from the Home Screen app. */
     const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(ios&&a==='google'){ const er=new Error('x'); er.code='nd/ios-gis'; throw er; }   /* Firebase's own pop-up/redirect is what produces "missing initial state" on Safari; Apple devices use the Google button only */
     if(standalone()&&!ios) return A.signInWithRedirect(auth,p);
     try{ await A.signInWithPopup(auth,p); }
     catch(e){
