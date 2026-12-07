@@ -1,4 +1,5 @@
 # Builds the Android app (a thin native shell that opens neon.squatchsquad.games), signs it, and publishes android/neon-defense.apk.
+# Without secrets it signs with a committed TEST key so the testing site always has a working download. Real releases must use secret keys.
 # Runs only when the shell changes or on demand. Signing needs three repository secrets: ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASS, ANDROID_KEY_ALIAS.
 name: Android APK
 on:
@@ -41,10 +42,11 @@ jobs:
           IN=$(ls android-wrapper/android/app/build/outputs/apk/release/*.apk | head -1)
           mkdir -p out
           if [ -z "$KS_B64" ]; then
-            echo "::warning::No signing key set. Publishing skipped; the unsigned APK is only kept as an artifact."
-            cp "$IN" out/neon-defense-unsigned.apk; echo "SIGNED=no" >> $GITHUB_ENV; exit 0
+            echo "::notice::No secret signing key set. Using the committed TEST key (testing site only). Switch to a secret key before any public release."
+            cp android-wrapper/test-release.jks ks.jks; export KS_PASS=neontest123 KS_ALIAS=neontest
+          else
+            echo "$KS_B64" | base64 -d > ks.jks
           fi
-          echo "$KS_B64" | base64 -d > ks.jks
           $BT/zipalign -p 4 "$IN" aligned.apk
           $BT/apksigner sign --ks ks.jks --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out out/neon-defense.apk aligned.apk
           $BT/apksigner verify --print-certs out/neon-defense.apk | head -5
