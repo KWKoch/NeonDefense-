@@ -182,7 +182,7 @@ async function runDevice(d, url, expectBuild) {
     const s0 = sum(), got = R.awardCards(10, 20, 1, false), paid = Object.values(got).reduce((a, b) => a + b, 0); o.drops = paid >= 11 && sum() === s0 + paid;
     R.cryAdd('pow', 600); const u = R.UPS.find(x => x.tab === 'turret' && x.ty === 'pow'), lv0 = P.lv[u.id] || 0, c0 = R.cry('pow'), need = R.upCost(u, lv0);
     o.upgrade = R.buyUp(u.id) && R.cry('pow') === c0 - need && (P.lv[u.id] || 0) === lv0 + 1;
-    P.gems = Math.max(P.gems || 0, 200); R.UI.pt = 'frt'; const T = ['pow', 'tmp', 'rch', 'cap', 'frt'], tot = () => T.reduce((a, t) => a + R.cry(t), 0), f0 = tot(), g0 = P.gems; R.openPack('m'); o.crate = tot() === f0 + 38 && P.gems === g0 - 150;  // crates are now a random mix of types
+    P.gems = Math.max(P.gems || 0, 200); R.UI.pt = 'frt'; const TY = ['pow', 'tmp', 'rch', 'cap', 'frt'], tot = () => TY.reduce((a, t) => a + R.cry(t), 0), f0 = tot(), g0 = P.gems; R.openPack('m'); o.crate = tot() === f0 + 38 && P.gems === g0 - 150;
     const c = R.CMDS.find(x => x.id === 'rook'), r0 = c.tier | 0, pr = R.cmdPrice(c, -1, r0); o.mix = Object.keys(pr).map(t => t + ' ' + pr[t]).join(', ');
     if (!Object.keys(pr).length) {
       // test builds (testing site, local server) make commanders and ranks free since build 116; the store app still charges
