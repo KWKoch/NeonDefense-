@@ -88,12 +88,12 @@ async function runDevice(d, url, expectBuild) {
   chk('no sideways scrolling', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), await page.evaluate(() => document.documentElement.scrollWidth + ' vs ' + innerWidth));
 
   // --- intro ---
-  const intro = page.locator('#introov button');
+  const intro = page.locator('#introov button', { hasText: 'Skip' });  // the opening cinematic has Skip and (after 33 s) Begin
   if (await intro.isVisible().catch(() => false)) {
     await shot(page, '01-intro');
     await intro.tap();
-    chk('tap on Begin registers', await page.waitForFunction(() => !document.getElementById('introov'), null, { timeout: 5000 }).then(() => true, () => false));
-  } else chk('intro screen shows for a new player', false, 'no Begin button');
+    chk('tap on Skip ends the cinematic', await page.waitForFunction(() => !document.getElementById('introov'), null, { timeout: 5000 }).then(() => true, () => false));
+  } else chk('opening cinematic shows for a new player', false, 'no Skip button');
 
   // --- home screen: a new player gets the tour card pointing at Battle ---
   const tour = await page.waitForFunction(() => document.querySelector('#coach .ccard'), null, { timeout: 5000 }).then(() => true, () => false);

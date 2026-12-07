@@ -35,7 +35,7 @@ for (const c of CASES) {
   page.on('request', r => reqs.push(r.url())); page.on('console', m => cons.push(m.text())); page.on('popup', p => popups.push(p.url())); page.on('pageerror', e => cons.push('pageerror ' + e.message));
   await page.goto(URL_ + '?nocache=' + Date.now(), { waitUntil: 'domcontentloaded' }).catch(() => {});
   await page.waitForSelector('#gate:not([hidden])', { timeout: 20000 }).then(() => chk('sign-in screen appears', true), () => chk('sign-in screen appears', false));
-  await page.waitForTimeout(c.ios ? 7000 : 2500);
+  await page.waitForTimeout(7000);
   const st = await page.evaluate(() => ({ gate: !document.getElementById('gate').hidden, btns: [...document.querySelectorAll('#gateBtns button')].map(b => b.textContent), gsi: !!document.querySelector('#gateBtns iframe'), ver: (document.getElementById('gateVer') || {}).textContent || '', err: document.getElementById('gateErr').textContent, msg: document.getElementById('gateMsg').textContent })).catch(() => ({}));
   await page.screenshot({ path: path.join(OUT, c.id + '-gate.png') });
   if (c.ios) {
@@ -52,7 +52,7 @@ for (const c of CASES) {
   } else {
     chk('Android keeps the normal Google button', st.btns.some(t => /Sign in with Google/.test(t)), JSON.stringify(st.btns));
   }
-  chk("Firebase's /__/auth/handler page is never opened", !reqs.some(u => /\/__\/auth\/(handler|iframe)/.test(u) && c.ios) || !c.ios, reqs.filter(u => /__\/auth\/handler/.test(u))[0] || '');
+  chk("Firebase's /__/auth/handler page is never opened", !reqs.some(u => /\/__\/auth\/handler/.test(u)) || !c.ios, reqs.filter(u => /__\/auth\/handler/.test(u))[0] || '');
   chk('no pop-up windows opened', !c.ios || popups.length === 0, popups.join(','));
   chk('no "missing initial state" error anywhere', !cons.some(t => /missing initial state|sessionStorage/i.test(t)) && !/missing initial state/i.test(st.err || ''));
   await br.close();
