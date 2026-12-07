@@ -8,6 +8,21 @@ const ping=()=>dispatchEvent(new Event('rrcloud'));
 const $=id=>document.getElementById(id);
 const standalone=()=>{ try{ return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches; }catch(e){ return false; } };
 
+/* iPhone and iPad: Firebase's own Google sign-in (pop-up or redirect) breaks when Safari partitions storage ("missing initial state"), so Apple devices use Google's Identity Services button,
+   which returns a signed token straight to this page. The web client's authorized JavaScript origins must include this site. */
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/[?&]ios=1/.test(location.search);
+const GSI_CLIENT='765536504125-t8d04ehque2n3tvbbm0gfgroltmllt2j.apps.googleusercontent.com';
+let gsiState=0;   /* 0 not loaded, 1 loading, 2 ready, 3 failed */
+function gsiButton(box,fallback){
+  const draw=()=>{ if(!window.google||!google.accounts||!google.accounts.id){ fallback(); return; }
+    try{ if(gsiState!==2){ google.accounts.id.initialize({client_id:GSI_CLIENT,callback:r=>{ if(window.RRcloud&&RRcloud.gis&&r&&r.credential) RRcloud.gis(r.credential); },ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true}); gsiState=2; }
+      const d=document.createElement('div'); d.style.cssText='display:flex;justify-content:center;margin:8px 0'; box.appendChild(d);
+      google.accounts.id.renderButton(d,{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',width:260}); }catch(e){ fallback(); } };
+  if(window.google&&google.accounts&&google.accounts.id){ draw(); return; }
+  if(gsiState===3){ fallback(); return; }
+  const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; s.onload=draw; s.onerror=()=>{ gsiState=3; fallback(); }; document.head.appendChild(s); gsiState=1;
+}
+
 /* ---- sign-in gate: covers the whole app until a signed-in user exists ---- */
 const gate={
   open(msg,showBtns,err){
@@ -15,7 +30,8 @@ const gate={
     const b=$('gateBtns'); b.innerHTML='';
     if(showBtns){
       const mk=(a,label)=>{ const x=document.createElement('button'); x.className='btn big'; x.type='button'; x.textContent=label; x.onclick=()=>R.action(a); b.appendChild(x); };
-      mk('google','Sign in with Google'); if(APPLE_ENABLED) mk('apple','Sign in with Apple');
+      if(IOS) gsiButton(b,()=>mk('google','Sign in with Google')); else mk('google','Sign in with Google');
+      if(APPLE_ENABLED) mk('apple','Sign in with Apple');
     }
   },
   close(){ $('gate').hidden=true; }
@@ -188,6 +204,7 @@ else (async()=>{
     ping();
   });
   A.getRedirectResult(auth).catch(e=>{ R.error=nice(e); if(!R.user) signInScreen(R.error); ping(); });
+  R.gis=async cred=>{ R.error=''; try{ gate.open('Signing in\u2026',false); await A.signInWithCredential(auth,A.GoogleAuthProvider.credential(cred)); }catch(e){ R.error=nice(e); signInScreen(R.error); } };
   R.action=async a=>{
     R.error='';
     try{
