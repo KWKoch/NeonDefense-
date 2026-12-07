@@ -147,7 +147,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 @keyframes cmoS{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){ .cmo.rdy,.cmo.rdy::after{animation:none} }
 #row0{display:flex; gap:5px; align-items:center; justify-content:center; flex-wrap:wrap}
-#row0:not(:has(.tool:not([hidden]))){display:none}
+#row0{display:none!important}   /* base defenses fire themselves and are drawn on the base: no in-run buttons */
 #mflash{position:absolute; inset:0; pointer-events:none; opacity:0; border:3px solid #ffc400; box-shadow:inset 0 0 34px 8px rgba(255,196,0,.75),0 0 18px rgba(255,196,0,.6); z-index:5}
 #mflash.go{animation:mfl .6s ease-out}
 @keyframes mfl{0%{opacity:1}60%{opacity:.55}100%{opacity:0}}
@@ -1120,7 +1120,7 @@ const cmW=k=>{ try{ return (G&&G.cm&&G.cm.M)?G.cm.M[k]:1; }catch(e){ return 1; }
 /* Universal card types: every weapon has one upgrade line per type (ty). Rarity gates how deep a line can go. */
 const UPS=[
   {id:'dmg',    tab:'turret',ty:'pow',name:'Hard Hitter',  max:25,kind:'k',txt:l=>n1(ST.dmg(l))+' per shot'},
-  {id:'rate',   tab:'turret',ty:'tmp',name:'Rapid Fire',   max:12,kind:'k',txt:l=>(1/ST.rate(l)).toFixed(1)+' shots a second, swivel '+ST.slide(l)},
+  {id:'rate',   tab:'turret',ty:'tmp',name:'Rapid Fire',   max:12,kind:'k',txt:l=>(1/ST.rate(l)).toFixed(1)+' shots a second'},
   {id:'pierce', tab:'turret',ty:'rch',name:'Pierce',      max:4, kind:'k',txt:l=>l?'passes through '+l:'stops on hit'},
   {id:'barrels',tab:'turret',ty:'cap',name:'Extra Barrels',max:5, kind:'k',txt:l=>(1+l)+(l?' barrels':' barrel')},
   {id:'armor',  tab:'base',  ty:'frt',name:'Ozone shield',max:10,txt:l=>ST.shield(l)+' shield, '+ST.shreg(l).toFixed(1)+'/s recharge'},
@@ -1433,9 +1433,9 @@ const L=id=>P.lv[id]||0;
 const TREE={
   turret:{lines:['dmg','rate','barrels'],nodes:[
     {id:'pt',a:0,b:1,name:'Overclock',eff:{dmg:1.10,rate:0.92}},
-    {id:'px',a:0,b:2,name:'Heavy Barrels',eff:{dmg:1.10,slide:1.15}},
-    {id:'tx',a:1,b:2,name:'Servo Drive',eff:{rate:0.92,slide:1.25}},
-    {id:'ap',cap:1,name:'Apex Turret',eff:{dmg:1.15,rate:0.90,slide:1.20}}]},
+    {id:'px',a:0,b:2,name:'Heavy Barrels',eff:{dmg:1.12,rate:0.96}},
+    {id:'tx',a:1,b:2,name:'Quick Cycle',eff:{rate:0.86,dmg:1.04}},
+    {id:'ap',cap:1,name:'Apex Turret',eff:{dmg:1.18,rate:0.88}}]},
   field:{lines:['fdps','frech','fdur'],nodes:[
     {id:'pt',a:0,b:1,name:'Warp Surge',eff:{fdps:1.12,frech:0.92}},
     {id:'px',a:0,b:2,name:'Slow Burn',eff:{fdps:1.10,fdur:1.20}},
@@ -2453,7 +2453,7 @@ function updateTurret(dt){
   if(input.active){
     /* player is holding a finger on the field: they steer, the turret keeps firing */
     T.target=null; T.idle=0;
-    const st=slide*dt; T.x+=clamp(input.x-T.x,-st,st);
+    T.x+=(clamp(input.x,24,W-24)-T.x)*Math.min(1,dt*22);   /* the turret tracks your thumb in near real time (about a 45 ms lag), no speed cap */
     if(T.cool<=0&&G.enemies.some(e=>!e.dead&&e.y>-TOPX)) fire(null);
   } else if(isManual('turret')){
     /* manual turret: it holds fire and position until the player steers it */
@@ -3058,6 +3058,7 @@ function coachRun(){
   coachGrab();
 }
 function coachGrab(){
+  return;   /* no base defense buttons any more, so no drag tutorial */
   if(!coachOn()||coachSeen('grab')) return; let n=0;
   const tick=()=>{
     if(coachSeen('grab')||G.state==='armory'||G.state==='won'||G.state==='over') return;
@@ -5313,7 +5314,6 @@ const CARDS=[
  {id:'dmg',w:'turret',t:1,max:1,name:'Heavy Rounds',txt:l=>'+'+Math.round((CARD_PWR-1)*100)+'% damage'},
  {id:'barrel',w:'turret',t:1,max:MAXBARRELS-1,name:'Extra Barrel',txt:l=>'Adds 1 barrel'},
  {id:'pierce',w:'turret',t:1,max:2,name:'Piercing Rounds',txt:l=>'+'+l+' pierce'},
- {id:'slide',w:'turret',t:1,max:1,copies:4,name:'Servo Motors',txt:l=>'+'+Math.round((CARD_SLIDE-1)*100)+'% turret speed'},
  {id:'arc',w:'turret',t:2,max:3,name:'Arc Rounds',txt:l=>'Shots add +'+(l*35)+'% energy damage and fork into 3 mini lightning bolts that deal '+(l*15)+'% damage',lv:EVO_LV,ovl:1},
  {id:'frag',w:'turret',t:2,max:3,name:'Explosive Rounds',txt:l=>'Shots splash for +'+(l*30)+'% blast damage',lv:EVO_LV,ovl:1},
  {id:'deep',w:'turret',t:2,max:1,name:'Deep Pierce',txt:l=>'+2 more pierce',lv:EVO_LV},
@@ -5716,10 +5716,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 156</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 157</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=156; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=157; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
