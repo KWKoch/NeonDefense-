@@ -1870,8 +1870,8 @@ function fireWeaponAt(w,x,y){
   if(w==='mortar') return fireMortar(x,y);
   if(w==='chain'){ const tg=chainSnap(x,y); if(!tg) return false; G.cpend={e:tg,t:0.3,max:0.3,hits:chainPlan(tg)}; G.chainT=chainCd(); Music.place(true); return true; }
   if(w==='saw'){
-    const a=clamp(Math.atan2(x-T.x,TY()-30-y),-1.25,1.25), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+1*bq('sspeed');
-    G.saws.push({x:T.x,y:TY()-30,vx:Math.sin(a)*430,vy:-Math.cos(a)*430,r:r,life:life,max:life,rot:0}); G.sawCd=0.56; Music.place(false); return true;
+    const dp=defPos('saw'), ox=dp.x, oy=dp.y-30, a=clamp(Math.atan2(x-ox,oy-y),-1.25,1.25), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+1*bq('sspeed');
+    G.saws.push({x:ox,y:oy,vx:Math.sin(a)*430,vy:-Math.cos(a)*430,r:r,life:life,max:life,rot:0}); G.sawCd=0.56; Music.place(false); return true;
   }
   return false;
 }
@@ -3187,6 +3187,7 @@ function autoTools(dt){
 
 /* ---- chain lightning (auto, energy) ---- */
 function chainStrike(tg){
+  { const dp=defPos('chain'); G.bolts.push({a:[dp.x,dp.y-43],b:[tg.x,tg.y],t:0,life:0.35,color:C.yellow}); }
   const dmg=ST.cdmg(L('cdmg'))*Math.pow(CP,bq('cpow'))*CHAIN_DMG, jumps=ST.cj(L('cjmp'))+2*bst('cjump'), fork=ST.cfk(L('cfk'))+(bst('cfork')?1:0);
   const hit=new Set([tg]); let fr=[{e:tg,x:tg.x,y:tg.y}];
   G.rings.push({x:tg.x,y:tg.y,r:4,max:tg.r*2.6,life:0.3,t:0,color:C.yellow}); burst(tg.x,tg.y,C.yellow,14,200); G.shake=Math.min(1,G.shake+0.15);
@@ -3280,7 +3281,7 @@ function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.06*bq('mortarea'))*(bst('
 function canMortar(){ return hasTool('mortar')&&G.mort>=1; }
 function fireMortar(x,y){
   if(!canMortar()) return false;
-  G.mort--; const tx=clamp(x,24,W-24), ty=clamp(y,110-TOPX,GROUND-90), sx0=T.x, sy0=TY()-30, dist=Math.hypot(tx-sx0,ty-sy0);
+  G.mort--; const tx=clamp(x,24,W-24), ty=clamp(y,110-TOPX,GROUND-90), sx0=defPos('mortar').x, sy0=defPos('mortar').y-40, dist=Math.hypot(tx-sx0,ty-sy0);
   G.shells.push({sx:sx0,sy:sy0,tx:tx,ty:ty,t:0,dur:0.8+0.9*dist/700,x:sx0,y:sy0});
   /* launch: muzzle blast at the turret + instant flare at the aim point */
   burst(sx0,sy0,'#ffffff',10,260); burst(sx0,sy0,C.amber,18,220); G.rings.push({x:sx0,y:sy0,r:6,max:46,life:0.3,t:0,color:C.amber}); G.shake=Math.min(1,G.shake+0.3);
@@ -4085,6 +4086,102 @@ setInterval(()=>{
     g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(sc,0,0,sc,cv.width/2,cv.height*.66);
     paintTurret(g,{id:id,rgb:hexRgb(c.color),look:c.look,r:r,t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,over:(id==='rook'||c.look&&c.look.fx==='flames')&&k>2?1:0,n:1+Math.min(2,r),sh:.55+.45*Math.sin(t*1.2)**2,flash:id==='warden'&&k<.3?1-k/.3:0,a1:true,a2:r>=1,c1:1}); });
 },40);
+/* ================= base defenses: animated machines standing on the base =================
+   Each equipped base defense is drawn as a working machine (spinning, sliding and pulsing parts) and its shots start from it. */
+const DEFX=[64,W-64,150,W-150,214];
+const defList=()=>['mine','field','chain','saw','mortar'].filter(hasTool);
+function defPos(w){ const i=Math.max(0,defList().indexOf(w)), x=DEFX[i]||64; return {x:x,y:GROUND+arc(x)-6}; }
+const defK=w=>{ const k=G.time-((G.dk&&G.dk[w])||-9); return k; };
+function defTrack(){
+  const d=G.dprev||(G.dprev={}), kk=G.dk||(G.dk={}), n=G.time;
+  if(d.mort!=null&&G.mort<d.mort) kk.mortar=n;
+  if(d.stock!=null&&G.stock<d.stock) kk.mine=n;
+  if(!!G.cpend&&!d.cp) kk.chain=n;
+  if(d.sawCd!=null&&G.sawCd>d.sawCd+0.2) kk.saw=n;
+  if(d.fieldCd!=null&&G.fieldCd>d.fieldCd+0.2) kk.field=n;
+  d.mort=G.mort; d.stock=G.stock; d.cp=!!G.cpend; d.sawCd=G.sawCd; d.fieldCd=G.fieldCd;
+}
+function defCog(r,teeth,ang){ ctx.beginPath(); for(let i=0;i<teeth*2;i++){ const a=ang+i*Math.PI/teeth, rr=i%2?r*0.78:r; ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } ctx.closePath(); }
+function defLed(x,y,ready,t){ ctx.save(); ctx.shadowBlur=0; ctx.fillStyle=ready?'#5dff8a':(Math.sin(t*8)>0?'#ffb000':'#5a3a00'); ctx.beginPath(); ctx.arc(x,y,1.9,0,6.2832); ctx.fill(); ctx.restore(); }
+const DEF_FILL='rgba(14,10,34,.92)';
+function drawDefMortar(c,t,k){
+  const ready=wReady('mortar'), rc=k<0.4?1-k/0.4:0, ammo=G.mort, mx=mortMax();
+  const tg=G.enemies.find(e=>!e.dead&&e.y>60-TOPX&&e.y<GROUND-80), px=defPos('mortar').x;
+  const want=G.shells.length?Math.atan2(G.shells[G.shells.length-1].tx-px,300):(tg?Math.atan2(tg.x-px,320):Math.sin(t*0.5)*0.35);
+  G.dMa=(G.dMa||0)+(clamp(want,-1.05,1.05)-(G.dMa||0))*0.08; const ang=G.dMa;
+  ctx.fillStyle=DEF_FILL; ctx.beginPath(); ctx.moveTo(-23,0); ctx.lineTo(-19,-11); ctx.lineTo(19,-11); ctx.lineTo(23,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  for(const wx of [-13,13]){ ctx.save(); ctx.translate(wx,-4); ctx.rotate(t*(ready?0:1.6)); defCog(4.6,6,0); ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.translate(0,-12); ctx.rotate(ang);
+  ctx.fillStyle='rgba(60,45,10,.95)'; ctx.beginPath(); ctx.arc(0,0,6.5,0,6.2832); ctx.fill(); ctx.stroke();
+  ctx.translate(0,rc*7); ctx.fillStyle='rgba(40,30,8,.95)'; ctx.beginPath(); ctx.rect(-4.6,-30,9.2,30); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-5.6,-30); ctx.lineTo(5.6,-30); ctx.moveTo(-5.2,-21); ctx.lineTo(5.2,-21); ctx.stroke();
+  if(rc>0.45){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.fillStyle='rgba(255,240,170,'+rc+')'; ctx.beginPath(); ctx.arc(0,-33,5+7*rc,0,6.2832); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  ctx.save(); ctx.shadowBlur=0; for(let i=0;i<mx;i++){ ctx.fillStyle=i<ammo?c:'rgba(255,196,0,.18)'; ctx.fillRect(-9+i*7,-8,4.6,3.2); } ctx.restore();
+  defLed(17,-9,ready,t);
+}
+function drawDefChain(c,t,k){
+  const ready=wReady('chain'), pend=G.cpend, ch=pend?1:ready?1:clamp(1-G.chainT/Math.max(0.5,chainCd()),0,1);
+  ctx.fillStyle=DEF_FILL; ctx.beginPath(); ctx.moveTo(-19,0); ctx.lineTo(-15,-7); ctx.lineTo(15,-7); ctx.lineTo(19,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-13,-7); ctx.lineTo(-4,-38); ctx.moveTo(13,-7); ctx.lineTo(4,-38); ctx.stroke();
+  ctx.save(); ctx.globalAlpha=0.7; ctx.beginPath(); for(let i=0;i<5;i++){ const y0=-7-i*6.2, y1=y0-6.2, w0=12.5-i*1.8, w1=w0-1.8; ctx.moveTo(-w0,y0); ctx.lineTo(w1,y1); ctx.moveTo(w0,y0); ctx.lineTo(-w1,y1); } ctx.stroke(); ctx.restore();
+  for(let i=0;i<3;i++){ const y=-14-i*8, w=11-i*2.4; ctx.save(); ctx.globalAlpha=0.35+0.65*ch*(0.6+0.4*Math.sin(t*9+i*1.7)); ctx.beginPath(); ctx.ellipse(0,y,w,2.8,0,0,6.2832); ctx.stroke(); ctx.restore(); }
+  const sy=-43, pul=pend?1.5:1+0.12*Math.sin(t*7);
+  ctx.save(); ctx.globalCompositeOperation='lighter'; const g=ctx.createRadialGradient(0,sy,1,0,sy,12*pul*(0.5+0.5*ch)+2); g.addColorStop(0,'rgba(255,255,220,'+(0.4+0.6*ch)+')'); g.addColorStop(1,'rgba(255,220,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,sy,14*pul,0,6.2832); ctx.fill(); ctx.restore();
+  ctx.fillStyle='rgba(255,246,170,.95)'; ctx.beginPath(); ctx.arc(0,sy,5.2,0,6.2832); ctx.fill(); ctx.stroke();
+  const oa=t*(2+4*ch); ctx.save(); ctx.translate(0,sy); ctx.rotate(-0.3); ctx.beginPath(); ctx.ellipse(0,0,13,3.6,0,0,6.2832); ctx.stroke(); ctx.shadowBlur=0; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(Math.cos(oa)*13,Math.sin(oa)*3.6,1.8,0,6.2832); ctx.fill(); ctx.restore();
+  const arcs=pend?4:(ch>0.7?(Math.random()<0.5?2:1):0);
+  if(arcs){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineWidth=1.1; for(let i=0;i<arcs;i++){ const a=rnd(-2.9,-0.25), r=rnd(12,pend?32:20); ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(Math.cos(a)*r*0.5+rnd(-3,3),sy+Math.sin(a)*r*0.5+rnd(-3,3)); ctx.lineTo(Math.cos(a)*r,sy+Math.sin(a)*r); ctx.stroke(); } ctx.restore(); }
+  defLed(15,-3,ready,t);
+}
+function drawDefSaw(c,t,k){
+  const ready=wReady('saw'), fresh=k<0.9?clamp((k-0.25)/0.65,0,1):1, gone=G.sawCd>0&&k<0.25;
+  ctx.fillStyle=DEF_FILL; ctx.beginPath(); ctx.rect(-19,-10,38,10); ctx.fill(); ctx.stroke();
+  for(const px of [-12,12]){ const ex=6+4*Math.sin(t*2.2+px); ctx.beginPath(); ctx.rect(px-2.2,-10-ex,4.4,ex); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(px,-10-ex); ctx.lineTo(px*0.6,-26); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(-14,-26); ctx.lineTo(14,-26); ctx.stroke();
+  ctx.fillStyle='rgba(30,50,8,.9)'; ctx.beginPath(); ctx.moveTo(-9,-26); ctx.lineTo(-6,-21); ctx.lineTo(6,-21); ctx.lineTo(9,-26); ctx.stroke();
+  if(!gone){
+    ctx.save(); ctx.translate(0,-30-(1-fresh)*8); ctx.scale(fresh,fresh); ctx.rotate(t*(ready?7:3)); ctx.fillStyle='rgba(182,255,0,.28)'; defCog(13,12,0); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,6.4,0,6.2832); ctx.stroke(); ctx.fillStyle='#0a0a12'; ctx.beginPath(); ctx.arc(0,0,2.2,0,6.2832); ctx.fill(); ctx.restore();
+  }
+  if(k<0.25){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1-k/0.25; ctx.strokeStyle='#eaffb0'; for(let i=0;i<5;i++){ const a=-1.57+rnd(-0.9,0.9), r=rnd(10,26); ctx.beginPath(); ctx.moveTo(Math.cos(a)*8,-30+Math.sin(a)*8); ctx.lineTo(Math.cos(a)*r,-30+Math.sin(a)*r); ctx.stroke(); } ctx.restore(); }
+  defLed(15,-4,ready,t);
+}
+function drawDefField(c,t,k){
+  const ready=wReady('field'), on=G.fields.length>0, ch=on?1:ready?0.8:clamp(1-G.fieldCd/Math.max(1,ST.frech(L('frech'))),0,1);
+  ctx.fillStyle=DEF_FILL; ctx.beginPath(); ctx.rect(-22,-5,44,5); ctx.fill(); ctx.stroke();
+  for(const sd of [-1,1]){ const x=sd*17; ctx.beginPath(); ctx.moveTo(x-5,-5); ctx.lineTo(x-2,-34); ctx.lineTo(x+2,-34); ctx.lineTo(x+5,-5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x-3.4,-14); ctx.lineTo(x+3.4,-14); ctx.moveTo(x-2.6,-24); ctx.lineTo(x+2.6,-24); ctx.stroke();
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; ctx.fillStyle='rgba(190,140,255,'+(0.35+0.55*ch)+')'; ctx.beginPath(); ctx.arc(x,-37,4+1.4*Math.sin(t*5+sd),0,6.2832); ctx.fill(); ctx.restore(); }
+  ctx.save(); ctx.translate(0,-22); for(let r=0;r<2;r++){ ctx.save(); ctx.rotate(t*(r?-1.4:1.9)*(0.4+ch)); ctx.beginPath(); for(let i=0;i<6;i++){ const a=i*1.0472, rr=r?6:10; ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } ctx.closePath(); ctx.stroke(); ctx.restore(); } ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.3+0.6*ch; ctx.lineWidth=1.4; for(let j=0;j<2;j++){ ctx.beginPath(); for(let i=0;i<=16;i++){ const u=i/16, x=-17+34*u, y=-37+Math.sin(u*12+t*(7+j*3)+j*2)*(3+3*ch); i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); } ctx.restore();
+  if(on){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.35+0.2*Math.sin(t*10); ctx.lineWidth=1; for(let i=0;i<3;i++){ const f=G.fields[0], tx=f.x-defPos('field').x, ty=f.y-defPos('field').y; ctx.beginPath(); ctx.moveTo(0,-30); ctx.lineTo(tx*0.5+rnd(-5,5),(ty-30)*0.5+rnd(-5,5)); ctx.lineTo(tx+rnd(-8,8),ty+rnd(-4,4)); ctx.stroke(); } ctx.restore(); }
+  defLed(0,-2.5,ready,t);
+}
+function drawDefMine(c,t,k){
+  const ready=wReady('mine'), st=G.stock, mx=mineMax();
+  ctx.fillStyle=DEF_FILL; ctx.beginPath(); ctx.rect(-19,-18,38,18); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-15,-18); ctx.lineTo(-9,-29); ctx.lineTo(9,-29); ctx.lineTo(15,-18); ctx.stroke();
+  ctx.save(); ctx.shadowBlur=0; for(let i=0;i<Math.min(mx,5);i++){ if(i>=st) continue; const bx=-6+i*3.2, by=-23-(i%2)*2.6+Math.sin(t*3+i)*0.8; ctx.fillStyle=c; ctx.beginPath(); ctx.arc(bx,by,2.6,0,6.2832); ctx.fill(); } ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(-17,-8,34,5); ctx.clip(); ctx.strokeStyle='rgba(255,138,0,.5)'; ctx.lineWidth=1; ctx.setLineDash([3,4]); ctx.lineDashOffset=-t*18; ctx.beginPath(); ctx.moveTo(-18,-5.5); ctx.lineTo(18,-5.5); ctx.stroke(); ctx.restore();
+  if(k<0.5){ const u=k/0.5, mx2=-14+28*u, my=-6+(u>0.8?(u-0.8)*40:0); ctx.save(); ctx.shadowBlur=0; ctx.fillStyle=c; ctx.beginPath(); ctx.arc(mx2,my,3,0,6.2832); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(mx2-4,my); ctx.lineTo(mx2+4,my); ctx.moveTo(mx2,my-4); ctx.lineTo(mx2,my+4); ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.translate(13,-33); ctx.beginPath(); ctx.moveTo(0,4); ctx.lineTo(0,0); ctx.stroke(); ctx.rotate(Math.sin(t*1.3)*0.9-0.3); ctx.beginPath(); ctx.ellipse(0,-2,6,2.2,0,0,6.2832); ctx.stroke(); ctx.restore();
+  defLed(-14,-14,ready,t);
+}
+function drawDefenses(){
+  if(G.state==='over') return;
+  const list=defList(); if(!list.length) return; defTrack();
+  const t=G.time;
+  ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.lineJoin='round'; ctx.lineCap='round';
+  for(const w of list){
+    const p=defPos(w), c=WCOL[w]||C.cyan, k=defK(w);
+    ctx.save(); ctx.translate(p.x,p.y); neon(c,7,1.6); ctx.fillStyle=DEF_FILL;
+    ctx.beginPath(); ctx.moveTo(-26,3); ctx.lineTo(-22,0); ctx.lineTo(22,0); ctx.lineTo(26,3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth=1.5;
+    if(w==='mortar') drawDefMortar(c,t,k); else if(w==='chain') drawDefChain(c,t,k); else if(w==='saw') drawDefSaw(c,t,k); else if(w==='field') drawDefField(c,t,k); else if(w==='mine') drawDefMine(c,t,k);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function drawTurret(){
   const q=G.cm;
   if(q){
@@ -4235,7 +4332,7 @@ function render(dt){
   ctx.globalAlpha=1;
   for(const r of G.rings){ const k=r.t/r.life; ctx.globalAlpha=1-k; ctx.strokeStyle=r.color; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(r.x,r.y,r.r+(r.max-r.r)*k,0,6.2832); ctx.stroke(); }
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
-  drawTurret(); drawSteadyRing();
+  drawDefenses(); drawTurret(); drawSteadyRing();
   if(G.armed&&G.ghost.show){
     const g=G.ghost;
     if(G.armed==='mine'){ const R=mineR(); ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,138,0,.45)'; ctx.lineWidth=1.2; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.arc(clamp(g.x,24,W-24),clamp(g.y,200,GROUND-50),R,0,6.2832); ctx.stroke(); ctx.restore(); drawMine({x:clamp(g.x,24,W-24),y:clamp(g.y,200,GROUND-50),t:1},true); }
@@ -4377,7 +4474,7 @@ function startWave(w){
 function startLevel(n,world,elite){
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?1.6:1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+n*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.focus=0; lastCred=0;
+  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[];
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
@@ -5619,10 +5716,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 155</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 156</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=155; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=156; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
