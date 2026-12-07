@@ -1,0 +1,62 @@
+# Builds the Android app (a thin native shell that opens neon.squatchsquad.games), signs it, and publishes android/neon-defense.apk.
+# Runs only when the shell changes or on demand. Signing needs three repository secrets: ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASS, ANDROID_KEY_ALIAS.
+name: Android APK
+on:
+  push:
+    branches: [testing]
+    paths: ['android-wrapper/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Create the Android project
+        working-directory: android-wrapper
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          node prepare.mjs
+          npx cap sync android
+      - name: Build release APK
+        working-directory: android-wrapper/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Align and sign
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          IN=$(ls android-wrapper/android/app/build/outputs/apk/release/*.apk | head -1)
+          mkdir -p out
+          if [ -z "$KS_B64" ]; then
+            echo "::warning::No signing key set. Publishing skipped; the unsigned APK is only kept as an artifact."
+            cp "$IN" out/neon-defense-unsigned.apk; echo "SIGNED=no" >> $GITHUB_ENV; exit 0
+          fi
+          echo "$KS_B64" | base64 -d > ks.jks
+          $BT/zipalign -p 4 "$IN" aligned.apk
+          $BT/apksigner sign --ks ks.jks --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out out/neon-defense.apk aligned.apk
+          $BT/apksigner verify --print-certs out/neon-defense.apk | head -5
+          rm -f ks.jks; echo "SIGNED=yes" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: out/*.apk, retention-days: 30 }
+      - name: Publish to the site
+        if: env.SIGNED == 'yes'
+        run: |
+          mkdir -p android && cp out/neon-defense.apk android/neon-defense.apk
+          git config user.name "neon-ci"; git config user.email "ci@squatchsquad.games"
+          git add android/neon-defense.apk
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish Android app build ${{ github.run_number }} [skip ci]"
+          git pull --rebase origin testing && git push origin HEAD:testing

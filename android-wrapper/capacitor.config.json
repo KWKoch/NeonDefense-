@@ -1,0 +1,7 @@
+{
+  "appId": "games.squatchsquad.neondefense",
+  "appName": "Neon Defense",
+  "webDir": "www",
+  "server": { "url": "https://neon.squatchsquad.games", "androidScheme": "https", "cleartext": false },
+  "android": { "appendUserAgent": "NeonAPK/1", "backgroundColor": "#000000", "allowMixedContent": false }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "neon-defense-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Thin native Android shell for Neon Defense. It opens neon.squatchsquad.games, so the game itself always updates from the website.",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/browser": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
