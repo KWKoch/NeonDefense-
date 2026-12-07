@@ -90,7 +90,7 @@ else (async()=>{
       o.ledger=[].concat(a.ledger||[],(b.ledger||[]).filter(x=>!(a.ledger||[]).some(y=>y.t===x.t&&y.k===x.k))).sort((x,y)=>x.t-y.t).slice(-100);
       return JSON.stringify(o); }catch(e){ return score(cj)>score(lj||'{}')?cj:lj; } };
   const code=e=>(e&&e.code)||'error';
-  const nice=e=>code(e).replace('auth/','').replace(/-/g,' ');
+  const nice=e=>code(e)==='nd/ios-popup'?'Sign-in was blocked. In Safari, allow pop-ups for this site, or open neon.squatchsquad.games in Safari and sign in there.':code(e).replace('auth/','').replace(/-/g,' ');
   /* Until the new rules (stats + ledger fields) are published, fall back to the plain save so cloud sync never breaks. */
   let slim=false;
   /* gems + gt sit next to the blob so the security rules can cap how fast the balance grows (see firestore.rules).
@@ -159,10 +159,13 @@ else (async()=>{
   const provider=a=>{ if(a==='apple'){ const p=new A.OAuthProvider('apple.com'); p.addScope('email'); return p; } return new A.GoogleAuthProvider(); };
   async function signIn(a){
     const p=provider(a);
-    if(standalone()) return A.signInWithRedirect(auth,p);
+    /* iPhone/iPad: the redirect sign-in loses its state when Safari partitions storage (the "missing initial state" error), so Apple devices always use the popup, even from the Home Screen app. */
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(standalone()&&!ios) return A.signInWithRedirect(auth,p);
     try{ await A.signInWithPopup(auth,p); }
     catch(e){
       const c=code(e);
+      if(ios&&(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported')){ const er=new Error('x'); er.code='nd/ios-popup'; throw er; }
       if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment') return A.signInWithRedirect(auth,p);
       throw e;
     }
