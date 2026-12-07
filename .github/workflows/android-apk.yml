@@ -56,9 +56,12 @@ jobs:
       - name: Publish to the site
         if: env.SIGNED == 'yes'
         run: |
-          mkdir -p android && cp out/neon-defense.apk android/neon-defense.apk
+          V="1.0.${{ github.run_number }}"
+          mkdir -p android && cp out/neon-defense.apk android/neon-defense.apk && cp out/neon-defense.apk "android/neon-defense-$V.apk"
+          sed -i -E "s#href=\"neon-defense[^\"]*\\.apk\"#href=\"neon-defense-$V.apk\"#; s#Download the app \\(APK[^<]*\\)#Download the app (v$V)#" android/index.html
+          ls -1 android/neon-defense-1.0.*.apk | sort -V | head -n -3 | xargs -r git rm -q -f --ignore-unmatch
+          git add android
           git config user.name "neon-ci"; git config user.email "ci@squatchsquad.games"
-          git add android/neon-defense.apk
           git diff --cached --quiet && exit 0
           git commit -m "Publish Android app build ${{ github.run_number }} [skip ci]"
           git pull --rebase origin testing && git push origin HEAD:testing
