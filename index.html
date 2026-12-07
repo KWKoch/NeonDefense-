@@ -1104,6 +1104,7 @@ const fslowLv=l=>Math.min(6,Math.floor(l/4));
 /* Manual weapons: only the turret is automatic. Mines, the rift field, chain lightning, the saw and the mortar fire only when the player aims them, and in return
    every one hits harder and wider (MAN.d on damage, MAN.r on blast and size). MAN.ai is a test switch for the balance simulator, which lets the AI stand in for a player. */
 const MAN={d:1.6,r:1.25,ai:false};
+const CP=1.14;   /* in-run +% cards are filler now: each Power pick is +14% (it was +40%); behaviour, tactic, combo and manual-aim cards are the real draw */
 const cmW=k=>{ try{ return (G&&G.cm&&G.cm.M)?G.cm.M[k]:1; }catch(e){ return 1; } };
 ['mdmg','fdps','cdmg','sdmg','mortdmg'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.d*cmW('wdmg'); });
 ['mrech','frech','ccool','scool','mortrech'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*cmW('wcd'); });
@@ -1851,17 +1852,18 @@ function wReady(w){
   if(w==='field') return canField();
   if(w==='mortar') return canMortar();
   if(w==='chain') return !G.cpend&&G.chainT<=0.05;
-  if(w==='saw') return G.saws.length<1+bst('scount')&&G.sawCd<=0;
+  if(w==='saw') return G.saws.filter(x=>!x.mini).length<1+bst('scount')&&G.sawCd<=0;
   return false;
 }
-function chainSnap(x,y){ let b=null, bd=230; for(const e of G.enemies){ if(e.dead||e.y<30-TOPX) continue; const d=Math.hypot(e.x-x,e.y-y); if(d<bd){ bd=d; b=e; } } return b; }
+function chainSnap(x,y){ let b=null, bd=230, bh=-1; for(const e of G.enemies){ if(e.dead||e.y<30-TOPX) continue; const d=Math.hypot(e.x-x,e.y-y); if(d>=230) continue; if(bst('chunt')){ if(e.hp>bh){ bh=e.hp; b=e; } } else if(d<bd){ bd=d; b=e; } } return b; }   /* Hunter's Chain: the first strike takes the toughest mob near your aim */
+const chainOrd=nd=>bst('chunt')?(a,b)=>(a.hp-b.hp)||(Math.hypot(a.x-nd.x,a.y-nd.y)-Math.hypot(b.x-nd.x,b.y-nd.y)):(a,b)=>Math.hypot(a.x-nd.x,a.y-nd.y)-Math.hypot(b.x-nd.x,b.y-nd.y);   /* ...and the jumps go to the weakest mobs nearby */
 function fireWeaponAt(w,x,y){
   if(w==='mine') return placeMine(x,y);
   if(w==='field') return placeField(x,y);
   if(w==='mortar') return fireMortar(x,y);
   if(w==='chain'){ const tg=chainSnap(x,y); if(!tg) return false; G.cpend={e:tg,t:0.3,max:0.3,hits:chainPlan(tg)}; G.chainT=chainCd(); Music.place(true); return true; }
   if(w==='saw'){
-    const a=clamp(Math.atan2(x-T.x,TY()-30-y),-1.25,1.25), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+2*bq('sspeed');
+    const a=clamp(Math.atan2(x-T.x,TY()-30-y),-1.25,1.25), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+1*bq('sspeed');
     G.saws.push({x:T.x,y:TY()-30,vx:Math.sin(a)*430,vy:-Math.cos(a)*430,r:r,life:life,max:life,rot:0}); G.sawCd=0.56; Music.place(false); return true;
   }
   return false;
@@ -1869,11 +1871,12 @@ function fireWeaponAt(w,x,y){
 /* Hands-on bonus: a shot you aim yourself comes back sooner than one the AI fires, so taking over is always worth the effort. */
 const HANDS=0.35;
 function handsOn(w){
-  if(w==='mine') G.mineT+=mineRech()*HANDS;
-  else if(w==='mortar') G.mortT+=mortRech()*HANDS;
-  else if(w==='field') G.fieldCd*=1-HANDS;
-  else if(w==='chain') G.chainT*=1-HANDS;
-  else if(w==='saw') G.sawCd*=1-HANDS;
+  const hn=Math.min(0.8,HANDS*(bst('quick')?2:1));   /* Quick Hands doubles the refund */
+  if(w==='mine') G.mineT+=mineRech()*hn;
+  else if(w==='mortar') G.mortT+=mortRech()*hn;
+  else if(w==='field') G.fieldCd*=1-hn;
+  else if(w==='chain') G.chainT*=1-hn;
+  else if(w==='saw') G.sawCd*=1-hn;
   else return;
   G.handsN=(G.handsN||0)+1; float(clamp(GR.x||T.x,60,W-60),clamp((GR.y||OZ_Y)-34,60-TOPX,GROUND-60),'HANDS-ON',WCOL[w]||C.cyan);
 }
@@ -2336,9 +2339,19 @@ function leak(e){
   Music.boom(true);
   if(G.hp<=0) gameOver();
 }
+const inField=e=>G.fields.some(f=>Math.abs(e.x-f.x)<=f.hw+e.r*0.5&&Math.abs(e.y-f.y)<=f.h+e.r*0.5);
+/* damage multiplier for the next turret volley from the run-only cards: Opening Salvo, Steady Hand and Overcharge */
+function fireMult(){
+  let m=1;
+  if(bst('open')&&(T.gapT||0)>=1.2){ m*=2.5; float(T.x,TY()-72,'OPENER',C.cyan); }
+  T.gapT=0;
+  if(bst('steady')) m*=1+0.5*Math.min(1,(T.still||0)/1.5);
+  if(G.ovc>0){ m*=2.5; G.ovc--; if(G.ovc===0) float(T.x,TY()-72,'OVERCHARGE SPENT',C.yellow); }
+  return m;
+}
 function fire(target){
   const sup=G.superOn>0, n=barrelN(), pierce=L('pierce')+bst('pierce')+2*bst('deep')+(G.cm?G.cm.M.pierce+(G.cm.pierceT>0?G.cm.pierceN:0):0);
-  const base=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1)*cmDmg(), cc=(G.cm?G.cm.M.crit:0);
+  const base=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1)*cmDmg()*fireMult(), cc=(G.cm?G.cm.M.crit:0);
   for(let i=0;i<n;i++){
     const a=(i-(n-1)/2)*BARREL_SPREAD, dmg=Math.random()<cc?base*2.5:base;
     G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,hits:[],target:target});
@@ -2407,7 +2420,7 @@ function inLine(tg,pend){
 }
 function updateTurret(dt){
   const slide=ST.slide(L('rate'))*(bst('slide')?CARD_SLIDE:1);
-  T.cool-=dt; T.recoil=Math.max(0,T.recoil-dt*6);
+  T.cool-=dt; T.recoil=Math.max(0,T.recoil-dt*6); T.gapT=(T.gapT||0)+dt; T.still=(input.active&&Math.abs(input.x-T.x)<14)?(T.still||0)+dt:0;
   if(bst('super')>0){ if(G.superOn>0) G.superOn-=dt; else { G.superCd-=dt; if(G.superCd<=0){ G.superOn=4; G.superCd=22-3*bst('super'); float(T.x,TY()-60,'SUPERCHARGE',C.yellow); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.yellow}); } } }
   if(input.active){
     /* player is holding a finger on the field: they steer, the turret keeps firing */
@@ -2433,11 +2446,11 @@ function updateTurret(dt){
 }
 
 /* ---- tools ---- */
-function mineRech(){ return ST.mrech(L('mrech'))*Math.pow(0.75,bq('mrech')); }
-function mortRech(){ return ST.mortrech(L('mortrech'))*Math.pow(0.6,bq('mortspd')); }
-function chainCd(){ return Math.max(0.3,ST.ccool(L('ccool'))*Math.pow(0.85,bq('crate')))/CHAIN_SPD; }
+function mineRech(){ return ST.mrech(L('mrech'))*Math.pow(0.92,bq('mrech')); }
+function mortRech(){ return ST.mortrech(L('mortrech'))*Math.pow(0.85,bq('mortspd')); }
+function chainCd(){ return Math.max(0.3,ST.ccool(L('ccool'))*Math.pow(0.95,bq('crate')))/CHAIN_SPD; }
 function mineMax(){ return ST.mstock(L('mstock'))+2*bst('mcount'); }
-function mineR(){ return ST.mrad(L('mrad'))*Math.pow(1.35,bq('marea')); }
+function mineR(){ return ST.mrad(L('mrad'))*Math.pow(1.12,bq('marea')); }
 function fieldHW(){ return ST.fwid(L('fwid'))*(1+0.2*bq('fwidb')); }
 function canMine(){ return hasTool('mine')&&G.stock>=1; }
 /* Support weapons (mines, chain lightning) go after mobs the turret is NOT already shooting: not its locked target, not anything in its firing lane. */
@@ -2452,7 +2465,7 @@ function placeMine(x,y){
 function placeField(x,y){
   if(!canField()) return false;
   const hw=fieldHW();
-  G.fields.push({x:clamp(x,hw*0.4,W-hw*0.4),y:clamp(y,140-TOPX,GROUND-100),hw:hw,h:22,t:0,dur:ST.fdur(L('fdur'))+2*bq('fdurc'),zapT:0.4,slow:Math.max(0.05,ST.fslow(fslowLv(L('fdps')))*Math.pow(0.85,bst('fchill'))),dps:ST.fdps(L('fdps'))*Math.pow(1.4,bq('field'))});
+  G.fields.push({x:clamp(x,hw*0.4,W-hw*0.4),y:clamp(y,140-TOPX,GROUND-100),hw:hw,h:22,t:0,dur:ST.fdur(L('fdur'))+1*bq('fdurc'),zapT:0.4,slow:Math.max(0.05,ST.fslow(fslowLv(L('fdps')))*Math.pow(0.85,bst('fchill'))),dps:ST.fdps(L('fdps'))*Math.pow(CP,bq('field'))});
   G.fieldCd=G.fields.length<1+bst('fcount')?1.5:ST.frech(L('frech')); Music.place(true); return true;
 }
 /* ================= commanders ================= */
@@ -3036,10 +3049,12 @@ function blast(x,y,R,dmg,floor,src){
 }
 function freeze(e,t){ if(e.dead) return; e.frz=Math.max(e.frz||0,e.type==='boss'?t*0.3:t); }
 function detonate(m){
-  m.dead=true; const R=mineR(), dmg=ST.mdmg(L('mdmg'))*Math.pow(1.4,bq('mine'));
+  m.dead=true; const R=mineR(), dmg=ST.mdmg(L('mdmg'))*Math.pow(CP,bq('mine'));
   G.rings.push({x:m.x,y:m.y,r:10,max:R,life:0.45,t:0,color:C.orange}); G.rings.push({x:m.x,y:m.y,r:6,max:R*0.6,life:0.3,t:0,color:C.amber});
   fireball(m.x,m.y,R*0.95,C.orange,2); G.shake=Math.min(1,G.shake+0.2); Music.boom(true);
   blast(m.x,m.y,R,dmg,0,'mine');
+  if(bst('mecho')) G.delay.push({t:0.8,fn:()=>{ G.rings.push({x:m.x,y:m.y,r:8,max:R,life:0.4,t:0,color:C.amber}); fireball(m.x,m.y,R*0.9,C.amber,1); Music.boom(false); blast(m.x,m.y,R,dmg*0.6,0,'mine'); }});
+  if(bst('cmshock')){ const near=G.enemies.filter(e=>!e.dead&&Math.hypot(e.x-m.x,e.y-m.y)<R*1.7).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y)).slice(0,3); for(const e of near){ G.bolts.push({a:[m.x,m.y],b:[e.x,e.y],t:0,life:0.3,color:C.yellow}); hurt(e,dmg*0.5,'e',false,0,'mine'); } }
   if(bst('mfreeze')) for(const e of G.enemies){ if(!e.dead&&Math.hypot(e.x-m.x,e.y-m.y)<R+e.r*0.5) freeze(e,1.6*bst('mfreeze')); }
   if(bst('mcluster')){ const nc=2+2*bst('mcluster'); for(let i=0;i<nc;i++){ const a=i*6.2832/nc+0.785, ox=Math.cos(a)*R*0.9, oy=Math.sin(a)*R*0.9;
     G.delay.push({t:0.16+i*0.05,fn:()=>{ G.rings.push({x:m.x+ox,y:m.y+oy,r:4,max:R*0.55,life:0.3,t:0,color:C.amber}); burst(m.x+ox,m.y+oy,C.amber,8,160); blast(m.x+ox,m.y+oy,R*0.55,dmg*0.5,0,'mine'); }}); } }
@@ -3082,12 +3097,12 @@ const leakRules=()=>!G.shMax||G.sh<=G.shMax*0.10;   /* until the shield is nearl
    Mortar, chain lightning and the dimensional field are all area weapons, so before any of them picks a spot it asks what is already on its way there.
    A mob whose health is covered by a shell in flight or a lightning strike that is charging is "spoken for" and left out of every other weapon's count.
    A second weapon only commits to an area when there is still more health there than the first one will remove. */
-const mortShellDmg=()=>ST.mortdmg(L('mortdmg'))*Math.pow(1.4,bq('mortpow'))*(bst('mortbust')?1+1.4*bst('mortbust'):1);
-const chainDmgNow=()=>ST.cdmg(L('cdmg'))*Math.pow(1.4,bq('cpow'))*CHAIN_DMG;
+const mortShellDmg=()=>ST.mortdmg(L('mortdmg'))*Math.pow(CP,bq('mortpow'))*(bst('mortbust')?1+1.4*bst('mortbust'):1);
+const chainDmgNow=()=>ST.cdmg(L('cdmg'))*Math.pow(CP,bq('cpow'))*CHAIN_DMG;
 function chainPlan(tg){
   const jumps=ST.cj(L('cjmp'))+2*bst('cjump'), fork=ST.cfk(L('cfk'))+(bst('cfork')?1:0), hit=new Set([tg]), out=[tg]; let fr=[tg];
   for(let h=1;h<=jumps&&fr.length;h++){ const nx=[];
-    for(const nd of fr){ const cand=G.enemies.filter(e=>!e.dead&&!hit.has(e)&&e.y>-TOPX-10&&Math.hypot(e.x-nd.x,e.y-nd.y)<160).sort((a,b)=>Math.hypot(a.x-nd.x,a.y-nd.y)-Math.hypot(b.x-nd.x,b.y-nd.y)).slice(0,fork); for(const e of cand){ hit.add(e); out.push(e); nx.push(e); } }
+    for(const nd of fr){ const cand=G.enemies.filter(e=>!e.dead&&!hit.has(e)&&e.y>-TOPX-10&&Math.hypot(e.x-nd.x,e.y-nd.y)<160).sort(chainOrd(nd)).slice(0,fork); for(const e of cand){ hit.add(e); out.push(e); nx.push(e); } }
     fr=nx; }
   return out;
 }
@@ -3144,15 +3159,15 @@ function autoTools(dt){
 
 /* ---- chain lightning (auto, energy) ---- */
 function chainStrike(tg){
-  const dmg=ST.cdmg(L('cdmg'))*Math.pow(1.4,bq('cpow'))*CHAIN_DMG, jumps=ST.cj(L('cjmp'))+2*bst('cjump'), fork=ST.cfk(L('cfk'))+(bst('cfork')?1:0);
+  const dmg=ST.cdmg(L('cdmg'))*Math.pow(CP,bq('cpow'))*CHAIN_DMG, jumps=ST.cj(L('cjmp'))+2*bst('cjump'), fork=ST.cfk(L('cfk'))+(bst('cfork')?1:0);
   const hit=new Set([tg]); let fr=[{e:tg,x:tg.x,y:tg.y}];
   G.rings.push({x:tg.x,y:tg.y,r:4,max:tg.r*2.6,life:0.3,t:0,color:C.yellow}); burst(tg.x,tg.y,C.yellow,14,200); G.shake=Math.min(1,G.shake+0.15);
-  hurt(tg,dmg*(bst('cshock')?1.6:1),'e',false,0,'chain'); if(bst('cshock')) freeze(tg,0.7);
+  hurt(tg,dmg*(bst('cshock')?1.6:1)*(bst('cmcond')&&inField(tg)?1.6:1),'e',false,0,'chain'); if(bst('cshock')) freeze(tg,0.7);
   for(let h=1;h<=jumps&&fr.length;h++){
     const nx=[];
     for(const nd of fr){
-      const cand=G.enemies.filter(e=>!e.dead&&!hit.has(e)&&e.y>-TOPX-10&&Math.hypot(e.x-nd.x,e.y-nd.y)<160).sort((p,q)=>Math.hypot(p.x-nd.x,p.y-nd.y)-Math.hypot(q.x-nd.x,q.y-nd.y)).slice(0,fork);
-      for(const e of cand){ hit.add(e); G.bolts.push({a:[nd.x,nd.y],b:[e.x,e.y],t:0,life:0.3,color:C.yellow}); hurt(e,dmg*Math.pow(0.92,h)*CHAIN_JUMP,'e',false,0,'chain'); if(bst('cshock')) freeze(e,0.7); nx.push({e:e,x:e.x,y:e.y}); }
+      const cand=G.enemies.filter(e=>!e.dead&&!hit.has(e)&&e.y>-TOPX-10&&Math.hypot(e.x-nd.x,e.y-nd.y)<160).sort(chainOrd(nd)).slice(0,fork);
+      for(const e of cand){ hit.add(e); G.bolts.push({a:[nd.x,nd.y],b:[e.x,e.y],t:0,life:0.3,color:C.yellow}); hurt(e,dmg*Math.pow(0.92,h)*CHAIN_JUMP*(bst('cmcond')&&inField(e)?1.6:1),'e',false,0,'chain'); if(bst('cshock')) freeze(e,0.7); nx.push({e:e,x:e.x,y:e.y}); }
     }
     fr=nx;
   }
@@ -3183,7 +3198,7 @@ function updateChain(dt){
   if(bst('cstorm')){
     G.stormT-=dt;
     if(G.stormT<=0 && G.enemies.some(e=>!e.dead&&e.y>-TOPX)){
-      G.stormT=15; const dmg=ST.cdmg(L('cdmg'))*Math.pow(1.4,bq('cpow'))*1.6*CHAIN_DMG; G.shake=Math.min(1,G.shake+0.5);
+      G.stormT=15; const dmg=ST.cdmg(L('cdmg'))*Math.pow(CP,bq('cpow'))*1.6*CHAIN_DMG; G.shake=Math.min(1,G.shake+0.5);
       for(const e of G.enemies){ if(e.dead||e.y<-TOPX) continue; G.bolts.push({a:[e.x+rnd(-10,10),-TOPX],b:[e.x,e.y],t:0,life:0.45,color:C.yellow}); hurt(e,dmg,'e',false,0,'chain'); }
       float(W/2,GROUND-200,'THUNDERSTORM',C.yellow);
     }
@@ -3195,14 +3210,15 @@ function updateSaws(dt){
   if(!hasTool('saw')) return;
   G.sawCd-=dt;
   const want=1+bst('scount');
-  if(G.saws.length<want&&G.sawCd<=0&&!aiOff('saw')&&G.enemies.some(e=>!e.dead&&e.y>-TOPX)){
-    const a=rnd(-0.55,0.55), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+2*bq('sspeed');
+  if(G.saws.filter(x=>!x.mini).length<want&&G.sawCd<=0&&!aiOff('saw')&&G.enemies.some(e=>!e.dead&&e.y>-TOPX)){
+    const a=rnd(-0.55,0.55), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+1*bq('sspeed');
     G.saws.push({x:T.x,y:TY()-30,vx:Math.sin(a)*430,vy:-Math.cos(a)*430,r:r,life:life,max:life,rot:0});
     G.sawCd=0.56;
   }
-  const dmg=ST.sdmg(L('sdmg'))*Math.pow(1.4,bq('spow'))*(bst('sbig')?1.5:1);
+  const dmgB=ST.sdmg(L('sdmg'))*Math.pow(CP,bq('spow'))*(bst('sbig')?1.5:1);
   const steps=3, h=dt/steps;
   for(const sw of G.saws){
+    const dmg=dmgB*(sw.k||1);   /* mini saws from Splinter Saw cut for less */
     if(sw.pool===undefined) sw.pool=dmg*SAW_POOL;
     sw.life-=dt; sw.rot+=dt*16;
     for(let k=0;k<steps;k++){
@@ -3220,6 +3236,7 @@ function updateSaws(dt){
           if(bst('sfire')){ blast(e.x,e.y,44,dmg*0.5,0,'saw'); e.burn=2.5; e.burnDps=dmg*0.8; G.rings.push({x:e.x,y:e.y,r:4,max:38,life:0.22,t:0,color:C.orange}); }
           if(bst('sbleed')){ e.bleed=4; e.bleedDps=Math.min((e.bleedDps||0)+dmg*0.5,dmg*2.5); }
           burst(sw.x,sw.y,C.lime,4,170);
+          if(bst('ssplit')&&!sw.mini&&G.time-(sw.spT||-9)>1){ sw.spT=G.time; const ba=Math.atan2(sw.vy,sw.vx); for(const sg of [-1,1]){ const a=ba+sg*0.95; G.saws.push({x:sw.x,y:sw.y,vx:Math.cos(a)*400,vy:Math.sin(a)*400,r:Math.max(8,sw.r*0.5),life:1.5,max:1.5,rot:0,mini:1,k:0.4}); } burst(sw.x,sw.y,C.lime,8,220); }
           if(e.dead) float(e.x,e.y-e.r-12,'SLICE',C.lime);
         }
       }
@@ -3230,7 +3247,7 @@ function updateSaws(dt){
 }
 /* ---- mortar (manual aim, delayed shell: lead your target) ---- */
 function mortMax(){ return ST.mortmax(L('mortmax'))+bst('mortcap'); }
-function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.15*bq('mortarea'))*(bst('mortbust')?0.6:1); }
+function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.06*bq('mortarea'))*(bst('mortbust')?0.6:1); }
 function canMortar(){ return hasTool('mortar')&&G.mort>=1; }
 function fireMortar(x,y){
   if(!canMortar()) return false;
@@ -3272,7 +3289,7 @@ function updateMortar(dt){
     sh.x=sh.sx+(sh.tx-sh.sx)*k; sh.y=sh.sy+(sh.ty-sh.sy)*k-Math.sin(k*Math.PI)*200;
     if(!sh.done&&G.parts.length<420){ G.parts.push({x:sh.x,y:sh.y,vx:rnd(-14,14),vy:rnd(-14,14),life:0.55,max:0.9,color:Math.random()<0.4?'#ffffff':C.amber,size:rnd(1.5,3.2),tri:false}); }
     if(k>=1&&!sh.done){
-      sh.done=true; const R=mortR(), dmg=ST.mortdmg(L('mortdmg'))*Math.pow(1.4,bq('mortpow'))*(bst('mortbust')?1+1.4*bst('mortbust'):1);
+      sh.done=true; const R=mortR(), dmg=ST.mortdmg(L('mortdmg'))*Math.pow(CP,bq('mortpow'))*(bst('mortbust')?1+1.4*bst('mortbust'):1);
       G.rings.push({x:sh.tx,y:sh.ty,r:10,max:R,life:0.5,t:0,color:C.amber}); G.rings.push({x:sh.tx,y:sh.ty,r:6,max:R*0.6,life:0.32,t:0,color:C.orange});
       fireball(sh.tx,sh.ty,R*1.05,C.amber,3); burst(sh.tx,sh.ty,C.orange,24,260,2); G.shake=Math.min(1,G.shake+0.8); G.flashA=0.7; Music.boom(true);
       G.rings.push({x:sh.tx,y:sh.ty,r:4,max:R*1.35,life:0.7,t:0,color:'#ffffff'}); G.rings.push({x:sh.tx,y:sh.ty,r:4,max:R*0.45,life:0.2,t:0,color:'#ffffff'});
@@ -3409,12 +3426,13 @@ function boltSplash(x,y,b){
 function updateBullets(dt){
   for(const b of G.bullets){
     b.x+=b.vx*dt; b.y+=b.vy*dt;
+    if(bst('ric')&&!b.rb&&(b.x<0||b.x>W)){ b.rb=1; b.vx=-b.vx; b.x=b.x<0?0:W; }
     if(b.y<-TOPX-20||b.x<-20||b.x>W+20){ b.dead=true; continue; }
     for(const e of G.enemies){
       if(e.dead||b.hits.indexOf(e)>=0) continue;
       const dx=e.x-b.x, dy=e.y-b.y, rr=e.r+4;
       if(dx*dx+dy*dy<rr*rr){
-        b.hits.push(e); hurt(e,b.dmg,'k',false,0,'turret'); b.pierce--; boltSplash(b.x,b.y,b);
+        b.hits.push(e); hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1),'k',false,0,'turret'); b.pierce--; boltSplash(b.x,b.y,b);
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
         if(bst('frag')){ const fx=e.x, fy=e.y, fr=54+16*(bst('frag')-1); for(const o of G.enemies){ if(o.dead||o===e) continue; if(Math.hypot(o.x-fx,o.y-fy)<fr+o.r*0.4) hurt(o,b.dmg*0.3*bst('frag'),'b',true,0,'turret'); } fireball(fx,fy,fr,C.orange,bst('frag')); }
         if(b.pierce<0){ b.dead=true; break; }
@@ -3436,7 +3454,7 @@ function update(dt){
       if(G.nextT!==null){ G.nextT-=dt; if(G.nextT<=0) startWave(G.wave+1); }
     }
   }
-  { const csl=G.cm&&G.cm.slowT>0?G.cm.slowF:1; for(const e of G.enemies){ e.slow=1; if(e.frz>0){ e.frz-=dt; e.slow=0.04; } else if(csl<1) e.slow=csl; } }
+  { const csl=G.cm&&G.cm.slowT>0?G.cm.slowF:1, sn=G.snapT>0?0.8:1; if(G.snapT>0) G.snapT-=dt; for(const e of G.enemies){ e.slow=sn; if(e.frz>0){ e.frz-=dt; e.slow=0.04; } else if(csl<1) e.slow=Math.min(csl,sn); } }
   updateFields(dt); updateMines(dt);
   updateTurret(dt);
   tickPins(dt); autoTools(dt); autoMortar(dt); updateCmd(dt);
@@ -4300,7 +4318,7 @@ function startWave(w){
 function startLevel(n,world,elite){
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?1.6:1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+n*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; lastCred=0;
+  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[];
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
@@ -5105,7 +5123,7 @@ const bst=id=>(G.boost&&G.boost[id])||0;
 /* Card mastery (menu): each stat card has a rank 0-3. Rank 0 is deliberately basic; ranks scale its in-run strength (continuous cards) or the number of picks allowed (count cards). */
 const CONT=new Set([]);
 const cmRank=()=>0, cmw=()=>1, bq=id=>bst(id);   /* in-run cards are not upgraded: every pick is worth its full listed value */
-const wlv=w=>CARDS.reduce((a,c)=>a+(c.w===w&&c.t===1&&!c.unlock?bst(c.id):0),0);
+const wlv=w=>CARDS.reduce((a,c)=>a+(c.w===w&&c.t===1&&!c.unlock&&!c.tag?bst(c.id):0),0);
 const mastery=w=>UPS.reduce((a,u)=>a+(u.tab===w?L(u.id):0),0);
 const EVO_LV=4, ULT_LV=8, EVO_MST=6, ULT_MST=14;
 /* Anti-snowball knobs. Turret Arc/Explosive rounds (extra damage types on every shot) only appear on elite levels or when the base is below OVERLOAD_HP of its health. */
@@ -5121,12 +5139,12 @@ function specPen(c){ const g=specGap(c.w); if(g<=2) return 1; const p=1/(1+0.3*(
 const effMax=c=>c.max;
 /* copies = a one-time card shuffled in several times so it still turns up; taking it pulls every copy */
 const copiesLeft=c=>c.copies?(bst(c.id)>=c.max?0:c.copies):Math.max(0,effMax(c)-bst(c.id));
-const deckSize=w=>CARDS.reduce((a,c)=>a+(c.w===w&&c.t===1&&!c.unlock&&!c.cond&&c.w!=='base'?(c.copies||c.max):0),0);
+const deckSize=w=>CARDS.reduce((a,c)=>a+(c.w===w&&c.t===1&&!c.unlock&&!c.cond&&!c.tag&&c.w!=='base'?(c.copies||c.max):0),0);
 const rareDecay=w=>{ const n=deckSize(w); return n?Math.max(RARE_FLOOR,Math.pow(Math.max(0,1-wlv(w)/n),1.5)):1; };
 /* Card level-ups: one on each of the first four waves that offer one (waves 2-5), then only every other wave (7, 9, 11...). */
 const PICKEARLY=4; let PICKM=2;
 /* Turret cards: damage, fire rate and turret speed are one pick each at +75%; extra barrels are +1 each, six barrels in total (armory barrels count toward it). */
-const CARD_PWR=1.75, CARD_SPD=1.75, CARD_SLIDE=1.75, MAXBARRELS=6;
+const CARD_PWR=1.25, CARD_SPD=1.25, CARD_SLIDE=1.3, MAXBARRELS=6;
 const barrelN=()=>Math.min(MAXBARRELS,1+L('barrels')+bst('barrel'));
 const pickWave=w=>w>=2&&(w<=1+PICKEARLY||(w-1-PICKEARLY)%PICKM===0);
 const wcount=()=>['mine','field','chain','saw','mortar'].filter(hasTool).length;
@@ -5143,41 +5161,57 @@ const CARDS=[
  {id:'super',w:'turret',t:3,max:3,name:'Supercharge',txt:l=>'Every '+(22-l*3)+' seconds, the turret overdrives for 4 seconds with double fire rate and +50% damage',lv:ULT_LV},
  {id:'tmine',w:'mine',t:1,max:1,unlock:true,name:'Mine Layer',desc:'New weapon. Drops proximity mines that damage everything near the blast. The AI places them for you, or you can tap the Mine button and drag to place them yourself. It deals blast damage.'},
  {id:'tfield',w:'field',t:1,max:1,unlock:true,name:'Dimensional Field',desc:'New weapon. Lays an energy bar that slows mobs and burns them while they pass through it. The AI places the bar for you, or you can tap Field and drag to place it yourself. It deals energy damage.'},
- {id:'mine',w:'mine',t:1,max:5,name:'Mine Power',txt:l=>'+'+Math.round((Math.pow(1.4,l)-1)*100)+'% blast damage'},
- {id:'marea',w:'mine',t:1,max:4,name:'Blast Area',txt:l=>'+'+Math.round((Math.pow(1.35,l)-1)*100)+'% blast radius'},
+ {id:'mine',w:'mine',t:1,max:5,name:'Mine Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% blast damage'},
+ {id:'marea',w:'mine',t:1,max:4,name:'Blast Area',txt:l=>'+'+Math.round((Math.pow(1.12,l)-1)*100)+'% blast radius'},
  {id:'mcount',w:'mine',t:1,max:5,name:'Mines per Drop',txt:l=>(1+l)+' mines per drop'},
- {id:'mrech',w:'mine',t:1,max:4,name:'Mine Reload',txt:l=>'-'+Math.round((1-Math.pow(0.75,l))*100)+'% recharge time'},
+ {id:'mrech',w:'mine',t:1,max:4,name:'Mine Reload',txt:l=>'-'+Math.round((1-Math.pow(0.92,l))*100)+'% recharge time'},
  {id:'mcluster',w:'mine',t:2,max:2,name:'Cluster Mines',txt:l=>'Evolve: each blast spawns '+(2+2*l)+' smaller blasts, which is good for crowd control',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mfreeze']},
  {id:'mfreeze',w:'mine',t:2,max:2,name:'Cryo Mines',txt:l=>'Evolve: blasts freeze mobs for '+(l>1?'3.2':'1.6')+' seconds, which sets up single targets',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mcluster']},
  {id:'mchain',w:'mine',t:3,max:2,name:'Chain Reaction',txt:l=>'Ultimate: blasts set off nearby mines'+(l>1?' and have +50% reach':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mcluster','mfreeze']},
- {id:'field',w:'field',t:1,max:5,name:'Field Power',txt:l=>'+'+Math.round((Math.pow(1.4,l)-1)*100)+'% energy damage'},
+ {id:'field',w:'field',t:1,max:5,name:'Field Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% energy damage'},
  {id:'fwidb',w:'field',t:1,max:4,name:'Field Width',txt:l=>'+'+(l*20)+'% bar width'},
  {id:'fcount',w:'field',t:1,max:2,name:'Extra Field',txt:l=>(1+l)+' fields at once'},
- {id:'fdurc',w:'field',t:1,max:3,name:'Field Duration',txt:l=>'+'+(l*2)+'s duration'},
+ {id:'fdurc',w:'field',t:1,max:3,name:'Field Duration',txt:l=>'+'+l+'s duration'},
  {id:'fchill',w:'field',t:2,max:2,name:'Deep Chill',txt:l=>'Evolve: slows mobs 15% more, and mobs caught for over 1.2 seconds freeze solid',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fpull']},
  {id:'fpull',w:'field',t:2,max:1,name:'Gravity Well',txt:l=>'Evolve: the field drags mobs to its center and packs them together for blasts',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fchill']},
  {id:'fstorm',w:'field',t:3,max:1,name:'Storm Field',txt:l=>'Ultimate: the field zaps a mob inside it every 0.6 seconds',ult:1,lv:ULT_LV,mst:ULT_MST,any:['fchill','fpull']},
  {id:'tchain',w:'chain',t:1,max:1,unlock:true,name:'Chain Lightning',desc:'New weapon. Chain lightning fires automatically. Each bolt hits the lowest mob on the field and then arcs to nearby mobs. It deals energy damage.'},
- {id:'cpow',w:'chain',t:1,max:5,name:'Bolt Power',txt:l=>'+'+Math.round((Math.pow(1.4,l)-1)*100)+'% lightning damage'},
+ {id:'cpow',w:'chain',t:1,max:5,name:'Bolt Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% lightning damage'},
  {id:'cjump',w:'chain',t:1,max:4,name:'Extra Jumps',txt:l=>'+'+(l*2)+' jumps'},
- {id:'crate',w:'chain',t:1,max:4,name:'Quick Discharge',txt:l=>'-'+Math.round((1-Math.pow(0.85,l))*100)+'% cooldown'},
+ {id:'crate',w:'chain',t:1,max:4,name:'Quick Discharge',txt:l=>'-'+Math.round((1-Math.pow(0.95,l))*100)+'% cooldown'},
  {id:'cfork',w:'chain',t:2,max:1,name:'Forked Lightning',txt:l=>'Evolve: each jump splits in two, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cshock']},
  {id:'cshock',w:'chain',t:2,max:1,name:'Overload',txt:l=>'Evolve: bolts stun whatever they hit for 0.7 seconds, and the first target takes +60% damage',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cfork']},
  {id:'cstorm',w:'chain',t:3,max:1,name:'Thunderstorm',txt:l=>'Ultimate: every 15 seconds, lightning strikes every mob on screen',ult:1,lv:ULT_LV,mst:ULT_MST,any:['cfork','cshock']},
  {id:'tsaw',w:'saw',t:1,max:1,unlock:true,name:'Buzz Saw',desc:'New weapon. A big saw blade launches itself and bounces off the walls, slicing through every mob it touches until its damage runs out. It deals kinetic damage.'},
- {id:'spow',w:'saw',t:1,max:5,name:'Saw Power',txt:l=>'+'+Math.round((Math.pow(1.4,l)-1)*100)+'% saw damage'},
+ {id:'spow',w:'saw',t:1,max:5,name:'Saw Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% saw damage'},
  {id:'scount',w:'saw',t:1,max:3,name:'Extra Saw',txt:l=>(1+l)+' saws at once'},
- {id:'sspeed',w:'saw',t:1,max:3,name:'Long Life',txt:l=>'+'+(l*2)+'s saw lifetime'},
+ {id:'sspeed',w:'saw',t:1,max:3,name:'Long Life',txt:l=>'+'+l+'s saw lifetime'},
  {id:'sfire',w:'saw',t:2,max:1,name:'Molten Saw',txt:l=>'Evolve: hits burst into flame for blast damage and burning',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sbleed']},
  {id:'sbleed',w:'saw',t:2,max:1,name:'Serrated Edge',txt:l=>'Evolve: hits cause a 4-second bleed, and the damage stacks',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sfire']},
  {id:'sbig',w:'saw',t:3,max:1,name:'Mega Saw',txt:l=>'Ultimate: the saw is 60% bigger and hits 50% harder',ult:1,lv:ULT_LV,mst:ULT_MST,any:['sfire','sbleed']},
  {id:'tmortar',w:'mortar',t:1,max:1,unlock:true,name:'Mortar',desc:'New weapon. The AI controls the mortar. It picks clusters and big targets and leads its shots. It holds two shells and reloads slowly. It deals blast damage.'},
- {id:'mortpow',w:'mortar',t:1,max:3,name:'Shell Power',txt:l=>'+'+Math.round((Math.pow(1.4,l)-1)*100)+'% shell damage'},
- {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*15)+'% blast radius'},
+ {id:'mortpow',w:'mortar',t:1,max:3,name:'Shell Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% shell damage'},
+ {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*6)+'% blast radius'},
  {id:'mortcap',w:'mortar',t:1,max:2,name:'Ammo Rack',txt:l=>(2+l)+' shells loaded'},
- {id:'mortspd',w:'mortar',t:1,max:4,name:'Autoloader',txt:l=>'-'+Math.round((1-Math.pow(0.6,l))*100)+'% reload time'},
+ {id:'mortspd',w:'mortar',t:1,max:4,name:'Autoloader',txt:l=>'-'+Math.round((1-Math.pow(0.85,l))*100)+'% reload time'},
  {id:'mortclu',w:'mortar',t:2,max:4,name:'Cluster Shell',txt:l=>'Evolve: the shell lands with '+(2+2*l)+' bomblets, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortbust']},
  {id:'mortbust',w:'mortar',t:2,max:4,name:'Bunker Buster',txt:l=>'Evolve: the shell hits +'+(l*140)+'% harder in a tighter blast and ignores armor resistance',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortclu']},
+ /* Twists (change how a weapon plays), tactics (run-only), combos (need two weapons) and aim cards (reward manual play). None of them raise a weapon's menu stats. */
+ {id:'ric',w:'turret',t:1,max:1,tag:'TWIST',wt:5,name:'Ricochet Rounds',txt:l=>'Shots bounce once off the side walls, so angled volleys can come back through the crowd'},
+ {id:'open',w:'turret',t:1,max:1,tag:'TWIST',wt:5,name:'Opening Salvo',txt:l=>'The first volley after 1.2 seconds without firing deals 2.5x damage'},
+ {id:'mecho',w:'mine',t:1,max:1,tag:'TWIST',wt:5,name:'Echo Mines',txt:l=>'Every mine blast repeats 0.8 seconds later at 60% power'},
+ {id:'ssplit',w:'saw',t:1,max:1,tag:'TWIST',wt:5,name:'Splinter Saw',txt:l=>'When the saw cuts a mob it throws 2 mini saws that last 1.5 seconds (once per second)'},
+ {id:'chunt',w:'chain',t:1,max:1,tag:'TWIST',wt:5,name:"Hunter's Chain",txt:l=>'The first strike hits the toughest mob near your aim; the jumps hunt the weakest mobs nearby'},
+ {id:'cmshock',w:'mine',t:1,max:1,tag:'COMBO',wt:5,name:'Shock Mines',cond:()=>hasTool('chain'),txt:l=>'Needs Chain Lightning. Every mine blast arcs lightning to the 3 nearest mobs'},
+ {id:'cmcond',w:'chain',t:1,max:1,tag:'COMBO',wt:5,name:'Conduction',cond:()=>hasTool('field'),txt:l=>'Needs the Dimensional Field. Chain lightning deals +60% to mobs standing in a field'},
+ {id:'cmexpo',w:'turret',t:1,max:1,tag:'COMBO',wt:5,name:'Exposed',cond:()=>hasTool('field'),txt:l=>'Needs the Dimensional Field. Turret shots deal +40% to mobs standing in a field'},
+ {id:'steady',w:'turret',t:1,max:1,tag:'AIM',wt:5,name:'Steady Hand',txt:l=>'Hold your aim still and turret damage builds up to +50% over 1.5 seconds; moving resets it'},
+ {id:'quick',w:'base',t:1,max:1,tag:'AIM',wt:4,name:'Quick Hands',cond:()=>wcount()>0,txt:l=>'The hands-on reload bonus for weapons you place yourself is doubled'},
+ {id:'focus',w:'base',t:1,max:1,tag:'AIM',wt:4,name:'Focus',cond:()=>wcount()>0,txt:l=>'While you drag a weapon into place, time slows to 40% (5 seconds of focus this level)'},
+ {id:'ovc',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Overcharge',txt:l=>'Your next 15 turret volleys deal 2.5x damage'},
+ {id:'cold',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Cold Snap',txt:l=>'Every mob moves 20% slower for 30 seconds'},
+ {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every weapon reloads instantly, right now'},
+ {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
 ];
 const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
@@ -5226,10 +5260,14 @@ function applyCard(c){
   if(c.unlock){ G.tools[c.w]=true; if(c.w==='mortar'){ G.mort=mortMax(); G.mortT=0; say('Mortar online','The AI fires it at clusters of mobs.'); } if(c.w==='mine'){ G.stock=mineMax(); G.mineT=0; } }
   if(c.id==='fort'){ const add=ST.shield(L('armor'))*0.25*cmw('fort'); G.shMax+=add; G.sh+=add; G.shRg*=1+0.1*cmw('fort'); }
   if(c.id==='mend') G.mend=(G.mend||0)+(8/60)*cmw('mend');
-  if(c.id==='repair') G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.3);
+  if(c.id==='repair'){ G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.3); float(W/2,GROUND-120,'REPAIRED',C.lime); }
+  if(c.id==='ovc'){ G.ovc=15; float(W/2,GROUND-120,'OVERCHARGED',C.yellow); }
+  if(c.id==='cold'){ G.snapT=30; float(W/2,GROUND-120,'COLD SNAP',C.cyan); }
+  if(c.id==='surge'){ G.stock=mineMax(); G.mineT=0; G.mort=mortMax(); G.mortT=0; G.chainT=0; G.sawCd=0; G.fieldCd=0; float(W/2,GROUND-120,'POWER SURGE',C.amber); }
+  if(c.id==='focus') G.focus=5;
   toolKey=''; hudKey='';
 }
-const CIC={rate:'tmp',dmg:'pow',barrel:'cap',pierce:'rch',slide:'tmp',arc:'bolt',frag:'pow',deep:'rch',super:'bolt',
+const CIC={ric:'rch',open:'pow',mecho:'tmp',ssplit:'bolt',chunt:'bolt',cmshock:'bolt',cmcond:'bolt',cmexpo:'pow',steady:'pow',quick:'tmp',focus:'tmp',ovc:'pow',cold:'rch',surge:'tmp',repair:'cap',rate:'tmp',dmg:'pow',barrel:'cap',pierce:'rch',slide:'tmp',arc:'bolt',frag:'pow',deep:'rch',super:'bolt',
   mine:'pow',marea:'rch',mcount:'cap',mrech:'tmp',mcluster:'bolt',mchain:'bolt',mfreeze:'bolt',fpull:'bolt',cshock:'bolt',sbleed:'bolt',mortbust:'bolt',field:'pow',fwidb:'rch',fcount:'cap',fdurc:'cap',fchill:'bolt',fstorm:'bolt',
   cpow:'pow',cjump:'rch',crate:'tmp',cfork:'bolt',cstorm:'bolt',spow:'pow',scount:'cap',sspeed:'cap',sfire:'bolt',sbig:'bolt',
   mortpow:'pow',mortarea:'rch',mortcap:'cap',mortspd:'tmp',mortclu:'bolt',mortnap:'bolt'};
@@ -5245,7 +5283,7 @@ function renderCards(){
     h+='<button type="button" class="pk t'+c.t+'" data-pick="'+i+'" style="--c:'+wc.color+';--g:'+tcol+'" title="'+c.name+': '+body.replace(/"/g,'')+'" aria-label="'+c.name+', '+wc.name+': '+body.replace(/"/g,'')+'">'
       +'<span class="ci">'+ico(c.unlock?WIC[c.w]:WIC[c.w],26)+ic2+'</span>'
       +'<span class="tx"><span class="pn">'+c.name+'</span><span class="pd">'+body+'</span></span>'
-      +'<span class="side">'+(c.unlock?'<span class="nw">NEW</span>':c.evo?'<span class="nw">EVOLVE</span>':c.ult?'<span class="nw">ULTIMATE</span>':'<span class="dots">'+d+'</span>')+'<span class="key">'+(i+1)+'</span></span></button>';
+      +'<span class="side">'+(c.unlock?'<span class="nw">NEW</span>':c.evo?'<span class="nw">EVOLVE</span>':c.ult?'<span class="nw">ULTIMATE</span>':c.tag?'<span class="nw">'+c.tag+'</span>':'<span class="dots">'+d+'</span>')+'<span class="key">'+(i+1)+'</span></span></button>';
   });
   h+='</div><div class="sticky">'+(G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':'<button class="btn" data-pick="ad" type="button">Reroll '+(passActive()?'':'<small>(watch ad)</small>')+'</button>')+'</div></div>';
   shopEl.innerHTML=h;
@@ -5429,7 +5467,7 @@ let last=performance.now();
 function frame(now){
   const raw=(now-last)/1000, dt=Math.min(0.033,raw); last=now;
   if(!appEl.hidden&&!Ads.busy){
-    for(let i=0;i<G.speed;i++) update(dt);
+    { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
     render(dt); renderHud(); renderTools();
     if(GLOW.on){ bctx.globalCompositeOperation='copy'; bctx.drawImage(canvas,0,0,bloomCv.width,bloomCv.height);
       /* after 4 s of play, drop the glow if frames average slower than ~45 fps */
@@ -5521,10 +5559,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 145</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 146</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=145; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=146; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
