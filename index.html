@@ -991,7 +991,7 @@ const BOSSCOL=[C.red,C.magenta,C.violet,C.orange,C.cyan];
 /* Mob schedules are written in LEVELS (first level a mob can appear) and converted to global wave numbers. */
 const LV=o=>{ const r={}; for(const k in o) r[k]=(o[k]-1)*20+1; return r; };
 const UW=LV({rock:1,dart:3,swarm:6,invader:9,shield:12,phantom:15,chunk:18,leech:21,brute:24,tender:28,egg:32,regen:36});
-const gpOf=(n,w)=>(n-1)*20+w;
+const gpOf=(n,w)=>(n-1)*20+Math.round(w*20/waveCount(n));   /* progress through the game, 20 steps per level whatever the wave count */
 for(const k in UW) MOB[k].unlock=Math.ceil(UW[k]/20);
 
 /* ---- World variants: every world re-skins the same mob engine into its own enemy faction, with new names, looks and a different damage profile.
@@ -1925,7 +1925,10 @@ const keys={left:false,right:false};
 const stars=[]; for(let i=0;i<130;i++) stars.push({x:Math.random()*W,y:Math.random()*(H+TOPMAX)-TOPMAX,r:rnd(0.5,1.5),ph:Math.random()*6.28});
 
 /* ================= level and wave generation ================= */
-const waveCount=n=>n%50===0?40:n%10===0?30:20;
+/* Level length: short early levels so the first sessions end in a win, growing with the level. Boss levels add 4 waves; level 50 has 30.
+   L1 6 waves, L2-3 8, L4 9, L5 10, L6-20 12 to 15, L21-50 15 to 20. waveDens packs the saved waves into the ones that remain so a level keeps its weight. */
+const waveCount=n=>{ if(n%50===0) return 30; const b=n<=1?6:n<=5?[0,6,8,8,9,10][n]:n<=20?12+Math.round((n-6)*3/14):15+Math.round((n-20)*5/30); return b+(n%10===0?4:0); };
+const waveDens=n=>Math.max(1,Math.min(1.7,Math.pow(20/waveCount(n),0.7)));
 const earlyDamp=n=>n<=5?0.5+0.1*(n-1):1;
 const EHP=[0.55,0.65,0.9,1.05,1.1];
 const earlyHp=n=>n<=5?EHP[n-1]:n<=14?2.0+0.17*(n-6):n<=24?3.36-0.236*(n-14):1;
@@ -1938,7 +1941,7 @@ let LATEK=0.01;
    field: extra health for having the whole field to shoot at (the lane-length factor for tall phones is applied on top of this). stretch: how many times slower a wave releases its mobs. */
 const TUNE={speed:0.55, hp:1.45, late:1.25*1.30, field:1.10, stretch:1.2};
 const hpScale=n=>Math.pow(HPG,n-1)*(1+HPA*(n-1))*(1+LATEK*Math.pow(Math.max(0,n-12),2))*(n>6?TUNE.late:1);
-const waveBudget=(n,w,elite)=>1.4*(5.2+0.7*n)*(1+0.03*(w-1))*(elite?1.5:1);
+const waveBudget=(n,w,elite)=>1.4*(5.2+0.7*n)*(1+0.03*(w-1))*(elite?1.5:1)*waveDens(n);
 function levelPoints(n){
   const NW=waveCount(n); let t=0;
   for(let w=1;w<=NW;w++){
@@ -1960,7 +1963,7 @@ function buildWave(n,w){
     add(1.2,()=>{ G.boss=spawn('boss',W/2,-100,{mega:mega,r:mega?84:56,cr:Math.round((mega?150:50)*G.bm*1.5)}); say(mega?'Mega boss':skinName(G.wd.id,'boss'),mega?'Level '+n+' finale':'Destroy it.'); });
     return {ev:ev,span:9999,elite:true};
   }
-  const elite=w%5===0&&!last, span=15+Math.min(5,n*0.1);
+  const elite=w%5===0&&!last, span=n<=10?10+0.5*n:15+Math.min(5,n*0.1);
   if(n===1&&w===1){ for(let i=0;i<5;i++){ const t=0.8+i*2.6+R(0,0.8), x=R(60,W-60), vx=R(-10,10); add(t,()=>spawn('rock',x,-30,{vx:vx})); } return {ev:ev,span:span,elite:false}; }
   const prof=profileFor(G.wd,n,G.elite), mut=prof.mut;
   let budget=waveBudget(n,w,elite)*mobn(n)*LATE_CNT(n)*(G.elite?1.2:1)*(mut==='armored'?0.85:mut==='dense'?1.2:1);
@@ -3444,13 +3447,13 @@ function update(dt){
   G.time+=dt;
   if(G.state!=='playing') return;
   if(G.pickQ>0){ openCards(); return; }
-  G.waveT+=dt/TUNE.stretch; if(G.tag) G.tag.t+=dt;
+  G.waveT+=dt/(TUNE.stretch*(G.n>=11?1:0.7+0.03*(G.n-1))); if(G.tag) G.tag.t+=dt;   /* levels 1-10 release their waves faster */
   while(G.events.length&&G.events[0].t<=G.waveT) G.events.shift().fn();
   if(!G.events.length){
     const alive=G.enemies.some(e=>!e.dead)||G.warps.length>0;
     if(G.wave>=G.NW){ if(!alive){ win(); return; } }
     else {
-      if(G.nextT===null&&(!alive||G.waveT>G.span)) G.nextT=alive?0.1:1.0;
+      if(G.nextT===null&&(!alive||G.waveT>G.span)) G.nextT=alive?0.1:(G.n<=10?0.4:1.0);
       if(G.nextT!==null){ G.nextT-=dt; if(G.nextT<=0) startWave(G.wave+1); }
     }
   }
@@ -5559,10 +5562,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 146</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 147</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=146; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=147; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
