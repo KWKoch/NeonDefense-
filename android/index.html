@@ -9,6 +9,10 @@ h1{font-size:26px;margin:16px 0 4px;color:#7df9ff;text-shadow:0 0 14px #7df9ff88
 p{margin:8px 0;color:#b9d6e0}
 a.btn{display:block;text-align:center;margin:22px 0 10px;padding:16px;border-radius:30px;background:#7df9ff;color:#021;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 0 22px #7df9ff66}
 ol{padding-left:20px;color:#b9d6e0}li{margin:7px 0}
+.help{margin:20px 0 0;padding:14px 16px;border:1px solid #7df9ff44;border-radius:16px;background:#0a1220}
+.help h2{font-size:16px;margin:0 0 6px;color:#7df9ff}
+.help.hot{border-color:#ffb020;box-shadow:0 0 18px #ffb02033}.help.hot h2{color:#ffb020}
+.help ol{margin:6px 0 0}
 .note{font-size:13px;color:#7f9aa6;margin-top:22px}
 a.s{color:#7df9ff}
 </style></head><body><main>
@@ -18,8 +22,20 @@ a.s{color:#7df9ff}
 <a class="btn" href="neon-defense.apk" download>Download the app (APK)</a>
 <ol>
 <li>Tap the download, then open the file when it finishes.</li>
-<li>If Android asks, allow your browser to install apps from this source.</li>
+<li>If Android blocks it, use the steps below the button.</li>
 <li>Tap Install, then open Neon Defense and sign in as usual.</li>
 </ol>
+<div class="help" id="hSam"><h2>Samsung phone? Turn off Auto Blocker first</h2>
+<p>Samsung's Auto Blocker stops apps from outside the Play Store from installing. If the install is blocked:</p>
+<ol><li>Open <b>Settings</b> &rarr; <b>Security and privacy</b> &rarr; <b>Auto Blocker</b>.</li>
+<li>Turn Auto Blocker <b>off</b> (or just its "Block app installs from unauthorized sources" switch).</li>
+<li>Come back here and tap Download again. You can turn it back on after Neon Defense is installed.</li></ol></div>
+<div class="help" id="hAny"><h2>Says "unknown apps" or "not allowed"?</h2>
+<ol><li>On that screen tap <b>Settings</b>, then switch on <b>Allow from this source</b> for your browser.</li>
+<li>Go back and tap Install.</li>
+<li>If Play Protect warns you, tap <b>More details</b> &rarr; <b>Install anyway</b>.</li></ol></div>
 <p class="note">Android only. Your progress is saved to your account, so it follows you between the app and the website. If Play Protect shows a warning, choose "Install anyway": this app is made by Squatch Squad Studios and isn't on the Play Store yet.<br><br><a class="s" href="../">Back to the browser version</a></p>
-</main></body></html>
+<script>
+if(/samsung|SM-[A-Z0-9]/i.test(navigator.userAgent)) document.getElementById('hSam').classList.add('hot');
+else document.getElementById('hSam').querySelector('h2').textContent='Samsung phone? Turn off Auto Blocker first';
+</script></main></body></html>
