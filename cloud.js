@@ -107,7 +107,7 @@ else (async()=>{
       o.ledger=[].concat(a.ledger||[],(b.ledger||[]).filter(x=>!(a.ledger||[]).some(y=>y.t===x.t&&y.k===x.k))).sort((x,y)=>x.t-y.t).slice(-100);
       return JSON.stringify(o); }catch(e){ return score(cj)>score(lj||'{}')?cj:lj; } };
   const code=e=>(e&&e.code)||'error';
-  const nice=e=>code(e)==='nd/ios-gis'?'Google sign-in could not load. Turn off any content blocker or private browsing for this site, then reload.':code(e)==='nd/ios-popup'?'Sign-in was blocked. In Safari, allow pop-ups for this site, or open neon.squatchsquad.games in Safari and sign in there.':code(e).replace('auth/','').replace(/-/g,' ');
+  const nice=e=>code(e)==='nd/native-cancel'?'Sign-in was cancelled.':code(e)==='nd/native'?'Google sign-in failed in the app. Check your connection and try again.':code(e)==='nd/ios-gis'?'Google sign-in could not load. Turn off any content blocker or private browsing for this site, then reload.':code(e)==='nd/ios-popup'?'Sign-in was blocked. In Safari, allow pop-ups for this site, or open neon.squatchsquad.games in Safari and sign in there.':code(e).replace('auth/','').replace(/-/g,' ');
   /* Until the new rules (stats + ledger fields) are published, fall back to the plain save so cloud sync never breaks. */
   let slim=false;
   /* gems + gt sit next to the blob so the security rules can cap how fast the balance grows (see firestore.rules).
@@ -174,7 +174,22 @@ else (async()=>{
     ping();
   }
   const provider=a=>{ if(a==='apple'){ const p=new A.OAuthProvider('apple.com'); p.addScope('email'); return p; } return new A.GoogleAuthProvider(); };
+  /* Android app (native shell): Google blocks sign-in inside embedded web views, so the shell signs in natively and hands Firebase the Google ID token. */
+  const nativeApp=()=>/NeonAPK\//.test(navigator.userAgent)&&!!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SocialLogin);
+  async function nativeGoogle(){
+    const SL=Capacitor.Plugins.SocialLogin;
+    try{
+      await SL.initialize({google:{webClientId:GSI_CLIENT}});
+      const r=await SL.login({provider:'google',options:{}});
+      const t=r&&r.result&&r.result.idToken; if(!t) throw new Error('no token');
+      await A.signInWithCredential(auth,A.GoogleAuthProvider.credential(t));
+    }catch(e){
+      if(code(e).indexOf('auth/')===0) throw e;
+      const m=String((e&&e.message)||e).toLowerCase(), er=new Error('x'); er.code=/cancel/.test(m)?'nd/native-cancel':'nd/native'; try{ console.warn('native google sign-in',e); }catch(_){} throw er;
+    }
+  }
   async function signIn(a){
+    if(a==='google'&&nativeApp()) return nativeGoogle();
     const p=provider(a);
     /* iPhone/iPad: the redirect sign-in loses its state when Safari partitions storage (the "missing initial state" error), so Apple devices always use the popup, even from the Home Screen app. */
     const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
