@@ -1978,7 +1978,7 @@ function buildWave(n,w){
   let pool=prof.roster.filter(k=>UWc[k]!==undefined&&UWc[k]<=gpOf(n,w));
   if(!pool.length) pool=['rock'];
   const docs=G.elite?(prof.doc||[]):[], hasD=k=>docs.indexOf(k)>=0;
-  const warpP=(mut==='warp'||prof.mut2==='warp'?0.5:0)+(hasD('ambush')?0.4:0), wyLo=hasD('ambush')?Math.round(OZ_Y*0.75)-120:90, wyHi=hasD('ambush')?Math.round(OZ_Y*0.75)-4:330;
+  const warpP=(mut==='warp'||prof.mut2==='warp'?0.5:0)+(hasD('ambush')?0.4:0), wyLo=hasD('ambush')?Math.round(OZ_Y*0.55)-120:70, wyHi=Math.round(OZ_Y*0.55)-4;
   const vetO=type=>(hasD('veterans')&&type!=='swarm'&&type!=='invader'&&rng()<0.2)?{vet:1,vr:Math.floor(rng()*3)}:{};
   if(hasD('convoy')&&prof.cargo&&prof.carrier&&w>=2&&(w%2===0||elite)){
     const nc=1+Math.floor(n/20); budget-=14*nc;
@@ -2261,7 +2261,7 @@ function releaseCarry(e,mid){
   G.rings.push({x:e.x,y:e.y,r:e.r*0.6,max:e.r*3,life:0.5,t:0,color:C.yellow}); float(e.x,e.y-e.r-8,mid?'DEPLOYED':'CARGO',C.yellow);
 }
 /* Warp-ins never appear lower than 25% of the ozone's height above the ozone line, so the player always has time to react. */
-const warpMaxY=x=>Math.round(ozY(x)*0.75);
+const WARP_K=0.55, warpMaxY=x=>Math.round(ozY(x)*WARP_K);
 function warpIn(type,x,y,o){ y=Math.min(y,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:0.75,max:0.75}); }
 function updateWarps(dt){
   for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o); G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); burst(w.x,w.y,e.color,10,160); } }
@@ -5718,10 +5718,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 160</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 161</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=160; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=161; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
