@@ -12,4 +12,5 @@ for(const d of fs.readdirSync(RES)){
 const run=process.env.GITHUB_RUN_NUMBER||'1', g='android/app/build.gradle';
 let b=fs.readFileSync(g,'utf8');
 b=b.replace(/versionCode \d+/,'versionCode '+run).replace(/versionName "[^"]*"/,'versionName "1.0.'+run+'"');
+b+="\n/* the sign-in plugin pulls androidx.browser 1.9.0, which needs a newer Android Gradle plugin than Capacitor 7 ships: pin the last compatible one */\nconfigurations.all { resolutionStrategy { force 'androidx.browser:browser:1.8.0' } }\n";
 fs.writeFileSync(g,b); console.log('prepared, build',run);
