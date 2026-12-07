@@ -2334,6 +2334,7 @@ const ROCKY={rock:1,small:1,chunk:1};
 function chip(e,n){ if(!G.chips) G.chips=[]; for(let i=0;i<n&&G.chips.length<140;i++){ const a=Math.random()*6.283, sp=rnd(30,110); G.chips.push({x:e.x+Math.cos(a)*e.r*0.6,y:e.y+Math.sin(a)*e.r*0.6,vx:Math.cos(a)*sp+(e.vx||0)*0.3,vy:Math.sin(a)*sp-20,rot:Math.random()*6.28,vr:rnd(-7,7),s:rnd(2,3.6)+e.r*0.14,life:rnd(0.7,1.3),max:1.3,color:e.color,sd:Math.random()*9}); } }
 function hurt(e,amt,kind,dot,floor,src){
   if(e.dead) return; e.lh=G.time;
+  if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(ROCKY[e.type]&&amt>0&&(!dot||Math.random()<0.05)) chip(e,dot?1:1+(Math.random()<0.6?1:0)+(amt>e.maxhp*0.25?2:0));
   const m=floor?Math.max(e.res[kind],floor):e.res[kind]; e.hp-=amt*m; if(src) stHit(e,src,kind,m);
   if(!dot){
@@ -2539,34 +2540,25 @@ const CMDBY={};
    The commander's own passive is separate and does not care which branch you pick. wdmg / wcd are the manual-weapon damage and recharge multipliers. */
 const CMD_CAP=60, CMD_REFUND=0.75;
 const CTREE=[
+ /* Four-branch tree became three: every node is either a small stat or a skill that fires on its own. */
  {n:'Barrage',nodes:[
-  {id:'a1',n:'Heavy Ordnance',max:3,fx:{wdmg:0.11},t:'+11% base defense damage per level'},
-  {id:'a2',n:'Wide Payloads',max:3,fx:{blast:0.12},t:'+12% blast damage per level'},
-  {id:'a3',n:'Orbital Link',max:3,fx:{pow1:0.18},t:'+18% power on your first ability per level'},
-  {id:'a4',n:'Strike Wing',max:2,fx:{strikes:1},t:'+1 strike on strike abilities per level'},
-  {id:'a5',n:'Siege Crits',max:3,fx:{crit:0.06},t:'+6% critical chance per level'},
-  {id:'a9',n:'Annihilation',cap:1,max:1,fx:{wdmg:0.45,pow1:0.45},t:'+45% base defense damage, +45% first ability power'}]},
+  {id:'a1',n:'Heavy Ordnance',max:3,fx:{wdmg:0.055},t:'+5.5% base defense damage per level'},
+  {id:'a5',n:'Siege Crits',max:3,fx:{crit:0.03},t:'+3% critical chance per level'},
+  {id:'sw1',n:'Strike Wing',max:3,fx:{jets:1},t:'Fighter jets scream across the field every 14 seconds and drop a heavy bomb on the toughest mob. +1 jet per level'},
+  {id:'cpb',n:'Carpet Bomb',cap:1,max:1,flag:'carpet',t:'Every 30 seconds a bomber sweeps the whole field, bombing as it goes'}]},
  {n:'Control',nodes:[
   {id:'c1',n:'Gravity Well',max:3,fx:{cd1:-0.11},t:'-11% first ability cooldown per level'},
   {id:'c2',n:'Time Lag',max:3,fx:{cd2:-0.11},t:'-11% second ability cooldown per level'},
-  {id:'c3',n:'Rapid Deploy',max:3,fx:{wcd:-0.09},t:'-9% base defense recharge time per level'},
-  {id:'c4',n:'Pinning Fire',max:2,fx:{pierce:1},t:'+1 turret pierce per level'},
-  {id:'c5',n:'Stasis Field',max:3,fx:{pow2:0.18},t:'+18% power on your second ability per level'},
-  {id:'c9',n:'Total Control',cap:1,max:1,fx:{wcd:-0.18,cd1:-0.15,cd2:-0.15},t:'-18% base defense recharge, -15% both ability cooldowns'}]},
- {n:'Tempo',nodes:[
-  {id:'t1',n:'Overclock',max:3,fx:{rate:0.11},t:'+11% turret fire rate per level'},
-  {id:'t2',n:'Hair Trigger',max:3,fx:{crit:0.08},t:'+8% critical chance per level'},
-  {id:'t3',n:'Fast Hands',max:3,fx:{wcd:-0.08},t:'-8% base defense recharge time per level'},
-  {id:'t4',n:'Hot Barrels',max:3,fx:{dmg:0.09},t:'+9% turret damage per level'},
-  {id:'t5',n:'Dual Cycle',max:3,fx:{cd1:-0.08,cd2:-0.08},t:'-8% both ability cooldowns per level'},
-  {id:'t9',n:'Perpetual Motion',cap:1,max:1,fx:{rate:0.38,dmg:0.22},t:'+38% fire rate, +23% turret damage'}]},
+  {id:'tmk',n:'Target Mark',max:3,fx:{mark:1},t:'Every 12 seconds, paints the toughest mobs. They take +30% damage for 8 seconds. +1 mark per level'},
+  {id:'sbb',n:'Slow Bubble',max:3,fx:{bubble:1},t:'Every 18 seconds, a bubble forms over the mobs closing on the ozone and slows them 55%. Lasts longer per level'},
+  {id:'shp',n:'Shove Pulse',max:3,fx:{push:1},t:'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them back up the field. Pushes farther per level'},
+  {id:'stl',n:'Stasis Lock',cap:1,max:1,flag:'lock',t:'Every 40 seconds the whole field freezes for 2 seconds'}]},
  {n:'Bulwark',nodes:[
   {id:'u1',n:'Plating',max:3,fx:{hp:0.12},t:'+12% city health per level'},
   {id:'u2',n:'Ozone Weave',max:3,fx:{sh:0.15},t:'+15% ozone shield per level'},
-  {id:'u3',n:'Quick Recharge',max:3,fx:{shRg:0.18},t:'+18% shield recharge per level'},
-  {id:'u4',n:'Triage',max:3,fx:{pow2:0.15},t:'+15% power on your second ability per level'},
-  {id:'u5',n:'Hardened',max:3,fx:{hp:0.08,sh:0.08,shRg:0.08},t:'+8% health, shield and recharge per level'},
-  {id:'u9',n:'Fortress',cap:1,max:1,fx:{shRg:0.6,hp:0.3,sh:0.3},t:'+60% shield recharge, +30% health and shield'}]}
+  {id:'rcw',n:'Repair Crews',max:3,fx:{crew:1},t:'When the city is hit, crews repair it fast for a few seconds. Longer and faster per level'},
+  {id:'shpt',n:'Shield Patch',max:3,fx:{patch:1},t:'When the shield breaks, it recharges quickly for a few seconds. Longer per level'},
+  {id:'emr',n:'Emergency Repair',cap:1,max:1,flag:'emer',t:'Once per level, when the city falls under 35%, 10 seconds of heavy repair'}]}
 ];
 function mkCmd(s){
   const A=Object.keys(s.pas), a0=A[0], a1=A[1]||A[0], N=s.nm, lab=k=>(CSTAT[k]||k).toLowerCase(), pc=v=>Math.round(v*100);
@@ -2644,11 +2636,11 @@ function cmdSpent(){ const q=cmdP(); return cmdBuildSpent(0)+cmdBuildSpent(1)+cm
 function cmdWipe(){ const q=cmdP(), sp=cmdBuildSpent(q.bi), back=TEST_BUILD?sp:Math.floor(sp*CMD_REFUND); q.lost=(q.lost|0)+(sp-back); q.bd[q.bi].tl={}; return back; }
 const cmdLeft=()=>Math.max(0,cmdEarned()-cmdSpent());
 function cmdMods(c,r,tl){
-  const M={dmg:1,rate:1,hp:1,sh:1,shRg:1,blast:1,cd1:1,cd2:1,pow1:1,pow2:1,pierce:0,strikes:0,crit:0,wdmg:1,wcd:1,f:{}};
+  const M={dmg:1,rate:1,hp:1,sh:1,shRg:1,blast:1,cd1:1,cd2:1,pow1:1,pow2:1,pierce:0,strikes:0,crit:0,wdmg:1,wcd:1,jets:0,mark:0,bubble:0,push:0,crew:0,patch:0,f:{}};
   for(const k in c.pas) M[k]+=c.pas[k]*CRM[r];
   for(const k in c.wk) M[k]+=c.wk[k]*CWK[r];
   M.crit=Math.max(0,M.crit);
-  for(const b of c.br) for(const nd of b.nodes){ const l=tl[nd.id]|0; if(!l) continue; if(nd.flag) M.f[nd.flag]=1; for(const k in (nd.fx||{})) M[k]+=nd.fx[k]*l; }
+  for(const b of CTREE) for(const nd of b.nodes){ const l=tl[nd.id]|0; if(!l) continue; if(nd.flag) M.f[nd.flag]=1; for(const k in (nd.fx||{})) M[k]+=nd.fx[k]*l; }
   M.wcd=Math.max(0.5,M.wcd); M.cd1=Math.max(0.4,M.cd1); M.cd2=Math.max(0.4,M.cd2); M.pow1*=CRM[r]; M.pow2*=CRM[r]; M.unlock2=r>=1||!!M.f.unlock2;
   return M;
 }
@@ -2687,12 +2679,72 @@ const cmRate=()=>G.cm?G.cm.M.rate*(G.cm.over>0?(G.cm.omul||2):1):1;
 function cmdStart(){
   const p=cmdP(), c=CMDBY[p.eq]; if(!c||p.own[c.id]===undefined||!cmdUnlocked()){ G.cm=null; cmdBtns(); return; }
   const r=p.own[c.id], M=cmdMods(c,r,cmdTL(c.id));
-  G.cm={c:c,r:r,M:M,t1:c.ab[0].cd*M.cd1*0.4,t2:c.ab[1].cd*M.cd2*0.4,over:0,omul:0,dmgT:0,dmgM:1,slowT:0,slowF:1,pierceT:0,pierceN:0};
+  G.cm={sk:{},c:c,r:r,M:M,t1:c.ab[0].cd*M.cd1*0.4,t2:c.ab[1].cd*M.cd2*0.4,over:0,omul:0,dmgT:0,dmgM:1,slowT:0,slowF:1,pierceT:0,pierceN:0};
   G.maxHp=Math.round(G.maxHp*M.hp); G.hp=G.maxHp; G.shMax=Math.round(G.shMax*M.sh); G.sh=G.shMax; G.shRg*=M.shRg;
   cmdBtns();
 }
+
+/* ---- commander tree skills: every one fires on its own, the player only steers the turret ---- */
+function cmdTough(n){ return cmLive().filter(e=>e.y>30-TOPX&&e.y<ozY(e.x)-10).sort((a,b)=>((b.type==='boss')-(a.type==='boss'))||(b.hp-a.hp)).slice(0,n); }
+function sendJet(e,col){ const L=Math.random()<0.5; G.jets.push({k:'t',e:e,x:L?-40:W+40,y:clamp(e.y-46,16-TOPX,GROUND-120),dir:L?1:-1,sp:780,col:col,t:0,bomb:false}); }
+function sendCarpet(col){ const live=cmLive(); let y=GROUND*0.4; if(live.length) y=live.reduce((a,e)=>a+e.y,0)/live.length; y=clamp(y-70,30-TOPX,ozY(300)-70); const L=Math.random()<0.5; G.jets.push({k:'c',x:L?-50:W+50,y:y,dir:L?1:-1,sp:520,col:col,t:0,last:L?-50:W+50}); float(W/2,Math.max(60,y-30),'CARPET BOMB',col); }
+function cmdSkills(dt){
+  const q=G.cm, M=q.M, k=q.sk, col=q.c.color; if(G.state!=='playing') return;
+  const T0=(key,first,gap)=>{ if(k[key]===undefined) k[key]=first; k[key]-=dt; if(k[key]>0) return false; k[key]=gap; return true; };
+  /* Strike Wing: jets bomb the toughest mobs */
+  if(M.jets>0&&T0('jw',7,14)){ const t=cmdTough(M.jets); t.forEach((e,i)=>G.delay.push({t:i*0.35,fn:()=>{ if(!e.dead) sendJet(e,col); }})); if(t.length) float(W/2,90-TOPX*0.3,'STRIKE WING',col); else k.jw=3; }
+  if(M.f.carpet&&T0('cb',20,30)){ if(cmLive().length) sendCarpet(col); else k.cb=4; }
+  /* Target Mark */
+  for(const e of G.enemies) if(e.mk>0) e.mk-=dt;
+  if(M.mark>0&&T0('mk',5,12)){ const t=cmdTough(M.mark); t.forEach(e=>{ e.mk=8; float(e.x,e.y-e.r-12,'MARKED',C.red); }); if(!t.length) k.mk=2; }
+  /* Slow Bubble: forms under the thickest group closing on the ozone */
+  if(M.bubble>0&&T0('bb',8,18)){ const c=cmLive().filter(e=>e.y>ozY(e.x)-270&&e.y<ozY(e.x)-20); let best=null,bn=0; for(const e of c){ let n=0; for(const o of c) if(Math.hypot(o.x-e.x,o.y-e.y)<95) n++; if(n>bn){ bn=n; best=e; } }
+    if(best){ G.bubbles.push({x:best.x,y:best.y,r:100,t:0,dur:3+1.5*M.bubble}); float(best.x,best.y-70,'SLOW BUBBLE','#7ad8ff'); } else k.bb=2; }
+  for(const b of G.bubbles){ b.t+=dt; for(const e of G.enemies) if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<=b.r+e.r*0.5) e.slow=Math.min(e.slow,0.45); } G.bubbles=G.bubbles.filter(b=>b.t<b.dur);
+  /* Shove Pulse: knocks mobs that are closing on the ozone back up the field */
+  if(M.push>0&&(k.ps===undefined||k.ps>0)) { k.ps=(k.ps===undefined?10:k.ps)-dt; }
+  if(M.push>0&&k.ps!==undefined&&k.ps<=0){ const near=G.enemies.filter(e=>!e.dead&&e.type!=='boss'&&e.y>ozY(e.x)-120&&e.y<ozY(e.x)+10);
+    if(near.length){ const d=30+30*M.push; for(const e of near){ e.y=Math.max(30-TOPX,e.y-d); e.flash=0.2; burst(e.x,e.y,'#ffffff',4,120); } G.pulses.push({t:0,dur:0.55}); float(W/2,OZ_Y-40,'SHOVE PULSE','#ffffff'); G.shake=Math.max(G.shake,0.3); k.ps=16; } else k.ps=1; }
+  /* Stasis Lock */
+  if(M.f.lock&&T0('lk',25,40)){ if(cmLive().length>=3){ FX.freeze({t:2,mech:0},1); G.rings.push({x:W/2,y:GROUND*0.4,r:20,max:340,life:0.7,t:0,color:'#aee8ff'}); float(W/2,GROUND*0.3,'STASIS LOCK','#aee8ff'); } else k.lk=3; }
+  /* Repair Crews: a hit to the city starts a burst of fast repair */
+  if(k.hp===undefined) k.hp=G.hp;
+  if(M.crew>0&&G.hp>0&&G.hp<k.hp-0.5){ if(!(k.cr>0)) float(W/2,GROUND-110,'REPAIR CREWS','#7dff9a'); k.cr=3+1.5*M.crew; }
+  if(k.cr>0){ k.cr-=dt; if(G.hp>0&&G.hp<G.maxHp){ G.hp=Math.min(G.maxHp,G.hp+G.maxHp*(0.01+0.004*M.crew)*dt); if(G.parts.length<420&&Math.random()<0.5) G.parts.push({x:rnd(30,W-30),y:GROUND-rnd(10,50),vx:0,vy:-rnd(30,70),life:0.8,max:0.8,color:'#7dff9a',size:rnd(1.2,2.2)}); } }
+  /* Shield Patch: when the shield breaks it comes back fast for a few seconds */
+  if(k.pc2>0) k.pc2-=dt;
+  if(M.patch>0&&G.shMax){ if(G.sh<=0.001&&!k.down){ k.down=true; if(!(k.pc2>0)){ k.pt=3+1.5*M.patch; k.pc2=20; float(W/2,OZ_Y-50,'SHIELD PATCH','#7ad8ff'); } } if(G.sh>G.shMax*0.25) k.down=false;
+    if(k.pt>0){ k.pt-=dt; if(G.hp>0){ G.sh=Math.min(G.shMax,G.sh+G.shMax*0.07*dt); G.shT=0; if(G.sh>0.5) G.shBreak=0; } } }
+  /* Emergency Repair: once per level */
+  if(M.f.emer&&!k.emUsed&&G.hp>0&&G.hp<G.maxHp*0.35){ k.emUsed=true; k.em=10; float(W/2,GROUND-110,'EMERGENCY REPAIR','#7dff9a'); G.rings.push({x:W/2,y:GROUND-40,r:20,max:300,life:0.6,t:0,color:'#7dff9a'}); }
+  if(k.em>0){ k.em-=dt; if(G.hp>0) G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.035*dt); }
+  k.hp=G.hp;
+  /* jets */
+  for(const j of G.jets){ const px=j.x; j.x+=j.dir*j.sp*dt; j.t+=dt;
+    if(G.parts.length<420) G.parts.push({x:j.x-j.dir*16,y:j.y+rnd(-2,2),vx:-j.dir*rnd(20,60),vy:rnd(-10,10),life:0.45,max:0.45,color:Math.random()<0.5?'#ffffff':j.col,size:rnd(1.2,2.6)});
+    if(j.k==='t'){ const e=j.e; if(!j.bomb&&e&&!e.dead&&(j.dir>0?j.x>=e.x:j.x<=e.x)){ j.bomb=true; const bx=e.x, by=e.y; G.rings.push({x:bx,y:j.y,r:6,max:30,life:0.25,t:0,color:'#ffffff'});
+        G.delay.push({t:0.22,fn:()=>{ const tgt=e.dead?null:e; const x=tgt?tgt.x:bx, y=tgt?tgt.y:by; cmdBoom(clamp(x,20,W-20),clamp(y,60-TOPX,GROUND-60),72,0.18,j.col); if(tgt&&!tgt.dead) cmdHit(tgt,0.4,0.03); }}); } }
+    else { const step=64; while(Math.abs(j.x-j.last)>=step){ j.last+=j.dir*step; const bx=clamp(j.last,20,W-20), by=j.y+70; G.rings.push({x:bx,y:j.y+10,r:4,max:18,life:0.2,t:0,color:'#ffffff'}); G.delay.push({t:0.2,fn:()=>cmdBoom(bx,by,64,0.14,j.col)}); } } }
+  G.jets=G.jets.filter(j=>j.x>-80&&j.x<W+80&&j.t<5);
+  for(const p of G.pulses) p.t+=dt; G.pulses=G.pulses.filter(p=>p.t<p.dur);
+}
+function drawCmdFx(){
+  if(!G.jets) return; const t=G.time;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(const b of G.bubbles){ const a=Math.min(1,(b.dur-b.t)/0.6,b.t/0.25+0.2), g=ctx.createRadialGradient(b.x,b.y,b.r*0.2,b.x,b.y,b.r); g.addColorStop(0,'rgba(120,216,255,0)'); g.addColorStop(0.8,'rgba(120,216,255,'+(0.16*a)+')'); g.addColorStop(1,'rgba(160,230,255,'+(0.5*a)+')'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.2832); ctx.fill();
+    ctx.strokeStyle='rgba(190,240,255,'+(0.6*a)+')'; ctx.lineWidth=1.2; ctx.setLineDash([5,6]); ctx.lineDashOffset=-t*20; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.2832); ctx.stroke(); ctx.setLineDash([]); }
+  for(const p of G.pulses){ const u=p.t/p.dur, yy=OZ_Y-u*120; ctx.strokeStyle='rgba(255,255,255,'+(0.7*(1-u))+')'; ctx.lineWidth=3*(1-u)+1; ctx.shadowColor='#ffffff'; ctx.shadowBlur=14; ctx.beginPath(); for(let x=0;x<=W;x+=20){ const y=yy+arc(x)+Math.sin(x*0.05+t*14)*3; if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); }
+  ctx.shadowBlur=0;
+  for(const e of G.enemies){ if(e.dead||!(e.mk>0)) continue; const r=e.r+10+Math.sin(t*8)*2, a=Math.min(1,e.mk/0.6); ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(t*1.5); ctx.strokeStyle='rgba(255,70,70,'+(0.85*a)+')'; ctx.shadowColor='#ff3030'; ctx.shadowBlur=10; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(0,0,r,0,6.2832); ctx.stroke(); for(let i=0;i<4;i++){ ctx.rotate(1.5708); ctx.beginPath(); ctx.moveTo(r-5,0); ctx.lineTo(r+5,0); ctx.stroke(); } ctx.restore(); }
+  ctx.restore();
+  for(const j of G.jets){ ctx.save(); ctx.translate(j.x,j.y); ctx.scale(j.dir,1); const big=j.k==='c'?1.4:1;
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.6+0.3*Math.random(); ctx.fillStyle='#ffd27a'; ctx.beginPath(); ctx.moveTo(-14*big,0); ctx.lineTo(-34*big-Math.random()*8,0); ctx.lineTo(-14*big,3*big); ctx.lineTo(-14*big,-3*big); ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; ctx.shadowColor=j.col; ctx.shadowBlur=14; ctx.fillStyle='#10131c'; ctx.strokeStyle=j.col; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(20*big,0); ctx.lineTo(4*big,-4*big); ctx.lineTo(-6*big,-17*big); ctx.lineTo(-12*big,-17*big); ctx.lineTo(-8*big,-3*big); ctx.lineTo(-16*big,-6*big); ctx.lineTo(-16*big,0); ctx.lineTo(-16*big,6*big); ctx.lineTo(-8*big,3*big); ctx.lineTo(-12*big,17*big); ctx.lineTo(-6*big,17*big); ctx.lineTo(4*big,4*big); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore(); }
+}
 function updateCmd(dt){ const q=G.cm; if(!q) return; q.t1=Math.max(0,q.t1-dt); q.t2=Math.max(0,q.t2-dt); if(q.over>0) q.over-=dt; if(q.dmgT>0) q.dmgT-=dt; if(q.slowT>0) q.slowT-=dt; if(q.pierceT>0) q.pierceT-=dt;
-  if(q.mendT>0){ q.mendT-=dt; if(G.shMax&&G.hp>0){ G.sh=Math.min(G.shMax,G.sh+G.shMax*q.mendV*dt); G.shT=0; if(G.sh>0.5) G.shBreak=0; } } renderCmd(); }
+  if(q.mendT>0){ q.mendT-=dt; if(G.shMax&&G.hp>0){ G.sh=Math.min(G.shMax,G.sh+G.shMax*q.mendV*dt); G.shT=0; if(G.sh>0.5) G.shBreak=0; } } cmdSkills(dt); renderCmd(); }
 function cmdHit(e,frac,bm){ if(e.dead) return; hurt(e,e.maxhp*frac*(e.type==='boss'?(bm==null?0.2:bm):1),'e',false,1,null); }
 function cmdBoom(x,y,R,frac,col){
   G.rings.push({x:x,y:y,r:8,max:R,life:0.5,t:0,color:col}); G.rings.push({x:x,y:y,r:4,max:R*0.6,life:0.3,t:0,color:'#ffffff'}); fireball(x,y,R*0.9,col,3); burst(x,y,col,22,240,2); G.shake=Math.min(1,G.shake+0.5);
@@ -4346,7 +4398,7 @@ function render(dt){
   ctx.globalAlpha=1;
   for(const r of G.rings){ const k=r.t/r.life; ctx.globalAlpha=1-k; ctx.strokeStyle=r.color; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(r.x,r.y,r.r+(r.max-r.r)*k,0,6.2832); ctx.stroke(); }
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
-  drawDefenses(); drawTurret(); drawSteadyRing();
+  drawDefenses(); drawTurret(); drawSteadyRing(); drawCmdFx();
   if(G.armed&&G.ghost.show){
     const g=G.ghost;
     if(G.armed==='mine'){ const R=mineR(); ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,138,0,.45)'; ctx.lineWidth=1.2; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.arc(clamp(g.x,24,W-24),clamp(g.y,200,GROUND-50),R,0,6.2832); ctx.stroke(); ctx.restore(); drawMine({x:clamp(g.x,24,W-24),y:clamp(g.y,200,GROUND-50),t:1},true); }
@@ -4490,7 +4542,7 @@ function startLevel(n,world,elite){
   G.n=n; G.hpS=hpScale(n)*(G.elite?1.6:1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+n*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
   G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
-  G.enemies=[]; G.bullets=[]; G.parts=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[];
+  G.enemies=[]; G.bullets=[]; G.parts=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[];
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
@@ -5729,10 +5781,10 @@ window.__rr={get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyW
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 164</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 165</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=164; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=165; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
