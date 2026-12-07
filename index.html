@@ -842,6 +842,13 @@ body.menu{background:
 .ulv i{display:block; height:100%; background:var(--c)}
 .cost{display:inline-flex; align-items:center; gap:2px; margin-left:6px; font-variant-numeric:tabular-nums}
 .tcost .cost:first-child{margin-left:0}
+.tpanel{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
+.tpanel .tt{align-items:center}.tpanel .tt .hd{display:flex;align-items:center;gap:8px;min-width:0}.tpanel .tt .hd b{font-size:16px}
+.tpanel .tclose{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff2e;background:#ffffff10;color:var(--fg);font-size:20px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.tpanel .ic{width:14px;height:14px;flex:none}.tpanel .tcost span{display:inline-flex;align-items:center;gap:5px}
+.tpanel .urow{display:block}.tpanel .uv{font-size:14px}
+.tpanel .ubuy{width:100%;min-height:44px;font-size:15px;letter-spacing:.08em;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.tpanel .ubuy small{font-size:13px;display:inline-flex;align-items:center;gap:3px}
 .btn.cbuy{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
 .btn.cbuy small{display:inline-flex; flex-wrap:wrap}
 .tbar{display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:2px 10px; margin:0 0 8px}
@@ -4798,20 +4805,21 @@ function loadoutHtml(){
 }
 function lineBuyHtml(u){
   const lv=L(u.id), maxed=lv>=u.max, ct=CT[u.ty], need=maxed?0:upCost(u,lv), have=cry(u.ty), lockedW=EQW.indexOf(u.tab)>=0&&!wOwned(u.tab), ok=!maxed&&have>=need&&!lockedW;
-  return '<div class="upanel tpanel" style="--c:'+ct.color+'"><div class="tt"><b>'+u.name+'</b><span class="chip" style="--c:'+ct.color+'">'+ct.name+'</span></div>'
-    +'<div class="urow"><div class="uv">'+u.txt(lv)+(maxed?'':' <em>\u2192</em> '+u.txt(lv+1))+'</div>'
-    +'<button class="btn sm ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max':'Confirm <small>'+ico('crystal',11)+need+'</small>')+'</button><button class="btn sm" type="button" data-tnx="1">Cancel</button></div>'
-    +(lockedW?'<div class="note" style="color:var(--red)">Unlock this weapon first (button above the tree).</div>':'')+(maxed?'':'<div class="note">Spend '+need+' '+ct.name+' crystals on this upgrade? '+ct.name+' crystals: <b style="color:var(--fg)">'+have+'</b> of '+need+(ok?'':' &middot; '+(need-have)+' more')+'</div>')+'</div>';
+  return '<div class="upanel tpanel" style="--c:'+ct.color+'"><div class="tt"><div class="hd"><b>'+u.name+'</b><span class="chip" style="--c:'+ct.color+'">'+ct.name+'</span></div><button class="tclose" type="button" data-tnx="1" aria-label="Close">\u00d7</button></div>'
+    +'<div class="uv">'+u.txt(lv)+(maxed?'':' <em>\u2192</em> '+u.txt(lv+1))+'</div>'
+    +(lockedW?'<div class="note" style="color:var(--red)">Unlock this weapon first (button above the tree).</div>':'')
+    +(maxed?'':'<div class="note">'+ct.name+' crystals: <b style="color:var(--fg)">'+have+'</b> of '+need+(ok?'':' &middot; '+(need-have)+' more')+'</div>')
+    +'<button class="btn ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max level':'Upgrade <small>'+ico('crystal',13)+need+'</small>')+'</button></div>';
 }
 function tnPanelHtml(n){
   const st=tnState(n), got=tnOwned(n), types=tnTypes(n.w,n);
   const col=n.cap?'#f5d36b':CT[types[0]].color;
-  return '<div class="upanel tpanel" style="--c:'+col+'"><div class="tt"><b>'+n.name+'</b><span class="chip" style="--c:'+col+'">'+(n.cap?'Capstone':'Hybrid')+'</span></div>'
+  return '<div class="upanel tpanel" style="--c:'+col+'"><div class="tt"><div class="hd"><b>'+n.name+'</b><span class="chip" style="--c:'+col+'">'+(n.cap?'Capstone':'Hybrid')+'</span></div><button class="tclose" type="button" data-tnx="1" aria-label="Close">\u00d7</button></div>'
     +'<div class="uv">'+tnEffTxt(n)+'</div>'
     +'<div class="treq">'+st.req.map(r=>'<span class="'+(r.got?'ok':'no')+'">'+(r.got?'\u2713 ':'\u2022 ')+r.txt+'</span>').join('')+'</div>'
     +'<div class="tcost">'+st.cost.map(c=>'<span class="'+(cry(c.t)>=c.n?'ok':'no')+'" style="--c:'+CT[c.t].color+'">'+ico('crystal',12)+c.n+' '+CT[c.t].name+' <small>('+cry(c.t)+')</small></span>').join('')+'</div>'
     +(got?'<div class="note" style="color:var(--mint)">Unlocked. Its bonus is always on.</div>'
-      :'<button class="btn sm ubuy" data-tnbuy="'+n.w+':'+n.id+'" type="button" style="--c:'+col+'" '+(st.can?'':'disabled')+'>'+(st.open?(st.afford?'Confirm unlock':'Need more crystals'):'Locked')+'</button> <button class="btn sm" type="button" data-tnx="1">Cancel</button>')+'</div>';
+      :'<button class="btn ubuy" data-tnbuy="'+n.w+':'+n.id+'" type="button" style="--c:'+col+'" '+(st.can?'':'disabled')+'>'+(st.open?(st.afford?'Unlock':'Need more crystals'):'Locked')+'</button>')+'</div>';
 }
 function treeHtml(w){
   const T=TREE[w], lines=T.lines.map(id=>UPS.find(u=>u.id===id)), n=lines.length, W=340;
@@ -5081,13 +5089,14 @@ armoryEl.addEventListener('scroll',hideTip,true);
 armoryEl.addEventListener('contextmenu',e=>{ if(e.target.id==='pv'||e.target.closest('canvas[data-t]')) e.preventDefault(); });
 
 armoryEl.addEventListener('click',e=>{
+  if((UI.uc||UI.tn)&&!e.target.closest('.tpanel,[data-uc],[data-tn],[data-nav],[data-orb]')){ UI.uc=''; UI.tn=''; renderArmory(); return; }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
   const t=e.target.closest('[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq]'); if(!t) return;
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.ac){ UI.ac=t.dataset.ac; renderArmory(); const c1=$('content'); if(c1) c1.scrollTop=0; return; }
-  if(t.dataset.nav){ UI.nav=t.dataset.nav; renderArmory(); return; }
+  if(t.dataset.nav){ UI.nav=t.dataset.nav; UI.uc=''; UI.tn=''; renderArmory(); return; }
   if(t.dataset.mode){ UI.elite=t.dataset.mode==='e'; renderArmory(); return; }
   if(t.dataset.world){ if(!worldOpen(WORLDS.findIndex(w=>w.id===t.dataset.world))) return; P.world=t.dataset.world; applySkin(P.world); UI.elite=false; UI.nav='battle'; save(); renderArmory(); return; }
   
@@ -5563,10 +5572,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 149</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 150</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=149; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=150; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
