@@ -3469,26 +3469,25 @@ function boltSplash(x,y,b){
   const back=Math.atan2(-b.vy,-b.vx), sp=[]; for(let i=0;i<6;i++) sp.push({a:back+rnd(-1.15,1.15),d:rnd(.2,.5),v:rnd(10,26),l:rnd(8,18)});
   G.splash.push({x:x,y:y,t:0,life:0.28,sz:9+1.2*(L('dmg')+bq('dmg')),color:boltColor(),rot:rnd(0,3.1416),sp:sp});
 }
-/* Fragmentation: n shards break off a round at random angles (some bounce once off a wall) and cut for a fraction of its damage */
-function shardOff(b,n,from){
-  for(let i=0;i<n;i++){
-    const a=Math.atan2(b.vy,b.vx)+rnd(-1.5,1.5)+(Math.random()<0.25?3.1416:0), sp=rnd(300,520);
-    G.bullets.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:(b.dmg||1)*0.2,pierce:0,hits:from?[from]:[],frag:1,life:rnd(0.45,0.8),sp:b.sp||0});
+/* Fragmentation: a round that hits a mob breaks apart on it. Shards spray out of the impact point (upward and sideways, never back at the turret) and each cuts the next mob it meets for a fraction of the round's damage. */
+function shardOff(b,e){
+  for(let i=0;i<4;i++){
+    const a=-1.5708+rnd(-1.9,1.9), sp=rnd(320,520);
+    G.bullets.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:(b.dmg||1)*0.2,pierce:0,hits:[e],frag:1,life:rnd(0.4,0.7),sp:b.sp||0});
   }
-  if(G.parts.length<420) for(let i=0;i<3;i++) G.parts.push({x:b.x,y:b.y,vx:rnd(-90,90),vy:rnd(-90,90),life:0.3,max:0.4,color:'#ffd9a0',size:rnd(1,2.2),stk:1});
+  if(G.parts.length<420) for(let i=0;i<8;i++){ const a=-1.5708+rnd(-2,2), s2=rnd(80,230); G.parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s2,vy:Math.sin(a)*s2,life:0.35,max:0.45,color:i%2?'#ffd9a0':'#ff9a3c',size:rnd(1,2.2),stk:1}); }
 }
 function updateBullets(dt){
   for(const b of G.bullets){
     b.x+=b.vx*dt; b.y+=b.vy*dt;
     if(b.frag){ b.life-=dt; if(b.life<=0){ b.dead=true; continue; } if(!b.rb&&(b.x<0||b.x>W)){ b.rb=1; b.vx=-b.vx; b.x=b.x<0?0:W; } }
-    else if(bst('shard')&&G.bullets.length<150){ b.shT=(b.shT||0)-dt; if(b.shT<=0&&(b.sn||0)<3){ b.shT=0.13; b.sn=(b.sn||0)+1; shardOff(b,1); } }
     if(b.y<-TOPX-20||b.x<-20||b.x>W+20){ b.dead=true; continue; }
     for(const e of G.enemies){
       if(e.dead||b.hits.indexOf(e)>=0) continue;
       const dx=e.x-b.x, dy=e.y-b.y, rr=e.r+4;
       if(dx*dx+dy*dy<rr*rr){
         b.hits.push(e); if(b.frag){ hurt(e,b.dmg,'k',false,0,'turret'); boltSplash(b.x,b.y,b); b.dead=true; break; }
-        if(bst('shard')&&G.bullets.length<150) shardOff(b,2,e);
+        if(bst('shard')&&G.bullets.length<150) shardOff(b,e);
         hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1),'k',false,0,'turret'); b.pierce--; boltSplash(b.x,b.y,b);
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
         if(bst('frag')){ const fx=e.x, fy=e.y, fr=54+16*(bst('frag')-1); for(const o of G.enemies){ if(o.dead||o===e) continue; if(Math.hypot(o.x-fx,o.y-fy)<fr+o.r*0.4) hurt(o,b.dmg*0.3*bst('frag'),'b',true,0,'turret'); } fireball(fx,fy,fr,C.orange,bst('frag')); }
@@ -5260,7 +5259,7 @@ const CARDS=[
  {id:'mortclu',w:'mortar',t:2,max:4,name:'Cluster Shell',txt:l=>'Evolve: the shell lands with '+(2+2*l)+' bomblets, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortbust']},
  {id:'mortbust',w:'mortar',t:2,max:4,name:'Bunker Buster',txt:l=>'Evolve: the shell hits +'+(l*140)+'% harder in a tighter blast and ignores armor resistance',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortclu']},
  /* Twists (change how a weapon plays), tactics (run-only), combos (need two weapons) and aim cards (reward manual play). None of them raise a weapon's menu stats. */
- {id:'shard',w:'turret',t:1,max:1,tag:'TWIST',wt:5,name:'Fragmentation',txt:l=>'Rounds shed glowing shards as they fly and burst into more on impact. The shards scatter at random angles and each deals 20% damage'},
+ {id:'shard',w:'turret',t:1,max:1,tag:'TWIST',wt:5,name:'Fragmentation',txt:l=>'Rounds fragment when they hit a mob: 4 glowing shards spray off the impact at random angles and each cuts for 20% damage'},
  {id:'mecho',w:'mine',t:1,max:1,tag:'TWIST',wt:5,name:'Echo Mines',txt:l=>'Every mine blast repeats 0.8 seconds later at 60% power'},
  {id:'ssplit',w:'saw',t:1,max:1,tag:'TWIST',wt:5,name:'Splinter Saw',txt:l=>'When the saw cuts a mob it throws 2 mini saws that last 1.5 seconds (once per second)'},
  {id:'chunt',w:'chain',t:1,max:1,tag:'TWIST',wt:5,name:"Hunter's Chain",txt:l=>'The first strike hits the toughest mob near your aim; the jumps hunt the weakest mobs nearby'},
@@ -5620,10 +5619,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 151</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 152</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=151; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=152; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
