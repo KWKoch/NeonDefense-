@@ -1130,7 +1130,7 @@ const UPS=[
   {id:'mstock', tab:'mine',  ty:'cap',name:'Deep Pockets', max:6, kind:'b',txt:l=>ST.mstock(l)+' mines'},
   {id:'fdps',   tab:'field', ty:'pow',name:'Warp Burn',    max:25,kind:'e',txt:l=>n1(ST.fdps(l))+' burn a second, '+Math.round((1-ST.fslow(fslowLv(l)))*100)+'% slow'},
   {id:'frech',  tab:'field', ty:'tmp',name:'Fast Rift',    max:8, kind:'e',txt:l=>'ready every '+ST.frech(l).toFixed(1)+' s'},
-  {id:'fwid',   tab:'field', ty:'rch',name:'Bar width',   max:6, kind:'e',txt:l=>(ST.fwid(l)*2)+' px'},
+  {id:'fwid',   tab:'field', ty:'rch',name:'Bar width',   max:6, kind:'e',txt:l=>Math.round(ST.fwid(l)*2*1.7)+' px'},
   {id:'fdur',   tab:'field', ty:'cap',name:'Lingering Rift',max:8, kind:'e',txt:l=>'stays open '+ST.fdur(l).toFixed(0)+' s'},
   {id:'cdmg',   tab:'chain', ty:'pow',name:'Live Wire',    max:25,kind:'e',txt:l=>n1(ST.cdmg(l)*CHAIN_DMG)+' per bolt'},
   {id:'ccool',  tab:'chain', ty:'tmp',name:'Quick Charge', max:8, kind:'e',txt:l=>'recharges in '+(ST.ccool(l)/CHAIN_SPD).toFixed(2)+' s'},
@@ -1179,7 +1179,7 @@ const DOCS={
   veterans:{name:'Veterans',note:'Some enemies are veterans, marked with a gold ring. They have extra health and heavy armor against one kind of damage.'},
   pincer:{name:'Pincer',note:'Squads rush in from both edges of the field at the same time.'},
   surge:{name:'Surge',note:'Enemies arrive in two heavy pulses instead of a steady stream.'},
-  ambush:{name:'Ambush',note:'Squads warp in close to the ozone line, so you get very little warning.'},
+  ambush:{name:'Ambush',note:'Squads warp in high above the ozone line, but with very little warning.'},
   convoy:{name:'Convoy',note:'Armored transports carry reinforcements. They release them in the middle of the field, or when destroyed.'}
 };
 const CARGO=['swarm','dart','phantom','leech'], CARRIER=['brute','shield','chunk'];
@@ -1978,7 +1978,7 @@ function buildWave(n,w){
   let pool=prof.roster.filter(k=>UWc[k]!==undefined&&UWc[k]<=gpOf(n,w));
   if(!pool.length) pool=['rock'];
   const docs=G.elite?(prof.doc||[]):[], hasD=k=>docs.indexOf(k)>=0;
-  const warpP=(mut==='warp'||prof.mut2==='warp'?0.5:0)+(hasD('ambush')?0.4:0), wyLo=hasD('ambush')?OZ_Y-200:90, wyHi=hasD('ambush')?OZ_Y-80:330;
+  const warpP=(mut==='warp'||prof.mut2==='warp'?0.5:0)+(hasD('ambush')?0.4:0), wyLo=hasD('ambush')?Math.round(OZ_Y*0.75)-120:90, wyHi=hasD('ambush')?Math.round(OZ_Y*0.75)-4:330;
   const vetO=type=>(hasD('veterans')&&type!=='swarm'&&type!=='invader'&&rng()<0.2)?{vet:1,vr:Math.floor(rng()*3)}:{};
   if(hasD('convoy')&&prof.cargo&&prof.carrier&&w>=2&&(w%2===0||elite)){
     const nc=1+Math.floor(n/20); budget-=14*nc;
@@ -2005,7 +2005,7 @@ function buildWave(n,w){
     const warp=type==='phantom'||(warpP&&rng()<warpP), wy=R(wyLo,wyHi);
     if(type==='swarm'){
       const cnt=Math.min(5,2+Math.floor(n/12));
-      if(warp) add(t,()=>{ for(let i=0;i<cnt;i++) warpIn('swarm',clamp(x+(i%3-1)*22,20,W-20),wy+Math.floor(i/3)*16,{}); });
+      if(warp) add(t,()=>{ for(let i=0;i<cnt;i++) warpIn('swarm',clamp(x+(i%3-1)*22,20,W-20),wy-Math.floor(i/3)*16,{}); });
       else add(t,()=>{ for(let i=0;i<cnt;i++) spawn('swarm',clamp(x+(i%3-1)*22,20,W-20),-14-i*13,{}); });
     } else if(warp){ const vo=vetO(type); add(t,()=>warpIn(type,clamp(x,40,W-40),wy,Object.assign({vx:type==='dart'||type==='shield'?0:vx},vo))); }
     else if(type==='egg') add(t,()=>spawn('egg',clamp(x,60,W-60),-30,{}));
@@ -2260,7 +2260,9 @@ function releaseCarry(e,mid){
   for(let k=0;k<n;k++){ const px=clamp(e.x+(k-(n-1)/2)*20,20,W-20), py=e.oz?e.y:Math.min(e.y,OZ_Y-10); if(t==='phantom'||t==='leech') warpIn(t,px,Math.min(py,OZ_Y-70),{cr:0}); else spawn(t,px,py-(mid?0:0),{cr:0,vx:(k-(n-1)/2)*18}); }
   G.rings.push({x:e.x,y:e.y,r:e.r*0.6,max:e.r*3,life:0.5,t:0,color:C.yellow}); float(e.x,e.y-e.r-8,mid?'DEPLOYED':'CARGO',C.yellow);
 }
-function warpIn(type,x,y,o){ G.warps.push({type:type,x:x,y:y,o:o||{},t:0.75,max:0.75}); }
+/* Warp-ins never appear lower than 25% of the ozone's height above the ozone line, so the player always has time to react. */
+const warpMaxY=x=>Math.round(ozY(x)*0.75);
+function warpIn(type,x,y,o){ y=Math.min(y,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:0.75,max:0.75}); }
 function updateWarps(dt){
   for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o); G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); burst(w.x,w.y,e.color,10,160); } }
   G.warps=G.warps.filter(w=>!w.done);
@@ -2479,7 +2481,7 @@ function mortRech(){ return ST.mortrech(L('mortrech'))*Math.pow(0.85,bq('mortspd
 function chainCd(){ return Math.max(0.3,ST.ccool(L('ccool'))*Math.pow(0.95,bq('crate')))/CHAIN_SPD; }
 function mineMax(){ return ST.mstock(L('mstock'))+2*bst('mcount'); }
 function mineR(){ return ST.mrad(L('mrad'))*Math.pow(1.12,bq('marea')); }
-function fieldHW(){ return ST.fwid(L('fwid'))*(1+0.2*bq('fwidb')); }
+function fieldHW(){ return ST.fwid(L('fwid'))*(1+0.2*bq('fwidb'))*1.7; }   /* +70% wider slow field */
 function canMine(){ return hasTool('mine')&&G.stock>=1; }
 /* Support weapons (mines, chain lightning) go after mobs the turret is NOT already shooting: not its locked target, not anything in its firing lane. */
 function supportOK(e){ return e!==T.target&&Math.abs(e.x-T.x)>26+e.r*0.7; }
@@ -5716,10 +5718,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 157</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 158</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=157; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=158; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
