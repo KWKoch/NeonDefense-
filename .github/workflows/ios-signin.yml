@@ -1,0 +1,45 @@
+# iOS sign-in check: real WebKit (Safari's engine) as iPhone / iPad / iPhone Chrome, with real Google and Firebase scripts.
+# Runs after every push to testing and on demand. No secrets. Screenshots are kept as the "ios-signin-screenshots" artifact.
+name: iOS sign-in check
+on:
+  push:
+    branches: [testing]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'local = this commit, live = neon.squatchsquad.games'
+        default: live
+        type: choice
+        options: [local, live]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test library and WebKit
+        working-directory: tests/phone
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps webkit chromium
+      - name: Local files
+        if: github.event_name == 'push' || inputs.target == 'local'
+        working-directory: tests/phone
+        run: node ios-signin.mjs
+      - name: Live site (waits for the deploy first on pushes)
+        if: github.event_name == 'push' || inputs.target == 'live'
+        working-directory: tests/phone
+        run: |
+          [ "${{ github.event_name }}" = "push" ] && sleep 120
+          node ios-signin.mjs --live
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-signin-screenshots
+          path: tests/phone/out/
+          retention-days: 14

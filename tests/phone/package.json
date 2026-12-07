@@ -5,7 +5,9 @@
   "scripts": {
     "setup": "playwright install chromium webkit",
     "check": "node phone-check.mjs",
-    "check:live": "node phone-check.mjs --live"
+    "check:live": "node phone-check.mjs --live",
+    "ios": "node ios-signin.mjs",
+    "ios:live": "node ios-signin.mjs --live"
   },
   "devDependencies": {
     "playwright": "1.63.0"
