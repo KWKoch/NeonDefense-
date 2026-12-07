@@ -978,7 +978,7 @@ const MOB={
   dart:   {name:'Dart',        r:13, hp:2,  vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Light and quick, and blast damage barely scratches it.'},
   invader:{name:'Invader',     r:14, hp:3,  vy:0,   val:8,  dmg:7,  color:C.lime,   res:{k:1,  b:.7, e:1.5}, bounty:1, unlock:5,  spawn:true,  note:'Marches in formation. Its metal hull conducts energy, so energy damage hurts it more.'},
   chunk:  {name:'Splitter',    r:28, hp:12, vy:26,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Dense rock that bullets glance off, though blasts crack it open.'},
-  swarm:  {name:'Swarmer',     r:8,  hp:1,  vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:.8, b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Packs of tiny ships that blast damage can clear out all at once.'},
+  swarm:  {name:'Swarmer',     r:8,  hp:1,  vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Packs of tiny ships that blast damage can clear out all at once.'},
   orb:    {name:'Plasma orb',  r:8,  hp:1,  vy:130, val:1,  dmg:8,  color:C.yellow, res:{k:1.5,b:1,  e:.2 }, bounty:0, unlock:10, spawn:false, note:'Ammunition fired by the Mothership. Energy damage has no effect on it.'},
   shield: {name:'Shield drone',r:17, hp:7,  vy:40,  val:12, dmg:10, color:C.blue,   res:{k:.4, b:.8, e:1.8}, bounty:3, unlock:13, spawn:true,  note:'Deflects bullets, but its shield overloads under energy damage.'},
   brute:  {name:'Brute',       r:30, hp:28, vy:22,  val:30, dmg:25, color:C.steel,  res:{k:.5, b:1.5,e:.7 }, bounty:6, unlock:18, spawn:true,  note:'Its heavy plating resists bullets, so blast damage works best.'},
@@ -5718,10 +5718,10 @@ window.__rr={buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 159</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 160</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=159; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=160; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
