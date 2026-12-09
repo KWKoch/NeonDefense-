@@ -1126,7 +1126,9 @@ const MAN={d:1.6,r:1.25,ai:false};
 const CP=1.4;   /* base defense in-run Power cards: +40% per pick. Build 168 restores the pre-manual-aim values (they were cut to +14% when manual-aim cards were meant to be the draw) */
 const cmW=k=>{ try{ return (G&&G.cm&&G.cm.M)?G.cm.M[k]:1; }catch(e){ return 1; } };
 ['mdmg','fdps','cdmg','sdmg','mortdmg'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.d*cmW('wdmg'); });
-['mrech','frech','ccool','scool','mortrech'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*cmW('wcd'); });
+/* AI_RECH: base defenses can't be aimed by hand anymore, so every AI shot gets the old hands-on bonus (it recharged 35% faster) built in (build 168). */
+const AI_RECH=0.65;
+['mrech','frech','ccool','scool','mortrech'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*cmW('wcd')*AI_RECH; });
 ['mrad','fwid','ssz','mortrad'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.r; });
 
 /* Universal card types: every weapon has one upgrade line per type (ty). Rarity gates how deep a line can go. */
