@@ -982,14 +982,15 @@ const CURV=14, arc=x=>{ const u=(x-W/2)/(W/2); return -CURV*(1-u*u); }, ozY=x=>O
 const OZ_Y=Math.round(GROUND*0.6);   /* the ozone layer: defense is judged here. A mob must die above this line to count as held. */
 const C={cyan:'#00f0ff',magenta:'#ff2bd6',lime:'#b6ff00',violet:'#9d4dff',orange:'#ff8a00',amber:'#ffc400',yellow:'#fff200',red:'#ff3860',blue:'#3d8bff',mint:'#6dffb0',steel:'#dfeaf2'};
 const KIND={k:{name:'Kinetic',color:C.cyan},b:{name:'Blast',color:C.orange},e:{name:'Energy',color:C.violet}};
-/* Damage multipliers per mob. Kinetic = turret, Blast = mines, Energy = dimensional field. */
+/* Damage multipliers per mob. Kinetic = turret, Blast = mines, Energy = dimensional field.
+   Fast movers (Dart, Swarmer, Swarmling) carry 40% less health than they used to: Dart 2 -> 1.2, Swarmer 1 -> 0.6, Swarmling 1 -> 0.6 (build 168). */
 const MOB={
   rock:   {name:'Meteor',      r:19, hp:4,  vy:38,  val:6,  dmg:8,  color:C.orange, res:{k:1,  b:1,  e:1  }, bounty:1, unlock:1,  spawn:true,  note:'Takes full damage from every weapon.'},
   small:  {name:'Fragment',    r:10, hp:1,  vy:62,  val:2,  dmg:4,  color:C.amber,  res:{k:1,  b:1,  e:1  }, bounty:0, unlock:7,  spawn:false, note:'Debris left behind when a Splitter breaks apart.'},
-  dart:   {name:'Dart',        r:13, hp:2,  vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Light and quick, and blast damage barely scratches it.'},
+  dart:   {name:'Dart',        r:13, hp:1.2,vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Light and quick, and blast damage barely scratches it.'},
   invader:{name:'Invader',     r:14, hp:3,  vy:0,   val:8,  dmg:7,  color:C.lime,   res:{k:1,  b:.7, e:1.5}, bounty:1, unlock:5,  spawn:true,  note:'Marches in formation. Its metal hull conducts energy, so energy damage hurts it more.'},
   chunk:  {name:'Splitter',    r:28, hp:12, vy:26,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Dense rock that bullets glance off, though blasts crack it open.'},
-  swarm:  {name:'Swarmer',     r:8,  hp:1,  vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Packs of tiny ships that blast damage can clear out all at once.'},
+  swarm:  {name:'Swarmer',     r:8,  hp:0.6,vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Packs of tiny ships that blast damage can clear out all at once.'},
   orb:    {name:'Plasma orb',  r:8,  hp:1,  vy:130, val:1,  dmg:8,  color:C.yellow, res:{k:1.5,b:1,  e:.2 }, bounty:0, unlock:10, spawn:false, note:'Ammunition fired by the Mothership. Energy damage has no effect on it.'},
   shield: {name:'Shield drone',r:17, hp:7,  vy:40,  val:12, dmg:10, color:C.blue,   res:{k:.4, b:.8, e:1.8}, bounty:3, unlock:13, spawn:true,  note:'Deflects bullets, but its shield overloads under energy damage.'},
   brute:  {name:'Brute',       r:30, hp:28, vy:22,  val:30, dmg:25, color:C.steel,  res:{k:.5, b:1.5,e:.7 }, bounty:6, unlock:18, spawn:true,  note:'Its heavy plating resists bullets, so blast damage works best.'},
@@ -999,7 +1000,7 @@ const MOB={
   tender: {name:'Hive tender', r:18, hp:9,  vy:28,  val:14, dmg:10, color:'#00ffc8', res:{k:.7, b:1.3,e:1.2}, bounty:3, unlock:28, spawn:true,  note:'A living creature that heals nearby enemies, so it should be killed first.'},
   egg:    {name:'Brood sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'A living creature that hovers over the field and hatches swarmlings until you destroy it.'},
   regen:  {name:'Hydra cell',  r:20, hp:10, vy:30,  val:14, dmg:12, color:'#d58bff', res:{k:.6, b:1.3,e:1.4}, bounty:3, unlock:36, spawn:true,  regen:0.07, note:'A living creature that regrows quickly unless you keep hitting it, so burst damage works best.'},
-  hatch:  {name:'Swarmling',   r:7,  hp:1,  vy:115, val:1,  dmg:3,  color:'#ffb36b', res:{k:1,  b:1.5,e:1  }, bounty:0, unlock:32, spawn:false, note:'A living creature hatched by brood sacs. It moves fast but has very little health.'}
+  hatch:  {name:'Swarmling',   r:7,  hp:0.6,vy:115, val:1,  dmg:3,  color:'#ffb36b', res:{k:1,  b:1.5,e:1  }, bounty:0, unlock:32, spawn:false, note:'A living creature hatched by brood sacs. It moves fast but has very little health.'}
 };
 /* Mob classes: the system behind strengths and weaknesses. */
 const CLS={mineral:{name:'Mineral',color:C.orange,note:'Dense rock that bullets glance off, while blasts crack it open.'},mech:{name:'Mech',color:C.blue,note:'Machines that are overloaded by energy damage.'},bio:{name:'Bio',color:'#ff5c8a',note:'Living tissue that bullets bounce off. Many of these mobs regrow, heal their allies, or breed.'}};
@@ -1122,7 +1123,7 @@ const fslowLv=l=>Math.min(6,Math.floor(l/4));
 /* The player steers the turret; mines, the rift field, chain lightning, the saw and the mortar are AI-controlled (any can be set to Manual, and a held drag still fires a hands-on shot). The multipliers below
    keep every one hitting harder and wider (MAN.d on damage, MAN.r on blast and size). MAN.ai is a test switch for the balance simulator, which lets the AI stand in for a player. */
 const MAN={d:1.6,r:1.25,ai:false};
-const CP=1.14;   /* in-run +% cards are filler now: each Power pick is +14% (it was +40%); behaviour, tactic, combo and manual-aim cards are the real draw */
+const CP=1.4;   /* base defense in-run Power cards: +40% per pick. Build 168 restores the pre-manual-aim values (they were cut to +14% when manual-aim cards were meant to be the draw) */
 const cmW=k=>{ try{ return (G&&G.cm&&G.cm.M)?G.cm.M[k]:1; }catch(e){ return 1; } };
 ['mdmg','fdps','cdmg','sdmg','mortdmg'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.d*cmW('wdmg'); });
 ['mrech','frech','ccool','scool','mortrech'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*cmW('wcd'); });
@@ -2464,14 +2465,12 @@ function updateTurret(dt){
   const slide=ST.slide(L('rate'))*(bst('slide')?CARD_SLIDE:1);
   T.cool-=dt; T.recoil=Math.max(0,T.recoil-dt*6); T.gapT=(T.gapT||0)+dt; T.still=(input.active&&Math.abs(input.x-T.x)<14)?(T.still||0)+dt:0; steadyCue(dt);
   if(bst('super')>0){ if(G.superOn>0) G.superOn-=dt; else { G.superCd-=dt; if(G.superCd<=0){ G.superOn=4; G.superCd=22-3*bst('super'); float(T.x,TY()-60,'SUPERCHARGE',C.yellow); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.yellow}); } } }
-  if(input.active){
-    /* player is holding a finger on the field: they steer, the turret keeps firing */
+  if(input.active||isManual('turret')){
+    /* the player steers: while a finger is down the turret tracks it; after the finger lifts it finishes moving to the last press and holds there until the next press.
+       Either way it fires on its own whenever a mob is in range. */
     T.target=null; T.idle=0;
     T.x+=(clamp(input.x,24,W-24)-T.x)*Math.min(1,dt*22);   /* the turret tracks your thumb in near real time (about a 45 ms lag), no speed cap */
-    if(T.cool<=0&&G.enemies.some(e=>!e.dead&&e.y>-TOPX)) fire(null);
-  } else if(isManual('turret')){
-    /* manual turret: it holds fire and position until the player steers it */
-    T.target=null; T.idle=0;
+    if(T.cool<=0&&G.enemies.some(e=>!e.dead&&e.y>-TOPX&&inRange(e))) fire(null);
   } else {
     const tg=pickTarget(); T.target=tg;
     let aim=W/2;
@@ -2488,11 +2487,11 @@ function updateTurret(dt){
 }
 
 /* ---- tools ---- */
-function mineRech(){ return ST.mrech(L('mrech'))*Math.pow(0.92,bq('mrech')); }
-function mortRech(){ return ST.mortrech(L('mortrech'))*Math.pow(0.85,bq('mortspd')); }
-function chainCd(){ return Math.max(0.3,ST.ccool(L('ccool'))*Math.pow(0.95,bq('crate')))/CHAIN_SPD; }
+function mineRech(){ return ST.mrech(L('mrech'))*Math.pow(0.75,bq('mrech')); }
+function mortRech(){ return ST.mortrech(L('mortrech'))*Math.pow(0.6,bq('mortspd')); }
+function chainCd(){ return Math.max(0.3,ST.ccool(L('ccool'))*Math.pow(0.85,bq('crate')))/CHAIN_SPD; }
 function mineMax(){ return ST.mstock(L('mstock'))+2*bst('mcount'); }
-function mineR(){ return ST.mrad(L('mrad'))*Math.pow(1.12,bq('marea')); }
+function mineR(){ return ST.mrad(L('mrad'))*Math.pow(1.35,bq('marea')); }
 function fieldHW(){ return ST.fwid(L('fwid'))*(1+0.2*bq('fwidb'))*1.7; }   /* +70% wider slow field */
 function canMine(){ return hasTool('mine')&&G.stock>=1; }
 /* Support weapons (mines, chain lightning) go after mobs the turret is NOT already shooting: not its locked target, not anything in its firing lane. */
@@ -2507,7 +2506,7 @@ function placeMine(x,y){
 function placeField(x,y){
   if(!canField()) return false;
   const hw=fieldHW();
-  G.fields.push({x:clamp(x,hw*0.4,W-hw*0.4),y:clamp(y,140-TOPX,GROUND-100),hw:hw,h:22,t:0,dur:ST.fdur(L('fdur'))+1*bq('fdurc'),zapT:0.4,slow:Math.max(0.05,ST.fslow(fslowLv(L('fdps')))*Math.pow(0.85,bst('fchill'))),dps:ST.fdps(L('fdps'))*Math.pow(CP,bq('field'))});
+  G.fields.push({x:clamp(x,hw*0.4,W-hw*0.4),y:clamp(y,140-TOPX,GROUND-100),hw:hw,h:22,t:0,dur:ST.fdur(L('fdur'))+2*bq('fdurc'),zapT:0.4,slow:Math.max(0.05,ST.fslow(fslowLv(L('fdps')))*Math.pow(0.85,bst('fchill'))),dps:ST.fdps(L('fdps'))*Math.pow(CP,bq('field'))});
   G.fieldCd=G.fields.length<1+bst('fcount')?1.5:ST.frech(L('frech')); Music.place(true); return true;
 }
 /* ================= commanders ================= */
@@ -3005,7 +3004,7 @@ const COACH={
   /* in battle every card freezes the run (mobs, meteors, timers, waves) until it is dismissed */
   run:[
     {fx:'ozone',demo:'ozone',t:'Hold the line',x:'Destroy mobs before they cross the glowing ozone line. Anything that crosses the line damages the city.'},
-    {demo:'steer',t:'Hold to aim',x:'Press and hold anywhere on the field, and the turret will follow your finger. When you let go, the AI takes over again.'}
+    {demo:'steer',t:'Aim the turret',x:'The turret fires on its own at anything in range. Press and drag anywhere on the field to move it. When you let go, it stays where you left it.'}
   ],
   grab:[
     {sel:'#row0 .tool[data-w]:not([hidden])',t:'Base defense',x:'Your base defenses fire on their own. The icons show when each one is ready, so you can focus on steering the turret.'}
@@ -3343,7 +3342,7 @@ function updateSaws(dt){
 }
 /* ---- mortar (manual aim, delayed shell: lead your target) ---- */
 function mortMax(){ return ST.mortmax(L('mortmax'))+bst('mortcap'); }
-function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.06*bq('mortarea'))*(bst('mortbust')?0.6:1); }
+function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.15*bq('mortarea'))*(bst('mortbust')?0.6:1); }
 function canMortar(){ return hasTool('mortar')&&G.mort>=1; }
 function fireMortar(x,y){
   if(!canMortar()) return false;
@@ -4546,7 +4545,7 @@ function startLevel(n,world,elite){
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
-  T.x=W/2; T.cool=0; T.recoil=0; T.target=null; T.idle=0; input.active=false;
+  T.x=W/2; input.x=W/2; T.cool=0; T.recoil=0; T.target=null; T.idle=0; input.active=false;
   for(const w of loadout()){ G.tools[w]=true; if(w==='mortar'){ G.mort=mortMax(); G.mortT=0; } if(w==='mine'){ G.stock=mineMax(); G.mineT=0; } }
   Ads.gameplayStart(); G.state='playing'; overlay.hidden=true; $('shop').hidden=true; hudKey=''; toolKey=''; thumbKey=''; coachRun();
   $('pauseBtn').textContent='Pause';
@@ -5386,23 +5385,23 @@ const CARDS=[
  {id:'tmine',w:'mine',t:1,max:1,unlock:true,name:'Mine Layer',desc:'New base defense. Drops proximity mines that damage everything near the blast. The AI places them for you. It deals blast damage.'},
  {id:'tfield',w:'field',t:1,max:1,unlock:true,name:'Dimensional Field',desc:'New base defense. Lays an energy bar that slows mobs and burns them while they pass through it. The AI places the bar for you. It deals energy damage.'},
  {id:'mine',w:'mine',t:1,max:5,name:'Mine Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% blast damage'},
- {id:'marea',w:'mine',t:1,max:4,name:'Blast Area',txt:l=>'+'+Math.round((Math.pow(1.12,l)-1)*100)+'% blast radius'},
+ {id:'marea',w:'mine',t:1,max:4,name:'Blast Area',txt:l=>'+'+Math.round((Math.pow(1.35,l)-1)*100)+'% blast radius'},
  {id:'mcount',w:'mine',t:1,max:5,name:'Mines per Drop',txt:l=>(1+l)+' mines per drop'},
- {id:'mrech',w:'mine',t:1,max:4,name:'Mine Reload',txt:l=>'-'+Math.round((1-Math.pow(0.92,l))*100)+'% recharge time'},
+ {id:'mrech',w:'mine',t:1,max:4,name:'Mine Reload',txt:l=>'-'+Math.round((1-Math.pow(0.75,l))*100)+'% recharge time'},
  {id:'mcluster',w:'mine',t:2,max:2,name:'Cluster Mines',txt:l=>'Evolve: each blast spawns '+(2+2*l)+' smaller blasts, which is good for crowd control',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mfreeze']},
  {id:'mfreeze',w:'mine',t:2,max:2,name:'Cryo Mines',txt:l=>'Evolve: blasts freeze mobs for '+(l>1?'3.2':'1.6')+' seconds, which sets up single targets',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mcluster']},
  {id:'mchain',w:'mine',t:3,max:2,name:'Chain Reaction',txt:l=>'Ultimate: blasts set off nearby mines'+(l>1?' and have +50% reach':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mcluster','mfreeze']},
  {id:'field',w:'field',t:1,max:5,name:'Field Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% energy damage'},
  {id:'fwidb',w:'field',t:1,max:4,name:'Field Width',txt:l=>'+'+(l*20)+'% bar width'},
  {id:'fcount',w:'field',t:1,max:2,name:'Extra Field',txt:l=>(1+l)+' fields at once'},
- {id:'fdurc',w:'field',t:1,max:3,name:'Field Duration',txt:l=>'+'+l+'s duration'},
+ {id:'fdurc',w:'field',t:1,max:3,name:'Field Duration',txt:l=>'+'+(l*2)+'s duration'},
  {id:'fchill',w:'field',t:2,max:2,name:'Deep Chill',txt:l=>'Evolve: slows mobs 15% more, and mobs caught for over 1.2 seconds freeze solid',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fpull']},
  {id:'fpull',w:'field',t:2,max:1,name:'Gravity Well',txt:l=>'Evolve: the field drags mobs to its center and packs them together for blasts',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fchill']},
  {id:'fstorm',w:'field',t:3,max:1,name:'Storm Field',txt:l=>'Ultimate: the field zaps a mob inside it every 0.6 seconds',ult:1,lv:ULT_LV,mst:ULT_MST,any:['fchill','fpull']},
  {id:'tchain',w:'chain',t:1,max:1,unlock:true,name:'Chain Lightning',desc:'New base defense. Chain lightning fires automatically. Each bolt hits the lowest mob on the field and then arcs to nearby mobs. It deals energy damage.'},
  {id:'cpow',w:'chain',t:1,max:5,name:'Bolt Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% lightning damage'},
  {id:'cjump',w:'chain',t:1,max:4,name:'Extra Jumps',txt:l=>'+'+(l*2)+' jumps'},
- {id:'crate',w:'chain',t:1,max:4,name:'Quick Discharge',txt:l=>'-'+Math.round((1-Math.pow(0.95,l))*100)+'% cooldown'},
+ {id:'crate',w:'chain',t:1,max:4,name:'Quick Discharge',txt:l=>'-'+Math.round((1-Math.pow(0.85,l))*100)+'% cooldown'},
  {id:'cfork',w:'chain',t:2,max:1,name:'Forked Lightning',txt:l=>'Evolve: each jump splits in two, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cshock']},
  {id:'cshock',w:'chain',t:2,max:1,name:'Overload',txt:l=>'Evolve: bolts stun whatever they hit for 0.7 seconds, and the first target takes +60% damage',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cfork']},
  {id:'cstorm',w:'chain',t:3,max:1,name:'Thunderstorm',txt:l=>'Ultimate: every 15 seconds, lightning strikes every mob on screen',ult:1,lv:ULT_LV,mst:ULT_MST,any:['cfork','cshock']},
@@ -5415,9 +5414,9 @@ const CARDS=[
  {id:'sbig',w:'saw',t:3,max:1,name:'Mega Saw',txt:l=>'Ultimate: the saw is 60% bigger and hits 50% harder',ult:1,lv:ULT_LV,mst:ULT_MST,any:['sfire','sbleed']},
  {id:'tmortar',w:'mortar',t:1,max:1,unlock:true,name:'Mortar',desc:'New base defense. The AI controls the mortar. It picks clusters and big targets and leads its shots. It holds two shells and reloads slowly. It deals blast damage.'},
  {id:'mortpow',w:'mortar',t:1,max:3,name:'Shell Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% shell damage'},
- {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*6)+'% blast radius'},
+ {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*15)+'% blast radius'},
  {id:'mortcap',w:'mortar',t:1,max:2,name:'Ammo Rack',txt:l=>(2+l)+' shells loaded'},
- {id:'mortspd',w:'mortar',t:1,max:4,name:'Autoloader',txt:l=>'-'+Math.round((1-Math.pow(0.85,l))*100)+'% reload time'},
+ {id:'mortspd',w:'mortar',t:1,max:4,name:'Autoloader',txt:l=>'-'+Math.round((1-Math.pow(0.6,l))*100)+'% reload time'},
  {id:'mortclu',w:'mortar',t:2,max:4,name:'Cluster Shell',txt:l=>'Evolve: the shell lands with '+(2+2*l)+' bomblets, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortbust']},
  {id:'mortbust',w:'mortar',t:2,max:4,name:'Bunker Buster',txt:l=>'Evolve: the shell hits +'+(l*140)+'% harder in a tighter blast and ignores armor resistance',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortclu']},
  /* Twists (change how a weapon plays), tactics (run-only), combos (need two weapons) and aim cards (reward manual play). None of them raise a weapon's menu stats. */
