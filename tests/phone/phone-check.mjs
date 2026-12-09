@@ -198,6 +198,12 @@ async function runDevice(d, url, expectBuild) {
   if (!cur.err) {
     await scr('06-shop', () => { __rr.UI.nav = 'shop'; __rr.renderArmory(); });
     await scr('07-arsenal', () => { __rr.UI.nav = 'arsenal'; __rr.UI.uc = __rr.UPS.find(x => x.tab === 'turret' && x.ty === 'pow').id; __rr.renderArmory(); const b = document.querySelector('.wpn[data-tab="turret"]'); if (b) b.click(); const u = document.querySelector('.uh[data-uc]'); if (u && u.getAttribute('aria-expanded') !== 'true') u.click(); });
+    // menu ad: pinned above the top bar, outside the scrolling content, so scrolling the menu never moves it (Keith, Dec 9 2026)
+    const ad = await page.evaluate(() => { const a = document.getElementById('adban'), arm = document.getElementById('armory'), c = document.getElementById('content'), tb = arm && arm.querySelector('.topbar');
+      if (__rr.passActive()) return { skip: 'season pass holder, no ad' }; if (!a) return { err: 'no ad slot on Arsenal' };
+      const t0 = a.getBoundingClientRect().top; c.scrollTop = c.scrollHeight; const t1 = a.getBoundingClientRect().top; c.scrollTop = 0;
+      return { first: a === arm.firstElementChild, outside: !a.closest('.content'), still: Math.abs(t1 - t0) < 1, above: a.getBoundingClientRect().bottom <= tb.getBoundingClientRect().top + 1, onScreen: t0 >= 0 }; });
+    chk('menu ad sits at the very top and stays put when the menu scrolls', !!ad.skip || (ad.first && ad.outside && ad.still && ad.above && ad.onScreen), ad.skip || ad.err || JSON.stringify(ad));
     chk('test build: Arsenal shows Reset progress and Demo ad (hidden in the store app)', await page.evaluate(() => !!document.querySelector('.foot [data-act="reset"]') && !!document.querySelector('.foot [data-act="ad"]')));
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });
     await scr('09-commander', () => { Object.assign(__rr.UI, { cmm: 'vex', cmw: 'cmd', cmv: 'info' }); __rr.renderArmory(); });

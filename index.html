@@ -377,7 +377,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .content::-webkit-scrollbar{display:none}
 .nav{flex:none; display:flex; gap:6px; padding:8px 0 2px; border-top:1px solid rgba(0,240,255,.18); margin-top:6px}
 .nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0 6px; background:transparent; border:1px solid transparent; border-radius:16px; color:var(--dim); font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; cursor:pointer}
-#adban{margin:18px auto 8px; width:min(100%,320px); text-align:center; opacity:.92}
+#adban{flex:none; margin:0 auto 6px; width:min(100%,320px); text-align:center; opacity:.92}   /* pinned above the top bar, outside the scrolling .content, so it never scrolls away or covers menu items */
 #adban .adl{font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:3px}
 #adban .adb{min-height:50px; display:flex; align-items:center; justify-content:center; border:1px dashed rgba(255,255,255,.12); border-radius:8px; color:var(--dim); font-size:11px}
 #adban .adb:has(ins[data-ad-status="filled"]){border:0}
@@ -4668,7 +4668,7 @@ function logEv(k,d){ try{ (P.ledger=P.ledger||[]).push({t:Date.now(),k:k,d:Strin
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 const passActive=()=>(P.pass||0)>Date.now()||premActive();   /* premium perks: the current season's premium track, or an old 30-day Neon Pass still running */
 
-/* ---- menu banner: one small display ad at the very bottom of the scrolling menu screens (never in a battle, never over a control). A fresh ad is requested each time the
+/* ---- menu banner: one small display ad pinned at the very top of the menu screens, above the top bar and outside the scrolling content, so it is always on screen (never in a battle, never over a control). A fresh ad is requested each time the
    player switches to a different menu tab, but never more often than every BANNER_GAP ms (AdSense only allows a refresh that follows a player's own action, and a floor
    keeps fast tab flipping from counting as inflated impressions). Re-renders on the same tab keep the ad on screen without a new request. It stays off until BANNER_SLOT
    holds the ad unit id from AdSense, and season pass holders never see it. ?adban=demo shows a plain placeholder for layout checks. ---- */
@@ -4696,7 +4696,7 @@ function bannerPlace(){
   const now=Date.now();
   if(!adBan||(UI.nav!==adNav&&now-adAt>=BANNER_GAP)){ if(adBan&&adBan.parentNode) adBan.remove(); adBan=bannerBuild(); adAt=now; }
   adNav=UI.nav;
-  c.appendChild(adBan);
+  armoryEl.insertBefore(adBan,armoryEl.firstChild);
 }
 const gemLine=g=>'<div class="stat1" style="color:var(--gemc)" title="Gems">'+ico('gem',16)+' +'+g+' gems</div>';
 let toastEl=null, toastT=0;
@@ -5781,10 +5781,10 @@ window.__rr={get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyW
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 166</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 167</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=166; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=167; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
