@@ -44,6 +44,18 @@ t('an old save (per-weapon crystals + shards) converts at forge value and drops 
 });
 t('commander ownership counts toward the progress score',()=>{ const a=base(), b=base(); b.cmd.own.rook=0; assert(score(J(b))>score(J(a))); });
 t('merge is stable: merging a save with itself changes nothing',()=>{ const A=base(); A.cmd.own.rook=2; A.vault.items['cmd:rook']=3; const m=P(merge(J(A),J(A))); assert.strictEqual(m.cmd.own.rook,2); assert.strictEqual(m.gems,100); });
+/* Commander talent builds (cmd.bd, bi, bs, lost, bv) live next to the old per-commander tl map. The merge used to rebuild cmd from eq/own/tl/rs only,
+   so every cloud sync wiped the builds and a spent talent point snapped straight back (Dec 9). */
+t('a spent talent point survives the sync merge in both directions',()=>{
+  const A=base(); A.cmd.bd=[{tl:{heavy:2}},{tl:{}},{tl:{}}]; A.cmd.bi=0; A.cmd.bs=1; A.cmd.lost=0; A.cmd.bv=3;  /* this device just spent */
+  const B=base();  /* the cloud copy, from before the spend (or already stripped by the old merge) */
+  for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.cmd.bd[0].tl,{heavy:2}); assert.strictEqual(m.cmd.bi,0); assert.strictEqual(m.cmd.bv,3); }
+});
+t('the newer talent build wins, and the build slot count and active build carry over',()=>{
+  const A=base(); A.cmd.bd=[{tl:{heavy:1}},{tl:{}},{tl:{}}]; A.cmd.bi=0; A.cmd.bs=1; A.cmd.lost=0; A.cmd.bv=2;
+  const B=base(); B.cmd.bd=[{tl:{}},{tl:{wide:1}},{tl:{}}]; B.cmd.bi=1; B.cmd.bs=2; B.cmd.lost=4; B.cmd.bv=5;  /* wiped build 1 later, switched to build 2 */
+  for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.cmd.bd,B.cmd.bd); assert.strictEqual(m.cmd.bi,1); assert.strictEqual(m.cmd.lost,4); assert.strictEqual(m.cmd.bs,2); }
+});
 /* Test-only buttons (Reset progress, Demo ad) must never show in the store app or on any other host. */
 { const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'); const m=html.match(/const TEST_BUILD=(\(\(\)=>\{[\s\S]*?\}\)\(\));/);
   const gate=(loc,cap)=>new Function('window','location','return '+m[1])(cap?{Capacitor:{}}:{},loc);
