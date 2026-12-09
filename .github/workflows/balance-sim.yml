@@ -1,0 +1,37 @@
+# Balance simulator on a free GitHub runner (Claude's cloud sessions can't download a browser).
+# Runs tests/balance_sim.py for each loadout and profile when a branch named sim/... is pushed, or on demand.
+name: Balance sim
+on:
+  push:
+    branches: ['sim/**']
+  workflow_dispatch:
+    inputs:
+      levels:
+        description: 'Levels to play'
+        default: '1,3,6,9,12,16,20,25,30,40,50'
+      runs:
+        description: 'Runs per level'
+        default: '3'
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [fresh, invested]
+        load: ['mortar,field', 'mine,chain']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Run simulator
+        run: |
+          python -m http.server 8123 >/dev/null 2>&1 &
+          sleep 2
+          python tests/balance_sim.py --levels "${{ inputs.levels || '1,3,6,9,12,16,20,25,30,40,50' }}" --runs "${{ inputs.runs || '3' }}" --profile ${{ matrix.profile }} --load "${{ matrix.load }}"

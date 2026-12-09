@@ -12,7 +12,7 @@ def arg(k,d):
 LEVELS=[int(x) for x in arg('levels','1,3,6,9,12,16,20,25,30,40,50').split(',')]
 RUNS=int(arg('runs','3')); TUNE=json.loads(arg('tune','{}')); PROFILE=arg('profile','fresh'); LOAD=arg('load','mortar,field').split(',')
 JS="""([n,profile,load,seed,tune])=>{
-  const R=__rr; Object.assign(R.TUNE,tune); const io=document.getElementById('introov'); if(io) io.remove();
+  const R=__rr; R.MAN.ai=true; Object.assign(R.TUNE,tune);   /* MAN.ai lets the game's AI stand in for the player: it steers the turret and allows any weapon in the loadout */ const io=document.getElementById('introov'); if(io) io.remove();
   let s=seed*9301+n*49297+7; Math.random=()=>{ s=(s*9301+49297)%233280; return s/233280; };
   R.P=R.newP(); const P=R.P; P.intro=true; P.tut={tour:1,run:1,grab:1,cmdrun:1,command:1};
   P.prog={belt:{best:60,sel:n,perf:{},eclr:{},stars:{}}}; P.world='belt'; P.lv={};
