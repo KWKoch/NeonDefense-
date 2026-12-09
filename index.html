@@ -481,17 +481,31 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .nd .btn{padding-left:12px; padding-right:12px; letter-spacing:.06em; min-width:0; flex:none}
 .ucat{min-width:0}
 .tree{margin:6px 0 10px}.tree svg{width:100%;height:auto;display:block;overflow:visible}
-.tl{stroke:#2a2250;stroke-width:3;stroke-linecap:round}.tl.on{stroke:var(--c);filter:drop-shadow(0 0 3px var(--c))}
-.tn{cursor:pointer;outline:none}.trunk circle{fill:#0e0a1f;stroke:#2a2250;stroke-width:2.5}.trunk text{fill:#8b86b3;font:700 11px system-ui,sans-serif;pointer-events:none}
-.trunk.on circle{fill:var(--c);stroke:var(--c);filter:drop-shadow(0 0 4px var(--c))}.trunk.on text{fill:#05030c}.trunk.sel circle{stroke:#fff;stroke-width:3}
-.hyb rect{fill:#0e0a1f;stroke:#2a2250;stroke-width:2}.hyb .hn{fill:#e8e6ff;font:700 11px system-ui,sans-serif;pointer-events:none}.hyb .hs{fill:#8b86b3;font:600 9.5px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
-.hyb.lock{opacity:.55}.hyb.open rect{stroke:var(--c)}.hyb.can rect{stroke:var(--c);filter:drop-shadow(0 0 5px var(--c))}.hyb.own rect{fill:var(--c);stroke:var(--c)}.hyb.own .hn,.hyb.own .hs{fill:#05030c}.hyb.sel rect{stroke:#fff;stroke-width:3}
-.troot rect{fill:#0e0a1f;stroke:var(--c);stroke-width:2}.troot text{fill:#fff;font:700 13px system-ui,sans-serif}
+.tl{stroke:#2a2250;stroke-width:3;stroke-linecap:round;stroke-dasharray:4 6}.tl.on{stroke:var(--c);stroke-dasharray:none;filter:drop-shadow(0 0 3px var(--c))}
+.tn{cursor:pointer;outline:none}
+.tpb .bg{fill:#0e0a1f;stroke:#2a2250;stroke-width:2}.tpb .fill{fill:var(--c);filter:drop-shadow(0 0 6px var(--c))}.tpb.sel .bg{stroke:#fff;stroke-width:3}.tpb:focus-visible .bg{stroke:#fff}
+.tpb .notch{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.tbadge circle{fill:#0e0a1f;stroke:#4a4570;stroke-width:1.5}.tbadge .gl{fill:none;stroke:#8b86b3;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.tbadge .lb{fill:#8b86b3}
+.tbadge.on circle{fill:#6dffb0;stroke:#6dffb0;filter:drop-shadow(0 0 4px #6dffb0)}.tbadge.on .gl{stroke:#05030c;stroke-width:2.2}
+.tbl{fill:#8b86b3;font:600 8.5px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}.tbl.on{fill:#6dffb0}
+.hyb rect{fill:#0e0a1f;stroke:#2a2250;stroke-width:2;stroke-dasharray:5 5}.hyb .hn{fill:#e8e6ff;font:700 11px system-ui,sans-serif;pointer-events:none}.hyb .hs{fill:#8b86b3;font:600 9px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.hyb.lock{opacity:.6}.hyb.open rect{stroke:var(--c);stroke-dasharray:none}.hyb.can rect{stroke:var(--c);stroke-dasharray:none;filter:drop-shadow(0 0 5px var(--c))}.hyb.can .hs{fill:var(--c)}.hyb.own rect{fill:var(--c);stroke:var(--c);stroke-dasharray:none}.hyb.own .hn,.hyb.own .hs{fill:#05030c}.hyb.sel rect{stroke:#fff;stroke-width:3}
 .tcol{fill:var(--c);font:700 11px system-ui,sans-serif}.tsub{fill:#8b86b3;font:600 9.5px system-ui,sans-serif}
 .tree .tpanel{position:fixed; left:50%; transform:translateX(-50%); bottom:84px; width:min(92vw,420px); z-index:40; box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 8px 30px rgba(0,0,0,.7); margin:0}
 .tpanel{border:1px solid var(--c);border-radius:14px;padding:11px 12px;background:#0e0a1f;margin-top:8px}.tpanel .tt{display:flex;justify-content:space-between;align-items:center;gap:8px}.tpanel .tt b{color:var(--c)}
 .treq,.tcost{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.treq .ok,.tcost .ok{color:var(--mint)}.treq .no,.tcost .no{color:#ff7a90}.tcost span{white-space:nowrap}.tcost span.ok{color:var(--c)}
 .tnhint{text-align:center;margin-top:6px}
+.cbr .cpath{position:relative;display:flex;align-items:flex-start;margin:10px 0 8px}
+.cbr .cpath::before{content:"";position:absolute;top:19px;left:calc(100% / var(--n) / 2);right:calc(100% / var(--n) / 2);height:2px;background:#17313b}
+.cnode{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--fg);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cnode .o{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;border:2px solid #2a3a44;background:#050a0d;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--dim)}
+.cnode.part .o{border-color:var(--c);color:var(--fg)}.cnode.full .o{background:var(--c);border-color:var(--c);color:#000;box-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent)}
+.cnode.cap .o{width:30px;height:30px;margin:4px 0;border-radius:6px;transform:rotate(45deg);border-color:#5a4a1e;color:#9c8a55}.cnode.cap .o span{transform:rotate(-45deg)}
+.cnode.cap.ready .o{border-color:#f5d36b;color:#f5d36b;box-shadow:0 0 12px #f5d36b88}.cnode.cap.full .o{background:#f5d36b;border-color:#f5d36b;color:#000;box-shadow:0 0 14px #f5d36b}
+.cnode.sel .o{outline:2px solid #fff;outline-offset:3px}.cnode:focus-visible .o{outline:2px solid #fff;outline-offset:3px}
+.cnode .nm{font-size:9.5px;line-height:1.15;text-align:center;color:var(--dim);overflow-wrap:anywhere}.cnode.cap .nm{color:#f5d36b}.cnode.sel .nm{color:var(--fg)}
+.ccap{margin-top:4px}.ccap .cl{font-size:11px;color:var(--dim);margin-bottom:4px}.ccap .cl b{color:#f5d36b}.ccap .cb{height:6px;border-radius:3px;background:#17313b;overflow:hidden}.ccap .cb i{display:block;height:100%;background:#f5d36b;box-shadow:0 0 8px #f5d36b}
+.cdet{margin-top:10px;border:1px solid var(--c);border-radius:12px;padding:10px 11px;background:#050a0d}.cdet .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cdet .tt b{color:var(--c)}.cdet .cv{margin:4px 0 8px}.cdet .btn{width:100%}
 
 #introov{position:fixed; z-index:60; background:rgba(0,0,0,.92)}
 #introov[hidden]{display:none}
@@ -2842,9 +2856,10 @@ const cmdPas=(c,r)=>Object.keys(c.pas).map(k=>cmSg(c.pas[k]*CRM[r])+' '+CSTAT[k]
 const cmdWk=(c,r)=>Object.keys(c.wk).map(k=>cmSg(c.wk[k]*CWK[r])+' '+CSTAT[k]).join(', ');
 function cmdAct(s){
   const q=s.split(':'), p=cmdP();
-  if(q[0]==='open'){ UI.cm=q[1]; UI.cmm=q[1]; UI.cmw=q[2]||'cmd'; UI.cmv='info'; }
+  if(q[0]==='open'){ UI.cm=q[1]; UI.cmm=q[1]; UI.cmw=q[2]||'cmd'; UI.cmv='info'; UI.cmn=''; }
   else if(q[0]==='info'){ UI.cmv='info'; }
-  else if(q[0]==='spec'){ UI.cmv='spec'; }
+  else if(q[0]==='spec'){ UI.cmv='spec'; UI.cmn=''; }
+  else if(q[0]==='sel'){ UI.cmn=UI.cmn===q[1]?'':q[1]; const mp=armoryEl.querySelector('.cmpanel'), sc=mp?mp.scrollTop:0; renderArmory(); const np=armoryEl.querySelector('.cmpanel'); if(np) np.scrollTop=sc; return; }
   else if(q[0]==='flt'){ UI.cmf=q[1]; if(q[2]) UI.cmw=q[2]; }
   else if(q[0]==='close'){ UI.cmm=''; }
   else if(q[0]==='eq'){ if(p.own[q[1]]!==undefined) p.eq=q[1]; }
@@ -2878,17 +2893,29 @@ function cmModal(view){
   if(UI.cmv==='spec'&&has){
     const tl=cmdTL(c.id);
     const q0=cmdP(), bsp=cmdBuildSpent(q0.bi);
-    m+=head('Commander talents. One build holds up to '+CMD_CAP+' points, so pick a specialty. Capstones need '+CCAPNEED+' points in their branch.',true)+talentBar(left);
+    m+=head('Commander talents. Tap a talent to see it and learn it. One build holds up to '+CMD_CAP+' points, so pick a specialty. Each capstone opens at '+CCAPNEED+' points in its branch.',true)+talentBar(left);
     m+='<div class="cmflt" role="group" aria-label="Builds">'+[0,1,2].map(i=>'<button type="button" class="chip cf'+(q0.bi===i?' on':'')+'" data-cmd="bld:'+i+'" style="--c:'+c.color+'" '+(i<cmdSlots()?'':'disabled')+'>Build '+(i+1)+(i<cmdSlots()?' ('+cmdBuildSpent(i)+')':' locked')+'</button>').join('')+'</div>'
       +'<div class="note" style="margin:6px 0">This build: <b>'+bsp+'</b> of '+CMD_CAP+' points.</div>';
     CTREE.forEach(b=>{
-      const bs=cmdBranchSpent(c,b);
-      m+='<div class="card" style="--c:'+c.color+'"><div class="ct"><span class="cn">'+b.n+'</span><span class="chip" style="--c:'+c.color+'">'+bs+' spent</span></div>';
+      /* one branch: a path of talents left to right, ending in its capstone. Tap a talent to see it and learn it. */
+      const bs=cmdBranchSpent(c,b), capN=b.nodes.find(x=>x.cap);
+      m+='<div class="card cbr" style="--c:'+c.color+'"><div class="ct"><span class="cn">'+b.n+'</span><span class="chip" style="--c:'+c.color+'">'+bs+(bs===1?' pt':' pts')+' spent</span></div>';
+      m+='<div class="cpath" role="group" aria-label="'+b.n+' talents" style="--n:'+b.nodes.length+'">';
       b.nodes.forEach(nd=>{
-        const l=tl[nd.id]|0, done=l>=nd.max, cost=done?0:cmdCost(nd,l), lock=nd.cap&&bs<CCAPNEED, can=!done&&!lock&&left>=cost&&bsp+cost<=CMD_CAP;
-        m+='<div class="nd" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="cv"><b>'+nd.n+(nd.cap?' (capstone)':'')+'</b> <span class="note">'+l+'/'+nd.max+'</span><br><span class="note">'+nd.t+'</span></div>'
-          +'<button class="btn" type="button" data-cmd="node:'+c.id+':'+nd.id+'" style="--c:'+c.color+'" '+(can?'':'disabled')+'>'+(done?'Max':lock?'Locked':cost+' pt')+'</button></div>';
+        const l=tl[nd.id]|0, done=l>=nd.max, lock=nd.cap&&bs<CCAPNEED, sel=UI.cmn===nd.id;
+        m+='<button type="button" class="cnode'+(nd.cap?' cap':'')+(done?' full':l?' part':'')+(nd.cap&&!lock&&!done?' ready':'')+(sel?' sel':'')+'" data-cmd="sel:'+nd.id+'" aria-pressed="'+sel+'" aria-label="'+nd.n+(nd.cap?', capstone':'')+', '+l+' of '+nd.max+'">'
+          +'<span class="o"><span>'+(nd.cap?(done?'✓':lock?'•':'★'):l+'/'+nd.max)+'</span></span><span class="nm">'+nd.n+'</span></button>';
       });
+      m+='</div>';
+      if(capN){ const got=(tl[capN.id]|0)>=1, k=Math.min(bs,CCAPNEED);
+        m+='<div class="ccap"><div class="cl">'+(got?'<b>'+capN.n+'</b> learned.':bs>=CCAPNEED?'Ready: <b>'+capN.n+'</b> costs '+CCAP+' points.':k+' of '+CCAPNEED+' points to open <b>'+capN.n+'</b>.')+'</div><div class="cb" aria-hidden="true"><i style="width:'+Math.round(100*k/CCAPNEED)+'%"></i></div></div>'; }
+      const sn=b.nodes.find(x=>x.id===UI.cmn);
+      if(sn){
+        const l=tl[sn.id]|0, done=l>=sn.max, cost=done?0:cmdCost(sn,l), lock=sn.cap&&bs<CCAPNEED, roomy=bsp+cost<=CMD_CAP, can=!done&&!lock&&left>=cost&&roomy;
+        const lbl=done?'Fully learned':lock?'Needs '+CCAPNEED+' points in '+b.n:!roomy?'This build is full':left<cost?'Need '+cost+' points (you have '+left+')':'Learn level '+(l+1)+' · '+cost+' pt'+(cost>1?'s':'');
+        m+='<div class="cdet"><div class="tt"><b>'+sn.n+(sn.cap?' (capstone)':'')+'</b><span class="note">'+l+'/'+sn.max+'</span></div><div class="cv">'+sn.t+'</div>'
+          +'<button class="btn" type="button" data-cmd="node:'+c.id+':'+sn.id+'" style="--c:'+(sn.cap?'#f5d36b':c.color)+'" '+(can?'':'disabled')+'>'+lbl+'</button></div>';
+      }
       m+='</div>';
     });
     m+='<button class="btn" type="button" data-cmd="reset:'+c.id+'" style="--c:#ff3860">Wipe this build'+(TEST_BUILD?'':' (refunds '+Math.round(CMD_REFUND*100)+'%)')+'</button>';
@@ -5016,10 +5043,16 @@ function loadoutHtml(){
   h+='<div class="note">The turret is always with you. Equip up to '+LOADMAX+' base defenses here before you start a battle. They cannot be changed during a run.</div></div>';
   return h;
 }
+function tnNotchNote(u,lv){
+  const T=TREE[u.tab]; if(!T) return ''; const i=T.lines.indexOf(u.id); if(i<0) return '';
+  const names=T.nodes.filter(h=>!h.cap&&(h.a===i||h.b===i)).map(h=>h.name).join(' and '), need=tnNeed(u);
+  return '<div class="note">'+(lv>=need?'Past the notch: this line has opened '+names+'.':(need-lv)+' more level'+(need-lv>1?'s':'')+' reaches the notch, which opens '+names+'.')+'</div>';
+}
 function lineBuyHtml(u){
   const lv=L(u.id), maxed=lv>=u.max, ct=CT[u.ty], need=maxed?0:upCost(u,lv), have=cry(u.ty), lockedW=EQW.indexOf(u.tab)>=0&&!wOwned(u.tab), ok=!maxed&&have>=need&&!lockedW;
   return '<div class="upanel tpanel" style="--c:'+ct.color+'"><div class="tt"><div class="hd"><b>'+u.name+'</b><span class="chip" style="--c:'+ct.color+'">'+ct.name+'</span></div><button class="tclose" type="button" data-tnx="1" aria-label="Close">\u00d7</button></div>'
     +'<div class="uv">'+u.txt(lv)+(maxed?'':' <em>\u2192</em> '+u.txt(lv+1))+'</div>'
+    +tnNotchNote(u,lv)
     +(lockedW?'<div class="note" style="color:var(--red)">Unlock this base defense first (button above the tree).</div>':'')
     +(maxed?'':'<div class="note">'+ct.name+' crystals: <b style="color:var(--fg)">'+have+'</b> of '+need+(ok?'':' &middot; '+(need-have)+' more')+'</div>')
     +'<button class="btn ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max level':'Upgrade <small>'+ico('crystal',13)+need+'</small>')+'</button></div>';
@@ -5035,40 +5068,40 @@ function tnPanelHtml(n){
       :'<button class="btn ubuy" data-tnbuy="'+n.w+':'+n.id+'" type="button" style="--c:'+col+'" '+(st.can?'':'disabled')+'>'+(st.open?(st.afford?'Unlock':'Need more crystals'):'Locked')+'</button>')+'</div>';
 }
 function treeHtml(w){
+  /* power bars: each upgrade line is a bar that fills as it levels. The white notch marks the level that opens its bonus skills (hybrids); the capstone needs all three. */
   const T=TREE[w], lines=T.lines.map(id=>UPS.find(u=>u.id===id)), n=lines.length, W=340;
-  const cx=i=>Math.round(W*(i+1)/(n+1)), TY=108, DY=48, HY=338, CY=420, H=468;
-  const wc=(TABS.find(t=>t.id===w)||{}).color||'#00f0ff';
-  const hx={pt:62,px:170,tx:278,ap:170}, hy=nd=>nd.cap?CY:HY;
-  let g='', ln='', nd='';
+  const cx=i=>Math.round(W*(i+1)/(n+1)), BT=44, BH=180, BW=34, BB=BT+BH, HY=296, CY=384, H=420;
+  const hx={pt:62,px:170,tx:278,ap:170};
+  let ln='', nd='', defs='';
   const lineSeg=(x1,y1,x2,y2,on,c)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" class="tl'+(on?' on':'')+'" style="--c:'+c+'"/>';
-  /* root and trunks */
-  nd+='<g class="troot"><rect x="85" y="8" width="170" height="30" rx="15" style="--c:'+wc+'"/><text x="170" y="28" text-anchor="middle">'+(WNAME[w]||w)+'</text></g>';
   lines.forEach((u,i)=>{
-    const x=cx(i), lv=L(u.id), thr=tnThr(u), c=CT[u.ty].color, sel=UI.uc===u.id;
-    ln+=lineSeg(170,38,x,50,lv>0,c)+lineSeg(x,50,x,54,lv>0,c)+lineSeg(x,84,x,TY-15,lv>0,c);
-    nd+='<text x="'+x+'" y="62" text-anchor="middle" class="tcol" style="--c:'+c+'">'+u.name+'</text><text x="'+x+'" y="76" text-anchor="middle" class="tsub">'+CT[u.ty].name+' \u00b7 '+(lv>=u.max?'MAX':lv+'/'+u.max)+'</text>';
-    thr.forEach((t,k)=>{
-      const y=TY+k*DY, on=lv>=t;
-      if(k<thr.length-1) ln+=lineSeg(x,y,x,y+DY,lv>=thr[k+1],c);
-      nd+='<g class="tn trunk'+(on?' on':'')+(sel?' sel':'')+'" data-uc="'+u.id+'" role="button" tabindex="0" aria-label="'+u.name+' milestone '+t+'" style="--c:'+c+'"><circle cx="'+x+'" cy="'+y+'" r="15"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+t+'</text></g>';
-    });
-    /* feed to the hybrids */
-    const by=TY+(thr.length-1)*DY+15;
-    T.nodes.forEach(h=>{ if(h.cap) return; if(h.a===i||h.b===i){ const hxp=hx[h.id], on=L(u.id)>=tnNeed(u); ln+=lineSeg(x,by,hxp,HY-24,on,c); } });
+    const x=cx(i), lv=L(u.id), c=CT[u.ty].color, sel=UI.uc===u.id, need=tnNeed(u), open=lv>=need, f=Math.min(1,lv/u.max), ny=BT+Math.round(BH*need/u.max), cid='tb_'+w+'_'+i, bx=x+BW/2+14;
+    nd+='<text x="'+x+'" y="16" text-anchor="middle" class="tcol" style="--c:'+c+'">'+u.name+'</text><text x="'+x+'" y="31" text-anchor="middle" class="tsub">'+(lv>=u.max?'MAX':lv+' / '+u.max)+'</text>';
+    defs+='<clipPath id="'+cid+'"><rect x="'+(x-BW/2)+'" y="'+BT+'" width="'+BW+'" height="'+BH+'" rx="'+(BW/2)+'"/></clipPath>';
+    nd+='<g class="tn tpb'+(sel?' sel':'')+'" data-uc="'+u.id+'" role="button" tabindex="0" aria-label="'+u.name+', level '+lv+' of '+u.max+(open?', bonus skills open':', bonus skills open at level '+need)+'" style="--c:'+c+'">'
+      +'<rect class="bg" x="'+(x-BW/2)+'" y="'+BT+'" width="'+BW+'" height="'+BH+'" rx="'+(BW/2)+'"/>'
+      +(f>0?'<rect class="fill" x="'+(x-BW/2)+'" y="'+BT+'" width="'+BW+'" height="'+Math.round(BH*f)+'" clip-path="url(#'+cid+')"/>':'')
+      +'<line class="notch" x1="'+(x-BW/2-4)+'" y1="'+ny+'" x2="'+(x+BW/2+4)+'" y2="'+ny+'"/>'
+      +'<g class="tbadge'+(open?' on':'')+'"><circle cx="'+bx+'" cy="'+ny+'" r="9"/>'
+      +(open?'<path class="gl" d="M'+(bx-4)+' '+ny+' l3 3 l5 -6"/>'
+        :'<rect class="lb" x="'+(bx-3.5)+'" y="'+(ny-1)+'" width="7" height="5.5" rx="1"/><path class="gl" d="M'+(bx-2)+' '+(ny-1)+' v-2 a2 2 0 0 1 4 0 v2"/>')+'</g>'
+      +'<text x="'+(bx-9)+'" y="'+(ny+21)+'" class="tbl'+(open?' on':'')+'">'+(open?'open':'bonus')+'</text></g>';
+    T.nodes.forEach(h=>{ if(h.cap) return; if(h.a===i||h.b===i) ln+=lineSeg(x,BB+6,hx[h.id],HY-27,open,c); });
   });
-  /* hybrids and capstone */
+  /* bonus skills and capstone */
   T.nodes.forEach(h=>{
-    const x=hx[h.id], y=hy(h), own=tnOwned(h), st=tnState(h), sel=UI.tn===h.key, wd=h.cap?124:98, col=h.cap?'#f5d36b':CT[tnTypes(w,h)[0]].color, c2=h.cap?'#f5d36b':CT[tnTypes(w,h)[1]].color;
-    if(h.cap) T.nodes.filter(z=>!z.cap).forEach(z=>{ ln+=lineSeg(hx[z.id],HY+24,x,CY-24,tnOwned(z),'#f5d36b'); });
-    nd+='<g class="tn hyb'+(own?' own':st.open?' open':' lock')+(sel?' sel':'')+(st.can?' can':'')+'" data-tn="'+h.key+'" role="button" tabindex="0" aria-label="'+h.name+'" style="--c:'+col+';--c2:'+c2+'"><rect x="'+(x-wd/2)+'" y="'+(y-24)+'" width="'+wd+'" height="48" rx="12"/>'
-      +'<text x="'+x+'" y="'+(y-3)+'" text-anchor="middle" class="hn">'+h.name+'</text>'
-      +'<text x="'+x+'" y="'+(y+13)+'" text-anchor="middle" class="hs">'+(own?'Unlocked':st.open?(st.can?'Ready':'Open'):'Locked')+'</text></g>';
+    const x=hx[h.id], y=h.cap?CY:HY, own=tnOwned(h), st=tnState(h), sel=UI.tn===h.key, wd=h.cap?180:100, ht=h.cap?56:50, col=h.cap?'#f5d36b':CT[tnTypes(w,h)[0]].color;
+    if(h.cap) T.nodes.filter(z=>!z.cap).forEach(z=>{ ln+=lineSeg(hx[z.id],HY+27,x,CY-30,tnOwned(z),'#f5d36b'); });
+    const sub=own?'Unlocked':st.open?(st.can?'Ready':'Open'):(h.cap?'Needs all 3 bonus skills':'Locked');
+    nd+='<g class="tn hyb'+(own?' own':st.open?' open':' lock')+(sel?' sel':'')+(st.can?' can':'')+'" data-tn="'+h.key+'" role="button" tabindex="0" aria-label="'+h.name+', '+sub+'" style="--c:'+col+'"><rect x="'+(x-wd/2)+'" y="'+(y-ht/2)+'" width="'+wd+'" height="'+ht+'" rx="'+(ht/2)+'"/>'
+      +'<text x="'+x+'" y="'+(y-3)+'" text-anchor="middle" class="hn">'+(h.cap?'Capstone · ':'')+h.name+'</text>'
+      +'<text x="'+x+'" y="'+(y+13)+'" text-anchor="middle" class="hs">'+sub+'</text></g>';
   });
   let panel='';
   const ou=UI.uc&&lines.find(u=>u.id===UI.uc), on=UI.tn&&T.nodes.find(h=>h.key===UI.tn);
   if(on) panel=tnPanelHtml(on); else if(ou) panel=lineBuyHtml(ou);
-  else panel='<div class="note tnhint">Tap a trunk to upgrade it. Hybrids open when both trunks reach their middle milestone and cost both crystal types.</div>';
-  return '<div class="tree"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+(WNAME[w]||w)+' talent tree">'+ln+nd+'</svg>'+panel+'</div>';
+  else panel='<div class="note tnhint">Tap a bar to upgrade it. The white notch on each bar is where its bonus skills open.</div>';
+  return '<div class="tree"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+(WNAME[w]||w)+' talent tree"><defs>'+defs+'</defs>'+ln+nd+'</svg>'+panel+'</div>';
 }
 function arsenalHtml(){
   /* Weapons across the top (wraps to more rows), the four crystal balances, then each upgrade; tap one for its next level and Upgrade button. */
@@ -5782,10 +5815,10 @@ window.__rr={get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyW
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 168</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 169</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=168; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=169; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
