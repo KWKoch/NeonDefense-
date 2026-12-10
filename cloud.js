@@ -3,7 +3,7 @@ const V='10.14.1', B='https://www.gstatic.com/firebasejs/'+V+'/';
 // Apple provider is not configured in the Firebase project yet; flip when it is.
 const APPLE_ENABLED=false;
 const HINT='nd-signed-in'; // set while a user is signed in; lets a returning player in if the SDK can't load offline
-const R=window.RRcloud={enabled:false,user:null,status:'',error:'',apple:APPLE_ENABLED,push(){},action(){}};
+const R=window.RRcloud={enabled:false,user:null,status:'',error:'',apple:APPLE_ENABLED,hold:false,push(){},action(){}};
 const ping=()=>dispatchEvent(new Event('rrcloud'));
 const $=id=>document.getElementById(id);
 const standalone=()=>{ try{ return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches; }catch(e){ return false; } };
@@ -138,20 +138,24 @@ else (async()=>{
   const canon=v=>Array.isArray(v)?v.map(canon):(v&&typeof v==='object')?Object.keys(v).sort().reduce((r,k)=>(r[k]=canon(v[k]),r),{}):v;
   const same=(x,y)=>{ try{ return JSON.stringify(canon(JSON.parse(x)))===JSON.stringify(canon(JSON.parse(y))); }catch(e){ return x===y; } };
   let busy=false, again=false, retry=null, synced=false;
-  const flushNow=async()=>{ const u=auth.currentUser; if(!u) return true; if(!synced) return false; if(busy){ again=true; return false; } busy=true; let ok=false;
+  /* While the device copy is being wiped or replaced and the page reloads, nothing may save: the game's own save-on-close would otherwise write the old progress
+     straight back into the device copy, and the next load would upload it into the account again (that is how Reset progress used to bring everything back). */
+  const freeze=()=>{ R.hold=true; clearTimeout(timer); clearTimeout(retry); };
+  const reload=()=>{ freeze(); location.reload(); };
+  const flushNow=async()=>{ const u=auth.currentUser; if(!u) return true; if(R.hold) return false; if(!synced) return false; if(busy){ again=true; return false; } busy=true; let ok=false;
     try{
       let local=localStorage.getItem(SKEY); const snap=await F.getDoc(mine(u));
       /* the cloud save was deleted on the server while this tab was open: drop this device's copy instead of re-uploading it */
-      if(!snap.exists()){ wipeLocal(); try{ sessionStorage.removeItem('nd-synced'); }catch(e){} location.reload(); return false; }
+      if(!snap.exists()){ wipeLocal(); try{ sessionStorage.removeItem('nd-synced'); }catch(e){} reload(); return false; }
       if(snap.exists()&&snap.data().data&&local){ const m=merge(local,cloudData(snap.data())); if(!same(m,local)){ localStorage.setItem(SKEY,m); local=m; if(window.NDAdopt) window.NDAdopt(m); } }
       await put(u,rec(local),snap.data()); R.status='saved'; ok=true; clearTimeout(retry);
     }catch(e){ R.status='offline'; clearTimeout(retry); retry=setTimeout(flushNow,15000); }
     busy=false; ping(); if(again){ again=false; setTimeout(flushNow,200); } return ok; };
   R.flush=()=>{ clearTimeout(timer); return flushNow(); };
   /* test accounts only (the game checks the email): delete this account's cloud save and clear the device copy, so the next load starts as a brand-new player on the same sign-in */
-  R.reset=async()=>{ const u=auth.currentUser; if(!u) return false; try{ clearTimeout(timer); await F.deleteDoc(mine(u)); wipeLocal(); try{ localStorage.removeItem(SKEY); Object.keys(localStorage).filter(k=>/^nd[_-]/.test(k)&&k!==HINT).forEach(k=>localStorage.removeItem(k)); sessionStorage.removeItem('nd-synced'); }catch(e){} location.reload(); return true; }catch(e){ return false; } };
+  R.reset=async()=>{ const u=auth.currentUser; if(!u) return false; freeze(); for(let i=0;busy&&i<100;i++) await new Promise(r=>setTimeout(r,50)); if(busy){ R.hold=false; return false; } try{ await F.deleteDoc(mine(u)); wipeLocal(); try{ localStorage.removeItem(SKEY); Object.keys(localStorage).filter(k=>/^nd[_-]/.test(k)&&k!==HINT).forEach(k=>localStorage.removeItem(k)); sessionStorage.removeItem('nd-synced'); }catch(e){} reload(); return true; }catch(e){ R.hold=false; return false; } };
   R.token=()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve(null);   /* Google-signed ID token; lets the signup-gift service confirm which account is asking */
-  R.push=()=>{ if(!auth.currentUser) return; clearTimeout(timer); timer=setTimeout(flushNow,1500); };
+  R.push=()=>{ if(!auth.currentUser||R.hold) return; clearTimeout(timer); timer=setTimeout(flushNow,1500); };
   addEventListener('online',()=>{ if(auth.currentUser) flushNow(); });
   /* The server copy is the account's source of truth. This device only keeps a cache of it so the game can boot instantly and play offline.
      On every sign-in/load the cloud save replaces the device copy outright. If the account has no cloud save (new account, or the save was
@@ -166,12 +170,13 @@ else (async()=>{
       const mark=()=>{ try{ sessionStorage.setItem('nd-synced',u.uid); }catch(e){} };
       if(snap.exists()&&snap.data().data){
         const cloud=cloudData(snap.data());
-        if(!local||!same(cloud,local)){ localStorage.setItem(SKEY,cloud); localStorage.setItem('nd-backup-v1',cloud); if(!did){ mark(); location.reload(); return; } if(window.NDAdopt) window.NDAdopt(cloud); }
+        if(!local||!same(cloud,local)){ localStorage.setItem(SKEY,cloud); localStorage.setItem('nd-backup-v1',cloud); if(!did){ mark(); reload(); return; } if(window.NDAdopt) window.NDAdopt(cloud); }
         mark(); synced=true; R.status='saved';
       } else {
-        if(!did&&LOCAL_KEYS.some(k=>localStorage.getItem(k)!==null)){ wipeLocal(); mark(); location.reload(); return; }
+        if(!did&&LOCAL_KEYS.some(k=>localStorage.getItem(k)!==null)){ wipeLocal(); mark(); reload(); return; }
         mark();
-        await put(u,rec(localStorage.getItem(SKEY)),null); synced=true; R.status='saved';
+        let fresh=localStorage.getItem(SKEY)||'{}'; try{ const o=JSON.parse(fresh); if(!(+o.epoch>0)){ o.epoch=Date.now(); fresh=JSON.stringify(o); localStorage.setItem(SKEY,fresh); if(window.NDAdopt) window.NDAdopt(fresh); } }catch(e){}
+        await put(u,rec(fresh),null); synced=true; R.status='saved';
       }
     }catch(e){ R.status='offline'; }
     ping();
@@ -208,7 +213,7 @@ else (async()=>{
   }
   async function del(){
     const u=auth.currentUser; if(!u) return;
-    const go=async()=>{ await F.deleteDoc(mine(u)); await A.deleteUser(u); clearTimeout(timer); localStorage.removeItem(SKEY); location.reload(); };
+    const go=async()=>{ await F.deleteDoc(mine(u)); await A.deleteUser(u); clearTimeout(timer); localStorage.removeItem(SKEY); reload(); };
     try{ await go(); }
     catch(e){
       if(code(e)!=='auth/requires-recent-login'||standalone()) throw e; // redirect would lose the pending delete
@@ -233,7 +238,7 @@ else (async()=>{
         // flush the save, then clear this device's copy so the next account on this device doesn't inherit it
         clearTimeout(timer);
         try{ let ok=await flushNow(); if(!ok){ await new Promise(r=>setTimeout(r,900)); ok=await flushNow(); } if(!ok) throw new Error('unsynced'); }catch(e){ if(!confirm('Could not save to the cloud (offline?). Sign out anyway and lose unsynced progress on this device?')) return; }
-        await A.signOut(auth); localStorage.removeItem(SKEY); try{ sessionStorage.removeItem('nd-synced'); }catch(e){} location.reload(); return;
+        await A.signOut(auth); localStorage.removeItem(SKEY); try{ sessionStorage.removeItem('nd-synced'); }catch(e){} reload(); return;
       }
       else if(a==='del') await del();
     }catch(e){

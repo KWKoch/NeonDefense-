@@ -1440,11 +1440,11 @@ const SP={first:10,replay:3,star:5,chest:10};   /* season points: first clear of
 const seasonNo=(t=Date.now())=>Math.max(1,Math.floor((t-SEASON.start)/(SEASON.days*864e5))+1);
 const seasonEnd=n=>SEASON.start+n*SEASON.days*864e5;
 let lastBak=0;
-function save(){ if(TESTERS_OPEN&&!P.tester) P.tester=1; persistSeen(); vaultSync(); const j=JSON.stringify(P); NDStore.set(SKEY,j); const n=Date.now(); if(n-lastBak>20000){ lastBak=n; NDStore.set(BAKK,j); } try{ if(window.RRcloud&&RRcloud.enabled) RRcloud.push(); }catch(e){} }
+function save(){ if(window.RRcloud&&RRcloud.hold) return; if(TESTERS_OPEN&&!P.tester) P.tester=1; persistSeen(); vaultSync(); const j=JSON.stringify(P); NDStore.set(SKEY,j); const n=Date.now(); if(n-lastBak>20000){ lastBak=n; NDStore.set(BAKK,j); } try{ if(window.RRcloud&&RRcloud.enabled) RRcloud.push(); }catch(e){} }
 /* a save merged in from the cloud (another device, or a stale one catching up) is taken into the live game the moment the player is on the home screen, so the next save can never write over it */
 let pendAdopt=null;
 function tryAdopt(){
-  try{ if(!pendAdopt||G.state!=='armory') return; const j=pendAdopt; pendAdopt=null;
+  try{ if(!pendAdopt||G.state!=='armory'||(window.RRcloud&&RRcloud.hold)) return; const j=pendAdopt; pendAdopt=null;
   P=newP(); hydrate(j); NDStore.set(SKEY,JSON.stringify(P)); applySkin(P.world); if(!armoryEl.hidden) renderArmory(); }catch(e){}
 }
 window.NDAdopt=j=>{ pendAdopt=j; tryAdopt(); };
@@ -6025,10 +6025,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 176</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 177</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=176; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=177; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
