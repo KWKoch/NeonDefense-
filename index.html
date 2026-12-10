@@ -1460,9 +1460,10 @@ const L=id=>P.lv[id]||0;
    all three crystal types. A hybrid scales the weapon's stats (a multiplier on the stat's output), so nothing else in the game has to know about it. Owned nodes live in P.tn. */
 const TREE={
   turret:{lines:['dmg','rate','barrels'],nodes:[
-    {id:'pt',a:0,b:1,name:'Overclock',eff:{dmg:1.10,rate:0.92}},
-    {id:'px',a:0,b:2,name:'Heavy Barrels',eff:{dmg:1.12,rate:0.96}},
-    {id:'tx',a:1,b:2,name:'Quick Cycle',eff:{rate:0.86,dmg:1.04}},
+    /* build 170: the turret's three bonus skills do something new instead of scaling stats. Same ids (turret_pt/px/tx), so owned skills carry over and saves don't change. */
+    {id:'pt',a:0,b:1,name:'Deadeye',eff:{},d:'+12% chance to crit, and every turret crit hits for 3x damage'},
+    {id:'px',a:0,b:2,name:'Ricochet',eff:{},d:'A killing shot bounces to the nearest mob with its leftover damage, up to 3 times'},
+    {id:'tx',a:1,b:2,name:'Hot Barrel',eff:{},d:'Turret kills heat the barrel. After 50 kills it fires 3x as fast for 15 seconds, then cools for a minute'},
     {id:'ap',cap:1,name:'Apex Turret',eff:{dmg:1.18,rate:0.88}}]},
   field:{lines:['fdps','frech','fdur'],nodes:[
     {id:'pt',a:0,b:1,name:'Warp Surge',eff:{fdps:1.12,frech:0.92}},
@@ -1485,7 +1486,40 @@ const TNBY={};   /* stat id -> [[owned-key, factor]] */
 Object.keys(TREE).forEach(w=>TREE[w].nodes.forEach(n=>{ n.w=w; n.key=w+'_'+n.id; for(const s in n.eff) (TNBY[s]=TNBY[s]||[]).push([n.key,n.eff[s]]); }));
 Object.keys(TNBY).forEach(s=>{ const f=ST[s], by=TNBY[s]; ST[s]=l=>{ let m=1; const t=P.tn; if(t) for(let i=0;i<by.length;i++) if(t[by[i][0]]) m*=by[i][1]; return f(l)*m; }; });
 const tnOwned=n=>!!(P.tn&&P.tn[n.key]);
-const tnEffTxt=n=>Object.keys(n.eff).map(s=>{ const f=n.eff[s]; return (f<1?Math.round((1-f)*100)+'% faster ':'+'+Math.round((f-1)*100)+'% ')+TNSTAT[s]; }).join(', ');
+const tnHas=k=>!!(P.tn&&P.tn[k]);
+/* Deadeye (turret_pt): extra crit chance, and crits hit 3x instead of 2.5x. Crit chance from all sources stops at 40%. */
+const TN_CRIT=0.12, CRIT_CAP=0.4, CRIT_X=2.5, CRIT_X_DE=3;
+/* Ricochet (turret_px): a killing hit sends its leftover damage on to the nearest mob within RICO_R, up to RICO_HOPS hops; tiny leftovers (under 15% of the shot) are dropped. */
+const RICO_HOPS=3, RICO_R=220, RICO_MIN=0.15;
+/* Hot Barrel (turret_tx): HB_KILLS turret kills fire it; for HB_T seconds the turret fires HB_X times as fast. Kills during it and for HB_REST seconds after don't count.
+   It takes the bigger of itself and the other speed boosts (Supercharge, commander haste) rather than stacking on them. */
+const HB_KILLS=50, HB_T=15, HB_X=3, HB_REST=60;
+/* phones: the turret fires at most 25 volleys a second, and past BULLET_CAP live rounds a volley flies as one round carrying all its damage */
+const COOL_MIN=0.04, BULLET_CAP=260;
+const hbOn=()=>!!(G.hb&&G.hb.on>0);
+function hbKill(){
+  const h=G.hb; if(!h||!tnHas('turret_tx')||h.on>0||h.rest>0) return;
+  if(++h.k>=HB_KILLS){ h.k=0; h.on=HB_T; float(T.x,TY()-64,'HOT BARREL',C.orange); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.orange}); }
+}
+function hbTick(dt){
+  const h=G.hb; if(!h) return;
+  if(h.on>0){ h.on-=dt; if(h.on<=0){ h.on=0; h.rest=HB_REST; } } else if(h.rest>0) h.rest=Math.max(0,h.rest-dt);
+}
+/* the turret's speed boosts: Supercharge and commander haste stack as before; Hot Barrel replaces them when it is the bigger one */
+function turretHaste(){
+  const o=(G.superOn>0?2:1)*(G.cm&&G.cm.over>0?(G.cm.omul||2):1);
+  return hbOn()?Math.max(HB_X,o):o;
+}
+function ricochet(b,e){
+  const d0=b.d0||b.dmg, raw=Math.min(b.dmg,(-e.hp)/Math.max(0.05,e.res.k||1));
+  if(!(raw>=d0*RICO_MIN)||G.bullets.length>=BULLET_CAP) return;
+  let best=null, bd=RICO_R*RICO_R;
+  for(const o of G.enemies){ if(o.dead||o===e||b.hits.indexOf(o)>=0||o.y<-TOPX) continue; const dx=o.x-e.x, dy=o.y-e.y, q=dx*dx+dy*dy; if(q<bd){ bd=q; best=o; } }
+  if(!best) return;
+  const a=Math.atan2(best.y-e.y,best.x-e.x), sp=BS*1.15;
+  G.bullets.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:raw,d0:d0,pierce:0,hits:b.hits.slice(),rico:(b.rico||0)+1,life:0.6,sp:0});
+}
+const tnEffTxt=n=>n.d||Object.keys(n.eff).map(s=>{ const f=n.eff[s]; return (f<1?Math.round((1-f)*100)+'% faster ':'+'+Math.round((f-1)*100)+'% ')+TNSTAT[s]; }).join(', ');
 /* a trunk's milestone levels: up to four, spread over the line (a two-level line has two) */
 const tnThr=u=>{ const k=Math.min(4,u.max); return Array.from({length:k},(_,i)=>Math.ceil(u.max*(i+1)/k)); };
 const tnNeed=u=>{ const t=tnThr(u); return t[Math.ceil(t.length/2)-1]; };   /* the middle milestone, needed to open a hybrid */
@@ -2339,7 +2373,7 @@ function explode(e){
 function killEnemy(e,reward,src){
   if(e.dead) return; e.dead=true; explode(e);
   if(reward){
-    G.kills++; stResolve(e,true,src);
+    G.kills++; stResolve(e,true,src); if(src==='turret') hbKill();
     /* a Splitter blocked by the shield is simply gone; otherwise its pieces start above the line unless it had already crossed, so they can never skip the shield */
     if(e.type==='chunk'&&src!=='shield') for(let k=-1;k<=1;k++) spawn('small',e.x+k*14,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*55+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0});
   }
@@ -2402,6 +2436,13 @@ function drawSteadyRing(){
   ctx.strokeStyle=col; ctx.shadowColor=col; ctx.shadowBlur=14*p; ctx.globalAlpha=0.35*pul; ctx.lineWidth=7; ctx.beginPath(); ctx.arc(0,0,36,-1.5708,-1.5708+6.2832*p); ctx.stroke();
   ctx.globalAlpha=0.95*pul; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
 }
+/* Hot Barrel meter: a thin orange arc fills with turret kills; while it burns, a pulsing ring shows the time left */
+function drawHotBarrel(){
+  const h=G.hb; if(!h||!tnHas('turret_tx')) return;
+  const on=h.on>0, p=on?h.on/HB_T:(h.rest>0?0:h.k/HB_KILLS); if(p<=0.01) return;
+  ctx.save(); ctx.translate(T.x,TY()); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round'; ctx.strokeStyle='#ff6a2a'; ctx.shadowColor='#ff6a2a';
+  ctx.shadowBlur=on?14:4; ctx.globalAlpha=on?0.6+0.35*Math.sin(G.time*14):0.45; ctx.lineWidth=on?3.2:2; ctx.beginPath(); ctx.arc(0,0,42,1.5708-3.1416*p,1.5708+3.1416*p); ctx.stroke(); ctx.restore();
+}
 function fireMult(){
   let m=1;
   T.fsp=0; if(bst('steady')){ T.fsp=Math.min(1,(T.still||0)/1.5); m*=1+0.5*T.fsp; }
@@ -2410,13 +2451,14 @@ function fireMult(){
 }
 function fire(target){
   const sup=G.superOn>0, n=barrelN(), pierce=L('pierce')+bst('pierce')+2*bst('deep')+(G.cm?G.cm.M.pierce+(G.cm.pierceT>0?G.cm.pierceN:0):0);
-  const base=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1)*cmDmg()*fireMult(), cc=(G.cm?G.cm.M.crit:0);
-  for(let i=0;i<n;i++){
-    const a=(i-(n-1)/2)*BARREL_SPREAD, dmg=Math.random()<cc?base*2.5:base;
-    G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,hits:[],target:target,sp:T.fsp||0});
+  const base=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1)*cmDmg()*fireMult(), de=tnHas('turret_pt'), cc=Math.min(CRIT_CAP,(G.cm?G.cm.M.crit:0)+(de?TN_CRIT:0)), cx=de?CRIT_X_DE:CRIT_X, hot=hbOn();
+  const full=G.bullets.length>=BULLET_CAP, k=full?1:n;   /* too many rounds in the air: one round carries the whole volley */
+  for(let i=0;i<k;i++){
+    const a=full?0:(i-(n-1)/2)*BARREL_SPREAD, crit=Math.random()<cc, dmg=(crit?base*cx:base)*(full?n:1);
+    G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,hits:[],target:target,sp:T.fsp||0,crit:crit?1:0,hot:hot?1:0});
   }
-  T.cool=ST.rate(L('rate'))*(bst('rate')?1/CARD_SPD:1)*(sup?0.5:1)/cmRate(); T.recoil=1; Music.shot();
-  if(!G.blobs) G.blobs=[]; if(G.blobs.length<40) G.blobs.push({x:T.x,y:TY()-34,r:3,max:9+2.5*n+1.2*L('dmg')+2*bq('dmg'),t:0,life:0.12,color:'#00f0ff'});
+  T.cool=Math.max(COOL_MIN,ST.rate(L('rate'))*(bst('rate')?1/CARD_SPD:1)/((G.cm?G.cm.M.rate:1)*turretHaste())); T.recoil=1; Music.shot();
+  if(!G.blobs) G.blobs=[]; if(G.blobs.length<40) G.blobs.push({x:T.x,y:TY()-34,r:3,max:9+2.5*n+1.2*L('dmg')+2*bq('dmg'),t:0,life:0.12,color:hot?'#ff6a2a':'#00f0ff'});
 }
 /* Would a shot fired from the turret's current x hit e? Checks every barrel's straight line against e's predicted position. */
 const inRange=e=>Math.hypot(e.x-T.x,TY()-24-e.y)-e.r<=TUR_RANGE+TOPX+360;   /* the whole field, including the extra band on tall screens */
@@ -2479,7 +2521,7 @@ function inLine(tg,pend){
 }
 function updateTurret(dt){
   const slide=ST.slide(L('rate'))*(bst('slide')?CARD_SLIDE:1);
-  T.cool-=dt; T.recoil=Math.max(0,T.recoil-dt*6); T.gapT=(T.gapT||0)+dt; T.still=(input.active&&Math.abs(input.x-T.x)<14)?(T.still||0)+dt:0; steadyCue(dt);
+  T.cool-=dt; hbTick(dt); T.recoil=Math.max(0,T.recoil-dt*6); T.gapT=(T.gapT||0)+dt; T.still=(input.active&&Math.abs(input.x-T.x)<14)?(T.still||0)+dt:0; steadyCue(dt);
   if(bst('super')>0){ if(G.superOn>0) G.superOn-=dt; else { G.superCd-=dt; if(G.superCd<=0){ G.superOn=4; G.superCd=22-3*bst('super'); float(T.x,TY()-60,'SUPERCHARGE',C.yellow); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.yellow}); } } }
   if(input.active||isManual('turret')){
     /* the player steers: while a finger is down the turret tracks it; after the finger lifts it finishes moving to the last press and holds there until the next press.
@@ -3576,14 +3618,17 @@ function updateBullets(dt){
   for(const b of G.bullets){
     b.x+=b.vx*dt; b.y+=b.vy*dt;
     if(b.frag){ b.life-=dt; if(b.life<=0){ b.dead=true; continue; } if(!b.rb&&(b.x<0||b.x>W)){ b.rb=1; b.vx=-b.vx; b.x=b.x<0?0:W; } }
+    else if(b.rico){ b.life-=dt; if(b.life<=0){ b.dead=true; continue; } }
     if(b.y<-TOPX-20||b.x<-20||b.x>W+20){ b.dead=true; continue; }
     for(const e of G.enemies){
       if(e.dead||b.hits.indexOf(e)>=0) continue;
       const dx=e.x-b.x, dy=e.y-b.y, rr=e.r+4;
       if(dx*dx+dy*dy<rr*rr){
         b.hits.push(e); if(b.frag){ hurt(e,b.dmg,'k',false,0,'turret'); boltSplash(b.x,b.y,b); b.dead=true; break; }
-        if(bst('shard')&&G.bullets.length<150) shardOff(b,e);
+        if(bst('shard')&&!b.rico&&G.bullets.length<150) shardOff(b,e);
         hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1),'k',false,0,'turret'); b.pierce--; boltSplash(b.x,b.y,b);
+        if(b.crit&&G.floats.length<24) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1});
+        if(e.dead&&(b.rico||0)<RICO_HOPS&&tnHas('turret_px')) ricochet(b,e);
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
         if(bst('frag')){ const fx=e.x, fy=e.y, fr=54+16*(bst('frag')-1); for(const o of G.enemies){ if(o.dead||o===e) continue; if(Math.hypot(o.x-fx,o.y-fy)<fr+o.r*0.4) hurt(o,b.dmg*0.3*bst('frag'),'b',true,0,'turret'); } fireball(fx,fy,fr,C.orange,bst('frag')); }
         if(b.pierce<0){ b.dead=true; break; }
@@ -4396,7 +4441,7 @@ function render(dt){
   for(const b of G.bullets){
     if(b.frag){ ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.atan2(b.vx,-b.vy)); ctx.lineCap='round'; ctx.strokeStyle='#ff9a3c'; ctx.globalAlpha=.45; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,-4); ctx.lineTo(0,10); ctx.stroke(); ctx.globalAlpha=1; ctx.strokeStyle='#fff3d0'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(0,5); ctx.stroke(); ctx.restore(); continue; }
     ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.atan2(b.vx,-b.vy)); { const bs=1+0.09*L('dmg')+0.16*bq('dmg')+0.1*(bst('frag')+bst('arc')); ctx.scale(bs,bs); }
-    ctx.lineCap='round'; const bsp=b.sp||0; ctx.strokeStyle=bsp>0.03?steadyCol(bsp):bcol; if(bsp>0.03){ const gs=1+0.5*bsp; ctx.scale(gs,1+0.35*bsp); }
+    ctx.lineCap='round'; const bsp=b.sp||0; ctx.strokeStyle=b.crit?'#ffd23f':b.hot?'#ff6a2a':bsp>0.03?steadyCol(bsp):bcol; if(bsp>0.03){ const gs=1+0.5*bsp; ctx.scale(gs,1+0.35*bsp); }
     ctx.globalAlpha=.3; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,8); ctx.lineTo(0,28); ctx.stroke();
     ctx.globalAlpha=.16; ctx.lineWidth=9; ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(0,8); ctx.stroke();
     ctx.globalAlpha=.4; ctx.lineWidth=5.5; ctx.stroke();
@@ -4426,7 +4471,7 @@ function render(dt){
   ctx.globalAlpha=1;
   for(const r of G.rings){ const k=r.t/r.life; ctx.globalAlpha=1-k; ctx.strokeStyle=r.color; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(r.x,r.y,r.r+(r.max-r.r)*k,0,6.2832); ctx.stroke(); }
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
-  drawDefenses(); drawTurret(); drawSteadyRing(); drawCmdFx();
+  drawDefenses(); drawTurret(); drawSteadyRing(); drawHotBarrel(); drawCmdFx();
   if(G.armed&&G.ghost.show){
     const g=G.ghost;
     if(G.armed==='mine'){ const R=mineR(); ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,138,0,.45)'; ctx.lineWidth=1.2; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.arc(clamp(g.x,24,W-24),clamp(g.y,200,GROUND-50),R,0,6.2832); ctx.stroke(); ctx.restore(); drawMine({x:clamp(g.x,24,W-24),y:clamp(g.y,200,GROUND-50),t:1},true); }
@@ -4435,7 +4480,9 @@ function render(dt){
   }
   drawGrab();
   ctx.font='700 14px "Chakra Petch", monospace'; ctx.textAlign='center'; ctx.shadowBlur=0;
-  for(const f of G.floats){ ctx.globalAlpha=Math.min(1,(1-f.t/f.life)*1.6); ctx.fillStyle=f.color; ctx.shadowColor=f.color; ctx.shadowBlur=f.text.charAt(0)==='+'?8*sx:0; ctx.fillText(f.text,f.x,f.y); }
+  for(const f of G.floats){ if(f.big) continue; ctx.globalAlpha=Math.min(1,(1-f.t/f.life)*1.6); ctx.fillStyle=f.color; ctx.shadowColor=f.color; ctx.shadowBlur=f.text.charAt(0)==='+'?8*sx:0; ctx.fillText(f.text,f.x,f.y); }
+  ctx.font='800 22px "Chakra Petch", monospace';   /* crit numbers */
+  for(const f of G.floats){ if(!f.big) continue; ctx.globalAlpha=Math.min(1,(1-f.t/f.life)*1.6); ctx.fillStyle=f.color; ctx.shadowColor=f.color; ctx.shadowBlur=6*sx; ctx.fillText(f.text,f.x,f.y); }
   ctx.shadowBlur=0;
   ctx.globalAlpha=1;
   if(G.tag&&G.tag.t<2.4&&G.state==='playing'&&!G.boss){ ctx.globalAlpha=Math.max(0,Math.min(1,(2.4-G.tag.t)/0.8)); ctx.fillStyle=G.tag.color; ctx.font='700 20px "Chakra Petch", monospace'; ctx.shadowColor=G.tag.color; ctx.shadowBlur=10*sx; ctx.fillText(G.tag.text,W/2,64); ctx.shadowBlur=0; ctx.globalAlpha=1; }
@@ -4568,7 +4615,7 @@ function startWave(w){
 function startLevel(n,world,elite){
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?1.6:1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+n*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[];
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
@@ -5815,10 +5862,10 @@ window.__rr={get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyW
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 169</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 170</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=169; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=170; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
