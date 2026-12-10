@@ -1154,7 +1154,7 @@ const UPS=[
   {id:'armor',  tab:'base',  ty:'frt',name:'Ozone shield',max:10,txt:l=>ST.shield(l)+' shield, '+ST.shreg(l).toFixed(1)+'/s recharge'},
   {id:'mdmg',   tab:'mine',  ty:'pow',name:'Big Bang',    max:25,kind:'b',txt:l=>n1(ST.mdmg(l))+' damage'},
   {id:'mrech',  tab:'mine',  ty:'tmp',name:'Quick Layer',  max:8, kind:'b',txt:l=>'a new mine every '+ST.mrech(l).toFixed(1)+' s'},
-  {id:'mrad',   tab:'mine',  ty:'rch',name:'Wide Blast',   max:6, kind:'b',txt:l=>'blast reaches '+ST.mrad(l)+' px'},
+  {id:'mrad',   tab:'mine',  ty:'rch',name:'Wide Blast',   max:6, kind:'b',txt:l=>'blast reaches '+Math.round(ST.mrad(l))+' px'},
   {id:'mstock', tab:'mine',  ty:'cap',name:'Deep Pockets', max:6, kind:'b',txt:l=>ST.mstock(l)+' mines'},
   {id:'fdps',   tab:'field', ty:'pow',name:'Warp Burn',    max:25,kind:'e',txt:l=>n1(ST.fdps(l))+' burn a second, '+Math.round((1-ST.fslow(fslowLv(l)))*100)+'% slow'},
   {id:'frech',  tab:'field', ty:'tmp',name:'Fast Rift',    max:8, kind:'e',txt:l=>'ready every '+ST.frech(l).toFixed(1)+' s'},
@@ -1170,7 +1170,7 @@ const UPS=[
   {id:'sspd',   tab:'saw',   ty:'cap',name:'Long Run',       max:6, kind:'k',txt:l=>'spins for '+ST.slife(l)+' s per launch'},
   {id:'mortdmg',tab:'mortar',ty:'pow',name:'Heavy Shell',   max:25,kind:'b',txt:l=>n1(ST.mortdmg(l))+' damage'},
   {id:'mortrech',tab:'mortar',ty:'tmp',name:'Fast Reload',   max:8, kind:'b',txt:l=>'a new shell every '+ST.mortrech(l).toFixed(1)+' s'},
-  {id:'mortrad',tab:'mortar',ty:'rch',name:'Wide Blast',   max:6, kind:'b',txt:l=>'blast reaches '+ST.mortrad(l)+' px'},
+  {id:'mortrad',tab:'mortar',ty:'rch',name:'Wide Blast',   max:6, kind:'b',txt:l=>'blast reaches '+Math.round(ST.mortrad(l))+' px'},
   {id:'mortmax',tab:'mortar',ty:'cap',name:'Charges',     max:3, kind:'b',txt:l=>ST.mortmax(l)+' shells'}
 ];
 /* Crystal elements. Ember feeds damage, Ion feeds speed, Verdant feeds range and size, Aurum feeds capacity. The internal ids (pow, tmp, rch, cap) are unchanged so saves stay compatible.
@@ -1520,6 +1520,14 @@ function ricochet(b,e){
   G.bullets.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:raw,d0:d0,pierce:0,hits:b.hits.slice(),rico:(b.rico||0)+1,life:0.6,sp:0});
 }
 const tnEffTxt=n=>n.d||Object.keys(n.eff).map(s=>{ const f=n.eff[s]; return (f<1?Math.round((1-f)*100)+'% faster ':'+'+Math.round((f-1)*100)+'% ')+TNSTAT[s]; }).join(', ');
+/* Bonus skills show the real values they lead to (damage per shot, seconds) at your current line levels, not a percent: "Live Wire: 14.5 per bolt \u2192 16.2 per bolt". P.tn is swapped only while the text is worked out. */
+function tnRealTxt(n){
+  if(n.d) return n.d;
+  const keep=P.tn, out=[];
+  try{ Object.keys(n.eff).forEach(s=>{ const u=UPS.find(x=>x.id===s); if(!u) return; const v=on=>{ P.tn=Object.assign({},keep||{},{[n.key]:on}); return u.txt(L(s)).split(',')[0]; }; const a=v(false), b=v(true); out.push(u.name+': '+a+(b!==a?' \u2192 '+b:'')); }); }
+  finally{ P.tn=keep; }
+  return out.length?out.join('<br>'):tnEffTxt(n);
+}
 /* a trunk's milestone levels: up to four, spread over the line (a two-level line has two) */
 const tnThr=u=>{ const k=Math.min(4,u.max); return Array.from({length:k},(_,i)=>Math.ceil(u.max*(i+1)/k)); };
 const tnNeed=u=>{ const t=tnThr(u); return t[Math.ceil(t.length/2)-1]; };   /* the middle milestone, needed to open a hybrid */
@@ -3048,6 +3056,24 @@ function cmGrid(view){
     +'<div class="cmgrid">'+(list.length?list.map(c=>cmTile(c,view)).join(''):'<div class="note" style="grid-column:1/-1">No commanders here yet.</div>')+'</div>';
 }
 /* the commander sheet: details and recruiting on one page, specialties on another */
+/* Commander talents that raise a number show the real value it leads to, now and after the next level, instead of a percent:
+   base defense damage per shot for your loadout, critical chance, ability recharge in seconds, city health and shield. Talents that add a skill keep their description. */
+function cmRealTxt(c,r,tl,nd){
+  const fx=nd.fx||{}, ks=Object.keys(fx), OK=['wdmg','crit','cd1','cd2','hp','sh'];
+  if(nd.flag||!ks.length||ks.some(k=>OK.indexOf(k)<0)) return nd.t;
+  const l=tl[nd.id]|0, M0=cmdMods(c,r,tl), M1=l<nd.max?cmdMods(c,r,Object.assign({},tl,{[nd.id]:l+1})):null, out=[];
+  const ar=(f,lab)=>{ const a=f(M0), b=M1?f(M1):a; out.push(lab+': '+a+(b!==a?' \u2192 '+b:'')); };
+  ks.forEach(k=>{
+    if(k==='wdmg'){ let ws=loadout(); if(!ws.length) ws=EQW.filter(w=>!shelved(w)&&wOwned(w)); const keep=G.cm;
+      ws.forEach(w=>{ const u=UPS.find(x=>x.tab===w&&x.ty==='pow'); if(u) ar(M=>{ G.cm={M:M}; try{ return u.txt(L(u.id)).split(',')[0]; } finally{ G.cm=keep; } },WNAME[w]); });
+      if(!out.length) out.push(nd.t); }
+    if(k==='crit'){ const de=tnHas('turret_pt'); ar(M=>Math.round(100*Math.min(CRIT_CAP,M.crit+(de?TN_CRIT:0)))+'%','Critical chance'); }
+    if(k==='cd1'||k==='cd2'){ const a=c.ab[k==='cd1'?0:1]; ar(M=>(a.cd*M[k]).toFixed(1)+' s',a.n+' recharge'); }
+    if(k==='hp') ar(M=>String(Math.round(ST.armor(0)*M.hp)),'City health');
+    if(k==='sh') ar(M=>String(Math.round(ST.shield(L('armor'))*M.sh)),'Ozone shield');
+  });
+  return out.join('<br>');
+}
 function cmModal(view){
   if(!UI.cmm||UI.cmw!==view) return ''; const c=CMDBY[UI.cmm]; if(!c) return '';
   const p=cmdP(), left=cmdLeft(), own=p.own[c.id], has=own!==undefined, tier=cmTier(c), r=has?own:tier, eq=p.eq===c.id, V=view;
@@ -3076,7 +3102,7 @@ function cmModal(view){
       if(sn){
         const l=tl[sn.id]|0, done=l>=sn.max, cost=done?0:cmdCost(sn,l), lock=sn.cap&&bs<CCAPNEED, roomy=bsp+cost<=CMD_CAP, can=!done&&!lock&&left>=cost&&roomy;
         const lbl=done?'Fully learned':lock?'Needs '+CCAPNEED+' points in '+b.n:!roomy?'This build is full':left<cost?'Need '+cost+' points (you have '+left+')':'Learn level '+(l+1)+' · '+cost+' pt'+(cost>1?'s':'');
-        m+='<div class="cdet"><div class="tt"><b>'+sn.n+(sn.cap?' (capstone)':'')+'</b><span class="note">'+l+'/'+sn.max+'</span></div><div class="cv">'+sn.t+'</div>'
+        m+='<div class="cdet"><div class="tt"><b>'+sn.n+(sn.cap?' (capstone)':'')+'</b><span class="note">'+l+'/'+sn.max+'</span></div><div class="cv">'+cmRealTxt(c,r,tl,sn)+'</div>'
           +'<button class="btn" type="button" data-cmd="node:'+c.id+':'+sn.id+'" style="--c:'+(sn.cap?'#f5d36b':c.color)+'" '+(can?'':'disabled')+'>'+lbl+'</button></div>';
       }
       m+='</div>';
@@ -5270,7 +5296,7 @@ function tnPanelHtml(n){
   const st=tnState(n), got=tnOwned(n), types=tnTypes(n.w,n);
   const col=n.cap?'#f5d36b':CT[types[0]].color;
   return '<div class="upanel tpanel" style="--c:'+col+'"><div class="tt"><div class="hd"><b>'+n.name+'</b><span class="chip" style="--c:'+col+'">'+(n.cap?'Capstone':'Hybrid')+'</span></div><button class="tclose" type="button" data-tnx="1" aria-label="Close">\u00d7</button></div>'
-    +'<div class="uv">'+tnEffTxt(n)+'</div>'
+    +'<div class="uv">'+tnRealTxt(n)+'</div>'
     +'<div class="treq">'+st.req.map(r=>'<span class="'+(r.got?'ok':'no')+'">'+(r.got?'\u2713 ':'\u2022 ')+r.txt+'</span>').join('')+'</div>'
     +'<div class="tcost">'+st.cost.map(c=>'<span class="'+(cry(c.t)>=c.n?'ok':'no')+'" style="--c:'+CT[c.t].color+'">'+ico('crystal',12)+c.n+' '+CT[c.t].name+' <small>('+cry(c.t)+')</small></span>').join('')+'</div>'
     +(got?'<div class="note" style="color:var(--mint)">Unlocked. Its bonus is always on.</div>'
@@ -5737,14 +5763,18 @@ const CIC={shard:'rch',mecho:'tmp',ssplit:'bolt',chunt:'bolt',cmshock:'bolt',cmc
   mine:'pow',marea:'rch',mcount:'cap',mrech:'tmp',mcluster:'bolt',mchain:'bolt',mfreeze:'bolt',fpull:'bolt',cshock:'bolt',sbleed:'bolt',mortbust:'bolt',field:'pow',fwidb:'rch',fcount:'cap',fdurc:'cap',fchill:'bolt',fstorm:'bolt',
   cpow:'pow',cjump:'rch',crate:'tmp',cfork:'bolt',cstorm:'bolt',spow:'pow',scount:'cap',sspeed:'cap',sfire:'bolt',sbig:'bolt',
   mortpow:'pow',mortarea:'rch',mortcap:'cap',mortspd:'tmp',mortclu:'bolt',mortnap:'bolt'};
+/* Stat cards (plain tier-1 power, speed, range and count cards) show the upgrade's level, not a percent: "Reload time \u00b7 Lv 1 \u2192 Lv 2". The dots on those cards are the level pips (filled = level after this pick). Twists, tactics, aim and evolve/ultimate cards keep their descriptions. */
+const lvCard=c=>c.t===1&&!c.unlock&&!c.tag&&typeof c.txt==='function';
+const lvStat=c=>{ const t=c.txt(1).replace(/^[+-]?[\d.]+%?s?\s+/,''); return t.charAt(0).toUpperCase()+t.slice(1); };
+const lvTxt=(c,l)=>lvStat(c)+' \u00b7 '+(l?'Lv '+l+' \u2192 ':'')+'Lv '+(l+1);
 const WIC={turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',saw:'saw',mortar:'mortar'};
 function renderCards(){
   let h='<div class="wrap"><div class="ahead"><h1>Level up</h1></div>'
     +'<div class="note" style="margin-bottom:12px">Wave '+G.wave+'/'+G.NW+(G.pickQ>0?' \u00b7 +'+G.pickQ:'')+'</div><div class="pickgrid">';
   G.offer.forEach((c,i)=>{
     const wc=WEAPN[c.w], l=bst(c.id), tcol=RAR[c.t-1].color;
-    const ef=k=>CONT.has(c.id)?k*cmw(c.id):k, rd=t=>t.replace(/\d+\.\d+(?!\d*s)/g,m=>Math.round(+m)), body=rd(c.unlock?c.desc.replace(/^NEW WEAPON\.\s*/,''):(l?c.txt(ef(l))+' \u2192 ':'')+c.txt(ef(l+1))).replace(/^(EVOLVE|ULTIMATE): /,'')+(c.ex?' Excludes '+CARDBY[c.ex[0]].name+'.':'');
-    let d=''; for(let k=1;k<=3;k++) d+='<i'+(k>c.t?' class="o"':'')+'></i>';
+    const ef=k=>CONT.has(c.id)?k*cmw(c.id):k, rd=t=>t.replace(/\d+\.\d+(?!\d*s)/g,m=>Math.round(+m)), body=lvCard(c)?lvTxt(c,l):rd(c.unlock?c.desc.replace(/^NEW WEAPON\.\s*/,''):(l?c.txt(ef(l))+' \u2192 ':'')+c.txt(ef(l+1))).replace(/^(EVOLVE|ULTIMATE): /,'')+(c.ex?' Excludes '+CARDBY[c.ex[0]].name+'.':'');
+    let d=''; if(lvCard(c)) for(let k=1;k<=c.max;k++) d+='<i'+(k>l+1?' class="o"':'')+'></i>'; else for(let k=1;k<=3;k++) d+='<i'+(k>c.t?' class="o"':'')+'></i>';
     const ic2=c.unlock?'':'<span class="ci2" style="--tc:'+tcol+'">'+ico(CIC[c.id]||'pow',12)+'</span>';
     h+='<button type="button" class="pk t'+c.t+'" data-pick="'+i+'" style="--c:'+wc.color+';--g:'+tcol+'" title="'+c.name+': '+body.replace(/"/g,'')+'" aria-label="'+c.name+', '+wc.name+': '+body.replace(/"/g,'')+'">'
       +'<span class="ci">'+ico(c.unlock?WIC[c.w]:WIC[c.w],26)+ic2+'</span>'
@@ -6025,10 +6055,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 177</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 178</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=177; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=178; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
