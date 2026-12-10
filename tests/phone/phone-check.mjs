@@ -165,6 +165,27 @@ async function runDevice(d, url, expectBuild) {
     await shot(page, '04-battle');
     const hud = await page.evaluate(({ W, H, I }) => { const bad = []; for (const el of document.querySelectorAll('#hud button, #hud > *, #dock button, #dock .tool:not([hidden]), #cmdDock button, #pauseBtn, #spdBtn')) { const r = el.getBoundingClientRect(); if (!r.width || !r.height || el.closest('[hidden]') || getComputedStyle(el).visibility === 'hidden') continue; if (r.left < I.left - 1 || r.right > W - I.right + 1 || r.top < I.top - 1 || r.bottom > H - I.bottom + 1) bad.push(`${(el.id || el.className || el.tagName).toString().slice(0, 20)} @ ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`); } return bad; }, { W, H, I });
     chk('battle controls clear of notch, home bar and screen edges', hud.length === 0, hud.slice(0, 6).join('; '));
+    // level-up picks fly over the paused battle (build 180, Keith Dec 10 2026): force one open, the field must stay in view above the panel
+    await page.evaluate(() => { __rr.G.pickQ = Math.max(1, __rr.G.pickQ); });
+    const lvUp = await page.waitForFunction(() => __rr.G.state === 'cards' && document.querySelector('#shop.fly .pk'), null, { timeout: 6000 }).then(() => true, () => false);
+    chk('level-up picks open', lvUp, lvUp ? '' : 'state ' + await page.evaluate(() => __rr.G.state));
+    if (lvUp) {
+      await page.waitForTimeout(400);
+      const lc0 = await page.evaluate(() => __rr.G.waveT);
+      const fly = await page.evaluate(({ W, H, I }) => { const s = document.getElementById('shop'), p = document.getElementById('play'), sr = s.getBoundingClientRect(), pr = p.getBoundingClientRect(), bg = getComputedStyle(s).backgroundColor;
+        const shown = Math.max(0, Math.min(pr.bottom, sr.top) - pr.top) / pr.height;
+        const bad = [...s.querySelectorAll('.pk, button')].map(b => b.getBoundingClientRect()).filter(r => r.left < I.left - 1 || r.right > W - I.right + 1 || r.top < I.top - 1 || r.bottom > H - I.bottom + 1).length;
+        return { shown: Math.round(shown * 100), cards: s.querySelectorAll('.pk').length, bad, panel: `${Math.round(sr.top)}..${Math.round(sr.bottom)} of ${H}`, field: `${Math.round(pr.top)}..${Math.round(pr.bottom)}`, solid: bg === 'rgb(0, 0, 0)' }; }, { W, H, I });
+      chk('level-up panel leaves the field in view', fly.shown >= 50 && !fly.solid, `${fly.shown}% of the field visible above the panel, panel ${fly.panel}, field ${fly.field}`);
+      chk('level-up cards fit on screen, clear of notch and home bar', fly.cards > 0 && fly.bad === 0, `${fly.cards} cards, ${fly.bad} off screen`);
+      await shot(page, '04b-levelup');
+      const lc1 = await page.evaluate(() => __rr.G.waveT);
+      chk('battle is paused while picking', lc1 === lc0, `clock ${lc0.toFixed(2)}->${lc1.toFixed(2)}`);
+      await page.locator('#shop .pk').first().tap({ timeout: 4000 }).catch(() => {});
+      const back = await page.waitForFunction(() => __rr.G.state !== 'cards', null, { timeout: 4000 }).then(() => true, () => false);
+      chk('tap on a card picks it and closes the panel', back && await page.evaluate(() => document.getElementById('shop').hidden || __rr.G.state !== 'cards'), 'state ' + await page.evaluate(() => __rr.G.state));
+      await clearTips(page, 500);
+    }
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');

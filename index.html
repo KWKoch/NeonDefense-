@@ -225,6 +225,19 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px))}
 #shop .wrap{max-width:760px; margin:0 auto}
 #shop .sticky{position:sticky; bottom:0; display:flex; justify-content:center; padding:12px 0 0; background:linear-gradient(to top,#000 60%,transparent)}
+/* in-run level-up picks fly over the paused battle as a bottom panel, so the field stays in view above them (Keith, Dec 10 2026) */
+#shop.fly{top:auto; max-height:72%; padding-top:30px; background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.7) calc(100% - 52px),rgba(0,0,0,0)); animation:flyup .22s cubic-bezier(.2,.8,.3,1)}
+#shop.fly .ahead{margin-bottom:8px; padding-bottom:6px; align-items:center; flex-wrap:nowrap}
+#shop.fly .ahead h1{font-size:clamp(20px,6vw,28px)}
+#shop.fly .ahead .fhr{display:flex; align-items:center; gap:10px; margin-left:auto; white-space:nowrap}
+#shop.fly .ahead .note{margin:0}
+#shop.fly .ahead .btn{padding:7px 14px; font-size:13px}
+#shop.fly .pickgrid{gap:8px}
+#shop.fly .pk{background:rgba(3,6,10,.78); padding:7px 14px 7px 7px}
+#shop.fly .pk:hover,#shop.fly .pk:focus-visible{background:color-mix(in srgb,var(--c) 16%,rgba(3,6,10,.85))}
+#shop.fly .pk .ci{width:44px; height:44px}
+@keyframes flyup{from{transform:translateY(40px); opacity:0}to{transform:none; opacity:1}}
+@media (prefers-reduced-motion:reduce){ #shop.fly{animation:none} }
 @media (max-width:480px){ #hint{display:none} #row1{justify-content:space-between} }
 
 /* armory */
@@ -5780,8 +5793,8 @@ const lvStat=c=>{ const t=c.txt(1).replace(/^[+-]?[\d.]+%?s?\s+/,''); return t.c
 const lvTxt=(c,l)=>lvStat(c)+' \u00b7 '+(l?'Lv '+l+' \u2192 ':'')+'Lv '+(l+1);
 const WIC={turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',saw:'saw',mortar:'mortar'};
 function renderCards(){
-  let h='<div class="wrap"><div class="ahead"><h1>Level up</h1></div>'
-    +'<div class="note" style="margin-bottom:12px">Wave '+G.wave+'/'+G.NW+(G.pickQ>0?' \u00b7 +'+G.pickQ:'')+'</div><div class="pickgrid">';
+  const rr=G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':'<button class="btn" data-pick="ad" type="button">Reroll '+(passActive()?'':'<small>(ad)</small>')+'</button>';
+  let h='<div class="wrap"><div class="ahead"><h1>Level up</h1><div class="fhr"><span class="note">Wave '+G.wave+'/'+G.NW+(G.pickQ>0?' \u00b7 +'+G.pickQ:'')+'</span>'+rr+'</div></div><div class="pickgrid">';
   G.offer.forEach((c,i)=>{
     const wc=WEAPN[c.w], l=bst(c.id), tcol=RAR[c.t-1].color;
     const ef=k=>CONT.has(c.id)?k*cmw(c.id):k, rd=t=>t.replace(/\d+\.\d+(?!\d*s)/g,m=>Math.round(+m)), body=lvCard(c)?lvTxt(c,l):rd(c.unlock?c.desc.replace(/^NEW WEAPON\.\s*/,''):(l?c.txt(ef(l))+' \u2192 ':'')+c.txt(ef(l+1))).replace(/^(EVOLVE|ULTIMATE): /,'')+(c.ex?' Excludes '+CARDBY[c.ex[0]].name+'.':'');
@@ -5792,8 +5805,8 @@ function renderCards(){
       +'<span class="tx"><span class="pn">'+c.name+'</span><span class="pd">'+body+'</span></span>'
       +'<span class="side">'+(c.unlock?'<span class="nw">NEW</span>':c.evo?'<span class="nw">EVOLVE</span>':c.ult?'<span class="nw">ULTIMATE</span>':c.tag?'<span class="nw">'+c.tag+'</span>':'<span class="dots">'+d+'</span>')+'<span class="key">'+(i+1)+'</span></span></button>';
   });
-  h+='</div><div class="sticky">'+(G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':'<button class="btn" data-pick="ad" type="button">Reroll '+(passActive()?'':'<small>(watch ad)</small>')+'</button>')+'</div></div>';
-  shopEl.innerHTML=h;
+  h+='</div></div>';
+  shopEl.classList.add('fly'); shopEl.innerHTML=h;
 }
 /* ---- teaching pauses: a first-time mob or weapon stops the game until the player acknowledges it ---- */
 const TEACH=()=>!navigator.webdriver||window.__forceTeach;
@@ -5836,7 +5849,7 @@ function openCards(){
   G.state='cards'; G.armed=null; G.ghost.show=false; G.placing=false; input.active=false; toolKey=''; hudKey='';
   G.pickQ--; shopEl.hidden=false; nextOffer();
 }
-function closeCards(){ G.state='playing'; shopEl.hidden=true; toolKey=''; hudKey=''; if(G.teachQ&&G.teachQ.length) openTeach(); }
+function closeCards(){ G.state='playing'; shopEl.hidden=true; shopEl.classList.remove('fly'); toolKey=''; hudKey=''; if(G.teachQ&&G.teachQ.length) openTeach(); }
 function pickCard(i){
   if(G.state!=='cards') return;
   const c=G.offer[i]; if(!c) return;
@@ -5860,7 +5873,7 @@ function renderShop(){
 function openShop(){
   if(G.state!=='playing') return;
   G.state='shop'; G.armed=null; G.ghost.show=false; G.placing=false; input.active=false; toolKey=''; hudKey='';
-  shopEl.hidden=false; renderShop();
+  shopEl.classList.remove('fly'); shopEl.hidden=false; renderShop();
 }
 function closeShop(){
   if(G.state!=='shop') return;
@@ -6066,10 +6079,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 179</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 180</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=179; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=180; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
