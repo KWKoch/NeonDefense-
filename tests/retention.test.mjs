@@ -59,7 +59,7 @@ t('the newer talent build wins, and the build slot count and active build carry 
 /* Test-only buttons (Reset progress, Demo ad) must never show in the store app or on any other host. */
 { const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'); const m=html.match(/const TEST_BUILD=(\(\(\)=>\{[\s\S]*?\}\)\(\));/);
   const gate=(loc,cap)=>new Function('window','location','return '+m[1])(cap?{Capacitor:{}}:{},loc);
-  t('reset and demo ad buttons: testing site and local dev only, never the store app',()=>{
+  t('reset and demo ad buttons: testing site and local dev only; in the store app only Reset progress, and only for the owner test account',()=>{
     assert(m,'TEST_BUILD not found in index.html');
     assert.strictEqual(gate({hostname:'neon.squatchsquad.games',port:''}),true);
     assert.strictEqual(gate({hostname:'127.0.0.1',port:'8123'}),true);
@@ -67,7 +67,10 @@ t('the newer talent build wins, and the build slot count and active build carry 
     assert.strictEqual(gate({hostname:'localhost',port:'8124'},true),false); /* any Capacitor shell */
     assert.strictEqual(gate({hostname:'squatchsquad.games',port:''}),false);
     assert.strictEqual(gate({hostname:'html5.gamedistribution.com',port:''}),false);
-    assert(/if\(TEST_BUILD\) h\+='<div class="foot">/.test(html),'the Arsenal foot (Reset progress, Demo ad) must be behind TEST_BUILD');
-    assert(/a==='reset2'&&TEST_BUILD/.test(html),'the erase action must check TEST_BUILD');
+    /* Reset progress: the testing site, or the owner's test account (by email) anywhere, like "Reset this test account". Demo ad: testing site only. */
+    assert(/if\(TEST_BUILD\|\|isTestAcct\(\)\) h\+='<div class="foot">/.test(html),'the Arsenal foot (Reset progress) must be behind TEST_BUILD or the test account');
+    assert(/\(TEST_BUILD\?'<button class="mini" data-act="ad"/.test(html),'the Demo ad button must be behind TEST_BUILD');
+    assert(/a==='reset2'&&TEST_BUILD\)/.test(html)&&/a==='reset2'&&isTestAcct\(\)/.test(html),'the erase action must check TEST_BUILD or the test account');
+    assert(/a==='reset'\)\{ if\(TEST_BUILD\|\|isTestAcct\(\)\)/.test(html),'the reset prompt must check TEST_BUILD or the test account');
   }); }
 console.log(n+' passed');
