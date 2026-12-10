@@ -5301,7 +5301,7 @@ function arsenalHtml(){
     h+='</div>';
   });
   h+='</div>';
-  if(TEST_BUILD) h+='<div class="foot">'+(confirmReset?'<span class="note">Erase all of your upgrades, crystals, and progress?</span><button class="btn sm" data-act="reset2" type="button" style="--c:var(--red)">Erase</button><button class="btn sm" data-act="cancel" type="button">Cancel</button>':'<button class="mini" data-act="reset" type="button">Reset progress</button><button class="mini" data-act="ad" type="button" title="Placeholder for a rewarded ad">Demo: ad +5 energy</button>')+'</div>';
+  if(TEST_BUILD||isTestAcct()) h+='<div class="foot">'+(confirmReset?'<span class="note">Erase all of your upgrades, crystals, and progress?</span><button class="btn sm" data-act="reset2" type="button" style="--c:var(--red)">Erase</button><button class="btn sm" data-act="cancel" type="button">Cancel</button>':'<button class="mini" data-act="reset" type="button">Reset progress</button>'+(TEST_BUILD?'<button class="mini" data-act="ad" type="button" title="Placeholder for a rewarded ad">Demo: ad +5 energy</button>':''))+'</div>';
   h+=accountHtml();
   return h;
 }
@@ -5546,8 +5546,9 @@ armoryEl.addEventListener('click',e=>{
   if(a==='prev'){ P.sel=Math.max(1,P.sel-1); renderArmory(); }
   else if(a==='next'){ P.sel=Math.min(Math.min(P.best+1,LEVELS),P.sel+1); renderArmory(); }
   else if(a==='deploy'){ save(); if(UI.elite&&!pw(P).perf[P.sel]) return; tryStart(P.sel,UI.elite); }
-  else if(a==='reset'){ if(TEST_BUILD){ confirmReset=true; renderArmory(); } }
+  else if(a==='reset'){ if(TEST_BUILD||isTestAcct()){ confirmReset=true; renderArmory(); } }
   else if(a==='cancel'){ confirmReset=false; renderArmory(); }
+  else if(a==='reset2'&&isTestAcct()&&window.RRcloud&&RRcloud.reset){ confirmReset=false; Promise.resolve(RRcloud.reset()).then(ok=>{ if(!ok){ toast('Could not reset right now. Try again.'); renderArmory(); } }); }
   else if(a==='reset2'&&TEST_BUILD){ P=newP(); P.epoch=Date.now(); UI.elite=false; confirmReset=false; save(); renderArmory(); }
   else if(a==='ad'){ if(TEST_BUILD||t.dataset.real) rewardFlow('energy_refill',grantAdEnergy); }
 });
@@ -5992,10 +5993,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 172</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 173</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=172; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=173; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
