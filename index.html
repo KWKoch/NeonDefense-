@@ -148,10 +148,6 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 @media (prefers-reduced-motion:reduce){ .cmo.rdy,.cmo.rdy::after{animation:none} }
 #row0{display:flex; gap:5px; align-items:center; justify-content:center; flex-wrap:wrap}
 #row0{display:none!important}   /* base defenses fire themselves and are drawn on the base: no in-run buttons */
-#mflash{position:absolute; inset:0; pointer-events:none; opacity:0; border:3px solid #ffc400; box-shadow:inset 0 0 34px 8px rgba(255,196,0,.75),0 0 18px rgba(255,196,0,.6); z-index:5}
-#mflash.go{animation:mfl .6s ease-out}
-@keyframes mfl{0%{opacity:1}60%{opacity:.55}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){ #mflash.go{animation-duration:.25s} }
 
 
 .tool{position:relative; flex:none; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:4px; height:26px; min-width:42px; padding:0 8px; border-radius:999px; color:var(--c); background:#000; border:1px solid color-mix(in srgb,var(--c) 70%,#000); cursor:pointer; overflow:hidden; font:inherit;
@@ -225,8 +221,8 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px))}
 #shop .wrap{max-width:760px; margin:0 auto}
 #shop .sticky{position:sticky; bottom:0; display:flex; justify-content:center; padding:12px 0 0; background:linear-gradient(to top,#000 60%,transparent)}
-/* in-run level-up picks fly over the paused battle as a bottom panel, so the field stays in view above them (Keith, Dec 10 2026) */
-#shop.fly{top:auto; max-height:72%; padding-top:30px; background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.7) calc(100% - 52px),rgba(0,0,0,0)); animation:flyup .22s cubic-bezier(.2,.8,.3,1)}
+/* in-run level-up picks fly in from the left over the paused battle as a bottom panel, so the field stays in view above them (Keith, Dec 10 2026) */
+#shop.fly{top:auto; max-height:72%; overflow-x:hidden; padding-top:30px; background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.7) calc(100% - 52px),rgba(0,0,0,0)); animation:flyin .26s cubic-bezier(.2,.8,.3,1)}
 #shop.fly .ahead{margin-bottom:8px; padding-bottom:6px; align-items:center; flex-wrap:nowrap}
 #shop.fly .ahead h1{font-size:clamp(20px,6vw,28px)}
 #shop.fly .ahead .fhr{display:flex; align-items:center; gap:10px; margin-left:auto; white-space:nowrap}
@@ -236,7 +232,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 #shop.fly .pk{background:rgba(3,6,10,.78); padding:7px 14px 7px 7px}
 #shop.fly .pk:hover,#shop.fly .pk:focus-visible{background:color-mix(in srgb,var(--c) 16%,rgba(3,6,10,.85))}
 #shop.fly .pk .ci{width:44px; height:44px}
-@keyframes flyup{from{transform:translateY(40px); opacity:0}to{transform:none; opacity:1}}
+@keyframes flyin{from{transform:translateX(-100%); opacity:.4}to{transform:none; opacity:1}}
 @media (prefers-reduced-motion:reduce){ #shop.fly{animation:none} }
 @media (max-width:480px){ #hint{display:none} #row1{justify-content:space-between} }
 
@@ -967,7 +963,6 @@ body.menu{background:
       <canvas id="bloom" aria-hidden="true"></canvas>
       <div id="banner" aria-live="polite"></div>
       <div id="overlay" hidden></div>
-      <div id="mflash" aria-hidden="true"></div>
     </div>
   </main>
 
@@ -3620,7 +3615,7 @@ function autoMortar(dt){
 }
 function updateMortar(dt){
   if(!hasTool('mortar')) return;
-  if(G.mort<mortMax()){ G.mortT+=dt; if(G.mortT>=mortRech()){ G.mortT=0; G.mort++; if(G.state==='playing') flashMortar(); } }
+  if(G.mort<mortMax()){ G.mortT+=dt; if(G.mortT>=mortRech()){ G.mortT=0; G.mort++; } }
   for(const sh of G.shells){
     sh.t+=dt; const k=Math.min(1,sh.t/sh.dur);
     sh.x=sh.sx+(sh.tx-sh.sx)*k; sh.y=sh.sy+(sh.ty-sh.sy)*k-Math.sin(k*Math.PI)*200;
@@ -4751,7 +4746,6 @@ function renderHud(){
   lvlVal.textContent=G.n+'/'+LEVELS+(G.elite?' E':''); credVal.textContent=G.wave+'/'+G.NW;
   hpFill.style.width=(G.hp/G.maxHp*100)+'%'; shFill.style.width=(G.shMax?Math.max(0,G.sh)/G.shMax*100:0)+'%'; bar.classList.toggle('low',G.hp/G.maxHp<0.3);
 }
-function flashMortar(){ const f=$('mflash'); if(!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function fmtS(v){ return v>=10?Math.ceil(v)+'s':v.toFixed(1)+'s'; }
 function renderTools(){
   if(GR.w&&G.state!=='playing') grabEnd(false);
@@ -6079,10 +6073,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 180</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 181</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=180; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=181; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
