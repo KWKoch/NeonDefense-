@@ -1128,7 +1128,7 @@ const EN_MAX=50, EN_COST=5, EN_REGEN=96*1000, EN_AD=5;   /* 50 max, 5 per attemp
 const ST={
   rate:l=>0.36*Math.pow(0.9,l), dmg:l=>Math.pow(1.18,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>100, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
   mdmg:l=>8*Math.pow(1.18,l), mrad:l=>2*(48+l*8), mstock:l=>2+l, mrech:l=>5.6*Math.pow(0.88,l),
-  fslow:l=>Math.max(0.06,1-3*(1-Math.max(0.18,0.62-0.07*l))), fdur:l=>5+l, fwid:l=>100+l*25, fdps:l=>1.2*Math.pow(1.2,l), frech:l=>9.8*Math.pow(0.9,l),
+  fslow:l=>0.55-0.05*l, fdur:l=>5+l, fwid:l=>100+l*25, fdps:l=>1.2*Math.pow(1.2,l), frech:l=>9.8*Math.pow(0.9,l),
   cdmg:l=>5*Math.pow(1.18,l), cj:l=>3+l, ccool:l=>2.8*Math.pow(0.93,l), cfk:l=>1+l,
   sdmg:l=>3*Math.pow(1.18,l), slife:l=>8+l, ssz:l=>2*22.75*(1+0.07*l), scool:l=>0.18*Math.pow(0.9,l),
   mortdmg:l=>14*Math.pow(1.18,l), mortrad:l=>64+l*8, mortrech:l=>7*Math.pow(0.9,l), mortmax:l=>2+l
@@ -2048,7 +2048,10 @@ function isRush(wd,n,elite){
   for(let m=n+1;m<=Math.ceil(n/10)*10;m++) if(!isBoss(m)&&featFast(profileFor(wd,m,elite))) return false;
   return true;
 }
-const hpScale=n=>Math.pow(HPG,n-1)*(1+HPA*(n-1))*(1+LATEK*Math.pow(Math.max(0,n-12),2))*(n>6?TUNE.late:1);
+/* build 179: with the Field's slow fixed (it had been 94% at every level), levels 13 to 16 hit a wall in the headless sims, so they run at 70% health,
+   easing back to full by level 24. The per-level challenge redesign will reshape this curve. */
+const hpSoft=n=>n<13?1:n<=16?0.7:Math.min(1,0.7+0.3*(n-16)/8);
+const hpScale=n=>hpSoft(n)*Math.pow(HPG,n-1)*(1+HPA*(n-1))*(1+LATEK*Math.pow(Math.max(0,n-12),2))*(n>6?TUNE.late:1);
 const waveBudget=(n,w,elite)=>1.4*(5.2+0.7*n)*(1+0.03*(w-1))*(elite?1.5:1)*waveDens(n);
 function levelPoints(n){
   const NW=waveCount(n); let t=0;
@@ -2425,8 +2428,8 @@ function spawn(type,x,y,o){
   if(n>=45&&type==='egg') hp=Math.round(hp*0.7);
   const e=Object.assign({type:type,x:x,y:y,vx:0,vy:d.vy*G.spS*(G.mutSp||1),regen:d.regen||0,lh:-9,r:d.r,hp:hp,maxhp:hp,val:Math.max(1,Math.round(d.val*G.cs)),dmg:Math.max(1,Math.round(d.dmg*(1+n*0.03)/mobn(n)*crowdF(crowd,SQ.dmg))),
     color:type==='boss'?BOSSCOL[Math.min(4,Math.floor(n/10)-1)]||C.red:d.color,res:mutRes(scaleRes(d.res,n)),rot:Math.random()*6.28,spin:(Math.random()-0.5)*1.4,flash:0,ft:0,t:0,ph:Math.random()*6.28,dead:false,slow:1,cr:0},o||{});
-  if(type==='shield') e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP);
-  if(e.vet){ e.hp=e.maxhp=Math.round(e.hp*1.9); const kk=['k','b','e'][e.vr||0]; e.res=Object.assign({},e.res); e.res[kk]=Math.max(0.12,e.res[kk]*0.5); e.vk=kk; if(e.bub) e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP); }
+  if(type==='shield') e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK());
+  if(e.vet){ e.hp=e.maxhp=Math.round(e.hp*1.9); const kk=['k','b','e'][e.vr||0]; e.res=Object.assign({},e.res); e.res[kk]=Math.max(0.12,e.res[kk]*0.5); e.vk=kk; if(e.bub) e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK()); }
   G.pot+=e.cr; stSpawn(e);
   if(type==='swarm'||type==='dart'||type==='invader'||type==='orb'||type==='boss') e.spin=0;
   G.enemies.push(e); return e;
@@ -2501,6 +2504,8 @@ function chip(e,n){ if(!G.chips) G.chips=[]; for(let i=0;i<n&&G.chips.length<140
    A hit on a covered mob lands on the dome instead, at the drone's own resistances: bullets barely dent it, energy pops it fast.
    A popped dome is gone for good; the drone itself is never covered. ---- */
 const BUB_R=90, BUB_HP=1.5;
+/* build 179: domes ease in. On the level where drones join a world's roster a dome holds a quarter of its full strength, plus 15% a level after that. */
+const bubK=()=>{ const d=((G.wd&&G.wd.uw)||UW).shield||1; return clamp(0.25+0.15*((G.n|0)-d),0.25,1); };
 function guardOf(e){
   if(!SQ.dome||e.type==='shield'||e.type==='boss'||!G.drones||!G.drones.length) return null;
   let best=null,bd=BUB_R;
@@ -2814,13 +2819,19 @@ function cmdP(){ const q=P.cmd||(P.cmd={eq:'warden',own:{warden:0},tl:{}}); if(!
   if(!Array.isArray(q.bd)) q.bd=[{tl:{}},{tl:{}},{tl:{}}]; while(q.bd.length<3) q.bd.push({tl:{}}); if(!(q.bi>=0&&q.bi<3)) q.bi=0; if(!(q.bs>=1)) q.bs=1; if(!(q.lost>0)) q.lost=0; return q; }
 const cmdSlots=()=>TEST_BUILD?3:Math.max(1,Math.min(3,cmdP().bs|0));
 const cmdTL=id=>{ const q=cmdP(); return q.bd[q.bi].tl; };   /* one shared tree: the active build's talents */
-function cmdEarned(){ achRetier(); const s=stOf(), a=s.ach||{}; let n=s.cpb|0; for(const w in (P.prog||{})){ const pr=P.prog[w]||{}; n+=(pr.best|0)+2*Object.keys(pr.eclr||{}).length; } for(const d of achList()) if(a[d.id]) n+=CPT[d.tier]||1; return n; }
+/* Talent points (build 179): none when commanders unlock (Keith: the commander's own abilities are boost enough). From then on:
+   1 for each level cleared past CMD_LVL in each world, 2 for each elite clear, and the achievement points of awards won after the unlock.
+   st.cu stamps the unlock the first time it is seen; a save that unlocked before this build is stamped when it first loads here. */
+function cmdCU(){ const s=stOf(); if(!s.cu&&cmdUnlocked()) s.cu=Date.now(); return s.cu||0; }
+function cmdEarned(){ achRetier(); const s=stOf(), a=s.ach||{}, cu=cmdCU(); if(!cu) return 0; let n=0; for(const w in (P.prog||{})){ const pr=P.prog[w]||{}; n+=Math.max(0,(pr.best|0)-CMD_LVL)+2*Object.keys(pr.eclr||{}).length; } for(const d of achList()) if(typeof a[d.id]==='number'&&a[d.id]>cu) n+=CPT[d.tier]||1; return n; }
 const cmdCost=(nd,l)=>nd.cap?CCAP:CNODE[l];
 function cmdBranchSpent(c,b){ const tl=cmdTL(c.id); let s=0; for(const nd of b.nodes){ if(nd.cap) continue; for(let i=0;i<(tl[nd.id]|0);i++) s+=CNODE[i]; } return s; }
 const cmdBuildSpent=bi=>{ const tl=cmdP().bd[bi].tl; let t=0; for(const b of CTREE) for(const nd of b.nodes) for(let i=0;i<(tl[nd.id]|0);i++) t+=cmdCost(nd,i); return t; };
 function cmdSpent(){ const q=cmdP(); return cmdBuildSpent(0)+cmdBuildSpent(1)+cmdBuildSpent(2)+(q.lost|0); }
 function cmdWipe(){ const q=cmdP(), sp=cmdBuildSpent(q.bi), back=TEST_BUILD?sp:Math.floor(sp*CMD_REFUND); q.lost=(q.lost|0)+(sp-back); q.bd[q.bi].tl={}; return back; }
-const cmdLeft=()=>Math.max(0,cmdEarned()-cmdSpent());
+/* a build that holds more points than the player has earned (an older save after the build 179 change) is cleared, with no points lost */
+function cmdFit(){ if(cmdSpent()<=cmdEarned()) return false; const q=cmdP(); for(const b of q.bd) b.tl={}; q.lost=0; try{ save(); }catch(e){} return true; }
+const cmdLeft=()=>{ cmdFit(); return Math.max(0,cmdEarned()-cmdSpent()); };
 function cmdMods(c,r,tl){
   const M={dmg:1,rate:1,hp:1,sh:1,shRg:1,blast:1,cd1:1,cd2:1,pow1:1,pow2:1,pierce:0,strikes:0,crit:0,wdmg:1,wcd:1,jets:0,mark:0,bubble:0,push:0,crew:0,patch:0,f:{}};
   for(const k in c.pas) M[k]+=c.pas[k]*CRM[r];
@@ -2863,7 +2874,7 @@ const cmM=k=>G.cm?G.cm.M[k]:1;
 const cmDmg=()=>{ if(!G.cm) return 1; let m=G.cm.M.dmg; if(G.cm.M.f.lastStand&&G.hp<G.maxHp*0.35) m*=1.4; if(G.cm.dmgT>0) m*=G.cm.dmgM||1; return m; };
 const cmRate=()=>G.cm?G.cm.M.rate*(G.cm.over>0?(G.cm.omul||2):1):1;
 function cmdStart(){
-  const p=cmdP(), c=CMDBY[p.eq]; if(!c||p.own[c.id]===undefined||!cmdUnlocked()){ G.cm=null; cmdBtns(); return; }
+  cmdCU(); cmdFit(); const p=cmdP(), c=CMDBY[p.eq]; if(!c||p.own[c.id]===undefined||!cmdUnlocked()){ G.cm=null; cmdBtns(); return; }
   const r=p.own[c.id], M=cmdMods(c,r,cmdTL(c.id));
   G.cm={sk:{},c:c,r:r,M:M,t1:c.ab[0].cd*M.cd1*0.4,t2:c.ab[1].cd*M.cd2*0.4,over:0,omul:0,dmgT:0,dmgM:1,slowT:0,slowF:1,pierceT:0,pierceN:0};
   G.maxHp=Math.round(G.maxHp*M.hp); G.hp=G.maxHp; G.shMax=Math.round(G.shMax*M.sh); G.sh=G.shMax; G.shRg*=M.shRg;
@@ -3125,10 +3136,10 @@ function cmModal(view){
 function talentBar(left){ const e=cmdEarned(), u=Math.max(0,e-left);
   return '<div class="tbar"><span class="lbl">Talent points</span><span class="tbv"><b>'+left+'</b> to spend &middot; '+u+' of '+e+' used</span><div class="spbar" aria-hidden="true"><i style="width:'+(e?Math.round(100*u/e):0)+'%"></i></div></div>'; }
 function commandHtml(){
-  if(!cmdUnlocked()) return '<div class="wrap cmdv"><div class="card" style="--c:#6b7a85"><div class="ct"><span class="cn">Locked</span></div><div class="cv">Clear level '+CMD_LVL+' in any world to unlock commanders. Each commander has a buff, a weakness, and two abilities that you tap during a level. Achievements earn the talent points you use to specialize them.</div></div></div>';
+  if(!cmdUnlocked()) return '<div class="wrap cmdv"><div class="card" style="--c:#6b7a85"><div class="ct"><span class="cn">Locked</span></div><div class="cv">Clear level '+CMD_LVL+' in any world to unlock commanders. Each commander has a buff, a weakness, and two abilities that you tap during a level. Talent points start at 0 when commanders unlock, then come from new levels and achievements.</div></div></div>';
   const left=cmdLeft();
   return '<div class="wrap cmdv">'+cryStrip()+talentBar(left)
-    +'<div class="note"><b>One commander leads each run.</b> Recruiting a commander and raising each rank (Mk I to Mk IV) costs crystals of three types, which are shown on the commander. A higher rank strengthens the buff, softens the weakness, and unlocks the second ability. Achievements earn talent points for specialties: 1 for Bronze and Silver, 2 for Gold, and 3 for Platinum.</div>'
+    +'<div class="note"><b>One commander leads each run.</b> Recruiting a commander and raising each rank (Mk I to Mk IV) costs crystals of three types, which are shown on the commander. A higher rank strengthens the buff, softens the weakness, and unlocks the second ability. Talent points start at 0 when commanders unlock. After that you earn 1 for each new level you clear past level '+CMD_LVL+', 2 for each elite clear, and 1 to 3 for each achievement (1 for Bronze and Silver, 2 for Gold, 3 for Platinum).</div>'
     +cmGrid('cmd')+'</div>'+cmModal('cmd');
 }
 /* ================= guided tutorials ================= */
@@ -3215,7 +3226,7 @@ const COACH={
   nav_worlds:[{t:'Worlds',x:'Earn stars to open new worlds. Each world is attacked by a different enemy faction.'}],
   command:[
     {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'You can bring one commander into each battle. Every commander has a buff, a weakness, and two abilities that you tap during the level.'},
-    {nav:'arsenal',tab:'command',sel:'.cmdv .tbar',t:'Talent points',x:'Achievements award talent points, which you can spend on specialty branches.'},
+    {nav:'arsenal',tab:'command',sel:'.cmdv .tbar',t:'Talent points',x:'New levels and achievements award talent points after commanders unlock. Spend them on specialty branches.'},
     {nav:'arsenal',tab:'command',sel:'.cmdv .card',t:'Warden Sol',x:'Warden Sol is yours for free. Read through his buff, weakness, and abilities, and then open Specialties.'},
     {nav:'arsenal',tab:'command',sel:'.cmdv .cmgrid',t:'Ranks',x:'You recruit commanders and raise their ranks with crystals of three types. A higher rank gives a bigger buff and a smaller weakness, and it unlocks the second ability.'}
   ],
@@ -6055,10 +6066,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 178</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 179</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=178; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=179; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
