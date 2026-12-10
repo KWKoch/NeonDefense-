@@ -3922,8 +3922,9 @@ const ORDER=[5,2,9,0,7,3,10,1,6,11,4,8], BH=[34,52,28,46,60,38,44,30,56,40,48,32
 const RANK=[]; ORDER.forEach((b,i)=>{ RANK[b]=i; });
 /* The living sky of the world under the ozone: a tinted haze, slow aurora ribbons and drifting colour clouds */
 /* Meteor Belt backdrop: a faint band of distant rocks and dust across the sky above the ozone. Dull grey, no glow, smaller than any mob,
-   so it reads as scenery. Rocks drift slowly along the band and a few tumble; nothing moves faster than a few pixels a second. Sprites are drawn once. */
-const BELT={rocks:null,dust:null,spr:null,haze:null};
+   so it reads as scenery. Rocks drift slowly along the band and a few tumble; nothing moves faster than a few pixels a second. Sprites are drawn once,
+   and there is no full-band fill or clip: those cost more than the whole belt on phones that draw without a graphics chip. */
+const BELT={rocks:null,dust:null,spr:null};
 function beltInit(){
   const mk=(r,seed)=>{ const c=document.createElement('canvas'), s=Math.ceil(r*2+4); c.width=c.height=s*2; const g=c.getContext('2d'); g.scale(2,2); g.translate(s/2,s/2);
     const n=7+(seed%4), pts=[]; for(let i=0;i<n;i++){ const a=i/n*6.2832+Math.sin(seed*3.1+i)*0.25, q=r*(0.72+0.28*Math.abs(Math.sin(seed*1.7+i*2.3))); pts.push([Math.cos(a)*q,Math.sin(a)*q]); }
@@ -3933,24 +3934,19 @@ function beltInit(){
     return c; };
   BELT.spr=[]; for(let i=0;i<10;i++) BELT.spr.push(mk([3,4,5,6,7,8,9,10,12,13][i],i+1));
   /* z = depth 0 (far) .. 1 (near): far rocks are smaller, dimmer and slower */
-  BELT.rocks=[]; for(let i=0;i<46;i++){ const z=Math.pow(Math.random(),1.6), v=(Math.random()+Math.random()+Math.random()-1.5)*0.75;
+  BELT.rocks=[]; for(let i=0;i<34;i++){ const z=Math.pow(Math.random(),1.6), v=(Math.random()+Math.random()+Math.random()-1.5)*0.75;
     BELT.rocks.push({u:Math.random(),v:v,z:z,sp:Math.min(9,Math.floor(z*10+Math.random()*1.5)),rot:Math.random()*6.28,
       w:(Math.random()<0.6?rnd(0.02,0.07):rnd(0.1,0.22))*(Math.random()<0.5?-1:1),s:1.6+z*4.2}); }
-  BELT.dust=[]; for(let i=0;i<160;i++){ const z=Math.random(); BELT.dust.push({u:Math.random(),v:(Math.random()+Math.random()+Math.random()-1.5)*0.9,z:z,ph:Math.random()*6.28}); }
+  BELT.dust=[]; for(let i=0;i<220;i++){ const z=Math.random(); BELT.dust.push({u:Math.random(),v:(Math.random()+Math.random()+Math.random()-1.5)*0.9,z:z,k:Math.min(2,(z*3)|0)}); }
 }
 function drawBelt(){
   if(!BELT.rocks) beltInit();
   const t=G.time, x0=-90, y0=OZ_Y-380, x1=W+90, y1=OZ_Y-150, L=Math.hypot(x1-x0,y1-y0), dx=(x1-x0)/L, dy=(y1-y0)/L, hw=110;   /* band axis, top-left to lower right, well above the ozone */
   ctx.save(); ctx.shadowBlur=0; ctx.globalCompositeOperation='source-over';
-  ctx.beginPath(); ctx.rect(-60,-TOPX-60,W+120,OZ_Y-24+TOPX+60); ctx.clip();   /* nothing below the top of the ozone glow */
   const fz=y=>Math.min(1,Math.max(0,(OZ_Y-30-y)/70));   /* fade out as the belt nears the ozone */
-  /* soft dust haze along the band */
-  if(!BELT.haze){ const c=document.createElement('canvas'); c.width=4; c.height=64; const g=c.getContext('2d'), hz=g.createLinearGradient(0,0,0,64);
-    hz.addColorStop(0,'rgba(120,110,150,0)'); hz.addColorStop(0.5,'rgba(130,120,160,0.06)'); hz.addColorStop(1,'rgba(120,110,150,0)'); g.fillStyle=hz; g.fillRect(0,0,4,64); BELT.haze=c; }
-  ctx.save(); ctx.translate(x0,y0); ctx.rotate(Math.atan2(dy,dx)); ctx.drawImage(BELT.haze,0,-hw*1.5,L,hw*3); ctx.restore();
   const pos=(o,spd)=>{ const u=((o.u*L+t*spd)%L+L)%L, v=o.v*hw; return [x0+dx*u-dy*v, y0+dy*u+dx*v]; };
-  ctx.fillStyle='rgb(160,160,185)';
-  for(const d of BELT.dust){ const p=pos(d,1+d.z*3), f=fz(p[1]); if(f<=0) continue; ctx.globalAlpha=(0.09+0.12*d.z+0.04*Math.sin(t*0.4+d.ph))*f; ctx.fillRect(p[0],p[1],1+d.z,1+d.z); }
+  ctx.fillStyle='rgb(160,160,185)';   /* dust in three depth layers, one fill each (a fill per speck is far slower on phones without a graphics chip) */
+  for(let k=0;k<3;k++){ ctx.beginPath(); const sz=1.4+k*0.6; for(const d of BELT.dust){ if(d.k!==k) continue; const p=pos(d,1+d.z*3); if(p[1]<OZ_Y-60) ctx.rect(p[0],p[1],sz,sz); } ctx.globalAlpha=0.13+0.07*k+0.03*Math.sin(t*0.4+k*2.1); ctx.fill(); }
   for(const r of BELT.rocks){ const p=pos(r,1.5+r.z*5.5), img=BELT.spr[r.sp], sz=img.width/2*(r.s/6);
     const f=fz(p[1]); if(f<=0) continue;
     ctx.globalAlpha=(0.11+0.15*r.z)*f; ctx.save(); ctx.translate(p[0],p[1]); ctx.rotate(r.rot+t*r.w); ctx.drawImage(img,-sz/2,-sz/2,sz,sz); ctx.restore(); }
@@ -6029,10 +6025,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 175</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 176</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=175; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=176; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
