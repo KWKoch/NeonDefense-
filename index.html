@@ -1137,11 +1137,11 @@ const fslowLv=l=>Math.min(6,Math.floor(l/4));
 /* The player steers the turret; mines, the rift field, chain lightning, the saw and the mortar are AI-controlled (any can be set to Manual, and a held drag still fires a hands-on shot). The multipliers below
    keep every one hitting harder and wider (MAN.d on damage, MAN.r on blast and size). MAN.ai is a test switch for the balance simulator, which lets the AI stand in for a player. */
 const MAN={d:1.6,r:1.25,ai:false};
-const CP=1.4;   /* base defense in-run Power cards: +40% per pick. Build 168 restores the pre-manual-aim values (they were cut to +14% when manual-aim cards were meant to be the draw) */
+const CP=1.27;   /* base defense in-run Power cards: +27% per pick. Build 171 sets every base defense card halfway between the Dec 7 cut (+14%) and the build 168 restore (+40%) */
 const cmW=k=>{ try{ return (G&&G.cm&&G.cm.M)?G.cm.M[k]:1; }catch(e){ return 1; } };
 ['mdmg','fdps','cdmg','sdmg','mortdmg'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.d*cmW('wdmg'); });
 /* AI_RECH: base defenses can't be aimed by hand anymore, so every AI shot gets the old hands-on bonus (it recharged 35% faster) built in (build 168). */
-const AI_RECH=0.65;
+const AI_RECH=0.825;   /* build 171: half of the build 168 bonus (0.65), halfway back to no bonus (1) */
 ['mrech','frech','ccool','scool','mortrech'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*cmW('wcd')*AI_RECH; });
 ['mrad','fwid','ssz','mortrad'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.r; });
 
@@ -2545,11 +2545,11 @@ function updateTurret(dt){
 }
 
 /* ---- tools ---- */
-function mineRech(){ return ST.mrech(L('mrech'))*Math.pow(0.75,bq('mrech')); }
-function mortRech(){ return ST.mortrech(L('mortrech'))*Math.pow(0.6,bq('mortspd')); }
-function chainCd(){ return Math.max(0.3,ST.ccool(L('ccool'))*Math.pow(0.85,bq('crate')))/CHAIN_SPD; }
+function mineRech(){ return ST.mrech(L('mrech'))*Math.pow(0.835,bq('mrech')); }
+function mortRech(){ return ST.mortrech(L('mortrech'))*Math.pow(0.725,bq('mortspd')); }
+function chainCd(){ return Math.max(0.3,ST.ccool(L('ccool'))*Math.pow(0.9,bq('crate')))/CHAIN_SPD; }
 function mineMax(){ return ST.mstock(L('mstock'))+2*bst('mcount'); }
-function mineR(){ return ST.mrad(L('mrad'))*Math.pow(1.35,bq('marea')); }
+function mineR(){ return ST.mrad(L('mrad'))*Math.pow(1.235,bq('marea')); }
 function fieldHW(){ return ST.fwid(L('fwid'))*(1+0.2*bq('fwidb'))*1.7; }   /* +70% wider slow field */
 function canMine(){ return hasTool('mine')&&G.stock>=1; }
 /* Support weapons (mines, chain lightning) go after mobs the turret is NOT already shooting: not its locked target, not anything in its firing lane. */
@@ -2564,7 +2564,7 @@ function placeMine(x,y){
 function placeField(x,y){
   if(!canField()) return false;
   const hw=fieldHW();
-  G.fields.push({x:clamp(x,hw*0.4,W-hw*0.4),y:clamp(y,140-TOPX,GROUND-100),hw:hw,h:22,t:0,dur:ST.fdur(L('fdur'))+2*bq('fdurc'),zapT:0.4,slow:Math.max(0.05,ST.fslow(fslowLv(L('fdps')))*Math.pow(0.85,bst('fchill'))),dps:ST.fdps(L('fdps'))*Math.pow(CP,bq('field'))});
+  G.fields.push({x:clamp(x,hw*0.4,W-hw*0.4),y:clamp(y,140-TOPX,GROUND-100),hw:hw,h:22,t:0,dur:ST.fdur(L('fdur'))+1.5*bq('fdurc'),zapT:0.4,slow:Math.max(0.05,ST.fslow(fslowLv(L('fdps')))*Math.pow(0.85,bst('fchill'))),dps:ST.fdps(L('fdps'))*Math.pow(CP,bq('field'))});
   G.fieldCd=G.fields.length<1+bst('fcount')?1.5:ST.frech(L('frech')); Music.place(true); return true;
 }
 /* ================= commanders ================= */
@@ -3413,7 +3413,7 @@ function updateSaws(dt){
 }
 /* ---- mortar (manual aim, delayed shell: lead your target) ---- */
 function mortMax(){ return ST.mortmax(L('mortmax'))+bst('mortcap'); }
-function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.15*bq('mortarea'))*(bst('mortbust')?0.6:1); }
+function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.105*bq('mortarea'))*(bst('mortbust')?0.6:1); }
 function canMortar(){ return hasTool('mortar')&&G.mort>=1; }
 function fireMortar(x,y){
   if(!canMortar()) return false;
@@ -5467,23 +5467,23 @@ const CARDS=[
  {id:'tmine',w:'mine',t:1,max:1,unlock:true,name:'Mine Layer',desc:'New base defense. Drops proximity mines that damage everything near the blast. The AI places them for you. It deals blast damage.'},
  {id:'tfield',w:'field',t:1,max:1,unlock:true,name:'Dimensional Field',desc:'New base defense. Lays an energy bar that slows mobs and burns them while they pass through it. The AI places the bar for you. It deals energy damage.'},
  {id:'mine',w:'mine',t:1,max:5,name:'Mine Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% blast damage'},
- {id:'marea',w:'mine',t:1,max:4,name:'Blast Area',txt:l=>'+'+Math.round((Math.pow(1.35,l)-1)*100)+'% blast radius'},
+ {id:'marea',w:'mine',t:1,max:4,name:'Blast Area',txt:l=>'+'+Math.round((Math.pow(1.235,l)-1)*100)+'% blast radius'},
  {id:'mcount',w:'mine',t:1,max:5,name:'Mines per Drop',txt:l=>(1+l)+' mines per drop'},
- {id:'mrech',w:'mine',t:1,max:4,name:'Mine Reload',txt:l=>'-'+Math.round((1-Math.pow(0.75,l))*100)+'% recharge time'},
+ {id:'mrech',w:'mine',t:1,max:4,name:'Mine Reload',txt:l=>'-'+Math.round((1-Math.pow(0.835,l))*100)+'% recharge time'},
  {id:'mcluster',w:'mine',t:2,max:2,name:'Cluster Mines',txt:l=>'Evolve: each blast spawns '+(2+2*l)+' smaller blasts, which is good for crowd control',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mfreeze']},
  {id:'mfreeze',w:'mine',t:2,max:2,name:'Cryo Mines',txt:l=>'Evolve: blasts freeze mobs for '+(l>1?'3.2':'1.6')+' seconds, which sets up single targets',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mcluster']},
  {id:'mchain',w:'mine',t:3,max:2,name:'Chain Reaction',txt:l=>'Ultimate: blasts set off nearby mines'+(l>1?' and have +50% reach':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mcluster','mfreeze']},
  {id:'field',w:'field',t:1,max:5,name:'Field Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% energy damage'},
  {id:'fwidb',w:'field',t:1,max:4,name:'Field Width',txt:l=>'+'+(l*20)+'% bar width'},
  {id:'fcount',w:'field',t:1,max:2,name:'Extra Field',txt:l=>(1+l)+' fields at once'},
- {id:'fdurc',w:'field',t:1,max:3,name:'Field Duration',txt:l=>'+'+(l*2)+'s duration'},
+ {id:'fdurc',w:'field',t:1,max:3,name:'Field Duration',txt:l=>'+'+(l*1.5)+'s duration'},
  {id:'fchill',w:'field',t:2,max:2,name:'Deep Chill',txt:l=>'Evolve: slows mobs 15% more, and mobs caught for over 1.2 seconds freeze solid',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fpull']},
  {id:'fpull',w:'field',t:2,max:1,name:'Gravity Well',txt:l=>'Evolve: the field drags mobs to its center and packs them together for blasts',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['fchill']},
  {id:'fstorm',w:'field',t:3,max:1,name:'Storm Field',txt:l=>'Ultimate: the field zaps a mob inside it every 0.6 seconds',ult:1,lv:ULT_LV,mst:ULT_MST,any:['fchill','fpull']},
  {id:'tchain',w:'chain',t:1,max:1,unlock:true,name:'Chain Lightning',desc:'New base defense. Chain lightning fires automatically. Each bolt hits the lowest mob on the field and then arcs to nearby mobs. It deals energy damage.'},
  {id:'cpow',w:'chain',t:1,max:5,name:'Bolt Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% lightning damage'},
  {id:'cjump',w:'chain',t:1,max:4,name:'Extra Jumps',txt:l=>'+'+(l*2)+' jumps'},
- {id:'crate',w:'chain',t:1,max:4,name:'Quick Discharge',txt:l=>'-'+Math.round((1-Math.pow(0.85,l))*100)+'% cooldown'},
+ {id:'crate',w:'chain',t:1,max:4,name:'Quick Discharge',txt:l=>'-'+Math.round((1-Math.pow(0.9,l))*100)+'% cooldown'},
  {id:'cfork',w:'chain',t:2,max:1,name:'Forked Lightning',txt:l=>'Evolve: each jump splits in two, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cshock']},
  {id:'cshock',w:'chain',t:2,max:1,name:'Overload',txt:l=>'Evolve: bolts stun whatever they hit for 0.7 seconds, and the first target takes +60% damage',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['cfork']},
  {id:'cstorm',w:'chain',t:3,max:1,name:'Thunderstorm',txt:l=>'Ultimate: every 15 seconds, lightning strikes every mob on screen',ult:1,lv:ULT_LV,mst:ULT_MST,any:['cfork','cshock']},
@@ -5496,9 +5496,9 @@ const CARDS=[
  {id:'sbig',w:'saw',t:3,max:1,name:'Mega Saw',txt:l=>'Ultimate: the saw is 60% bigger and hits 50% harder',ult:1,lv:ULT_LV,mst:ULT_MST,any:['sfire','sbleed']},
  {id:'tmortar',w:'mortar',t:1,max:1,unlock:true,name:'Mortar',desc:'New base defense. The AI controls the mortar. It picks clusters and big targets and leads its shots. It holds two shells and reloads slowly. It deals blast damage.'},
  {id:'mortpow',w:'mortar',t:1,max:3,name:'Shell Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% shell damage'},
- {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*15)+'% blast radius'},
+ {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*10.5)+'% blast radius'},
  {id:'mortcap',w:'mortar',t:1,max:2,name:'Ammo Rack',txt:l=>(2+l)+' shells loaded'},
- {id:'mortspd',w:'mortar',t:1,max:4,name:'Autoloader',txt:l=>'-'+Math.round((1-Math.pow(0.6,l))*100)+'% reload time'},
+ {id:'mortspd',w:'mortar',t:1,max:4,name:'Autoloader',txt:l=>'-'+Math.round((1-Math.pow(0.725,l))*100)+'% reload time'},
  {id:'mortclu',w:'mortar',t:2,max:4,name:'Cluster Shell',txt:l=>'Evolve: the shell lands with '+(2+2*l)+' bomblets, which is good against crowds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortbust']},
  {id:'mortbust',w:'mortar',t:2,max:4,name:'Bunker Buster',txt:l=>'Evolve: the shell hits +'+(l*140)+'% harder in a tighter blast and ignores armor resistance',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['mortclu']},
  /* Twists (change how a weapon plays), tactics (run-only), combos (need two weapons) and aim cards (reward manual play). None of them raise a weapon's menu stats. */
