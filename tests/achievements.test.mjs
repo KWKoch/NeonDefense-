@@ -14,7 +14,7 @@ const loadApi=(shelf)=>{
 const ctx={console,Date,Math,Set,Object,Array,JSON,saves:0,toasts:[]};
 vm.createContext(ctx);
 vm.runInContext(`
-const LEVELS=50; const OZ_Y=439; const ozY=()=>439; const rollType=()=>'pow'; const CPT=[1,1,2,3];
+const LEVELS=25; const OZ_Y=439; const ozY=()=>439; const rollType=()=>'pow'; const CPT=[1,1,2,3];
 ${tables}
 ${shape}
 let P={seen:{},prog:{},st:newSt(),gems:0,ce:{pow:0,tmp:0,rch:0,cap:0,frt:0}};
@@ -137,7 +137,7 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
 
 // 8. world survey + old-save backfill
 {
-  reset(); const P=A.P(); P.prog={belt:{best:20}}; A.stOf().bf=0; ctx.runBackfill=()=>0;
+  reset(); const P=A.P(); P.prog={belt:{best:13}}; A.stOf().bf=0; ctx.runBackfill=()=>0;
   vm.runInContext('stBackfill()',ctx);
   const w=A.stOf().world.belt; assert(w.rock&&w.dart&&w.swarm&&w.invader&&w.shield&&w.phantom&&w.chunk&&w.small&&w.boss&&w.orb,'cleared levels credit their mobs');
   assert(!w.leech&&!w.egg,'mobs from later levels are not credited');
@@ -171,7 +171,13 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   b=A.starBitsFor(run({rock:10,dart:10},{rock:10,dart:5}),0.8,'rock'); assert.equal(b,1|4,'featured mob held, overall not');
   b=A.starBitsFor(run({rock:10},{rock:1}),0.8,'rock'); assert.equal(b,1,'clear only');
   assert.equal(A.starBitsFor(run({},{}),0.8,'rock'),7,'nothing to judge counts as held');
-  assert(A.starHold(5)<A.starHold(20)&&A.starHold(20)<A.starHold(40),'hold goal tightens with level');
+  assert(A.starHold(5)<A.starHold(10)&&A.starHold(10)<A.starHold(20),'hold goal tightens with level');
+  // a level's own third star: hold a share of one mob, or finish with enough base health
+  b=A.starBitsFor(run({rock:10,dart:10},{rock:10,dart:10}),0.8,'rock',{m:'dart',p:1}); assert.equal(b,7,'every dart held');
+  b=A.starBitsFor(run({rock:10,dart:10},{rock:10,dart:9}),0.8,'rock',{m:'dart',p:1}); assert.equal(b,1|2,'one dart through misses a hold-every-dart star');
+  b=A.starBitsFor(run({rock:10},{rock:10}),0.8,'rock',{sh:1},1); assert.equal(b,7,'full base health');
+  b=A.starBitsFor(run({rock:10},{rock:10}),0.8,'rock',{sh:1},0.9); assert.equal(b,1|2,'any base damage misses the full-health star');
+  b=A.starBitsFor(run({rock:10},{rock:10}),0.8,'rock',{sh:0.67},0.7); assert.equal(b,7,'two thirds health is enough when the star asks for it');
   reset(); const P=A.P(); P.prog={belt:{stars:{1:7,2:1,3:2}}}; assert.equal(A.starsOfWorld('belt'),3+1+1); assert.equal(A.popc(5),2);
 }
 
@@ -190,12 +196,12 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
 // 9f. conquest: clearing levels and earning every star
 {
   reset(); const P=A.P(); P.prog={belt:{best:9,stars:{}}}; A.achCheck(true); assert(!A.stOf().ach['lv10@belt']);
-  P.prog.belt.best=10; A.achCheck(true); assert(A.stOf().ach['lv10@belt'],'Beachhead at level 10'); assert(!A.stOf().ach['lv25@belt']);
-  P.prog.belt.best=50; for(let n=1;n<=49;n++) P.prog.belt.stars[n]=7; A.achCheck(true);
-  assert(A.stOf().ach['lv25@belt']&&A.stOf().ach['lv50@belt'],'Holdout and Conqueror'); assert(!A.stOf().ach['stars@belt'],'149 stars is not all of them');
-  P.prog.belt.stars[50]=7; A.achCheck(true); assert(A.stOf().ach['stars@belt'],'all 150 stars'); assert(!A.stOf().ach['lv10@nebula']);
+  P.prog.belt.best=10; A.achCheck(true); assert(A.stOf().ach['lv10@belt'],'Beachhead at level 10'); assert(!A.stOf().ach['lv18@belt']);
+  P.prog.belt.best=25; for(let n=1;n<=24;n++) P.prog.belt.stars[n]=7; A.achCheck(true);
+  assert(A.stOf().ach['lv18@belt']&&A.stOf().ach['lv25@belt'],'Holdout and Conqueror'); assert(!A.stOf().ach['stars@belt'],'72 stars is not all of them');
+  P.prog.belt.stars[25]=7; A.achCheck(true); assert(A.stOf().ach['stars@belt'],'all 75 stars'); assert(!A.stOf().ach['lv10@nebula']);
   const t=Object.fromEntries(A.achList().filter(d=>d.wid==='belt'&&d.grp==='conquest').map(d=>[d.id,d.tier]));
-  assert.deepEqual(t,{'lv10@belt':0,'lv25@belt':1,'lv50@belt':2,'stars@belt':3});
+  assert.deepEqual(t,{'lv10@belt':0,'lv18@belt':1,'lv25@belt':2,'stars@belt':3});
 }
 
 // 9g. retune: earned awards stay earned, and Command Points they were worth under the old tiers are kept

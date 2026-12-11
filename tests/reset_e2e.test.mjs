@@ -39,7 +39,7 @@ function device(name,cloud){
   return {get w(){return win;}, ls, ss, net, get reloads(){return reloads;}, boot};
 }
 const settle=async(d,ms=4000)=>{ let r=-1; for(;;){ r=d.reloads; await sleep(ms); if(d.reloads===r) return; } };
-const rich=()=>JSON.stringify({prog:{belt:{best:40,sel:40,perf:{3:1},eclr:{2:1},stars:{1:7,2:7}}},own:{belt:true},lv:{dmg:12,rate:9,hp:7},gems:500,epoch:0});
+const rich=()=>JSON.stringify({prog:{belt:{best:20,sel:20,perf:{3:1},eclr:{2:1},stars:{1:7,2:7}}},own:{belt:true},lv:{dmg:12,rate:9,hp:7},gems:500,epoch:0});
 const summary=j=>{ try{ const o=JSON.parse(j||'{}'); return {best:((o.prog||{}).belt||{}).best||0, lv:Object.values(o.lv||{}).reduce((a,b)=>a+(+b||0),0)}; }catch(e){ return {err:String(e)}; } };
 const report=(tag,cloud,d)=>{ const c=cloud.get('users/u1'); const out={cloud:c?summary(c.data):'none', local:d?summary(d.ls.getItem('rave-rampart-v5')):'-', live:d?{best:((d.w.__P().prog||{}).belt||{}).best||0,lv:Object.values(d.w.__P().lv||{}).reduce((a,b)=>a+b,0)}:'-'}; console.log(tag,JSON.stringify(out)); return out; };
 let fail=0; const check=(cond,msg)=>{ console.log((cond?'PASS ':'FAIL ')+msg); if(!cond) fail++; };
@@ -47,7 +47,7 @@ let fail=0; const check=(cond,msg)=>{ console.log((cond?'PASS ':'FAIL ')+msg); i
 /* Scenario 1: one device, tap Reset progress then Erase */
 { const cloud=new Map([['users/u1',{data:rich(),score:1}]]);
   const d=device('dev1',cloud); await settle(d);
-  const a=report('before reset',cloud,d); check(a.live.best===40&&a.live.lv===28,'device loaded the saved progress first');
+  const a=report('before reset',cloud,d); check(a.live.best===20&&a.live.lv===28,'device loaded the saved progress first');
   d.w.__P().lv.dmg=13; d.w.__save();; await sleep(200);   // a change still waiting on the 1.5 s cloud sync when Erase is tapped
   const $=s=>d.w.document.querySelector(s);
   d.w.__UI().nav='arsenal'; d.w.__ra();
