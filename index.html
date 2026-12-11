@@ -1023,10 +1023,11 @@ const MOB={
   egg:    {name:'Brood sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'A living creature that hovers over the field and hatches swarmlings until you destroy it.'},
   regen:  {name:'Hydra cell',  r:20, hp:10, vy:30,  val:14, dmg:12, color:'#d58bff', res:{k:.6, b:1.3,e:1.4}, bounty:3, unlock:36, spawn:true,  regen:0.07, note:'A living creature that regrows quickly unless you keep hitting it, so burst damage works best.'},
   hatch:  {name:'Swarmling',   r:7,  hp:0.6,vy:115, val:1,  dmg:3,  color:'#ffb36b', res:{k:1,  b:1.5,e:1  }, bounty:0, unlock:32, spawn:false, note:'A living creature hatched by brood sacs. It moves fast but has very little health.'}
+  ,drop:   {name:'Carrier',     r:30, hp:36, vy:30,  val:40, dmg:20, color:'#ff9f1c',res:{k:.8, b:1.2,e:1.3}, bounty:6, unlock:99, spawn:false, note:'Elite only. A heavy transport that holds high orbit and drops a pack of mobs into low orbit every few seconds until you destroy it.'}
 };
 /* Mob classes: the system behind strengths and weaknesses. */
 const CLS={mineral:{name:'Mineral',color:C.orange,note:'Dense rock that bullets glance off, while blasts crack it open.'},mech:{name:'Mech',color:C.blue,note:'Machines that are overloaded by energy damage.'},bio:{name:'Bio',color:'#ff5c8a',note:'Living tissue that bullets bounce off. Many of these mobs regrow, heal their allies, or breed.'}};
-const CLSOF={rock:'mineral',small:'mineral',chunk:'mineral',brute:'mineral',dart:'mech',invader:'mech',swarm:'mech',shield:'mech',orb:'mech',boss:'mech',phantom:'mech',leech:'bio',tender:'bio',egg:'bio',regen:'bio',hatch:'bio'};
+const CLSOF={rock:'mineral',small:'mineral',chunk:'mineral',brute:'mineral',dart:'mech',invader:'mech',swarm:'mech',shield:'mech',orb:'mech',boss:'mech',phantom:'mech',leech:'bio',tender:'bio',egg:'bio',regen:'bio',hatch:'bio',drop:'mech'};
 for(const k in MOB) MOB[k].cls=CLSOF[k]||'mech';
 const BOSSCOL=[C.red,C.magenta,C.violet,C.orange,C.cyan];
 /* Mob schedules are written in LEVELS (first level a mob can appear) and converted to global wave numbers. */
@@ -1128,6 +1129,9 @@ function applySkin(wid){
 const INTRO={};
 
 /* ================= upgrades ================= */
+/* elite mob health over the same normal level: elite 1 to 10 carry 3.5x the health of normal n+20, so a build that
+   clears normal 25 finds elite 5 a real fight; past elite 10 it climbs smoothly to 2.5x normal 50 at elite 50 */
+const ELITE_HP=n=>{ const b=m=>hpScale(m)*LATE_HP(m); if(n<=10) return 3.5*b(n+20)/b(n); const t10=3.5*b(30), t50=2.5*b(LEVELS); return t10*Math.pow(t50/t10,(n-10)/(LEVELS-10))/b(n); };
 let WAVEHP=0.1, CRK=1, HPK=6.0, MOBN=18, MOBF=3.2, HPG=1.07, HPA=0, POOL0=55, POOLG=1.145, COSTK=1;
 const n1=v=>v<10?v.toFixed(1):String(Math.round(v));
 const CHAIN_JUMP=0.5;   /* arcs that jump on from the first target hit for half of what they did before */
@@ -1260,6 +1264,7 @@ function profileFor(wd,n,elite){
   for(let i=rest.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); const t=rest[i]; rest[i]=rest[j]; rest[j]=t; }
   while(roster.length<size&&rest.length) roster.push(rest.shift());
   if(!roster.length) roster=['rock'];
+  if(elite&&n>=5&&uw.invader!==undefined&&roster.indexOf('invader')<0) roster.push('invader');   /* elite 5+: a Gunner formation every level */
   const fc=roster.filter(k=>k!=='rock'); const feat=debut[0]||(fc.length?fc[Math.floor(rng()*fc.length)]:roster[0]);
   let mut=null;
   if(!isBoss(n)&&n>=5&&(elite||rng()<0.55)){ const ks=MUTK.filter(k=>n>=10||!MUTRES[k]).filter(k=>n>=14||k!=='hardened'); mut=ks[Math.floor(rng()*ks.length)]; }
@@ -1931,7 +1936,7 @@ const isManual=w=>w==='turret'?!!(!MAN.ai||CTL.all||CTL.w[w]):!!(CTL.all||CTL.w[
 const GR={w:null,live:false,x:W/2,y:GROUND-200,out:false,tm:0,hadPin:false,sup:false,pid:-1};
 G.pin={};
 const held=w=>GR.w===w||!!G.pin[w];
-const aiOff=w=>isManual(w)||held(w);
+const aiOff=w=>isManual(w)||held(w)||!!(G&&G.jamT>0);   /* an elite Jammer shuts the base defenses off for a moment */
 function wReady(w){
   if(!hasTool(w)) return false;
   if(w==='mine') return canMine();
@@ -2088,7 +2093,7 @@ function buildWave(n,w){
   const prof=profileFor(G.wd,n,G.elite), mut=prof.mut;
   let budget=waveBudget(n,w,elite)*mobn(n)*LATE_CNT(n)*(G.elite?1.2:1)*(mut==='armored'?0.85:mut==='dense'?1.2:1);
   const UWc=curUW(), sigs=(G.wd&&G.wd.sig)||[];
-  let pool=prof.roster.filter(k=>UWc[k]!==undefined&&UWc[k]<=gpOf(n,w));
+  let pool=prof.roster.filter(k=>UWc[k]!==undefined&&(UWc[k]<=gpOf(n,w)||(G.elite&&n>=5&&k==='invader')));   /* elite 5+ brings Gunner formations before invaders unlock on normal */
   if(!pool.length) pool=['rock'];
   const docs=G.elite?(prof.doc||[]):[], hasD=k=>docs.indexOf(k)>=0;
   const warpP=(mut==='warp'||prof.mut2==='warp'?0.5:0)+(hasD('ambush')?0.4:0), wyHi=warpMaxY(W/2)-4, wyLo=hasD('ambush')?wyHi-120:30-TOPX;
@@ -2096,6 +2101,11 @@ function buildWave(n,w){
   if(hasD('convoy')&&prof.cargo&&prof.carrier&&w>=2&&(w%2===0||elite)){
     const nc=1+Math.floor(n/20); budget-=14*nc;
     for(let i=0;i<nc;i++){ const t=1+span*0.5*rng(), x=R(90,W-90), ct=prof.carrier, cg=prof.cargo; add(t,()=>spawn(ct,x,-30,{vx:R(-8,8),carry:cg,vet:1,vr:Math.floor(Math.random()*3)})); }
+  }
+  /* elite 4+: Carriers on even waves (every wave from elite 10, two on even waves) */
+  if(G.elite&&n>=4&&w>=2&&(w%2===0||n>=10)){
+    const nd=n>=10&&w%2===0?2:1, cg=['swarm','dart','phantom','leech'].find(k=>pool.indexOf(k)>=0)||'rock'; budget-=14*nd;
+    for(let i=0;i<nd;i++){ const t=1+span*(0.15+0.45*i)+span*0.2*rng(), x=R(90,W-90); add(t,()=>spawn('drop',x,-40,{cargo:cg})); }
   }
   const cost={rock:2,dart:3,chunk:6,swarm:5,shield:5,brute:12,phantom:5,leech:5,tender:7,egg:10,regen:7};
   /* Squads: each draw picks a lead mob the old way (new, featured and signature mobs weigh more), then builds a small squad around it from this level's roster.
@@ -2430,7 +2440,7 @@ function spawn(type,x,y,o){
   if(TOPX>0&&y<=-10) y-=TOPX;   /* enter from the top of the taller field */
   const crowd=o&&o.cr===0?1:crowdOf(n);   /* wave mobs come in smaller, tougher squads; mobs spawned by other mobs (hatchlings, fragments, cargo, boss launches) keep the old scale */
   let hp=Math.max(1,Math.round(d.hp*G.hpS*(G.wFac||1)*HPK/mobn(n)*(crowd<1?(G.wHpK||1):1)*(G.mutHp||1)*earlyHp(n)));
-  { const sk=skinKey(type); if(!P.seen[sk]){ P.seen[sk]=1; persistSeen(); if(d.spawn||type==='boss') queueTeach({kind:'mob',type:type}); } }
+  { const sk=skinKey(type); if(!P.seen[sk]){ P.seen[sk]=1; persistSeen(); if(d.spawn||type==='boss'||type==='drop') queueTeach({kind:'mob',type:type}); } }
   if(type==='boss'){ const tier=n/10; hp=Math.round(140*G.hpS*(1+n/25)*(o&&o.mega?2.5:1)); o=Object.assign({bt:tier,bd:3,bo:5},o); }
   if(type==='orb') hp=1;
   if(n>=45&&type==='hatch') hp=Math.max(1,Math.round(hp*0.1));   /* larvae are swarm fodder; at full level scaling 14 of them were each a tank */
@@ -2438,6 +2448,9 @@ function spawn(type,x,y,o){
   const e=Object.assign({type:type,x:x,y:y,vx:0,vy:d.vy*G.spS*(G.mutSp||1),regen:d.regen||0,lh:-9,r:d.r,hp:hp,maxhp:hp,val:Math.max(1,Math.round(d.val*G.cs)),dmg:Math.max(1,Math.round(d.dmg*(1+n*0.03)/mobn(n)*crowdF(crowd,SQ.dmg))),
     color:type==='boss'?BOSSCOL[Math.min(4,Math.floor(n/10)-1)]||C.red:d.color,res:mutRes(scaleRes(d.res,n)),rot:Math.random()*6.28,spin:(Math.random()-0.5)*1.4,flash:0,ft:0,t:0,ph:Math.random()*6.28,dead:false,slow:1,cr:0},o||{});
   if(type==='shield') e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK());
+  /* elite evolutions (build 183): every elite Dart blinks and runs 25% faster; from elite 3 some carry a jammer, from elite 5 some Darts and every Phantom cloak. Mobs a Carrier drops don't jam or cloak. */
+  if(G.elite&&type==='dart') e.evo=1;
+  if(G.elite&&!(o&&o.drop)){ const q=Math.random(); if(type==='dart'){ if(n>=5&&q<0.2){ e.clk=1; e.ct=Math.random()*3; } else if(n>=3&&q<0.32) e.jam=1; } else if(type==='phantom'&&n>=5){ e.clk=1; e.ct=Math.random()*3; } }
   if(e.vet){ e.hp=e.maxhp=Math.round(e.hp*1.9); const kk=['k','b','e'][e.vr||0]; e.res=Object.assign({},e.res); e.res[kk]=Math.max(0.12,e.res[kk]*0.5); e.vk=kk; if(e.bub) e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK()); }
   G.pot+=e.cr; stSpawn(e);
   if(type==='swarm'||type==='dart'||type==='invader'||type==='orb'||type==='boss') e.spin=0;
@@ -2501,6 +2514,7 @@ function killEnemy(e,reward,src){
   if(reward){
     G.kills++; stResolve(e,true,src); if(src==='turret') hbKill();
     /* a Splitter blocked by the shield is simply gone; otherwise its pieces start above the line unless it had already crossed, so they can never skip the shield */
+    if(G.elite&&e.type==='rock'&&src!=='shield') for(let k=-1;k<=1;k+=2) spawn('small',e.x+k*12,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*50+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0});   /* elite Magma meteor: breaks into two fragments */
     if(e.type==='chunk'&&src!=='shield') for(let k=-1;k<=1;k++) spawn('small',e.x+k*14,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*55+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0});
   }
   Music.boom(e.type==='boss'||e.type==='chunk'||e.type==='brute');
@@ -2522,8 +2536,11 @@ function guardOf(e){
   return best;
 }
 function bubPop(d){ d.bub=0; G.rings.push({x:d.x,y:d.y,r:20,max:BUB_R*1.2,life:0.45,t:0,color:d.color}); burst(d.x,d.y-30,d.color,16,220); float(d.x,d.y-d.r-14,'DOME DOWN',d.color); }
+/* Cloak (elite 5+ Darts and Phantoms): see-through 2 s in every 3. While cloaked nothing targets it and only Field and Chain Lightning can hurt it; their hits reveal it for 1.5 s. */
+const clk=e=>!!e.clk&&!(e.rev>0)&&((e.ct||0)%3)<2;
 function hurt(e,amt,kind,dot,floor,src){
   if(e.dead) return;
+  if(e.clk){ if(src==='field'||src==='chain') e.rev=1.5; else if(clk(e)) return; }
   { const gd=guardOf(e); if(gd){ const m=floor?Math.max(gd.res[kind],floor):gd.res[kind]; gd.bub-=amt*m; gd.bf=0.12;
       if(!dot){ burst(e.x,e.y+e.r*0.6,gd.color,2,90); if((e.ft||0)<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,'DOMED',gd.color); } }
       if(gd.bub<=0) bubPop(gd); return; } }
@@ -2631,10 +2648,10 @@ function pickTarget(){
   const sup=G.superOn>0, shot=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1), slide=ST.slide(L('rate'))*(bst('slide')?CARD_SLIDE:1);
   let best=null,bs=-1e9;
   for(const e of G.enemies){
-    if(e.dead||e.y<-TOPX-e.r*0.3||!inRange(e)) continue;
+    if(e.dead||e.y<-TOPX-e.r*0.3||!inRange(e)||clk(e)) continue;
     const p=pend.get(e)||0;
     if(p>=e.hp*0.98) continue;                       /* kill already in flight: move on */
-    let sc=e.y+e.dmg*2+(guardOf(e)?-220:0)+(e.type==='shield'&&e.bub>0?70:0)+(e.type==='boss'?120:0)+(e.type==='orb'?40:0)+(e.type==='tender'||e.type==='egg'?110:0)+(e.type==='leech'&&e.latched?260:0)+(e.res.k-1)*50;   /* nearness + threat */
+    let sc=e.y+e.dmg*2+(guardOf(e)?-220:0)+(e.type==='shield'&&e.bub>0?70:0)+(e.type==='boss'?120:0)+(e.type==='orb'?40:0)+(e.type==='tender'||e.type==='egg'?110:0)+(e.type==='leech'&&e.latched?260:0)+(e.res.k-1)*50+(e.jc>0?320:0)+(e.type==='drop'?140:0);   /* nearness + threat; a charging Jammer and a Carrier jump the queue */
     const left=Math.max(0.01,e.hp-p)/Math.max(0.01,shot*e.res.k);                        /* shots still needed */
     sc+=160*(1-clamp(e.hp/(e.maxhp||e.hp),0,1));     /* finish damaged mobs */
     /* kills first: the fewer shots a kill needs, the more it is worth, and more still the more damage that mob would do downstream */
@@ -2648,7 +2665,7 @@ function pickTarget(){
     if(sc>bs){bs=sc;best=e;}
   }
   if(!best){ /* everything is already doomed: keep tracking the lowest one */
-    for(const e of G.enemies){ if(e.dead||e.y<-TOPX-e.r*0.3||!inRange(e)) continue; if(!best||e.y>best.y) best=e; }
+    for(const e of G.enemies){ if(e.dead||e.y<-TOPX-e.r*0.3||!inRange(e)||clk(e)) continue; if(!best||e.y>best.y) best=e; }
   }
   return best;
 }
@@ -2657,7 +2674,7 @@ function inLine(tg,pend){
   if(tg&&hitsFrom(tg)) return tg;
   let hit=null;
   for(const e of G.enemies){
-    if(e.dead||e===tg||e.y<10-TOPX) continue;
+    if(e.dead||e===tg||e.y<10-TOPX||clk(e)) continue;
     if(hitsFrom(e)&&(!hit||e.y>hit.y)) hit=e;
   }
   return hit;
@@ -3394,9 +3411,9 @@ function detonate(m){
 function updateMines(dt){
   if(hasTool('mine')&&G.stock<mineMax()){ G.mineT+=dt; if(G.mineT>=mineRech()){ G.mineT=0; G.stock++; } }
   for(const m of G.mines){
-    m.t+=dt; if(m.t<0.6) continue;
+    m.t+=dt; if(m.t<0.6||G.jamT>0) continue;
     for(const e of G.enemies){
-      if(e.dead) continue;
+      if(e.dead||clk(e)) continue;
       const rr=MINE_R+10+e.r*0.6; const dx=e.x-m.x, dy=e.y-m.y;
       if(dx*dx+dy*dy<rr*rr){ detonate(m); break; }
     }
@@ -3409,7 +3426,7 @@ function updateFields(dt){
     f.t+=dt;
     if(bst('fstorm')){ f.zapT-=dt; if(f.zapT<=0){ f.zapT=0.6; const ins=G.enemies.filter(e=>!e.dead&&Math.abs(e.x-f.x)<=f.hw+e.r*0.5&&Math.abs(e.y-f.y)<=f.h+e.r*0.5); if(ins.length){ const t=ins[Math.floor(Math.random()*ins.length)]; hurt(t,f.dps*0.9,'e',false,0,'field'); G.bolts.push({a:[f.x+rnd(-f.hw,f.hw)*0.6,f.y],b:[t.x,t.y],t:0,life:0.25,color:C.violet}); } } }
     for(const e of G.enemies){
-      if(e.dead) continue;
+      if(e.dead||G.jamT>0) continue;
       if(Math.abs(e.x-f.x)<=f.hw+e.r*0.5&&Math.abs(e.y-f.y)<=f.h+e.r*0.5){
         const eff=e.type==='boss'?0.5:1;
         e.slow=Math.min(e.slow,1-(1-f.slow)*eff);
@@ -3458,7 +3475,7 @@ function autoTools(dt){
   if(canMine()&&!aiOff('mine')){
     let best=null,bs=-1e9,bx=0,by=0;
     for(const e of G.enemies){
-      if(e.dead||e.y<40-TOPX||e.y>GROUND-150||!supportOK(e)||sp.has(e)) continue;
+      if(e.dead||e.y<40-TOPX||e.y>GROUND-150||!supportOK(e)||sp.has(e)||clk(e)) continue;
       const lk=isLeaker(e), ym=clamp(e.y+(e.type==='boss'?70:130),230,lk?GROUND-60:OZ_Y-OZ_CAP);
       if(ym<e.y-10) continue;
       const tt=e.vy>1?(ym-e.y)/e.vy:0, xm=clamp(e.x+(e.vx||0)*tt,30,W-30);
@@ -3474,7 +3491,7 @@ function autoTools(dt){
     /* only drop a field where it will actually catch things: aim at where the lead mobs will be, and need a crowd or a heavy in the lane */
     const hw=fieldHW(); let best=null,bs=0;
     for(const e of G.enemies){
-      if(e.dead||e.y<110-TOPX||e.y>GROUND-230||e.type==='orb'||sp.has(e)) continue;
+      if(e.dead||e.y<110-TOPX||e.y>GROUND-230||e.type==='orb'||sp.has(e)||clk(e)) continue;
       const lk=isLeaker(e), fy=Math.min(lk?GROUND-170:OZ_Y-40,e.y+(e.vy||30)*1.1+30), fx=clamp(e.x+(e.vx||0)*1.1,hw*0.4,W-hw*0.4);
       if(G.fields.some(f=>Math.abs(f.x-fx)<hw*0.5&&Math.abs(f.y-fy)<45)) continue;
       let sc=0, cnt=0, heavy=false;
@@ -3523,7 +3540,7 @@ function updateChain(dt){
     if(G.chainT<=0&&!aiOff('chain')){
       /* pick a support target away from the turret's lane, preferring the densest cluster so the arcs have somewhere to jump */
       let tg=null,bs=-1e9; const sp=spokenSet();
-      for(const e of G.enemies){ if(e.dead||e.y<30-TOPX||!supportOK(e)||sp.has(e)) continue; let nb=0; for(const o of G.enemies) if(!o.dead&&o!==e&&!sp.has(o)&&Math.hypot(o.x-e.x,o.y-e.y)<160) nb++; const sc=nb*40+e.y*0.15+Math.min(e.hp,60)*0.2; if(sc>bs){ bs=sc; tg=e; } }
+      for(const e of G.enemies){ if(e.dead||e.y<30-TOPX||!supportOK(e)||sp.has(e)||clk(e)) continue; let nb=0; for(const o of G.enemies) if(!o.dead&&o!==e&&!sp.has(o)&&Math.hypot(o.x-e.x,o.y-e.y)<160) nb++; const sc=nb*40+e.y*0.15+Math.min(e.hp,60)*0.2; if(sc>bs){ bs=sc; tg=e; } }
       if(tg){ G.chainT=chainCd(); G.cpend={e:tg,t:0.55,max:0.55,hits:chainPlan(tg)}; Music.place(true); } else G.chainT=0.25;
     }
   }
@@ -3594,7 +3611,7 @@ function fireMortar(x,y){
 function autoMortar(dt){
   if(!canMortar()||aiOff('mortar')) return;
   G.amT=(G.amT||0)-dt; if(G.amT>0) return; G.amT=0.25;
-  const R=mortR(), live=G.enemies.filter(e=>!e.dead&&e.y>50-TOPX&&e.y<GROUND-60), sp=spokenSet();
+  const R=mortR(), live=G.enemies.filter(e=>!e.dead&&e.y>50-TOPX&&e.y<GROUND-60&&!clk(e)), sp=spokenSet();
   if(!live.length) return;
   let best=null, bs=0;
   const sx=T.x, sy=TY()-30, lkOn=live.some(isLeaker), yCap=lkOn?GROUND-90:OZ_Y-OZ_CAP;
@@ -3702,23 +3719,36 @@ function updateEnemies(dt){
   if(G.mend&&G.hp>0&&G.hp<G.maxHp) G.hp=Math.min(G.maxHp,G.hp+G.mend*dt);
   { const dm=1-G.hp/G.maxHp; G.pplT=(G.pplT||0)-dt; if(G.pplT<=0){ G.pplT=1.6-dm; if(dm>0.12&&(G.peeps||[]).length<10) (G.peeps=G.peeps||[]).push(newPeep(Math.random()*W,(Math.random()<0.5?-1:1)*rnd(35,60))); }
     if(G.peeps){ for(const q of G.peeps){ q.t+=dt; q.x+=q.vx*dt; } G.peeps=G.peeps.filter(q=>q.t<q.life&&q.x>-10&&q.x<W+10); } }
+  if(G.jamT>0) G.jamT-=dt; if(G.jamCd>0) G.jamCd-=dt;
   G.drones=G.enemies.filter(e=>e.type==='shield'&&!e.dead&&e.bub>0);
   const forms=new Set();
   for(const e of G.enemies) if(e.form&&!e.dead) forms.add(e.form);
   for(const f of forms){
-    let mn=99,mx=-1,sl=1;
-    for(const e of G.enemies) if(e.form===f&&!e.dead){ mn=Math.min(mn,e.col); mx=Math.max(mx,e.col); sl=Math.min(sl,e.slow); }
+    let mn=99,mx=-1,sl=1,mr=0;
+    for(const e of G.enemies) if(e.form===f&&!e.dead){ mn=Math.min(mn,e.col); mx=Math.max(mx,e.col); sl=Math.min(sl,e.slow); mr=Math.max(mr,e.row); }
+    const gun=G.elite&&G.n>=5&&f.oy+mr*50>=OZ_Y-150;   /* elite 5+: a Gunner formation holds in mid orbit and shoots the shield every 2 s */
     f.ox+=f.dir*f.vx*dt*sl;
     const l=f.ox+mn*56-18, r=f.ox+mx*56+18;
-    if(l<8){ f.dir=1; f.ox+=8-l; f.oy+=26; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); f.oy+=26; }
-    f.oy+=7*dt*sl;
+    if(l<8){ f.dir=1; f.ox+=8-l; if(!gun) f.oy+=26; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun) f.oy+=26; }
+    if(!gun) f.oy+=7*dt*sl;
+    else { if(!f.gun){ f.gun=1; f.ft=1; float(W/2,OZ_Y-200,'GUNNERS',C.lime); } f.ft-=dt*sl;
+      if(f.ft<=0){ f.ft=2; const ms=G.enemies.filter(e=>e.form===f&&!e.dead); const g=ms[Math.floor(Math.random()*ms.length)]; if(g){ spawn('orb',g.x,g.y+g.r+4,{cr:0}); burst(g.x,g.y+g.r,C.lime,5,120); } } }
   }
   for(const e of G.enemies){
     if(e.dead) continue;
     const d=dt*e.slow;
-    e.t+=d; e.flash=Math.max(0,e.flash-dt); e.ft=Math.max(0,e.ft-dt); e.rot+=e.spin*d;
+    e.t+=d; e.flash=Math.max(0,e.flash-dt); e.ft=Math.max(0,e.ft-dt); e.rot+=e.spin*d; if(e.clk){ e.ct=(e.ct||0)+dt; if(e.rev>0) e.rev-=dt; }
     if(e.type==='invader'){ e.x=e.form.ox+e.col*56; e.y=e.form.oy+e.row*50; e.vx=e.form.dir*e.form.vx; }
-    else if(e.type==='dart'){ e.vx=Math.cos(e.t*2.6+e.ph)*55; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; }
+    else if(e.type==='dart'){
+      if(e.jam&&!e.jd&&e.y>=OZ_Y-110){
+        /* Jammer: hovers and charges for 1.5 s, then shuts every base defense off for 3 s. Only one jam per 6 s; a jammer that arrives during the cooldown flies on as a plain Dart. */
+        if(e.jc===undefined){ if((G.jamCd||0)>0){ e.jd=1; } else { e.jc=1.5; float(e.x,e.y-e.r-12,'JAMMER',C.yellow); } }
+        if(e.jc>0){ e.vx=0; e.jc-=d; if(e.jc<=0){ e.jd=1; G.jamT=3; G.jamCd=6; G.shake=Math.max(G.shake,0.4); G.rings.push({x:e.x,y:e.y,r:8,max:W*0.7,life:0.7,t:0,color:C.yellow}); burst(e.x,e.y,C.yellow,24,260); float(W/2,GROUND-210,'DEFENSES JAMMED',C.yellow); } }
+      } else {
+        e.vx=Math.cos(e.t*2.6+e.ph)*55; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d*(e.evo?1.25:1);
+        if(e.evo){ e.bt=(e.bt===undefined?0.8+Math.random():e.bt)-d; if(e.bt<=0){ e.bt=1.6; burst(e.x,e.y,e.color,6,120); e.x=rnd(e.r+24,W-e.r-24); burst(e.x,e.y,e.color,6,120); } }
+      }
+    }
     else if(e.type==='swarm'||e.type==='hatch'){ e.vx=Math.cos(e.t*3+e.ph*0.2)*28; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; }
     else if(e.type==='leech'){
       if(!e.latched){ e.vx=Math.sin(e.t*3+e.ph)*30; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; if(e.y>=TURRET_Y-70){ e.latched=true; e.y=TURRET_Y-70; float(e.x,e.y-22,'LATCHED',C.red); } }
@@ -3731,6 +3761,15 @@ function updateEnemies(dt){
         if(e.hc<=0){ e.hc=Math.max(2.4,4.4-G.n*0.02); let hn=0; for(const o of G.enemies) if(!o.dead&&o.type==='hatch') hn++;
           if(hn<14){ for(let k=0;k<2;k++) spawn('hatch',e.x+(k?14:-14),e.oz?e.y+e.r:Math.min(e.y+e.r,OZ_Y-10),{cr:0}); G.rings.push({x:e.x,y:e.y,r:e.r*0.6,max:e.r*2,life:0.4,t:0,color:e.color}); } }
       }
+    }
+    else if(e.type==='drop'){
+      /* Carrier: settles in high orbit, drifts, and drops a pack of 4 into low orbit every 5 s, six times; then it sinks toward the city */
+      if(e.y<130) e.y+=e.vy*d*1.6;
+      else if((e.dc===undefined?6:e.dc)<=0) e.y+=e.vy*d*0.6;
+      else { e.x=clamp(e.x+Math.sin(e.t*0.45+e.ph)*45*d,e.r+10,W-e.r-10); e.dt2=(e.dt2===undefined?2:e.dt2)-d;
+        if(e.dt2<=0){ e.dt2=5; e.dc=(e.dc===undefined?6:e.dc)-1; const ty=e.cargo||'dart', dy=OZ_Y-70;
+          for(let k=0;k<4;k++) spawn(ty,clamp(e.x+(k-1.5)*24,20,W-20),dy,{cr:0,drop:1});
+          G.bolts.push({a:[e.x,e.y+e.r*0.5],b:[e.x,dy],t:0,life:0.35,color:e.color}); G.rings.push({x:e.x,y:dy,r:6,max:70,life:0.4,t:0,color:e.color}); } }
     }
     else if(e.type==='phantom'){
       e.bt=(e.bt===undefined?1.0+Math.random()*0.8:e.bt)-d; e.y+=e.vy*d; e.x=clamp(e.x+Math.sin(e.t*2+e.ph)*10*d,e.r,W-e.r);
@@ -3792,7 +3831,7 @@ function updateBullets(dt){
     else if(b.rico){ b.life-=dt; if(b.life<=0){ b.dead=true; continue; } }
     if(b.y<-TOPX-20||b.x<-20||b.x>W+20){ b.dead=true; continue; }
     for(const e of G.enemies){
-      if(e.dead||b.hits.indexOf(e)>=0) continue;
+      if(e.dead||b.hits.indexOf(e)>=0||clk(e)) continue;   /* bullets pass through a cloaked mob */
       const dx=e.x-b.x, dy=e.y-b.y, rr=e.r+4;
       if(dx*dx+dy*dy<rr*rr){
         b.hits.push(e); if(b.frag){ hurt(e,b.dmg,'k',false,0,'turret'); boltSplash(b.x,b.y,b); b.dead=true; break; }
@@ -3893,6 +3932,12 @@ function shape(g,type,r,o){
       g.shadowBlur=14*o.bs; g.lineWidth=o.lw; g.setLineDash([r*.5,r*.28]); g.rotate(o.t*1.2); circ(0,0,r,false); g.setLineDash([]);
       g.lineWidth=o.lw*.6; g.globalAlpha=.5; circ(0,0,r*.82,false); for(let k=0;k<6;k++){ const a=k*1.047; line(Math.cos(a)*r*.82,Math.sin(a)*r*.82,Math.cos(a)*r,Math.sin(a)*r); } g.globalAlpha=1;
       break;
+    case 'drop':
+      g.beginPath(); g.moveTo(-r,-r*.2); g.lineTo(-r*.55,-r*.6); g.lineTo(r*.55,-r*.6); g.lineTo(r,-r*.2); g.lineTo(r*.7,r*.45); g.lineTo(-r*.7,r*.45); g.closePath(); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+      for(let k=-1;k<=1;k++) g.strokeRect(k*r*.42-r*.14,-r*.2,r*.28,r*.45);
+      line(-r*.55,r*.45,-r*.4,r*.75); line(r*.55,r*.45,r*.4,r*.75); line(-r*.8,-r*.2,r*.8,-r*.2);
+      g.fillStyle=col; g.shadowBlur=8*o.bs; dot(-r*.85,-r*.3,2.4); dot(r*.85,-r*.3,2.4);
+      break;
     case 'brute':
       g.rotate(o.rot*0.4); circ(0,0,r,true); tri(0,-r*.82,-r*.71,r*.41,r*.71,r*.41,true); thin();
       circ(0,-r*.82,r*.14); circ(-r*.71,r*.41,r*.14); circ(r*.71,r*.41,r*.14); circ(0,0,r*.18);
@@ -3937,6 +3982,7 @@ function shape(g,type,r,o){
   }
 }
 function drawEnemy(e){
+  if(clk(e)){ ctx.save(); ctx.translate(e.x,e.y); ctx.globalAlpha=0.16+0.06*Math.sin(G.time*6+e.ph); shape(ctx,e.type,e.r,{color:e.color,flash:0,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph}); ctx.restore(); return; }   /* cloaked: a faint shimmer only */
   if(e.type==='shield'&&e.bub>0){ const f=Math.max(0,e.bub/e.bubMax), hit=e.bf>0?1:0;
     ctx.save(); ctx.shadowBlur=0; ctx.globalCompositeOperation='lighter'; ctx.fillStyle=e.color; ctx.strokeStyle=e.color;
     ctx.globalAlpha=0.05+0.07*f+0.12*hit; ctx.beginPath(); ctx.moveTo(e.x-BUB_R,e.y+6); ctx.arc(e.x,e.y+6,BUB_R,Math.PI,6.2832); ctx.closePath(); ctx.fill();
@@ -3949,6 +3995,7 @@ function drawEnemy(e){
   ctx.restore();
   if(e.vet){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.6; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+4,0,6.2832); ctx.stroke(); ctx.globalAlpha=0.45; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+8,0,6.2832); ctx.stroke(); ctx.restore(); }
   if(e.carry){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.4; ctx.setLineDash([4,5]); ctx.lineDashOffset=-G.time*20; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+13,0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=MOB[e.carry].color; for(let k=0;k<3;k++){ const a=G.time*2+k*2.094; ctx.beginPath(); ctx.arc(e.x+Math.cos(a)*(e.r+13),e.y+Math.sin(a)*(e.r+13),2.6,0,6.2832); ctx.fill(); } ctx.restore(); }
+  if(e.jam&&!e.jd){ const ch=e.jc>0; ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=ch?2.6:1.3; ctx.globalAlpha=ch?0.55+0.45*Math.sin(G.time*22):0.7; ctx.setLineDash([3,4]); ctx.lineDashOffset=-G.time*30; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+(ch?8+14*(1.5-e.jc):6),0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
   if(e.latched){ ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,56,96,.7)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(e.x,e.y); ctx.lineTo(T.x,TY()-6); ctx.stroke(); }
   if(e.slow<1){ ctx.shadowBlur=0; ctx.strokeStyle='rgba(157,77,255,.55)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+5,0,6.2832); ctx.stroke(); }
   if(e.type!=='boss'&&e.maxhp>1.5&&e.hp<e.maxhp&&e.hp>0){
@@ -4821,7 +4868,7 @@ function startWave(w){
 }
 function startLevel(n,world,elite){
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
-  G.n=n; G.hpS=hpScale(n)*(G.elite?1.6:1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+n*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
+  G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+n*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
   G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[];
@@ -6074,10 +6121,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 182</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 183</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=182; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=183; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
