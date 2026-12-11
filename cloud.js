@@ -129,9 +129,29 @@ else (async()=>{
   /* Tries the full record first. Fallbacks: without stats/ledger (older rules), and, while the cloud copy has no crystal fields yet,
      without cb/ct (rules from before crystals moved next to the blob). Once a save carries cb, the rules require it on every write. */
   const put=async(u,r,prev)=>{ r=withGems(r,prev); const strip=ks=>{ const x=Object.assign({},r); ks.forEach(k=>{ delete x[k]; }); return x; }, noCb=!(prev&&prev.cb);
-    const tries=[[r,false]]; if(noCb) tries.push([strip(['cb','ct']),false]); tries.push([strip(['stats','ledger']),true]); if(noCb) tries.push([strip(['cb','ct','stats','ledger']),true]);
-    let err=null; for(const [doc,lean] of tries){ if(slim&&!lean) continue; try{ const v=await F.setDoc(mine(u),doc); if(lean) slim=true; return v; }catch(e){ if(code(e)!=='permission-denied') throw e; err=e; } }
+    /* held: the same save with any rise in gems or crystals held back (balances that rose stay at the cloud's, the cloud's gt/ct kept). The rules always
+       accept it, so progress, stars and spending still save when a big reward is over the rate cap; the held-back part stays owed and is retried. */
+    const held=x=>{ const y=Object.assign({},x); let h=false;
+      if(prev&&typeof prev.gems==='number'&&prev.gt&&y.gems>prev.gems){ y.gems=prev.gems; y.gt=prev.gt; h=true; }
+      if(prev&&prev.cb&&prev.ct&&y.cb&&cbRose(y.cb,prev.cb)){ const c={}; for(const t of CRYT) c[t]=Math.min(y.cb[t],Math.max(0,Math.floor(+prev.cb[t]||0))); y.cb=c; y.ct=prev.ct; h=true; }
+      return h?y:null; };
+    const base=[[r,false]]; if(noCb) base.push([strip(['cb','ct']),false]); base.push([strip(['stats','ledger']),true]); if(noCb) base.push([strip(['cb','ct','stats','ledger']),true]);
+    const tries=[]; for(const [doc,lean] of base){ tries.push([doc,lean,false]); const hd=held(doc); if(hd) tries.push([hd,lean,true]); }
+    let err=null; for(const [doc,lean,hold] of tries){ if(slim&&!lean) continue; try{ await F.setDoc(mine(u),doc); if(lean) slim=true; return {held:hold}; }catch(e){ if(code(e)!=='permission-denied') throw e; err=e; } }
     throw err; };
+  /* Owed earnings. The rules cap how fast gems and crystals may rise, so a big clear (or Double rewards right after one) can be refused for a while.
+     The refused rise stays in the device copy and is retried every 15 s, but a reload replaces the device copy with the cloud's. So the refused rise is
+     also kept here (per account and reset stamp) and added back on top of the cloud copy at the next load, until a save carrying it lands. */
+  const OWED='nd-owed-v1';
+  const owedKeep=(u,local,d)=>{ try{ const L=JSON.parse(local), nb=cbOf(local), ob=(d&&d.cb)||cbOf(d&&d.data), cry={}; let any=false;
+      for(const t of CRYT){ const v=Math.max(0,nb[t]-(+ob[t]||0)); if(v>0){ cry[t]=v; any=true; } }
+      const gems=Math.max(0,gemsOf(local)-((d&&typeof d.gems==='number')?d.gems:gemsOf(d&&d.data)));
+      if(any||gems>0) localStorage.setItem(OWED,JSON.stringify({uid:u.uid,epoch:+L.epoch||0,cry:cry,gems:gems})); else localStorage.removeItem(OWED); }catch(e){} };
+  const owedClear=()=>{ try{ localStorage.removeItem(OWED); }catch(e){} };
+  const owedApply=(u,cj)=>{ try{ const w=JSON.parse(localStorage.getItem(OWED)||'null'); if(!w) return cj; const o=JSON.parse(cj);
+      if(w.uid!==u.uid||(+w.epoch||0)!==(+o.epoch||0)){ owedClear(); return cj; }
+      o.ce=o.ce||{}; o.cs=o.cs||{}; for(const t of CRYT){ const v=Math.max(0,Math.floor(+(w.cry||{})[t]||0)); if(v) o.ce[t]=(+o.ce[t]||0)+v; }
+      o.gems=(+o.gems||0)+Math.max(0,Math.floor(+w.gems||0)); return JSON.stringify(o); }catch(e){ return cj; } };
   let timer=null;
   R.enabled=true;
   /* Every write first reads the cloud copy and merges it in, so a stale device can never overwrite what another device earned. Anything new from the cloud is handed to the live game; failures retry until they land. */
@@ -148,7 +168,9 @@ else (async()=>{
       /* the cloud save was deleted on the server while this tab was open: drop this device's copy instead of re-uploading it */
       if(!snap.exists()){ wipeLocal(); try{ sessionStorage.removeItem('nd-synced'); }catch(e){} reload(); return false; }
       if(snap.exists()&&snap.data().data&&local){ const m=merge(local,cloudData(snap.data())); if(!same(m,local)){ localStorage.setItem(SKEY,m); local=m; if(window.NDAdopt) window.NDAdopt(m); } }
-      await put(u,rec(local),snap.data()); R.status='saved'; ok=true; clearTimeout(retry);
+      let res=null; try{ res=await put(u,rec(local),snap.data()); }catch(e){ if(code(e)==='permission-denied') owedKeep(u,local,snap.data()); throw e; }
+      R.status='saved'; ok=true; clearTimeout(retry);
+      if(res&&res.held){ owedKeep(u,local,snap.data()); retry=setTimeout(flushNow,15000); } else owedClear();
     }catch(e){ R.status='offline'; clearTimeout(retry); retry=setTimeout(flushNow,15000); }
     busy=false; ping(); if(again){ again=false; setTimeout(flushNow,200); } return ok; };
   R.flush=()=>{ clearTimeout(timer); return flushNow(); };
@@ -160,7 +182,7 @@ else (async()=>{
   /* The server copy is the account's source of truth. This device only keeps a cache of it so the game can boot instantly and play offline.
      On every sign-in/load the cloud save replaces the device copy outright. If the account has no cloud save (new account, or the save was
      wiped on the server), the device copy is cleared too, so an old local save can never be uploaded into the account. */
-  const LOCAL_KEYS=[SKEY,'nd-backup-v1','nd-seen-v1','rave-rampart-v4'];
+  const LOCAL_KEYS=[SKEY,'nd-backup-v1','nd-seen-v1','rave-rampart-v4','nd-owed-v1'];
   const wipeLocal=()=>{ for(const k of LOCAL_KEYS){ try{ localStorage.removeItem(k); }catch(e){} } };
   async function sync(u){
     try{
@@ -169,9 +191,9 @@ else (async()=>{
       let did=false; try{ did=sessionStorage.getItem('nd-synced')===u.uid; }catch(e){}
       const mark=()=>{ try{ sessionStorage.setItem('nd-synced',u.uid); }catch(e){} };
       if(snap.exists()&&snap.data().data){
-        const cloud=cloudData(snap.data());
+        const owed=!!localStorage.getItem(OWED), cloud=owedApply(u,cloudData(snap.data()));
         if(!local||!same(cloud,local)){ localStorage.setItem(SKEY,cloud); localStorage.setItem('nd-backup-v1',cloud); if(!did){ mark(); reload(); return; } if(window.NDAdopt) window.NDAdopt(cloud); }
-        mark(); synced=true; R.status='saved';
+        mark(); synced=true; R.status='saved'; if(owed&&localStorage.getItem(OWED)) R.push();
       } else {
         if(!did&&LOCAL_KEYS.some(k=>localStorage.getItem(k)!==null)){ wipeLocal(); mark(); reload(); return; }
         mark();
