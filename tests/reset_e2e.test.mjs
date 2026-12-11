@@ -51,6 +51,7 @@ let fail=0; const check=(cond,msg)=>{ console.log((cond?'PASS ':'FAIL ')+msg); i
   d.w.__P().lv.dmg=13; d.w.__save();; await sleep(200);   // a change still waiting on the 1.5 s cloud sync when Erase is tapped
   const $=s=>d.w.document.querySelector(s);
   d.w.__UI().nav='arsenal'; d.w.__ra();
+  { const tb=$('.wpn[data-tab="turret"]'); if(tb&&tb.getAttribute('aria-selected')!=='true'){ tb.click(); await sleep(50); } }   // the first-run tour may have opened the Command tab, which has no Reset button
   let b=$('[data-act="reset"]'); check(!!b,'Reset progress button is showing'); if(b) b.click(); await sleep(50);
   b=$('[data-act="reset2"]'); check(!!b,'Erase confirm is showing'); if(b) b.click();
   await settle(d,5000); await sleep(17000); await settle(d,3000);   // ride out the 15 s retry window too

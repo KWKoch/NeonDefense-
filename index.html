@@ -1432,9 +1432,10 @@ function toggleEquip(w){
 }
 applySkin(P.world);
 /* ================= testers + seasons (settings; the features live with the shop code) ================= */
-/* TESTERS_OPEN: while true, every account that plays is marked a tester, and keeps that mark for good.
-   Set it to false to stop adding new testers; anyone already marked keeps the welcome package and their free season. */
-const TESTERS_OPEN=true;
+/* TESTERS_OPEN: the one switch for every tester bonus. While true, every account that plays is marked a tester, gets the welcome package
+   after level 5 (with the free season premium) and sees the test group gift in the Shop. False (Keith, Dec 11 2026: "remove the tester bonuses
+   for now") turns all of them off, even for accounts already marked a tester. Rewards already claimed stay in those saves. */
+const TESTERS_OPEN=false;
 /* TEST_BUILD: true only on the testing website (neon.squatchsquad.games) and on a local dev server with a port (the phone check).
    Never in the store app (Capacitor serves https://localhost with no port) or anywhere else, so a merge into production cannot carry
    the test-only buttons (Reset progress, Demo ad) into the store build. */
@@ -5093,7 +5094,7 @@ function spClaim(t,prem){
   return true;
 }
 const welcomeCry=()=>(PACKS.find(x=>x.id===WELCOME.pack)||{cry:0}).cry;
-const welcomeReady=()=>!!P.tester&&!P.tw&&Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=WELCOME.lvl);
+const welcomeReady=()=>TESTERS_OPEN&&!!P.tester&&!P.tw&&Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=WELCOME.lvl);
 function claimWelcome(){
   if(!welcomeReady()) return false;
   P.tw=1; P.gems=(P.gems||0)+WELCOME.gems; enTick(); P.en=Math.max(P.en,EN_MAX); P.enT=Date.now();
@@ -5122,9 +5123,9 @@ async function regTester(force){
   return false;
 }
 window.addEventListener('rr-user',()=>{ regTester(); });
-const giftReady=()=>!!GIFT_URL&&!(P.rdm&&P.rdm.tg1)&&!!(window.RRcloud&&RRcloud.user);
+const giftReady=()=>TESTERS_OPEN&&!!GIFT_URL&&!(P.rdm&&P.rdm.tg1)&&!!(window.RRcloud&&RRcloud.user);
 async function claimGift(){
-  if(giftBusy) return; giftBusy=true;
+  if(giftBusy||!TESTERS_OPEN) return; giftBusy=true;
   try{
     const t=await RRcloud.token(); if(!t){ toast('Sign in first.'); return; }
     await regTester(true);   /* make sure this account is on the list before checking it */
@@ -6073,10 +6074,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 181</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 182</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=181; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=182; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
