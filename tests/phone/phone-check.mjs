@@ -233,7 +233,7 @@ async function runDevice(d, url, expectBuild) {
     await scr('11-loss', () => { const g = document.getElementById('gainov'); if (g) g.remove(); const R = __rr;
       for (const t of ['pow', 'tmp', 'rch', 'cap']) R.crySpend(t, R.cry(t)); R.cryAdd('pow', 1);
       R.startLevel(3, R.P.world, false); R.G.wave = 5; R.G.state = 'playing'; R.gameOver(); });
-    const loss = await page.evaluate(() => { const ov = document.getElementById('overlay'), c = ov.querySelector('.closer'), b = ov.querySelector('[data-o="upgrade"]');
+    const loss = await page.evaluate(() => { const ov = document.getElementById('overlay'), c = ov.querySelector('.closer:not(.lprog)'), b = ov.querySelector('[data-o="upgrade"]');
       const r = { shown: !ov.hidden, closer: !!c, levelProgress: !!ov.querySelector('.lprog .clbar'), head: c ? c.querySelector('.clh').textContent : '', bar: !!(c && c.querySelector('.clbar .b1')) };
       if (b) { b.click(); r.arsenal = __rr.UI.nav === 'arsenal' && __rr.G.state === 'armory'; } return r; });
     chk('loss screen shows level progress and progress toward an upgrade', loss.shown && loss.closer && loss.levelProgress && loss.bar && loss.arsenal !== false, JSON.stringify(loss));
