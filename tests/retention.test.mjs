@@ -60,6 +60,10 @@ t('best waves cleared on a lost level keep the higher count from either device',
   const A=base(); A.prog.belt.bw={7:3,e4:2}; const B=base(); B.prog.belt.bw={7:5,9:1};
   for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.prog.belt.bw,{7:5,e4:2,9:1}); }
 });
+t('fail-forward milestones claimed on either device stay claimed (bits OR together)',()=>{
+  const A=base(); A.prog.belt.ff={7:1,e3:3}; const B=base(); B.prog.belt.ff={7:2,9:1};
+  for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.prog.belt.ff,{7:3,e3:3,9:1}); }
+});
 /* Test-only buttons (Reset progress, Demo ad) must never show in the store app or on any other host. */
 { const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'); const m=html.match(/const TEST_BUILD=(\(\(\)=>\{[\s\S]*?\}\)\(\));/);
   const gate=(loc,cap)=>new Function('window','location','return '+m[1])(cap?{Capacitor:{}}:{},loc);

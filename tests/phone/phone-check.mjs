@@ -229,7 +229,7 @@ async function runDevice(d, url, expectBuild) {
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });
     await scr('09-commander', () => { Object.assign(__rr.UI, { cmm: 'vex', cmw: 'cmd', cmv: 'info' }); __rr.renderArmory(); });
     await scr('10-reward', () => { Object.assign(__rr.UI, { cmm: '' }); __rr.showGain('Supply crate', { pow: 12, tmp: 8, rch: 7, cap: 6, frt: 5 }); });
-    // loss screen: a lost run shows how far its crystals carried the player toward the next upgrade (build 187), plus waves cleared against the player's best (build 188)
+    // loss screen: a lost run shows how far its crystals carried the player toward the next upgrade (build 187), plus waves cleared against the player's best (build 188) and the one-time halfway bonus (build 189)
     await scr('11-loss', () => { const g = document.getElementById('gainov'); if (g) g.remove(); const R = __rr;
       for (const t of ['pow', 'tmp', 'rch', 'cap']) R.crySpend(t, R.cry(t)); R.cryAdd('pow', 1);
       R.startLevel(3, R.P.world, false); R.G.wave = 5; R.G.state = 'playing'; R.gameOver(); });
