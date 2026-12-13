@@ -5026,7 +5026,7 @@ function closerHtml(got,gem){
   const any=CTYPES.some(t=>(got||{})[t]>0), pk=closerPick(got);
   let gl='';
   if(gem>0){ const c=PACKS.slice().sort((a,b)=>a.cost-b.cost)[0], g=P.gems||0; if(c) gl='<div class="clg">'+ico('gem',13)+' +'+gem+(gem>1?' gems':' gem')+' \u00b7 '+(g>=c.cost?'enough for a '+c.name:g+'/'+c.cost+' toward a '+c.name)+'</div>'; }
-  if(!pk) return (any?'':'<p class="cltip">Clear 3 waves and a lost run still pays crystals toward your upgrades.</p>')+(gl?'<div class="closer" style="--g:var(--gemc)">'+gl+'</div>':'');
+  if(!pk) return (any?'':'<p class="cltip">Clear 3 waves to earn crystals, even on a loss.</p>')+(gl?'<div class="closer" style="--g:var(--gemc)">'+gl+'</div>':'');
   const g=pk.g, col=g.ty?CT[g.ty].color:'var(--cyan)', unit=g.ty?CT[g.ty].name:'crystals', nm=g.name+(g.wpn?' <small>\u00b7 '+g.wpn+'</small>':(g.buy?' <small>\u00b7 new weapon</small>':''));
   const p0=Math.min(100,100*g.before/g.cost), p1=Math.min(100,100*g.have/g.cost);
   const head=pk.kind==='fresh'?'Ready to '+(g.buy?'buy':'upgrade'):pk.kind==='near'?'You got closer':(pk.ready>1?pk.ready+' ready in the Arsenal':'Ready in the Arsenal');
@@ -5035,7 +5035,7 @@ function closerHtml(got,gem){
     +'<div class="clbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+g.cost+'" aria-valuenow="'+Math.min(g.have,g.cost)+'"><i class="b1" style="width:'+p1.toFixed(1)+'%"></i><i class="b0" style="width:'+p0.toFixed(1)+'%"></i></div>'
     +'<div class="clv"><span><b>'+Math.min(g.have,g.cost)+'/'+g.cost+'</b> '+unit+'</span>'+(g.add>0?'<em>+'+g.add+' this run</em>':'')+'<span>'+(left>0?left+' to go':'ready now')+'</span></div>'
     +gl+(r?'<button class="btn sm" type="button" data-o="upgrade" data-tab="'+r.tab+'" data-uc="'+r.id+'">'+ico('pow',14)+' '+(pk.kind==='near'?pk.ready+' ready \u00b7 upgrade now':(r.buy?'Buy now':'Upgrade now'))+'</button>':'')+'</div>';
-  if(any) h+='<p class="cltip">A lost run still pays crystals for the waves you clear, so every try makes the next one stronger.</p>';
+  if(any) h+='<p class="cltip">Every try makes the next one stronger.</p>';
   return h;
 }
 /* how far into the level this run got: waves cleared, as a percent, against the player's best lost run here. Later waves are harder,
@@ -6272,10 +6272,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 189</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 190</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=189; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=190; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
