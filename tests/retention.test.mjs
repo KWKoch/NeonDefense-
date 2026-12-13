@@ -15,6 +15,11 @@ t('worlds, vault and unknown fields are unioned',()=>{
   const A=base(); A.own.ice=true; A.vault.items['world:ice']=1; A.extra={x:1}; const B=base(); B.own.lava=true; B.vault.items['cmd:vex']=3;
   const m=P(merge(J(A),J(B))); assert(m.own.ice&&m.own.lava); assert.strictEqual(m.vault.items['cmd:vex'],3); assert.deepStrictEqual(m.extra,{x:1});
 });
+t('weapons bought on either device are unioned (build 191)',()=>{
+  const A=base(); A.wown={mortar:1,saw:1}; const B=base(); B.prog.belt.best=14; B.wown={chain:1};
+  for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.wown,{mortar:1,saw:1,chain:1}); }
+  const C=base(), D=base(); assert.strictEqual(P(merge(J(C),J(D))).wown,undefined,'no empty field added');
+});
 t('commander rarity upgrade on one device wins',()=>{
   const A=base(); A.cmd.own.rook=1; const B=base(); B.cmd.own.rook=3; assert.strictEqual(P(merge(J(A),J(B))).cmd.own.rook,3);
 });

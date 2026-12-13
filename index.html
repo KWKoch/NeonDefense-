@@ -1226,8 +1226,11 @@ const RAR=[{name:'Mk I',ab:'I',color:'#9fb2be'},{name:'Mk II',ab:'II',color:'#4f
 /* Tabs left out of the Arsenal screen only. Their upgrades still exist and keep working; just nothing is offered to buy there. Remove 'base' from this list to bring the Base tab back. */
 const ARSENAL_HIDE=['base'], arsenalHidden=k=>ARSENAL_HIDE.indexOf(k)>=0;
 /* Single upgrades left out of the Arsenal: chain lightning's Reach (base jumps) the mortar's Capacity (charges) the turret's Reach (pierce) and the dimensional field's Reach (bar width). It stays at level 0 and the weapon works as before. Delete the id to bring it back. */
-const UP_HIDE=['cjmp','mortmax','pierce','fwid'], upHidden=u=>UP_HIDE.indexOf(u.id)>=0;
-const SHELVED=['mine','saw'];
+/* build 191: the saw's Capacity (Long Run, spin time) is hidden too. A saw already spins about 93% of the time, so the line did almost nothing; its tree uses Big Blade as the third line. */
+const UP_HIDE=['cjmp','mortmax','pierce','fwid','sspd'], upHidden=u=>UP_HIDE.indexOf(u.id)>=0;
+/* build 191 (Keith, Dec 13 2026: "pull the dimensional field and replace it with the saw"): the field is shelved and the saw is back. Players who owned the field get the saw
+   and keep their field upgrades on it (see fieldToSaw); the field's own levels stay in the save, so un-shelving it brings it back as it was. */
+const SHELVED=['mine','field'];
 const shelved=k=>SHELVED.indexOf(k)>=0;
 const TOOLS={
   mine:{name:'Mine layer',color:'#aeb8bf',cost:150,kind:'b',desc:'Drops proximity mines on the field. Each mine explodes when an enemy gets close and damages everything in the blast.'},
@@ -1437,6 +1440,15 @@ const BAKK='nd-backup-v1';
 const OLDK={inv:1,frag:1,fe:1,fs:1};   /* the old crystal piles and shards: folded into ce/cs on load, never carried forward */
 const cutBw=m=>{ const r={}; if(m&&typeof m==='object') for(const k in m){ const n=+String(k).replace(/^e/,''); if(n>=1&&n<=LEVELS&&+m[k]>0) r[k]=Math.floor(+m[k]); } return r; };   /* best waves cleared in a lost run, per level (e = elite) */
 const cutLv=m=>{ const r={}; if(m&&typeof m==='object') for(const k in m) if(+k>=1&&+k<=LEVELS) r[k]=m[k]; return r; };   /* build 184: worlds are 25 levels; progress past 25 is folded back to 25 */
+/* build 191: the saw replaced the field. A player who put work into the field finds it on the saw: each saw line is raised to at least the matching field line
+   (Warp Burn -> Razor Edge, Fast Rift -> Frenzy, Lingering Rift -> Big Blade, capped at its max) and each field bonus skill unlocks the saw's skill in the same spot.
+   It only ever raises, so it is safe to run on every load and after every cloud merge. The field's own levels are left in the save. */
+const F2S={fdps:'sdmg',frech:'scool',fdur:'ssz'};
+function fieldToSaw(){
+  if(!shelved('field')||!P||!P.lv) return;
+  for(const f in F2S){ const sv=F2S[f], u=UPS.find(x=>x.id===sv), v=Math.min(u?u.max:0,+P.lv[f]||0); if(v>(+P.lv[sv]||0)) P.lv[sv]=v; }
+  if(P.tn) for(const id of ['pt','px','tx','ap']) if(P.tn['field_'+id]&&!P.tn['saw_'+id]) P.tn['saw_'+id]=1;
+}
 function hydrate(s){
     const o=JSON.parse(s); P.lv=o.lv||{};
     P.en=(o.enV===2&&isFinite(+o.en))?Math.max(0,Math.min(EN_MAX,+o.en)):EN_MAX; P.enT=+o.enT||Date.now();
@@ -1468,7 +1480,7 @@ try{
   let s=NDStore.get(SKEY), ok=false;
   if(s){ try{ JSON.parse(s); ok=true; }catch(e){} }
   if(!ok){ const b=NDStore.get(BAKK); if(b){ try{ JSON.parse(b); s=b; ok=true; NDStore.set(SKEY,b); }catch(e){} } }
-  if(ok) hydrate(s);
+  if(ok){ hydrate(s); fieldToSaw(); }
   else {
     const old=NDStore.get('rave-rampart-v4');
     if(old){ const o=JSON.parse(old); P.prog.belt={best:+o.best||0,sel:+o.sel||1,perf:{},eclr:{}}; }
@@ -1482,8 +1494,10 @@ function persistSeen(){ try{ NDStore.set(SEENK,JSON.stringify({m:P.seen||{},w:P.
 /* Loadout: a run starts with the turret plus at most LOADMAX equipped weapons, chosen in the Arsenal beforehand. Weapons are no longer found mid-run. Kept on this device. */
 const LOADK='nd_loadout_v1', LOADMAX=2, EQW=['mine','field','chain','saw','mortar'];
 /* No weapon comes free: each one is bought once with Ember crystals, then equipped. Players who already upgraded a weapon keep it. */
-const WPRICE={mortar:15,mine:25,field:35,chain:50,saw:70};
-const wOwned=w=>!!((P.wown&&P.wown[w])||UPS.some(u=>u.tab===w&&L(u.id)>0));
+const WPRICE={mortar:15,mine:25,field:35,chain:50,saw:35};   /* build 191: the saw takes the field's price along with its place */
+const wOwned0=w=>!!((P.wown&&P.wown[w])||UPS.some(u=>u.tab===w&&L(u.id)>0));
+/* while the field is shelved, owning the field means owning the saw (worked out on every check, so a cloud merge can never lose it) */
+const wOwned=w=>wOwned0(w)||(w==='saw'&&shelved('field')&&wOwned0('field'));
 function crySpendAny(n){ let left=n; for(const t of CTYPES.slice().sort((a,b)=>cry(b)-cry(a))){ if(left<=0) break; left-=crySpend(t,left); } return left<=0; }
 function buyWeapon(w){
   if(!WPRICE[w]||wOwned(w)||cryAll()<WPRICE[w]) return false;
@@ -1492,6 +1506,8 @@ function buyWeapon(w){
   save(); return true;
 }
 let LOAD=[]; try{ const q=JSON.parse(NDStore.get(LOADK)||'[]'); if(Array.isArray(q)) LOAD=q; }catch(e){}
+/* build 191: a loadout that had the field equipped gets the saw in the same slot */
+if(shelved('field')&&LOAD.indexOf('field')>=0){ const i=LOAD.indexOf('field'); if(LOAD.indexOf('saw')>=0) LOAD.splice(i,1); else LOAD[i]='saw'; try{ NDStore.set(LOADK,JSON.stringify(LOAD)); }catch(e){} }
 const loadout=()=>LOAD.filter((w,i)=>EQW.indexOf(w)>=0&&!shelved(w)&&LOAD.indexOf(w)===i).slice(0,LOADMAX);
 function toggleEquip(w){
   if(EQW.indexOf(w)<0||shelved(w)) return false; const cur=loadout(), i=cur.indexOf(w);
@@ -1522,7 +1538,7 @@ function save(){ if(window.RRcloud&&RRcloud.hold) return; if(TESTERS_OPEN&&!P.te
 let pendAdopt=null;
 function tryAdopt(){
   try{ if(!pendAdopt||G.state!=='armory'||(window.RRcloud&&RRcloud.hold)) return; const j=pendAdopt; pendAdopt=null;
-  P=newP(); hydrate(j); NDStore.set(SKEY,JSON.stringify(P)); applySkin(P.world); if(!armoryEl.hidden) renderArmory(); }catch(e){}
+  P=newP(); hydrate(j); fieldToSaw(); NDStore.set(SKEY,JSON.stringify(P)); applySkin(P.world); if(!armoryEl.hidden) renderArmory(); }catch(e){}
 }
 window.NDAdopt=j=>{ pendAdopt=j; tryAdopt(); };
 setInterval(tryAdopt,1500);
@@ -1552,13 +1568,19 @@ const TREE={
     {id:'px',a:0,b:2,name:'Forked Fury',eff:{cdmg:1.14}},
     {id:'tx',a:1,b:2,name:'Capacitor Bank',eff:{ccool:0.88}},
     {id:'ap',cap:1,name:'Thunder God',eff:{cdmg:1.15,ccool:0.90}}]},
+  /* build 191: the saw's tree. Its third line is Big Blade (blade size); Long Run is hidden. Same node ids as the others, so the field's skills carry over (fieldToSaw). */
+  saw:{lines:['sdmg','scool','ssz'],nodes:[
+    {id:'pt',a:0,b:1,name:'Whirlwind',eff:{sdmg:1.12,scool:0.92}},
+    {id:'px',a:0,b:2,name:'Wide Cut',eff:{sdmg:1.10,ssz:1.12}},
+    {id:'tx',a:1,b:2,name:'Grinder',eff:{scool:0.90,ssz:1.12}},
+    {id:'ap',cap:1,name:'Blade Storm',eff:{sdmg:1.15,scool:0.90,ssz:1.15}}]},
   mortar:{lines:['mortdmg','mortrech','mortrad'],nodes:[
     {id:'pt',a:0,b:1,name:'Rapid Barrage',eff:{mortdmg:1.10,mortrech:0.92}},
     {id:'px',a:0,b:2,name:'Big Boom',eff:{mortdmg:1.10,mortrad:1.12}},
     {id:'tx',a:1,b:2,name:'Blast Cycle',eff:{mortrech:0.90,mortrad:1.12}},
     {id:'ap',cap:1,name:'Siege Master',eff:{mortdmg:1.15,mortrech:0.90,mortrad:1.20}}]}
 };
-const TNSTAT={dmg:'damage',rate:'fire rate',slide:'swivel speed',fdps:'burn',frech:'recharge',fdur:'duration',cdmg:'bolt damage',ccool:'recharge',mortdmg:'shell damage',mortrech:'reload',mortrad:'blast size'};
+const TNSTAT={dmg:'damage',rate:'fire rate',slide:'swivel speed',fdps:'burn',frech:'recharge',fdur:'duration',cdmg:'bolt damage',ccool:'recharge',sdmg:'cut damage',scool:'cut rate',ssz:'blade size',mortdmg:'shell damage',mortrech:'reload',mortrad:'blast size'};
 const TNBY={};   /* stat id -> [[owned-key, factor]] */
 Object.keys(TREE).forEach(w=>TREE[w].nodes.forEach(n=>{ n.w=w; n.key=w+'_'+n.id; for(const s in n.eff) (TNBY[s]=TNBY[s]||[]).push([n.key,n.eff[s]]); }));
 Object.keys(TNBY).forEach(s=>{ const f=ST[s], by=TNBY[s]; ST[s]=l=>{ let m=1; const t=P.tn; if(t) for(let i=0;i<by.length;i++) if(t[by[i][0]]) m*=by[i][1]; return f(l)*m; }; });
@@ -3634,7 +3656,8 @@ function updateSaws(dt){
   const want=1+bst('scount');
   if(G.saws.filter(x=>!x.mini).length<want&&G.sawCd<=0&&!aiOff('saw')&&G.enemies.some(e=>!e.dead&&e.y>-TOPX)){
     const a=rnd(-0.55,0.55), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+1*bq('sspeed');
-    G.saws.push({x:T.x,y:TY()-30,vx:Math.sin(a)*430,vy:-Math.cos(a)*430,r:r,life:life,max:life,rot:0});
+    const dp=defPos('saw');   /* build 191: launched from the saw machine on the base (it came from the turret before it was shelved) */
+    G.saws.push({x:dp.x,y:dp.y-30,vx:Math.sin(a)*430,vy:-Math.cos(a)*430,r:r,life:life,max:life,rot:0});
     G.sawCd=0.56;
   }
   const dmgB=ST.sdmg(L('sdmg'))*Math.pow(CP,bq('spow'))*(bst('sbig')?1.5:1);
@@ -6272,10 +6295,10 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 190</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 191</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=190; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=191; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
