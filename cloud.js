@@ -95,7 +95,7 @@ else (async()=>{
     for(const w of new Set([...Object.keys(pa),...Object.keys(pb)])){ const sa=(pa[w]||{}).stars||{}, sb=(pb[w]||{}).stars||{}, r={};
       for(const n of new Set([...Object.keys(sa),...Object.keys(sb)])) r[n]=((+sa[n]||0)|(+sb[n]||0))&7;
       const qa=pa[w]||{}, qb=pb[w]||{}; o.prog[w]=o.prog[w]||{}; o.prog[w].stars=r;
-      o.prog[w].best=Math.max(+qa.best||0,+qb.best||0); o.prog[w].perf=Object.assign({},qb.perf||{},qa.perf||{}); o.prog[w].eclr=Object.assign({},qb.eclr||{},qa.eclr||{}); if(!o.prog[w].sel) o.prog[w].sel=qa.sel||qb.sel||1; } };
+      o.prog[w].best=Math.max(+qa.best||0,+qb.best||0); o.prog[w].perf=Object.assign({},qb.perf||{},qa.perf||{}); o.prog[w].eclr=Object.assign({},qb.eclr||{},qa.eclr||{}); o.prog[w].bw=maxObj(qa.bw,qb.bw); if(!o.prog[w].sel) o.prog[w].sel=qa.sel||qb.sel||1; } };
   const merge=(lj,cj)=>{ try{
       const l=JSON.parse(lj||'{}'), c=JSON.parse(cj||'{}'); { const ea=+l.epoch||0, eb=+c.epoch||0; if(ea!==eb) return ea>eb?lj:cj; } const cloudWins=score(cj)>score(lj||'{}'), a=cloudWins?c:l, b=cloudWins?l:c, o=JSON.parse(JSON.stringify(a));
       const maxMap=(k)=>{ o[k]=Object.assign({},b[k]||{},a[k]||{}); for(const i in (b[k]||{})) o[k][i]=Math.max(+(a[k]||{})[i]||0,+(b[k]||{})[i]||0); };

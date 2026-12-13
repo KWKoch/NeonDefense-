@@ -335,6 +335,7 @@ button.gem.fuse:hover{background:color-mix(in srgb,var(--g) 18%,#000)}
 .closer .clbar i{position:absolute; top:0; bottom:0; left:0; border-radius:5px}
 .closer .clbar .b0{background:color-mix(in srgb,var(--g) 45%,#000)}
 .closer .clbar .b1{background:var(--g); box-shadow:0 0 10px var(--g)}
+.closer .clbar .bm{width:2px; margin-left:-1px; background:var(--fg); border-radius:0}
 .closer .clv{display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--dim); margin-top:5px}
 .closer .clv b{color:var(--fg)}
 .closer .clv em{font-style:normal; color:var(--g); font-weight:700}
@@ -1432,11 +1433,12 @@ function vaultHeal(){
 }
 const BAKK='nd-backup-v1';
 const OLDK={inv:1,frag:1,fe:1,fs:1};   /* the old crystal piles and shards: folded into ce/cs on load, never carried forward */
+const cutBw=m=>{ const r={}; if(m&&typeof m==='object') for(const k in m){ const n=+String(k).replace(/^e/,''); if(n>=1&&n<=LEVELS&&+m[k]>0) r[k]=Math.floor(+m[k]); } return r; };   /* best waves cleared in a lost run, per level (e = elite) */
 const cutLv=m=>{ const r={}; if(m&&typeof m==='object') for(const k in m) if(+k>=1&&+k<=LEVELS) r[k]=m[k]; return r; };   /* build 184: worlds are 25 levels; progress past 25 is folded back to 25 */
 function hydrate(s){
     const o=JSON.parse(s); P.lv=o.lv||{};
     P.en=(o.enV===2&&isFinite(+o.en))?Math.max(0,Math.min(EN_MAX,+o.en)):EN_MAX; P.enT=+o.enT||Date.now();
-    if(o.prog){ for(const k in o.prog){ const q=o.prog[k]||{}; P.prog[k]={best:Math.min(LEVELS,+q.best||0),sel:Math.max(1,Math.min(LEVELS,+q.sel||1)),perf:cutLv(q.perf),eclr:cutLv(q.eclr),stars:cutLv(q.stars)}; } P.own=Object.assign({belt:true},o.own); if(WORLDS.some(w=>w.id===o.world)) P.world=o.world; }
+    if(o.prog){ for(const k in o.prog){ const q=o.prog[k]||{}; P.prog[k]={best:Math.min(LEVELS,+q.best||0),sel:Math.max(1,Math.min(LEVELS,+q.sel||1)),perf:cutLv(q.perf),eclr:cutLv(q.eclr),stars:cutLv(q.stars),bw:cutBw(q.bw)}; } P.own=Object.assign({belt:true},o.own); if(WORLDS.some(w=>w.id===o.world)) P.world=o.world; }
     else P.prog.belt={best:+o.best||0,sel:+o.sel||1,perf:{},eclr:{}};
     if(o.seenW&&typeof o.seenW==='object') P.seenW=o.seenW; if(o.cm&&typeof o.cm==='object') P.cm=o.cm;
     if(isFinite(+o.gems)) P.gems=Math.max(0,Math.floor(+o.gems)); P.pass=+o.pass||0; P.starter=o.starter?1:0; P.chestDay=o.chestDay||''; P.passDay=o.passDay||''; P.adDay=o.adDay||''; P.adN=Math.max(0,Math.floor(+o.adN||0)); P.ledger=Array.isArray(o.ledger)?o.ledger.slice(-100):[];
@@ -5034,15 +5036,26 @@ function closerHtml(got,gem){
   if(any) h+='<p class="cltip">A lost run still pays crystals for the waves you clear, so every try makes the next one stronger.</p>';
   return h;
 }
+/* how far into the level this run got: waves cleared, as a percent, against the player's best lost run here. Later waves are harder,
+   so the line says waves, not "percent of the way to a clear". */
+function lossProgHtml(done,nw,prevB,newB){
+  const pc=n=>Math.round(100*n/Math.max(1,nw)), p=pc(done);
+  const best=newB?(prevB?'<em>New best</em>':''):(prevB?'Best: '+prevB+' of '+nw:'');
+  return '<div class="closer lprog" style="--g:var(--cyan)" role="group" aria-label="Level progress"><div class="clh">Level progress</div>'
+    +'<div class="clbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><i class="b1" style="width:'+p+'%"></i>'+(prevB&&!newB?'<i class="bm" style="left:'+pc(prevB)+'%" title="Your best"></i>':'')+'</div>'
+    +'<div class="clv"><span><b>'+p+'%</b> \u00b7 '+done+' of '+nw+' waves cleared</span>'+(best?'<span>'+best+'</span>':'')+'</div></div>';
+}
 /* end loss progress */
 function gameOver(){
   if(G.state!=='playing') return;
   Ads.gameplayStop(); G.state='over'; G.armed=null; achCheck(true); Music.lose();
   const pr=pw(P), done=Math.max(0,G.wave-1), rep=G.elite?!!pr.eclr[G.n]:G.n<=pr.best, full=dropCount(G.n,1,rep,G.elite);
   const cnt=Math.max(done>=3?1:0,Math.round(full*0.5*done/G.NW));
-  const got=awardCards(cnt,G.n,0,G.elite); const gem=done>=5?1:0; P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false; save();
-  overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 wave '+G.wave+'/'+G.NW+'</p>'
-    +dropsHtml(got)+closerHtml(got,gem)
+  const got=awardCards(cnt,G.n,0,G.elite); const gem=done>=5?1:0; P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
+  const bk=(G.elite?'e':'')+G.n, bw=pr.bw||(pr.bw={}), prevB=+bw[bk]||0, newB=done>prevB; if(newB) bw[bk]=done;   /* most waves cleared on this level in a lost run (cloud merge keeps the max) */
+  save();
+  overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 fell on wave '+G.wave+' of '+G.NW+'</p>'
+    +lossProgHtml(done,G.NW,prevB,newB)+dropsHtml(got)+closerHtml(got,gem)
     +enLine()
     +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow"><button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
   overlay.hidden=false; focusFirst();
@@ -6238,15 +6251,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 187</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 188</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=187; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=188; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

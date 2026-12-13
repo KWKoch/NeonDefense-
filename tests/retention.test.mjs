@@ -56,6 +56,10 @@ t('the newer talent build wins, and the build slot count and active build carry 
   const B=base(); B.cmd.bd=[{tl:{}},{tl:{wide:1}},{tl:{}}]; B.cmd.bi=1; B.cmd.bs=2; B.cmd.lost=4; B.cmd.bv=5;  /* wiped build 1 later, switched to build 2 */
   for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.cmd.bd,B.cmd.bd); assert.strictEqual(m.cmd.bi,1); assert.strictEqual(m.cmd.lost,4); assert.strictEqual(m.cmd.bs,2); }
 });
+t('best waves cleared on a lost level keep the higher count from either device',()=>{
+  const A=base(); A.prog.belt.bw={7:3,e4:2}; const B=base(); B.prog.belt.bw={7:5,9:1};
+  for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.prog.belt.bw,{7:5,e4:2,9:1}); }
+});
 /* Test-only buttons (Reset progress, Demo ad) must never show in the store app or on any other host. */
 { const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'); const m=html.match(/const TEST_BUILD=(\(\(\)=>\{[\s\S]*?\}\)\(\));/);
   const gate=(loc,cap)=>new Function('window','location','return '+m[1])(cap?{Capacitor:{}}:{},loc);
