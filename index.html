@@ -327,6 +327,20 @@ button.gem.fuse:hover{background:color-mix(in srgb,var(--g) 18%,#000)}
 @media (prefers-reduced-motion:reduce){ .pk.t3{animation:none} }
 .stat1{display:flex; gap:14px; justify-content:center; align-items:center; font-size:14px; font-weight:700; color:var(--fg); margin:4px 0}
 .stat1 span{display:inline-flex; align-items:center; gap:5px}
+.closer{width:min(340px,100%); padding:10px 12px; border:1px solid color-mix(in srgb,var(--g) 55%,#000); border-radius:10px; background:#000; text-align:left}
+.closer .clh{font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--g)}
+.closer .cln{font-size:15px; font-weight:700; color:var(--fg); margin:3px 0 7px}
+.closer .cln small{font-weight:400; color:var(--dim)}
+.closer .clbar{position:relative; height:10px; border-radius:5px; background:#0c1a20; overflow:hidden}
+.closer .clbar i{position:absolute; top:0; bottom:0; left:0; border-radius:5px}
+.closer .clbar .b0{background:color-mix(in srgb,var(--g) 45%,#000)}
+.closer .clbar .b1{background:var(--g); box-shadow:0 0 10px var(--g)}
+.closer .clv{display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--dim); margin-top:5px}
+.closer .clv b{color:var(--fg)}
+.closer .clv em{font-style:normal; color:var(--g); font-weight:700}
+.closer .clg{font-size:12px; color:var(--gemc); margin-top:6px}
+.closer .btn{width:100%; margin-top:9px; --c:var(--g)}
+.cltip{font-size:13px; color:var(--dim); text-align:center; max-width:320px}
 body.menu{background:radial-gradient(140% 55% at 50% -5%,rgba(255,43,214,.22),rgba(157,77,255,.10) 42%,transparent 72%),repeating-linear-gradient(0deg,transparent 0 39px,rgba(0,240,255,.055) 39px 40px),#000; background-attachment:fixed}
 .btn,.mini,.seg button{border-radius:999px}
 .seg button:first-child{border-radius:999px 0 0 999px}
@@ -4978,6 +4992,49 @@ function win(){
     +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow"><button class="btn dbl" data-o="double" type="button">'+ico('cards',16)+' Double rewards '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
   overlay.innerHTML=h; overlay.hidden=false; focusFirst();
 }
+/* ================= loss progress ("you got closer"): a lost run still pays crystals, the upgrade currency, so the defeat screen shows how far
+   this run carried the player toward their next upgrade or weapon. Reads the live balances only and adds no save field. */
+function closerGoals(){
+  const inArs=t=>TABS.some(x=>x.id===t), out=[];
+  for(const u of UPS){
+    if(CTYPES.indexOf(u.ty)<0||shelved(u.tab)||upHidden(u)||!inArs(u.tab)) continue;
+    if(u.tab!=='turret'&&!wOwned(u.tab)) continue;
+    const lv=L(u.id); if(lv>=u.max) continue;
+    out.push({id:u.id,name:u.name,wpn:WNAME[u.tab]||u.tab,tab:u.tab,ty:u.ty,cost:upCost(u,lv)});
+  }
+  for(const w of EQW){ if(shelved(w)||wOwned(w)||!WPRICE[w]||!inArs(w)) continue; out.push({id:'',name:WNAME[w]||w,wpn:'',tab:w,ty:null,cost:WPRICE[w],buy:1}); }
+  return out;
+}
+/* got = {type: crystals} this run paid (already in the balance). Picks one goal: one this run just made affordable, else the one it moved
+   closest, else the cheapest one that was already affordable. Weapon prices take crystals of any type. */
+function closerPick(got){
+  got=got||{};
+  const gain=t=>t?(got[t]||0):CTYPES.reduce((a,k)=>a+(got[k]||0),0), bal=t=>t?cry(t):cryAll();
+  const gs=closerGoals().map(g=>{ const have=bal(g.ty), add=gain(g.ty); return Object.assign(g,{have:have,add:add,before:Math.max(0,have-add)}); });
+  const ready=gs.filter(g=>g.have>=g.cost).sort((a,b)=>a.cost-b.cost), n=ready.length, r=ready[0];
+  const fresh=ready.filter(g=>g.add>0&&g.before<g.cost).sort((a,b)=>b.cost-a.cost)[0];
+  if(fresh) return {g:fresh,kind:'fresh',ready:n,r:fresh};
+  const near=gs.filter(g=>g.add>0&&g.have<g.cost).sort((a,b)=>b.have/b.cost-a.have/a.cost||a.cost-b.cost)[0];
+  if(near) return {g:near,kind:'near',ready:n,r:r};
+  return n?{g:r,kind:'ready',ready:n,r:r}:null;
+}
+function closerHtml(got,gem){
+  const any=CTYPES.some(t=>(got||{})[t]>0), pk=closerPick(got);
+  let gl='';
+  if(gem>0){ const c=PACKS.slice().sort((a,b)=>a.cost-b.cost)[0], g=P.gems||0; if(c) gl='<div class="clg">'+ico('gem',13)+' +'+gem+(gem>1?' gems':' gem')+' \u00b7 '+(g>=c.cost?'enough for a '+c.name:g+'/'+c.cost+' toward a '+c.name)+'</div>'; }
+  if(!pk) return (any?'':'<p class="cltip">Clear 3 waves and a lost run still pays crystals toward your upgrades.</p>')+(gl?'<div class="closer" style="--g:var(--gemc)">'+gl+'</div>':'');
+  const g=pk.g, col=g.ty?CT[g.ty].color:'var(--cyan)', unit=g.ty?CT[g.ty].name:'crystals', nm=g.name+(g.wpn?' <small>\u00b7 '+g.wpn+'</small>':(g.buy?' <small>\u00b7 new weapon</small>':''));
+  const p0=Math.min(100,100*g.before/g.cost), p1=Math.min(100,100*g.have/g.cost);
+  const head=pk.kind==='fresh'?'Ready to '+(g.buy?'buy':'upgrade'):pk.kind==='near'?'You got closer':(pk.ready>1?pk.ready+' ready in the Arsenal':'Ready in the Arsenal');
+  const left=g.cost-g.have, r=pk.r;
+  let h='<div class="closer" style="--g:'+col+'" role="group" aria-label="'+head+'"><div class="clh">'+head+'</div><div class="cln">'+nm+'</div>'
+    +'<div class="clbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+g.cost+'" aria-valuenow="'+Math.min(g.have,g.cost)+'"><i class="b1" style="width:'+p1.toFixed(1)+'%"></i><i class="b0" style="width:'+p0.toFixed(1)+'%"></i></div>'
+    +'<div class="clv"><span><b>'+Math.min(g.have,g.cost)+'/'+g.cost+'</b> '+unit+'</span>'+(g.add>0?'<em>+'+g.add+' this run</em>':'')+'<span>'+(left>0?left+' to go':'ready now')+'</span></div>'
+    +gl+(r?'<button class="btn sm" type="button" data-o="upgrade" data-tab="'+r.tab+'" data-uc="'+r.id+'">'+ico('pow',14)+' '+(pk.kind==='near'?pk.ready+' ready \u00b7 upgrade now':'Upgrade now')+'</button>':'')+'</div>';
+  if(any) h+='<p class="cltip">A lost run still pays crystals for the waves you clear, so every try makes the next one stronger.</p>';
+  return h;
+}
+/* end loss progress */
 function gameOver(){
   if(G.state!=='playing') return;
   Ads.gameplayStop(); G.state='over'; G.armed=null; achCheck(true); Music.lose();
@@ -4985,7 +5042,7 @@ function gameOver(){
   const cnt=Math.max(done>=3?1:0,Math.round(full*0.5*done/G.NW));
   const got=awardCards(cnt,G.n,0,G.elite); const gem=done>=5?1:0; P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false; save();
   overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 wave '+G.wave+'/'+G.NW+'</p>'
-    +dropsHtml(got)+(gem?gemLine(gem):'')
+    +dropsHtml(got)+closerHtml(got,gem)
     +enLine()
     +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow"><button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
   overlay.hidden=false; focusFirst();
@@ -5007,6 +5064,7 @@ overlay.addEventListener('click',e=>{
   else if(o==='retry') tryStart(G.n,G.elite);
   else if(o==='double') doubleRewards();
   else if(o==='revive') reviveRun();
+  else if(o==='upgrade'){ toArmory(); UI.nav='arsenal'; tab=b.dataset.tab||'turret'; UI.uc=b.dataset.uc||''; UI.tn=''; renderArmory(); }
   else if(o==='welcome'){ toArmory(); claimWelcome(); }
 });
 function toArmory(){ setTimeout(wantReward,0); achCheck(true);
@@ -6180,15 +6238,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 186</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 187</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=186; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=187; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
