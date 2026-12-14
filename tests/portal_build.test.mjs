@@ -1,7 +1,7 @@
 /* Portal build (CrazyGames): builds dist/crazygames with build.mjs, then runs it in jsdom with a mock CrazyGames SDK.
    Checks the portal rules the build has to meet: no sign-in screen, no external links or AdSense, saves go through the SDK data module,
    no real-money items, the daily chest is a plain claim, rewarded offers hide when ads are off (Basic Launch) and wait RW_GAP between end screens,
-   and a level-end ad plays only on Next/Retry of a screen that offered no rewarded ad.
+   a level-end ad plays only on Next/Retry of a screen that offered no rewarded ad, and only the Meteor Belt ships.
    Needs the jsdom package (npm i jsdom). Run: node tests/portal_build.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert'; import { execFileSync } from 'child_process';
@@ -77,6 +77,14 @@ await t('ads on: a declined revive still starts the 3 minute gap (no revive offe
   const {w,R}=await boot('on');
   play(R,'over'); assert(w.document.querySelector('#overlay [data-o="revive"]')); R.toArmory();
   play(R,'over'); assert(!w.document.querySelector('#overlay [data-o="revive"]'),'second loss inside the gap: no revive offer');
+});
+await t('only the Meteor Belt ships: other worlds are hidden, not shown locked',async()=>{
+  const {w,R}=await boot('on');
+  assert.strictEqual(R.WORLDS.map(x=>x.id).join(','),'belt');
+  R.UI.nav='worlds'; R.renderArmory(); const wl=w.document.querySelector('.wlist'); assert(wl,'worlds screen shown'); const d=wl.textContent;
+  assert.strictEqual(w.document.querySelectorAll('.wcard').length,1,'one world card');
+  assert(!/Swarm Nebula|Iron Armada|Plasma Rift|Void Gate/.test(d),'no other world named on the worlds screen');
+  assert(!/open new worlds/.test(built.match(/nav_worlds:[^\n]*/)[0])||/WORLDS_HIDDEN\?/.test(built.match(/nav_worlds:[^\n]*/)[0]),'worlds tip has a portal version');
 });
 console.log(n+' passed');
 process.exit(0);
