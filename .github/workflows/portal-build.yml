@@ -1,0 +1,24 @@
+# Portal build (CrazyGames): runs the portal checks and builds the upload files.
+# The files are attached to the run as the artifact "neon-defense-crazygames" (Actions tab > this run > Artifacts).
+name: Portal build
+on:
+  push:
+    branches: [portal]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save jsdom@24
+      - run: node tests/portal_build.test.mjs
+      - run: node build.mjs crazygames
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neon-defense-crazygames
+          path: dist/crazygames/

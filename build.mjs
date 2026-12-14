@@ -3,7 +3,7 @@
 // portals    = no Firebase, no sign-in, no service worker/manifest, no AdSense, no external links; fonts bundled
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
 const ROOT=path.dirname(new URL(import.meta.url).pathname);
-const PORTALS=['crazygames','y8','gamepix','kongregate','none'];
+const PORTALS=['crazygames','y8','gamepix','kongregate','none'];   // CrazyGames is the one kept up to date (Dec 2026); the others are older adapters
 const SITE_FILES=['index.html','ads.txt','ads.js','cloud.js','firebase-config.js','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
 function must(s,a,b){ if(typeof a==='string'?!s.includes(a):!a.test(s)) throw new Error('build: pattern not found: '+a); return s.replace(a,b); }
@@ -16,16 +16,19 @@ function portalHtml(target){
   s=must(s,'<link rel="manifest" href="manifest.webmanifest">','');
   s=must(s,'<link rel="apple-touch-icon" href="icon-180.png">','');
   s=must(s,/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link href="https:\/\/fonts\.googleapis\.com[^\n]*\n/,'<link rel="stylesheet" href="fonts/fonts.css">\n');
-  s=must(s,/#gate\{[^\n]*\n#gate\[hidden\][^\n]*\n#gate h1[^\n]*\n#gate \.gmsg[^\n]*\n#gate \.gerr[^\n]*\n/,'');
-  s=must(s,/<div id="gate"[^\n]*\n/,'');
+  s=must(s,/(?:^#gate[^\n]*\n)+/m,'');                                   // sign-in screen styles
+  s=must(s,/<div id="gate"[^\n]*\n/,'');                                 // sign-in screen (and its privacy link)
+  s=must(s,/<script>\n\/\* Android app update gate:[\s\S]*?<\/script>\n/,'');   // APK shell update check
+  s=must(s,/const GIFT_URL='[^']*';/,"const GIFT_URL='';");              // website sign-up gift service
+  s=must(s,/    const ins=document\.createElement\('ins'\)[\s\S]*?else go\(\);\n/,'');   // AdSense banner unit (bannerOn() is false on portals anyway)
   const a=s.indexOf('function accountHtml(){'), b=s.indexOf('\n}\n',a);
   if(a<0||b<0) throw new Error('build: accountHtml not found');
   s=s.slice(0,a)+"function accountHtml(){ return ''; }"+s.slice(b+2);
   const ads=(rd('portal/ads-core.js')+'\n'+rd('portal/'+target+'.js')).replace(/\/\*[\s\S]*?\*\//g,'');
   s=must(s,'<script src="ads.js"></script>\n<script>\n','<script>\n'+ads+'\n</script>\n<script>\nAds.boot(function(){\n');
   s=must(s,/<\/script>\n\s*<script type="module" src="cloud.js"><\/script>\n/,'\n});\n</script>\n');
-  s=must(s,/<script>if\('serviceWorker' in navigator\)[^\n]*<\/script>\n?/,'');
-  const ext=[...s.matchAll(/https?:\/\/[^\s'"<>)]+/g)].map(m=>m[0]).filter(u=>!/^https:\/\/(sdk\.crazygames\.com|integration\.gamepix\.com|cdn\.y8\.com|cdn1\.kongregate\.com)\//.test(u)&&!/^https?:\/\/www\.w3\.org\//.test(u));
+  s=must(s,/<script>\n\/\* Freshness check:[\s\S]*?<\/script>\n/,'');   // website update check + service worker
+  const ext=[...s.matchAll(/https?:\/\/[^\s'"<>)]+/g)].map(m=>m[0]).filter(u=>!/^https:\/\/(sdk\.crazygames\.com|integration\.gamepix\.com|cdn\.y8\.com|cdn1\.kongregate\.com)\//.test(u)&&!/^https?:\/\/www\.w3\.org\//.test(u)&&u!=="https://localhost");   // localhost appears only in a code comment
   if(ext.length) throw new Error('build: external URLs left in '+target+': '+ext.join(', '));
   if(/firebase|googlesyndication|adsbygoogle|serviceWorker/i.test(s)) throw new Error('build: site-only code left in '+target);
   return s;

@@ -1406,6 +1406,7 @@ const newP=()=>{
   return o;
 };
 /* storage: portal providers may replace window.NDStore (e.g. CrazyGames data module); default = guarded localStorage */
+const PORTAL=!!(window.Ads&&Ads.portal);   /* portal build (build.mjs): see RW_GAP below */
 const NDStore=window.NDStore||{get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }};
 let P=newP();
 /* ---- ownership vault: a monotonic registry of everything the account has ever earned or bought (upgrade levels, mastery, worlds, commanders and their rarity, pass, achievements, best levels). It only ever grows, is merged by max across devices, and heals any field a load or merge dropped. ---- */
@@ -5000,7 +5001,7 @@ function dropsHtml(got){
 }
 function enLine(){ enTick(); return '<div class="stat1" title="Energy"><span style="color:var(--fg)">'+ico('bolt',16)+P.en+'/'+EN_MAX+'</span></div>'; }
 function win(){
-  Ads.gameplayStop(); G.state='won'; G.armed=null; achCheck(true); Music.win();
+  Ads.gameplayStop(); G.state='won'; endRuns++; G.armed=null; achCheck(true); Music.win();
   const pr=pw(P), el=G.elite, replay=el?!!pr.eclr[G.n]:G.n<=pr.best, frac=G.hp/G.maxHp, perfect=frac>=0.999, hadPerf=!!pr.perf[G.n];
   const got=awardCards(dropCount(G.n,frac,replay,el),G.n,(isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0),el);
   const gem=replay?1:Math.max(2,Math.ceil((2+Math.floor(DL(G.n)/6)+(perfect?1:0))*(el?2:1)*DS(G.n))); P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
@@ -5021,7 +5022,7 @@ function win(){
     +(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')
     +enLine()
     +(welcomeReady()?'<div class="note" style="color:#ffc400;text-align:center;margin-top:6px"><b>Tester welcome package unlocked.</b> '+WELCOME.gems+' gems, '+welcomeCry()+' crystals, full energy'+(SEASON.free.indexOf(seasonNo())>=0?' and Season '+seasonNo()+' premium':'')+'.</div>':'')
-    +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow"><button class="btn dbl" data-o="double" type="button">'+ico('cards',16)+' Double rewards '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
+    +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+((G.endRw=endOffer())?'<div id="dblrow"><button class="btn dbl" data-o="double" type="button">'+ico('cards',16)+' Double rewards '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>':'')+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
   overlay.innerHTML=h; overlay.hidden=false; focusFirst();
 }
 /* ================= loss progress ("you got closer"): a lost run still pays crystals, the upgrade currency, so the defeat screen shows how far
@@ -5091,7 +5092,7 @@ function lossProgHtml(done,nw,prevB,newB,ffs,ffHave,el){
 /* end loss progress */
 function gameOver(){
   if(G.state!=='playing') return;
-  Ads.gameplayStop(); G.state='over'; G.armed=null; achCheck(true); Music.lose();
+  Ads.gameplayStop(); G.state='over'; endRuns++; G.armed=null; achCheck(true); Music.lose();
   const pr=pw(P), done=Math.max(0,G.wave-1), rep=G.elite?!!pr.eclr[G.n]:G.n<=pr.best, full=dropCount(G.n,1,rep,G.elite);
   const cnt=Math.max(done>=3?1:0,Math.round(full*0.5*done/G.NW));
   const got=awardCards(cnt,G.n,0,G.elite); const gem=done>=5?1:0; P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
@@ -5101,7 +5102,7 @@ function gameOver(){
   overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 fell on wave '+G.wave+' of '+G.NW+'</p>'
     +lossProgHtml(done,G.NW,prevB,newB,ffs,(pr.ff||{})[bk]|0,G.elite)+dropsHtml(got)+closerHtml(got,gem+ffg)
     +enLine()
-    +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow"><button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
+    +'</div><div class="ovf">'+((G.endRw=!G.revived&&endOffer())?'<div id="dblrow"><button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>':'')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
   overlay.hidden=false; focusFirst();
 }
 function focusFirst(){ const b=overlay.querySelector('button.big')||overlay.querySelector('button'); if(b) b.focus({preventScroll:true}); }
@@ -5112,13 +5113,14 @@ function togglePause(){
     overlay.hidden=false; focusFirst();
   } else if(G.state==='paused'){ Ads.gameplayStart(); G.state='playing'; Music.resume(); overlay.hidden=true; $('pauseBtn').textContent='Pause'; }
 }
+function endAd(go){ if(PORTAL&&(G.state==='won'||G.state==='over')&&!G.endRw&&endRuns>2&&adOk()&&!Ads.busy) Ads.interstitial('level_end',go); else go(); }
 overlay.addEventListener('click',e=>{
   const b=e.target.closest('[data-o]'); if(!b) return; const o=b.dataset.o;
   if(o==='resume') togglePause();
   else if(o==='quit'){ Music.resume(); save(); toArmory(); }
   else if(o==='armory') toArmory();
-  else if(o==='next') tryStart(Math.min(G.n+1,LEVELS),G.elite);
-  else if(o==='retry') tryStart(G.n,G.elite);
+  else if(o==='next') endAd(()=>tryStart(Math.min(G.n+1,LEVELS),G.elite));
+  else if(o==='retry') endAd(()=>tryStart(G.n,G.elite));
   else if(o==='double') doubleRewards();
   else if(o==='revive') reviveRun();
   else if(o==='upgrade'){ toArmory(); UI.nav='arsenal'; tab=b.dataset.tab||'turret'; UI.uc=b.dataset.uc||''; UI.tn=''; renderArmory(); }
@@ -5136,7 +5138,8 @@ function grantAdEnergy(){ enTick(); if(P.en<EN_MAX){ P.en=Math.min(EN_MAX,P.en+E
 /* ads hooks: pause loop + audio during an ad, refresh armory when a rewarded ad becomes available */
 Ads.onPause=()=>{ Music.pause(); };
 Ads.onResume=()=>{ Music.resume(); last=performance.now(); };
-Ads.onChange=()=>{ if(!armoryEl.hidden) renderArmory(); };
+Ads.onChange=()=>{ if(!armoryEl.hidden) renderArmory(); if(!adOk()){ const r=overlay.querySelector('#dblrow'); if(r) r.remove(); } };
+Ads.onAdFail=code=>toast(code==='adsDisabled'||code==='adblock'?'Ads are off right now, so this bonus is not available.':'No ad is available right now. Try again later.');
 function wantReward(){ if(P.en<EN_MAX) Ads.prepareReward(); }
 function enTick(){
   const now=Date.now();
@@ -5182,7 +5185,7 @@ const BANNER_PLACEHOLDER=true;   /* until AdSense approves the site, show a plai
 const BANNER_NAVS=['arsenal','codex','shop','worlds'];
 const BANNER_GAP=30000;
 let adBan=null, adNav='', adAt=0;
-function bannerOn(){ return !passActive()&&!!(BANNER_SLOT||BANNER_PLACEHOLDER||/[?&]adban=demo/.test(location.search))&&BANNER_NAVS.includes(UI.nav); }
+function bannerOn(){ return !PORTAL&&!passActive()&&!!(BANNER_SLOT||BANNER_PLACEHOLDER||/[?&]adban=demo/.test(location.search))&&BANNER_NAVS.includes(UI.nav); }
 function bannerBuild(){
   const el=document.createElement('div'); el.id='adban'; el.setAttribute('role','complementary'); el.setAttribute('aria-label','Advertisement');
   el.innerHTML='<div class="adl">Advertisement</div><div class="adb"></div>';
@@ -5209,6 +5212,13 @@ function toast(t){ if(!toastEl){ toastEl=document.createElement('div'); toastEl.
 /* Real-money purchases need the store's billing (Google Play / App Store). On the web build nothing is charged; the Android/iOS builds replace Billing.buy and call grantSku on success. */
 const PRICES={starter:'$2.99',pass:'$4.99',g100:'$0.99',g550:'$4.99',g1200:'$9.99'};   /* kept for the store release; not shown while PAID_SOON is on */
 const COST={pass:600};   /* gem price of the current season's premium track; only the pass can be bought with gems */
+/* Portal builds (CrazyGames and the like, see build.mjs): the portal's SDK is the only ad source, there is no sign-in and no real money.
+   Rewarded offers on the end screens (revive, double) show at most once per RW_GAP, and hide for the session once the portal says ads are off (Basic Launch, ad blocker).
+   A level-end ad plays on Next/Retry only when that screen offered no rewarded ad, and never in the first two runs. The website build is unchanged (PORTAL false). */
+const RW_GAP=180000; let rwLast=-1e12, endRuns=0;
+const adOk=()=>!PORTAL||!Ads.noAds;
+const endAdOk=()=>adOk()&&(!PORTAL||Date.now()-rwLast>=RW_GAP);
+const endOffer=()=>{ const ok=endAdOk(); if(ok&&PORTAL) rwLast=Date.now(); return ok; };   /* an end screen that shows a rewarded offer starts the gap, taken or not */
 const ADS_LIVE=false;   /* flip to true once a rewarded-ad provider is approved; until then Free gems is one plain claim a day */
 const AD_GEMS=3, AD_GEMS_DAY=ADS_LIVE?3:1;   /* free gems per watched ad, and how many ads per day pay out */
 const PAID_SOON=true;   /* real-money items show "Coming soon" with no price until store billing is connected */
@@ -5237,6 +5247,8 @@ function grantSku(sku){
 let rwBusy=false;
 function rewardFlow(name,grant){
   if(rwBusy) return;
+  if(PORTAL&&name==='daily_chest'){ grant(); return; }
+  if(PORTAL){ const g0=grant; grant=()=>{ rwLast=Date.now(); g0(); }; }
   if(passActive()){ grant(); return; }
   if(Ads.rewardAvailable()){ Ads.showReward(grant); return; }
   rwBusy=true; toast('Loading ad\u2026'); Ads.prepareReward(name); let n=0;
@@ -5433,12 +5445,13 @@ function shopHtml(){
   const g=P.gems||0, can=P.chestDay!==today(), pa=passActive();
   let h='<div class="wrap shop"><div class="ahead"><h1>Shop</h1><div class="cr"><span class="lbl">Gems</span><b style="color:var(--gemc)">'+g+'</b></div></div>'+cryStrip()+welcomeHtml();
   h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
-    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
+    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa||PORTAL?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
   h+=crateHtml();
   h+=seasonHtml();
+  if(PORTAL) return h+'</div>';
   const payLive=!PAID_SOON||isTestAcct();
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
   h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
@@ -5496,11 +5509,11 @@ function battleHtml(){
     +(lockElite?'<div class="pvlock">'+ico('lock',30)+'<span>Clear level '+n+' without taking any base damage to unlock Elite.</span></div>':'<button class="btn big go pvgo" data-act="deploy" type="button" data-lock="0">Battle</button>')+'</div>'
     +'<button class="chev r" data-act="next" type="button" aria-label="Next level" '+(n>=maxSel?'disabled':'')+'>'+ico('chev',30)+'</button></div>'
     +'<button class="loadrow" type="button" data-nav="arsenal">'+(loadout().length?'<span>Base defense</span>'+loadout().map(w=>'<b>'+ico(w,14)+' '+WNAME[w]+'</b>').join('')+'<span>Change</span>':'<span>No base defense equipped. Tap to equip up to '+LOADMAX+'.</span>')+'</button>'
-    +(lockElite?'':'<button class="btn sm boost" data-act="boost" type="button"'+(UI.boost?' disabled':'')+'>'+ico('bolt',14)+(UI.boost?' Boost ready: +20% turret fire rate this run':' Optional boost: +20% turret fire rate for one run '+(passActive()?'':'<small>(watch ad)</small>'))+'</button>')
+    +(lockElite||(!UI.boost&&!adOk())?'':'<button class="btn sm boost" data-act="boost" type="button"'+(UI.boost?' disabled':'')+'>'+ico('bolt',14)+(UI.boost?' Boost ready: +20% turret fire rate this run':' Optional boost: +20% turret fire rate for one run '+(passActive()?'':'<small>(watch ad)</small>'))+'</button>')
     +'<div class="brief">'+briefFor(wd,n,el)+'</div>'
     +(el?'':'<div class="goals">'+goalsFor(wd,n).map((t,k)=>'<span class="gl'+(((pr.stars||{})[n]|0)>>k&1?' on':'')+'">'+ico('pow',13)+t+'</span>').join('')+'</div>')
     +'<div class="facts"><span title="Waves">'+ico('wave',18)+waveCount(n)+'</span><span title="Crystals per clear">'+ico('crystal',18)+'~'+Math.round(cnt*dropVal(n,el))+'</span>'+(el?'<span style="color:var(--red)" title="Elite costs double energy">'+ico('bolt',18)+'x2</span>':'')+'</div>'
-    +(P.en<(el?EN_COST*2:EN_COST)?'<button class="mini" data-act="ad" data-real="1" type="button">Watch ad: +'+EN_AD+' energy</button>':'')+'</div>';
+    +(P.en<(el?EN_COST*2:EN_COST)&&adOk()?'<button class="mini" data-act="ad" data-real="1" type="button">Watch ad: +'+EN_AD+' energy</button>':'')+'</div>';
   return h;
 }
 function accountHtml(){
@@ -6014,7 +6027,7 @@ const lvStat=c=>{ const t=c.txt(1).replace(/^[+-]?[\d.]+%?s?\s+/,''); return t.c
 const lvTxt=(c,l)=>lvStat(c)+' \u00b7 '+(l?'Lv '+l+' \u2192 ':'')+'Lv '+(l+1);
 const WIC={turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',saw:'saw',mortar:'mortar'};
 function renderCards(){
-  const rr=G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':'<button class="btn" data-pick="ad" type="button">Reroll '+(passActive()?'':'<small>(ad)</small>')+'</button>';
+  const rr=G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':PORTAL?'':'<button class="btn" data-pick="ad" type="button">Reroll '+(passActive()?'':'<small>(ad)</small>')+'</button>';
   let h='<div class="wrap"><div class="ahead"><h1>Level up</h1><div class="fhr"><span class="note">Wave '+G.wave+'/'+G.NW+(G.pickQ>0?' \u00b7 +'+G.pickQ:'')+'</span>'+rr+'</div></div><div class="pickgrid">';
   G.offer.forEach((c,i)=>{
     const wc=WEAPN[c.w], l=bst(c.id), tcol=RAR[c.t-1].color;

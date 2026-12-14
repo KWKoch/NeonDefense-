@@ -3,7 +3,7 @@
    Next/Retry[/Home] on the win/lose screen), never on first load; rewarded is opt-in and granted only on completion;
    game loop paused (Ads.busy) and audio muted (onPause/onResume) while an ad is on screen. */
 (function(){
-  const A=window.Ads={name:'none',enabled:false,busy:false,homeAds:false,onPause(){},onResume(){},onChange(){},
+  const A=window.Ads={name:'none',portal:true,noAds:false,enabled:false,busy:false,homeAds:false,onPause(){},onResume(){},onChange(){},onAdFail(){},
     interstitial(name,done){ done&&done(); }, prepareReward(){}, rewardAvailable(){ return false; }, showReward(){ return false; },
     gameplayStart(){}, gameplayStop(){}, loadingDone(){}, boot(main){ main(); }};
   A._before=()=>{ if(A.busy) return; A.busy=true; try{ A.onPause(); }catch(e){} };
