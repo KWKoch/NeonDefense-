@@ -1245,6 +1245,11 @@ const WORLDS=[
   {id:'rift',  name:'Plasma Rift',  sub:'The Wraiths live in a tear in space, where they feed on raw light.',color:C.violet, price:1,uw:LV({rock:1,dart:2,phantom:4,shield:7,swarm:10,invader:14,leech:20,regen:26,chunk:30,egg:36,tender:42}),     sig:['dart','shield'],     bias:{saw:2.2,turret:1.4,chain:1.5}, hp:3.5},
   {id:'void',  name:'Void Gate',    sub:'The Hollow guard the gate, and they were here before anyone else arrived.',          color:C.red,    price:1,uw:LV({rock:1,chunk:3,brute:8,shield:13,regen:18,egg:22,leech:26,swarm:30,dart:34,tender:38,phantom:42}),       sig:['chunk','brute'],     bias:{mortar:2.2,saw:2,field:1.5}, hp:4.8}
 ];
+/* build 192 (Keith, Dec 14 2026: "Just one world"): only the first SHIP_WORLDS worlds ship, on the site, the app and the portals. The others are hidden,
+   not shown locked. They stay in the code and in saves (progress is never dropped) and come back as updates by raising SHIP_WORLDS.
+   ALL_WORLDS keeps every world for the awards list, so awards already earned and the Command Points they gave never drop. */
+const ALL_WORLDS=WORLDS.slice(), SHIP_WORLDS=1, WORLDS_HIDDEN=ALL_WORLDS.length>SHIP_WORLDS;
+WORLDS.length=Math.min(WORLDS.length,SHIP_WORLDS);
 const MUTS={warp:{name:'Warp storm',note:'Enemies warp in without warning.'},swift:{name:'Swift',note:'Enemies move faster but have less health.'},armored:{name:'Armored',note:'There are fewer enemies, but each one has more health.'},dense:{name:'Dense',note:'There are more enemies, but each one has less health.'},ionized:{name:'Ionized',note:'The air is full of static, which weakens energy damage.'},hardened:{name:'Hardened',note:'The plating on these enemies is thicker than it looks.'},bunkered:{name:'Bunkered',note:'These hulls were built to survive a lot of hits.'}};
 const MUTRES={ionized:{k:1,b:1,e:0.4},hardened:{k:0.45,b:1,e:1},bunkered:{k:1,b:0.45,e:1}};
 const MUTK=['warp','swift','armored','dense','ionized','hardened','bunkered'];
@@ -2452,8 +2457,8 @@ function achList(){
   const WMK={turret:[1200,2000,2800],mine:[300,700,1200],field:[300,700,1200],chain:[300,700,1200],saw:[300,700,1200],mortar:[300,700,1200]},
         WLK={turret:[2000,8000,20000],mine:[500,2500,7500],field:[500,2500,7500],chain:[500,2500,7500],saw:[500,2500,7500],mortar:[500,2500,7500]};
   const WSH={turret:'Turret',mine:'Mine',field:'Field',chain:'Chain',saw:'Saw',mortar:'Mortar'};
-  /* Every award exists once per world: id 'base@world', counted from that world's own record only. */
-  WORLDS.forEach(wd=>{
+  /* Every award exists once per world: id 'base@world', counted from that world's own record only. Hidden worlds keep theirs (build 192). */
+  ALL_WORLDS.forEach(wd=>{
     const wid=wd.id, wn=wd.name;
     const add=(cat,id,name,desc,tier,fn,icon,grp)=>A.push({cat:cat,id:id+'@'+wid,wid:wid,wname:wn,name:name,desc:desc,tier:tier,fn:fn,icon:icon||'eye',grp:grp||''});
     const set=new Set(Object.keys(wd.uw||UW).filter(k=>MOB[k])); if(set.has('chunk')) set.add('small'); if(set.has('egg')) set.add('hatch'); set.add('orb'); set.add('boss');
@@ -3344,7 +3349,7 @@ const COACH={
   gift:[{sel:'.nav [data-nav="shop"]',t:'Your tester gift is waiting',x:'Thanks for joining the test group. Open the Shop to claim your free gems. There is one gift for each account.'}],
   gift2:[{sel:'[data-gift="1"]',t:'Claim your gift',x:'Tap here to add your free gems to your account. You can only claim it once.'}],
   nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'The shop has a daily chest, free gems, crystal crates, and the season pass. Crystals are used to upgrade your turret and base defenses, and to recruit commanders.'}],
-  nav_worlds:[{t:'Worlds',x:'Earn stars to open new worlds. Each world is attacked by a different enemy faction.'}],
+  nav_worlds:[{t:'Worlds',x:WORLDS_HIDDEN?'Your levels and stars in the Meteor Belt. More worlds are on the way.':'Earn stars to open new worlds. Each world is attacked by a different enemy faction.'}],
   command:[
     {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'You can bring one commander into each battle. Every commander has a buff, a weakness, and two abilities that you tap during the level.'},
     {nav:'arsenal',tab:'command',sel:'.cmdv .tbar',t:'Talent points',x:'New levels and achievements award talent points after commanders unlock. Spend them on specialty branches.'},
@@ -5604,7 +5609,7 @@ function arsenalHtml(){
 }
 /* ---- Codex tabs: Bestiary / Awards / Record ---- */
 function codexHtml(){
-  const st=stOf(), tot=achList().length, un=Object.keys(st.ach).filter(id=>achList().some(d=>d.id===id)).length;
+  const st=stOf(), shipW=new Set(WORLDS.map(w=>w.id)), al=achList().filter(d=>shipW.has(d.wid)), tot=al.length, un=Object.keys(st.ach).filter(id=>al.some(d=>d.id===id)).length;   /* build 192: count the worlds that ship */
   const tabs=[['mobs','Bestiary'],['awards','Awards <small>'+un+'/'+tot+'</small>'],['record','Record']];
   return '<div class="seg cxseg" role="group" aria-label="Codex section" style="--c:#00f0ff">'+tabs.map(t=>'<button type="button" data-cx="'+t[0]+'" aria-pressed="'+(UI.cx===t[0])+'">'+t[1]+'</button>').join('')+'</div>'
     +(UI.cx==='awards'?awardsHtml():UI.cx==='record'?recordHtml():bestiaryHtml());
@@ -5633,7 +5638,7 @@ function levelsGrid(wd){
 function levelsView(wd){
   const tot=LEVELS*3, n=starsOfWorld(wd.id), i=WORLDS.indexOf(wd), nx=WORLDS[i+1];
   return '<div class="awgrid"><div class="atile wide" style="--c:'+wd.color+'"><div class="ath"><span class="ai">'+ico('pow',16)+'</span><b class="an">'+wd.name+' stars</b><span class="rtag" style="--g:'+wd.color+'">'+n+'/'+tot+'</span></div>'
-    +'<div class="ad">Each level has three stars. You earn them by clearing the level, holding the ozone line, and holding it against the level\'s featured mob. '+(nx?'Clear level '+LEVELS+' and hold '+ECON.gate+' stars to open '+nx.name+'. Each elite clear counts as '+ECON.eliteStar+' stars (you have '+gateStars(wd.id)+').':'This is the last world.')+'</div><div class="abar"><i style="width:'+Math.round(n/tot*100)+'%"></i></div></div></div>'+levelsGrid(wd);
+    +'<div class="ad">Each level has three stars. You earn them by clearing the level, holding the ozone line, and holding it against the level\'s featured mob. '+(nx?'Clear level '+LEVELS+' and hold '+ECON.gate+' stars to open '+nx.name+'. Each elite clear counts as '+ECON.eliteStar+' stars (you have '+gateStars(wd.id)+').':WORLDS_HIDDEN?'More worlds are on the way.':'This is the last world.')+'</div><div class="abar"><i style="width:'+Math.round(n/tot*100)+'%"></i></div></div></div>'+levelsGrid(wd);
 }
 function awardsHtml(){
   const st=stOf(), list=achList(), wd=WORLDS.find(w=>w.id===UI.a0)||curWorld(), wid=wd.id, wl=list.filter(d=>d.wid===wid);
@@ -6298,7 +6303,7 @@ window.__rr={SQ:SQ,hurt:hurt,isRush:isRush,guardOf:guardOf,get TOPX(){return TOP
 <div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 191</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=191; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=192; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
