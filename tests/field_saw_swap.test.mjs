@@ -23,7 +23,7 @@ let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:12,sel:12}},gems:0,intro:1},o));
 await t('the field is shelved and the saw is in play',async()=>{
   const w=await boot({}), R=w.__rr;
-  assert.deepStrictEqual([...R.SHELVED],['mine','field']); assert([...R.TABS].some(x=>x.id==='saw')&&![...R.TABS].some(x=>x.id==='field')); assert(R.WCTL.includes('saw')&&!R.WCTL.includes('field'));
+  assert.deepStrictEqual([...R.SHELVED],['mine','field','chain']); assert([...R.TABS].some(x=>x.id==='saw')&&![...R.TABS].some(x=>x.id==='field')); assert(R.WCTL.includes('saw')&&!R.WCTL.includes('field'));
 });
 await t('a new player does not own the saw and can buy it for 35 crystals',async()=>{
   const w=await boot({}), R=w.__rr;
@@ -36,7 +36,7 @@ await t('a field owner gets the saw, equipped in the field slot',async()=>{
 });
 await t('field upgrades and bonus skills carry over to the saw, and the field keeps its own',async()=>{
   const w=await boot({'rave-rampart-v5':save({lv:{fdps:9,frech:4,fdur:8,fwid:2,sdmg:12},tn:{field_pt:1,field_tx:1}}),'nd_loadout_v1':JSON.stringify(['chain','field'])}), R=w.__rr, P=R.P;
-  assert(R.wOwned('saw'),'upgrading the field counts as owning it'); assert.deepStrictEqual([...R.loadout()],['chain','saw']);
+  assert(R.wOwned('saw'),'upgrading the field counts as owning it'); assert.deepStrictEqual([...R.loadout()],['laser','saw']);
   assert.strictEqual(P.lv.sdmg,12,'a saw line already higher is not lowered'); assert.strictEqual(P.lv.scool,4); assert.strictEqual(P.lv.ssz,6,'Big Blade is capped at its max');
   assert.strictEqual(P.lv.fdps,9); assert.strictEqual(P.lv.fdur,8); assert.strictEqual(P.lv.fwid,2);
   assert(P.tn.saw_pt&&P.tn.saw_tx&&!P.tn.saw_px&&!P.tn.saw_ap); assert(P.tn.field_pt&&P.tn.field_tx);
