@@ -55,5 +55,13 @@ await t('a shield drone covers itself and nearby mobs, and the laser does normal
   const b0=d.bub; R2.hurt(m,5,'e',true,0,'laser'); assert(d.bub<b0,'laser hits on a covered mob go into the shield first');
   R2.render(1/30); R2.cryoHit(200,280); assert(d.cy&&m.cy,'the cryo burst chills both'); R2.render(1/30);
 });
+await t('shield drones stay a small minority: a hard cap per wave and at most three on the field at once',async()=>{
+  const w=await boot({}), R=w.__rr;
+  assert.strictEqual(R.droneCap(9),1); assert.strictEqual(R.droneCap(10),2); assert.strictEqual(R.droneCap(24),3); assert.strictEqual(R.DRONE_LIVE,3);
+  for(const lv of [8,9,10,14,18,24]){ R.startLevel(lv,'belt',false); const G=R.G; let mx=0;
+    for(let wv=1;wv<=G.NW;wv++){ const o=R.buildWave(lv,wv); G.enemies.length=0;
+      for(const q of o.ev){ G.waveT=q.t; G.events=[]; q.fn(); } mx=Math.max(mx,G.enemies.filter(e=>e.type==='shield').length); }
+    assert(mx<=R.droneCap(lv),'level '+lv+': '+mx+' drones in one wave'); }
+});
 console.log(n+' passed');
 process.exit(0);
