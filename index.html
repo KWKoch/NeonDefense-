@@ -1613,10 +1613,11 @@ const L=id=>P.lv[id]||0;
    all three crystal types. A hybrid scales the weapon's stats (a multiplier on the stat's output), so nothing else in the game has to know about it. Owned nodes live in P.tn. */
 const TREE={
   turret:{lines:['dmg','rate','barrels'],nodes:[
-    /* build 170: the turret's three bonus skills do something new instead of scaling stats. Same ids (turret_pt/px/tx), so owned skills carry over and saves don't change. */
-    {id:'pt',a:0,b:1,name:'Deadeye',eff:{},d:'+12% chance to crit, and every turret crit hits for 3x damage'},
-    {id:'px',a:0,b:2,name:'Ricochet',eff:{},d:'A killing shot bounces to the nearest mob with its leftover damage, up to 3 times'},
-    {id:'tx',a:1,b:2,name:'Hot Barrel',eff:{},d:'Turret kills heat the barrel. After 50 kills it fires 3x as fast for 15 seconds, then cools for a minute'},
+    /* build 211 (Keith, Dec 16 2026): Ricochet and Hot Barrel are in-run cards now, so the turret's three bonus skills are Last Line, Vampire Shot and Elite Hunter
+       (they replace Deadeye, Ricochet and Hot Barrel). Same ids (turret_pt/px/tx), so owned skills carry over and saves don't change. */
+    {id:'pt',a:0,b:1,name:'Last Line',eff:{},d:'Turret hits do +40% damage to mobs past the middle of the screen'},
+    {id:'px',a:0,b:2,name:'Vampire Shot',eff:{},d:'A turret killing blow repairs the city by 5% of that hit\'s damage, up to 2 health per wave'},
+    {id:'tx',a:1,b:2,name:'Elite Hunter',eff:{},d:'Turret hits do +30% damage to elite mobs: every mob on elite levels, and veterans on normal levels'},
     {id:'ap',cap:1,name:'Apex Turret',eff:{dmg:1.18,rate:0.88}}]},
   field:{lines:['fdps','frech','fdur'],nodes:[
     {id:'pt',a:0,b:1,name:'Warp Surge',eff:{fdps:1.12,frech:0.92}},
@@ -1663,26 +1664,35 @@ Object.keys(TREE).forEach(w=>TREE[w].nodes.forEach(n=>{ n.w=w; n.key=w+'_'+n.id;
 Object.keys(TNBY).forEach(s=>{ const f=ST[s], by=TNBY[s]; ST[s]=l=>{ let m=1; const t=P.tn; if(t) for(let i=0;i<by.length;i++) if(t[by[i][0]]) m*=by[i][1]; return f(l)*m; }; });
 const tnOwned=n=>!!(P.tn&&P.tn[n.key]);
 const tnHas=k=>!!(P.tn&&P.tn[k]);
-/* Deadeye (turret_pt): extra crit chance, and crits hit 3x instead of 2.5x. Crit chance from all sources stops at 40%. */
-const TN_CRIT=0.12, CRIT_CAP=0.4, CRIT_X=2.5, CRIT_X_DE=3;
-/* Ricochet (turret_px): a killing hit sends its leftover damage on to the nearest mob within RICO_R, up to RICO_HOPS hops; tiny leftovers (under 15% of the shot) are dropped. */
+/* crit chance from all sources stops at 40%; a crit hits for 2.5x */
+const CRIT_CAP=0.4, CRIT_X=2.5;
+/* Last Line (turret_pt): turret damage x LL_X on mobs below LL_Y, the middle of the field from the top of the sky to the city.
+   Vampire Shot (turret_px): a turret killing blow heals the city by VS_K of the damage it took to kill (overkill doesn't count), at most VS_CAP health a wave, only while the city is hurt.
+   Elite Hunter (turret_tx): turret damage x EH_X on elite mobs (every mob on an elite level; veterans on a normal level). */
+const LL_X=1.4, VS_K=0.05, VS_CAP=2, EH_X=1.3;
+const LL_Y=()=>(GROUND-TOPX)/2;
+const isEliteMob=e=>!!(G.elite||e.vet);
+function vampHeal(raw){
+  if(!tnHas('turret_px')||!(G.hp>0)||G.hp>=G.maxHp) return;
+  const left=VS_CAP-(G.vamp||0); if(!(left>0)) return;
+  const h=Math.min(left,raw*VS_K,G.maxHp-G.hp); if(!(h>0)) return;
+  G.hp+=h; G.vamp=(G.vamp||0)+h;
+  if(G.parts.length<420) for(let i=0;i<3;i++) G.parts.push({x:rnd(40,W-40),y:GROUND-rnd(6,30),vx:0,vy:-rnd(30,60),life:0.6,max:0.6,color:'#ff4d7a',size:rnd(1,2)});
+}
+/* Ricochet (in-run card): a killing hit sends its leftover damage on to the nearest mob within RICO_R, up to RICO_HOPS hops; tiny leftovers (under 15% of the shot) are dropped. */
 const RICO_HOPS=3, RICO_R=220, RICO_MIN=0.15;
-/* Hot Barrel (turret_tx): HB_KILLS turret kills fire it; for HB_T seconds the turret fires HB_X times as fast. Kills during it and for HB_REST seconds after don't count.
+/* Hot Barrel (in-run card only since build 211): for a few seconds the turret fires HB_X times as fast.
    It takes the bigger of itself and the other speed boosts (Supercharge, commander haste) rather than stacking on them. */
-const HB_KILLS=50, HB_T=15, HB_X=3, HB_REST=60;
+const HB_T=15, HB_X=3;
 /* build 201: the Hot Barrel in-run card is a random proc, not a kill count: every a to b seconds (random) it fires HB_X as fast for t seconds. It has no rest after it
    and doesn't feed the talent's kill count, so the talent and the card each keep their own timing. */
 const HBC=[null,{a:25,b:45,t:5},{a:18,b:32,t:7}];
 /* phones: the turret fires at most 25 volleys a second, and past BULLET_CAP live rounds a volley flies as one round carrying all its damage */
 const COOL_MIN=0.04, BULLET_CAP=260;
 const hbOn=()=>!!(G.hb&&G.hb.on>0);
-function hbKill(){
-  const h=G.hb; if(!h||!tnHas('turret_tx')||h.on>0||h.rest>0) return;
-  if(++h.k>=HB_KILLS){ h.k=0; h.on=HB_T; h.dur=HB_T; h.card=0; float(T.x,TY()-64,'HOT BARREL',C.orange); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.orange}); }
-}
 function hbTick(dt){
   const h=G.hb; if(!h) return;
-  if(h.on>0){ h.on-=dt; if(h.on<=0){ h.on=0; if(!h.card) h.rest=HB_REST; h.card=0; } } else if(h.rest>0) h.rest=Math.max(0,h.rest-dt);
+  if(h.on>0){ h.on-=dt; if(h.on<=0){ h.on=0; h.card=0; } }
   const l=bst('hbar'); if(l&&G.state==='playing'){ const c=HBC[Math.min(2,l)]; if(h.pc===undefined) h.pc=rnd(c.a,c.b); h.pc-=dt;
     if(h.pc<=0){ h.pc=rnd(c.a,c.b); if(!(h.on>0)){ h.on=c.t; h.dur=c.t; h.card=1; float(T.x,TY()-64,'HOT BARREL',C.orange); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.orange}); } } }
 }
@@ -2725,7 +2735,7 @@ function splitKids(e){
 function killEnemy(e,reward,src){
   if(e.dead) return; e.dead=true; explode(e);
   if(reward){
-    G.kills++; stResolve(e,true,src); if(src==='turret') hbKill();
+    G.kills++; stResolve(e,true,src);
     /* a Splitter blocked by the shield is simply gone; otherwise its pieces start above the line unless it had already crossed, so they can never skip the shield */
     if(G.elite&&e.type==='rock'&&src!=='shield') for(let k=-1;k<=1;k+=2) spawn('small',e.x+k*12,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*50+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0});   /* elite Magma meteor: breaks into two fragments */
     if(e.type==='chunk'&&src!=='shield') splitKids(e);
@@ -2811,8 +2821,10 @@ function hurt(e,amt,kind,dot,floor,src){
   if(e.lmT>G.time) amt*=1.3;   /* Laser Meltdown */
   if(e.rsT>G.time) amt*=1.25;   /* Railgun Armor Shred */
   if(e.cy&&e.cy.t>0&&bst('cybrit')) amt*=1.4;   /* Cryo Brittle */
+  if(src==='turret'){ if(tnHas('turret_pt')&&e.y>=LL_Y()) amt*=LL_X; if(tnHas('turret_tx')&&isEliteMob(e)) amt*=EH_X; }   /* Last Line, Elite Hunter */
   if(ROCKY[e.type]&&amt>0&&(!dot||Math.random()<0.05)) chip(e,dot?1:1+(Math.random()<0.6?1:0)+(amt>e.maxhp*0.25?2:0));
-  const m=src==='laser'&&e.type==='shield'?1:floor?Math.max(e.res[kind],floor):e.res[kind]; e.hp-=amt*m; if(src) stHit(e,src,kind,m);
+  const m=src==='laser'&&e.type==='shield'?1:floor?Math.max(e.res[kind],floor):e.res[kind], hp0=e.hp; e.hp-=amt*m; if(src) stHit(e,src,kind,m);
+  if(e.hp<=0&&src==='turret'&&hp0>0) vampHeal(Math.min(amt*m,hp0));   /* Vampire Shot */
   if(!dot){
     e.flash=0.08; burst(e.x,e.y,KIND[kind].color,3,120);
     if((m>=1.5||m<=0.6)&&e.ft<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,m>=1.5?'WEAK':'RESIST',m>=1.5?KIND[kind].color:'#8a9aa3'); }
@@ -2864,10 +2876,10 @@ function drawSteadyRing(){
   ctx.strokeStyle=col; ctx.shadowColor=col; ctx.shadowBlur=14*p; ctx.globalAlpha=0.35*pul; ctx.lineWidth=7; ctx.beginPath(); ctx.arc(0,0,36,-1.5708,-1.5708+6.2832*p); ctx.stroke();
   ctx.globalAlpha=0.95*pul; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
 }
-/* Hot Barrel meter: a thin orange arc fills with turret kills; while it burns, a pulsing ring shows the time left */
+/* Hot Barrel meter: while it burns, a pulsing ring shows the time left */
 function drawHotBarrel(){
-  const h=G.hb; if(!h||!(tnHas('turret_tx')||h.on>0)) return;
-  const on=h.on>0, p=on?h.on/(h.dur||HB_T):(h.rest>0||!tnHas('turret_tx')?0:h.k/HB_KILLS); if(p<=0.01) return;
+  const h=G.hb; if(!h||!(h.on>0)) return;
+  const on=true, p=h.on/(h.dur||HB_T); if(p<=0.01) return;
   ctx.save(); ctx.translate(T.x,TY()); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round'; ctx.strokeStyle='#ff6a2a'; ctx.shadowColor='#ff6a2a';
   ctx.shadowBlur=on?14:4; ctx.globalAlpha=on?0.6+0.35*Math.sin(G.time*14):0.45; ctx.lineWidth=on?3.2:2; ctx.beginPath(); ctx.arc(0,0,42,1.5708-3.1416*p,1.5708+3.1416*p); ctx.stroke(); ctx.restore();
 }
@@ -2879,7 +2891,7 @@ function fireMult(){
 }
 function fire(target){
   const sup=G.superOn>0, n=barrelN(), pierce=L('pierce')+bst('pierce')+2*bst('deep')+(G.cm?G.cm.M.pierce+(G.cm.pierceT>0?G.cm.pierceN:0):0);
-  const base=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1)*cmDmg()*fireMult(), de=tnHas('turret_pt'), cc=Math.min(CRIT_CAP,(G.cm?G.cm.M.crit:0)+(de?TN_CRIT:0)), cx=de?CRIT_X_DE:CRIT_X, hot=hbOn();
+  const base=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1)*cmDmg()*fireMult(), cc=Math.min(CRIT_CAP,G.cm?G.cm.M.crit:0), cx=CRIT_X, hot=hbOn();
   const full=G.bullets.length>=BULLET_CAP, k=full?1:n;   /* too many rounds in the air: one round carries the whole volley */
   for(let i=0;i<k;i++){
     const a=full?0:(i-(n-1)/2)*BARREL_SPREAD, crit=Math.random()<cc, dmg=(crit?base*cx:base)*(full?n:1);
@@ -3397,7 +3409,7 @@ function cmRealTxt(c,r,tl,nd){
     if(k==='wdmg'){ let ws=loadout(); if(!ws.length) ws=EQW.filter(w=>!shelved(w)&&wOwned(w)); const keep=G.cm;
       ws.forEach(w=>{ const u=UPS.find(x=>x.tab===w&&x.ty==='pow'); if(u) ar(M=>{ G.cm={M:M}; try{ return u.txt(L(u.id)).split(',')[0]; } finally{ G.cm=keep; } },WNAME[w]); });
       if(!out.length) out.push(nd.t); }
-    if(k==='crit'){ const de=tnHas('turret_pt'); ar(M=>Math.round(100*Math.min(CRIT_CAP,M.crit+(de?TN_CRIT:0)))+'%','Critical chance'); }
+    if(k==='crit'){ ar(M=>Math.round(100*Math.min(CRIT_CAP,M.crit))+'%','Critical chance'); }
     if(k==='cd1'||k==='cd2'){ const a=c.ab[k==='cd1'?0:1]; ar(M=>(a.cd*M[k]).toFixed(1)+' s',a.n+' recharge'); }
     if(k==='hp') ar(M=>String(Math.round(ST.armor(0)*M.hp)),'City health');
     if(k==='sh') ar(M=>String(Math.round(ST.shield(L('armor'))*M.sh)),'Ozone shield');
@@ -4464,7 +4476,7 @@ function updateBullets(dt){
         if(bst('shard')&&!b.rico&&G.bullets.length<150) shardOff(b,e);
         hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1)*(b.pc&&b.np>0?PC_THRU:1),'k',false,0,'turret'); b.np=(b.np||0)+1; b.pierce--; boltSplash(b.x,b.y,b);   /* build 206: with Piercing Rounds, every mob after the first takes half */
         if(b.crit&&G.floats.length<24) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1});
-        if(e.dead&&(b.rico||0)<RICO_HOPS&&(tnHas('turret_px')||bst('rico'))) ricochet(b,e);
+        if(e.dead&&(b.rico||0)<RICO_HOPS&&bst('rico')) ricochet(b,e);
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
         if(bst('frag')){ const fx=e.x, fy=e.y, fr=54+16*(bst('frag')-1); for(const o of G.enemies){ if(o.dead||o===e) continue; if(Math.hypot(o.x-fx,o.y-fy)<fr+o.r*0.4) hurt(o,b.dmg*0.3*bst('frag'),'b',true,0,'turret'); } fireball(fx,fy,fr,C.orange,bst('frag')); }
         if(b.pierce<0){ b.dead=true; break; }
@@ -5627,7 +5639,7 @@ function viewFx(el){
   setTimeout(()=>{ el.classList.remove('vin'); if(w.isConnected) w.remove(); },520);
 }
 function startWave(w){
-  G.wave=w; G.waveT=0; G.nextT=null; G.wFac=1+WAVEHP*(w-1); save();
+  G.wave=w; G.vamp=0; G.waveT=0; G.nextT=null; G.wFac=1+WAVEHP*(w-1); save();
   if(pickWave(w)) G.pickQ++;
   const o=buildWave(G.n,w); G.events=o.ev; G.span=o.span; G.wHpK=o.hpk||1;
   const fin=w===G.NW;
@@ -6636,7 +6648,7 @@ const CARDS=[
  {id:'ovc',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Overcharge',txt:l=>'Your next 30 turret volleys deal 2.5x damage'},
  {id:'cold',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Cold Snap',txt:l=>'Every 15 to 30 seconds (random) a cold snap hits for 5 seconds and every mob moves 45% slower'},
  {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every base defense reloads instantly, right now'},
- {id:'rico',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Ricochet',cond:()=>!tnHas('turret_px'),txt:l=>'A killing shot bounces its leftover damage on to the nearest mob, up to '+RICO_HOPS+' hops'},
+ {id:'rico',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Ricochet',txt:l=>'A killing shot bounces its leftover damage on to the nearest mob, up to '+RICO_HOPS+' hops'},
  {id:'hbar',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Hot Barrel',txt:l=>'At random, every '+HBC[l].a+' to '+HBC[l].b+' seconds, the barrel overheats and fires '+HB_X+'x as fast for '+HBC[l].t+' seconds'},
  {id:'abub',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
  {id:'ajet',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
@@ -6997,10 +7009,10 @@ window.__rr={aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 210</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 211</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=210; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=211; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
