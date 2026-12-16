@@ -4176,43 +4176,62 @@ function shape(g,type,r,o){
       g.fillStyle=col; for(let k=0;k<9;k++){ const a=rn(k+50)*6.28, d=rr*.8*rn(k+60); dot(Math.cos(a)*d,Math.sin(a)*d,.8); } }
     else crater(rr*.2,-rr*.1,rr*.28);
     g.beginPath(); g.arc(0,0,rr*.88,3.5,4.6); g.lineWidth=o.lw*1.2; g.stroke(); g.lineWidth=o.lw*.7; if(full){ g.globalAlpha=.8; for(let k=0;k<7;k++){ const a=rn(k+70)*6.28; line(Math.cos(a)*rr*.72,Math.sin(a)*rr*.72,Math.cos(a)*rr*.95,Math.sin(a)*rr*.95); } g.globalAlpha=1; } };
+  /* build 196: ship helpers. poly() takes the right half of a hull in units of r (nose toward +y, the way the mob flies) and mirrors it;
+     flame() is an engine plume pointing back up the flight path. Fill only, no glow, so they cost little on phones. */
+  const poly=(pts,f)=>{ g.beginPath(); for(let i=0;i<pts.length;i++){ const p=pts[i]; i?g.lineTo(p[0]*r,p[1]*r):g.moveTo(p[0]*r,p[1]*r); } for(let i=pts.length-1;i>=0;i--) g.lineTo(-pts[i][0]*r,pts[i][1]*r); g.closePath(); if(f){ g.fillStyle=grad(r); g.fill(); } g.stroke(); };
+  const flame=(x,y,w,len,k)=>{ const X=x*r, Y=y*r, Wd=w*r, L=len*r*(0.75+0.25*Math.sin(o.t*31+k*2.3+sd));
+    const tear=(ww,ll)=>{ g.beginPath(); g.moveTo(X-ww,Y); g.quadraticCurveTo(X-ww*.9,Y-ll*.55,X,Y-ll); g.quadraticCurveTo(X+ww*.9,Y-ll*.55,X+ww,Y); g.quadraticCurveTo(X,Y+ww*.7,X-ww,Y); g.fill(); };
+    g.fillStyle=o.color+'66'; tear(Wd,L); g.fillStyle='rgba(255,255,255,.7)'; tear(Wd*.5,L*.55); };
   switch(type){
     case 'rock': case 'small':
       g.rotate(o.rot); if(G.enemies.length>12) g.shadowBlur*=0.4; rock(r,type==='rock'&&G.enemies.length<=14);   /* crowded field: simpler rocks, less glow */
       break;
-    case 'dart':
+    case 'dart':   /* interceptor: long needle nose, swept wings, twin tail fins, one hot engine */
       g.rotate(Math.atan2(-o.vx,o.vy||1));
-      tri(0,r,-r*.8,-r,r*.8,-r,true); thin(); circ(0,-r*.25,r*.26); tri(-r*.4,-r,0,-r*1.55+Math.sin(o.t*40)*2,r*.4,-r);
-      line(0,r*.9,0,-r*.05); line(-r*.4,r*.1,-r*.4,-r*.9); line(r*.4,r*.1,r*.4,-r*.9); g.fillStyle=col; dot(0,-r*.25,r*.1);
+      poly([[0,1.2],[.15,.62],[.24,.12],[.98,-.46],[.98,-.66],[.3,-.48],[.38,-.86],[.13,-.74]],true); thin();
+      flame(0,-.74,.13,.55,0);
+      g.fillStyle=o.color+'55'; g.beginPath(); g.ellipse(0,r*.34,r*.11,r*.27,0,0,6.2832); g.fill(); g.stroke();
+      line(0,-.02*r,0,-.62*r); line(.3*r,-.2*r,.82*r,-.5*r); line(-.3*r,-.2*r,-.82*r,-.5*r);
+      g.fillStyle=col; dot(.92*r,-.56*r,1.1); dot(-.92*r,-.56*r,1.1);
       break;
     case 'chunk':
       g.rotate(o.rot*0.5); g.save(); g.translate(0,0); lump(r*.75,8,.3,true); g.restore(); g.save(); g.translate(-r*.55,r*.35); lump(r*.45,6,.3,true); g.restore(); g.save(); g.translate(r*.5,-r*.3); lump(r*.4,6,.3,true); g.restore();
       thin(); crater(r*.1,r*.05,r*.2); crater(-r*.5,r*.4,r*.12);
       g.globalAlpha=.7; line(-r*.2,-r*.4,r*.05,-r*.1); line(r*.05,-r*.1,-r*.1,r*.2); line(r*.05,-r*.1,r*.3,r*.15); g.globalAlpha=1;
       break;
-    case 'invader': {
-      g.translate(0,Math.sin(o.t*5+o.col)*1.5); circ(0,0,r*.8,true); thin();
-      tri(-9,-8,-7,-r-5,-2,-10); tri(9,-8,7,-r-5,2,-10); tri(-10,8,-7,r+4,-1,10); tri(10,8,7,r+4,1,10);
-      line(-r*.8,0,r*.8,0); g.beginPath(); g.arc(0,0,r*.5,0.3,2.85); g.stroke(); dot(-r*.6,r*.3,1); dot(r*.6,r*.3,1);
-      g.fillStyle=col; g.shadowBlur=8*o.bs; circ(-4.5,-1,2.2,true); circ(4.5,-1,2.2,true);
+    case 'invader': {   /* formation gunship: armored hull, two side engine pods, twin cannons aimed at the base, a lit cockpit dome */
+      g.translate(0,Math.sin(o.t*5+o.col)*1.5);
+      poly([[0,.48],[.5,.48],[.72,.02],[.52,-.36],[0,-.36]],true);
+      g.beginPath(); g.rect(-r*1.02,-r*.5,r*.32,r*.9); g.rect(r*.7,-r*.5,r*.32,r*.9); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+      line(-.86*r,.4*r,-.86*r,.92*r); line(.86*r,.4*r,.86*r,.92*r); line(-.5*r,.1*r,.5*r,.1*r);
+      flame(-.86,-.5,.11,.42,1); flame(.86,-.5,.11,.42,2);
+      g.fillStyle=o.color+'55'; g.beginPath(); g.arc(0,-.36*r,.34*r,3.1416,6.2832); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle=col; g.shadowBlur=8*o.bs; g.beginPath(); g.ellipse(0,-.5*r,.15*r,.08*r,0,0,6.2832); g.fill(); g.shadowBlur=0; dot(-.86*r,.92*r,1.1); dot(.86*r,.92*r,1.1);
       break; }
     case 'orb':
       circ(0,0,r,true); g.shadowBlur=0; g.fillStyle=col; circ(0,0,r*(.35+.1*Math.sin(o.t*14)),true);
       for(let k=0;k<3;k++){ const a=o.t*9+k*2.09; line(Math.cos(a)*r*.4,Math.sin(a)*r*.4,Math.cos(a)*r*1.3,Math.sin(a)*r*1.3); }
       break;
-    case 'swarm':
-      g.rotate(Math.atan2(-o.vx*0.6,o.vy||1)); tri(0,r,-r*.85,-r*.8,r*.85,-r*.8,true); thin(); circ(0,-r*.1,r*.22); line(0,r*.9,0,-r*.5);
+    case 'swarm':   /* tiny wide chevron fighter, built cheap because they come in packs */
+      g.rotate(Math.atan2(-o.vx*0.6,o.vy||1)); poly([[0,1.08],[.3,.2],[.98,-.52],[.9,-.74],[.34,-.46],[0,-.58]],true); thin();
+      flame(0,-.52,.2,.62,0); g.fillStyle=col; dot(0,r*.18,r*.17);
       break;
-    case 'shield':
-      circ(0,0,r*.55,true); thin(); tri(0,r*.45,-r*.4,-r*.3,r*.4,-r*.3); dot(0,0,1.5);
-      g.shadowBlur=14*o.bs; g.lineWidth=o.lw; g.setLineDash([r*.5,r*.28]); g.rotate(o.t*1.2); circ(0,0,r,false); g.setLineDash([]);
-      g.lineWidth=o.lw*.6; g.globalAlpha=.5; circ(0,0,r*.82,false); for(let k=0;k<6;k++){ const a=k*1.047; line(Math.cos(a)*r*.82,Math.sin(a)*r*.82,Math.cos(a)*r,Math.sin(a)*r); } g.globalAlpha=1;
+    case 'shield':   /* shield drone: a squat ship with a glowing emitter dish under the nose, ringed by its projector */
+      poly([[0,.6],[.3,.6],[.58,.22],[.74,-.18],[.6,-.42],[.24,-.5],[0,-.4]],true); thin();
+      flame(-.3,-.48,.1,.38,1); flame(.3,-.48,.1,.38,2);
+      line(-.58*r,.05*r,.58*r,.05*r);
+      g.fillStyle=col; g.shadowBlur=8*o.bs; g.beginPath(); g.arc(0,.6*r,.24*r,0,3.1416); g.closePath(); g.fill(); g.shadowBlur=0;
+      g.fillStyle=o.color+'55'; g.beginPath(); g.ellipse(0,-.12*r,.14*r,.2*r,0,0,6.2832); g.fill(); g.stroke();
+      g.shadowBlur=10*o.bs; g.lineWidth=o.lw*.8; g.globalAlpha=.7; g.setLineDash([r*.5,r*.32]); g.rotate(o.t*1.2); circ(0,0,r,false); g.setLineDash([]); g.globalAlpha=1;
       break;
-    case 'drop':
-      g.beginPath(); g.moveTo(-r,-r*.2); g.lineTo(-r*.55,-r*.6); g.lineTo(r*.55,-r*.6); g.lineTo(r,-r*.2); g.lineTo(r*.7,r*.45); g.lineTo(-r*.7,r*.45); g.closePath(); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
-      for(let k=-1;k<=1;k++) g.strokeRect(k*r*.42-r*.14,-r*.2,r*.28,r*.45);
-      line(-r*.55,r*.45,-r*.4,r*.75); line(r*.55,r*.45,r*.4,r*.75); line(-r*.8,-r*.2,r*.8,-r*.2);
-      g.fillStyle=col; g.shadowBlur=8*o.bs; dot(-r*.85,-r*.3,2.4); dot(r*.85,-r*.3,2.4);
+    case 'drop':   /* Carrier: heavy transport with side cargo pods, drop-bay doors down the spine and three big engines */
+      poly([[0,.82],[.3,.82],[.6,.42],[.6,-.56],[.38,-.74],[0,-.74]],true);
+      g.beginPath(); g.rect(-r*1.02,-r*.42,r*.42,r*.72); g.rect(r*.6,-r*.42,r*.42,r*.72); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+      flame(-.34,-.74,.12,.42,1); flame(0,-.74,.14,.5,2); flame(.34,-.74,.12,.42,3);
+      for(let k=-1;k<=1;k++) g.strokeRect(k*r*.34-r*.12,-r*.38,r*.24,r*.5);
+      line(-.81*r,-.42*r,-.81*r,.3*r); line(.81*r,-.42*r,.81*r,.3*r);
+      g.fillStyle=o.color+'55'; g.beginPath(); g.moveTo(-.3*r,.62*r); g.lineTo(.3*r,.62*r); g.lineTo(.2*r,.76*r); g.lineTo(-.2*r,.76*r); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle=col; g.shadowBlur=8*o.bs; dot(-.81*r,.38*r,2.4); dot(.81*r,.38*r,2.4); g.shadowBlur=0;
       break;
     case 'brute':
       g.rotate(o.rot*0.4); circ(0,0,r,true); tri(0,-r*.82,-r*.71,r*.41,r*.71,r*.41,true); thin();
@@ -4221,9 +4240,10 @@ function shape(g,type,r,o){
       g.beginPath(); g.arc(0,0,r*.62,0,6.28); g.setLineDash([3,4]); g.stroke(); g.setLineDash([]);
       g.fillStyle=col; for(let k=0;k<8;k++){ const a=k*.785; dot(Math.cos(a)*r*.9,Math.sin(a)*r*.9,1); }
       break;
-    case 'phantom':
-      g.globalAlpha=0.55+0.4*Math.sin(o.t*8); tri(0,-r,-r*.8,0,r*.8,0,true); tri(0,r,-r*.8,0,r*.8,0); thin(); circ(0,0,r*.22);
-      for(let k=1;k<4;k++){ const y=-r+k*r*.5; line(-r*.4*(1-Math.abs(y)/r)*2,y,r*.4*(1-Math.abs(y)/r)*2,y); } g.globalAlpha=1;
+    case 'phantom':   /* stealth flying wing with a sawtooth trailing edge; keeps its cloak flicker */
+      g.globalAlpha=0.55+0.4*Math.sin(o.t*8); poly([[0,.95],[1,-.18],[.8,-.5],[.52,-.26],[.26,-.56],[0,-.3]],true); thin();
+      g.beginPath(); g.moveTo(-.12*r,.42*r); g.lineTo(0,.62*r); g.lineTo(.12*r,.42*r); g.closePath(); g.stroke();
+      line(-.7*r,-.2*r,0,.22*r); line(.7*r,-.2*r,0,.22*r); g.globalAlpha*=.6; flame(-.26,-.5,.08,.3,1); flame(.26,-.5,.08,.3,2); g.globalAlpha=1;
       break;
     case 'leech':
       g.rotate(Math.atan2(-o.vx,o.vy||1)); circ(0,-r*.1,r*.62,true); tri(0,r*1.35,-r*.5,r*.2,r*.5,r*.2,true); thin(); circ(0,-r*.1,r*.22); tri(-r*.3,-r*.75,-r*.15,-r*1.2,0,-r*.75); tri(r*.3,-r*.75,r*.15,-r*1.2,0,-r*.75);
@@ -4246,14 +4266,16 @@ function shape(g,type,r,o){
     case 'hatch':
       g.rotate(Math.atan2(-o.vx*0.6,o.vy||1)); tri(0,r,-r*.85,-r*.8,r*.85,-r*.8,true); thin(); circ(0,-r*.1,r*.25); line(0,r*.8,0,-r*.5);
       break;
-    case 'boss':
-      tri(-r,-r*.6,r,-r*.6,0,r*.95,true);
-      g.shadowBlur=10*o.bs; tri(-r*1.25,-r*.7,-r*.7,-r*.2,-r*.9,r*.25); tri(r*1.25,-r*.7,r*.7,-r*.2,r*.9,r*.25);
-      thin(); for(let k=-2;k<=2;k++) circ(k*r*.36,-r*.6,r*.1);
-      g.globalAlpha=.6; line(-r*.5,-r*.6,-r*.2,r*.55); line(r*.5,-r*.6,r*.2,r*.55); line(-r*.7,-r*.35,r*.7,-r*.35); line(-r*.4,-r*.05,r*.4,-r*.05); line(-r*1.05,-r*.45,-r*.85,r*.05); line(r*1.05,-r*.45,r*.85,r*.05); g.globalAlpha=1;
-      g.fillStyle=col; for(let k=-3;k<=3;k++) dot(k*r*.26,-r*.35,1.1);
+    case 'boss':   /* Mothership: capital ship. Wedge hull, attached engine nacelles, bridge tower, launch bay at the nose, cyan reactor core */
+      poly([[0,.98],[.34,.42],[.78,-.3],[.98,-.62],[.6,-.62],[.46,-.78],[0,-.78]],true);
+      g.shadowBlur=10*o.bs; g.beginPath(); g.rect(-r*1.24,-r*.72,r*.3,r*.98); g.rect(r*.94,-r*.72,r*.3,r*.98); g.fillStyle=grad(r); g.fill(); g.stroke();
+      thin(); for(let k=-1;k<=1;k++) flame(k*.3,-.78,.1,.36,k+3); flame(-1.09,-.72,.12,.42,8); flame(1.09,-.72,.12,.42,9);
+      line(-.94*r,-.4*r,-.7*r,-.4*r); line(.94*r,-.4*r,.7*r,-.4*r); line(-.94*r,0,-.55*r,0); line(.94*r,0,.55*r,0);
+      g.globalAlpha=.6; line(-.5*r,-.6*r,-.18*r,.55*r); line(.5*r,-.6*r,.18*r,.55*r); line(-.7*r,-.35*r,.7*r,-.35*r); g.globalAlpha=1;
+      g.fillStyle=o.color+'55'; g.beginPath(); g.moveTo(-.14*r,.62*r); g.lineTo(.14*r,.62*r); g.lineTo(0,.86*r); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle=col; for(let k=-3;k<=3;k++) dot(k*r*.26,-r*.5,1.1);
       g.strokeStyle=o.flash>0?'#fff':C.cyan; g.shadowColor=C.cyan; g.shadowBlur=14*o.bs;
-      circ(0,-r*.05,r*.26+Math.sin(o.t*4)*2,true); g.shadowBlur=0; circ(0,-r*.05,r*.1);
+      circ(0,-r*.12,r*.24+Math.sin(o.t*4)*2,true); g.shadowBlur=0; circ(0,-r*.12,r*.1);
       break;
   }
 }
@@ -6541,10 +6563,10 @@ window.__rr={droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:r
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 195</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 196</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=195; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=196; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
