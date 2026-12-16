@@ -192,8 +192,9 @@ async function runDevice(d, url, expectBuild) {
       R.cryoHit(300, 380); return G.cyc.length ? '' : 'no cloud'; } catch (e) { return e.message; } });
     if (!cyOk) { await page.waitForTimeout(700); await shot(page, '04c-cryo-cloud');
       await page.evaluate(() => { for (const e of __rr.G.enemies) if (e.cy) e.cy.t = 0.001; });
-      await page.waitForTimeout(120); await shot(page, '04d-cryo-flash'); }
-    chk('cryo cloud draws, and its shatter flashes', !cyOk && await page.evaluate(() => (__rr.G.cyf || []).length > 0 || __rr.G.cyc.some(c => c.fl > 0)), cyOk || 'no flash');
+      await page.waitForFunction(() => __rr.G.enemies.every(e => !e.cy), null, { timeout: 3000 }).catch(() => {});
+      var cyFl = await page.evaluate(() => (__rr.G.cyf || []).length > 0 || __rr.G.cyc.some(c => c.fl > 0)); await shot(page, '04d-cryo-flash'); }
+    chk('cryo cloud draws, and its shatter flashes', !cyOk && cyFl, cyOk || 'no flash');
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');

@@ -3913,15 +3913,15 @@ function cyPuffSpr(){ if(cyPuff) return cyPuff; const c=document.createElement('
 function cyBlobSpr(){ if(cyBlobs) return cyBlobs; cyBlobs=[];
   for(let v=0;v<5;v++){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), n=5+v;
     for(let i=0;i<n;i++){ const a=Math.random()*6.2832, d=Math.random()*30, x=64+Math.cos(a)*d, y=64+Math.sin(a)*d*0.8, r=18+Math.random()*16, gr=g.createRadialGradient(x,y,1,x,y,r);
-      gr.addColorStop(0,'rgba(236,250,255,0.55)'); gr.addColorStop(0.5,'rgba(185,232,255,0.28)'); gr.addColorStop(1,'rgba(150,215,255,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128); }
+      gr.addColorStop(0,'rgba(236,250,255,0.8)'); gr.addColorStop(0.5,'rgba(185,232,255,0.42)'); gr.addColorStop(1,'rgba(150,215,255,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128); }
     cyBlobs.push(c); }
   return cyBlobs; }
 /* a fresh cloud: 16 to 20 puffs scattered unevenly inside the radius, bunched into two or three lobes so the outline is lopsided, each drifting on its own */
 function cyMist(R){ const ps=[], lobes=[], nl=2+(Math.random()*2|0);
   for(let i=0;i<nl;i++){ const a=Math.random()*6.2832; lobes.push({x:Math.cos(a)*R*rnd(0.25,0.55),y:Math.sin(a)*R*rnd(0.2,0.45)}); }
   const n=16+(Math.random()*5|0);
-  for(let i=0;i<n;i++){ const lb=i<5?{x:0,y:0}:lobes[i%nl], a=Math.random()*6.2832, d=R*Math.sqrt(Math.random())*0.6;
-    ps.push({x:lb.x+Math.cos(a)*d,y:lb.y+Math.sin(a)*d*0.8,s:R*rnd(0.55,1.05),vx:rnd(-9,9),vy:rnd(-6,6),ph:Math.random()*6.28,w:rnd(0.6,1.4),k:Math.random()*5|0,rot:Math.random()*6.28,
+  for(let i=0;i<n;i++){ const lb=i<5?{x:0,y:0}:lobes[i%nl], a=Math.random()*6.2832, d=R*Math.sqrt(Math.random())*0.75;
+    ps.push({x:lb.x+Math.cos(a)*d,y:lb.y+Math.sin(a)*d*0.8,s:R*rnd(0.75,1.3),vx:rnd(-9,9),vy:rnd(-6,6),ph:Math.random()*6.28,w:rnd(0.6,1.4),k:Math.random()*5|0,rot:Math.random()*6.28,
       dl:Math.random()*0.35,al:rnd(0.6,1)}); }
   return ps; }
 function cyDps(){ return ST.cydps(L('cydps'))*Math.pow(CP,bq('cypow')); }
@@ -3941,7 +3941,7 @@ function cryoHit(x,y){
 }
 function cryoShatter(e,sh){
   /* build 204: the big shatter tick is a clear blue-white flash: a bloom at the mob, and the whole cloud around it lights up */
-  burst(e.x,e.y,'#f2fbff',12,260); if(!G.cyf) G.cyf=[]; if(G.cyf.length<24) G.cyf.push({x:e.x,y:e.y,R:Math.max(46,e.r*3.2),t:0,dur:0.45});
+  burst(e.x,e.y,'#f2fbff',12,260); if(!G.cyf) G.cyf=[]; if(G.cyf.length<24) G.cyf.push({x:e.x,y:e.y,R:Math.max(70,e.r*4.5),t:0,dur:0.5});
   for(const cl of (G.cyc||[])) if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R*1.2) cl.fl=1;
   hurt(e,sh,'e',false,0,'cryo');
   if(bst('cyspread')) for(const o of G.enemies){ if(o===e||o.dead||o.type==='orb') continue; if(Math.hypot(o.x-e.x,o.y-e.y)<60+o.r) hurt(o,sh*0.4,'e',false,0,'cryo'); }
@@ -3979,12 +3979,12 @@ function drawCryo(){
   for(const cl of (G.cyc||[])){ const R=cl.R, fade=Math.min(1,(cl.dur-cl.t)/1.1);
     for(const q of (cl.mist||[])){ const g=clamp((cl.t-q.dl)/0.5,0,1); if(g<=0) continue; const grow=1-Math.pow(1-g,3),
         sz=q.s*(0.35+0.65*grow)*(1+0.12*Math.sin(tm*q.w+q.ph))*(1+0.25*(1-fade)), px=cl.x+q.x*(0.3+0.7*grow)+Math.sin(tm*0.7*q.w+q.ph)*R*0.06, py=cl.y+q.y*(0.3+0.7*grow)+Math.cos(tm*0.5*q.w+q.ph)*R*0.05;
-      ctx.globalAlpha=0.5*q.al*fade*g; ctx.save(); ctx.translate(px,py); ctx.rotate(q.rot+tm*0.08*(q.k%2?1:-1)); ctx.drawImage(blobs[q.k],-sz/2,-sz/2,sz,sz*0.85); ctx.restore(); } }
+      ctx.globalAlpha=0.8*q.al*fade*g; ctx.save(); ctx.translate(px,py); ctx.rotate(q.rot+tm*0.08*(q.k%2?1:-1)); ctx.drawImage(blobs[q.k],-sz/2,-sz/2,sz,sz*0.85); ctx.restore(); } }
   ctx.globalCompositeOperation='lighter';
   for(const cl of (G.cyc||[])){ const R=cl.R, fade=Math.min(1,(cl.dur-cl.t)/1.1), seed=Math.max(0,1-cl.t/0.3), fl=cl.fl||0;
     if(seed>0){ ctx.globalAlpha=0.45*seed; ctx.drawImage(spr,cl.x-R*0.9,cl.y-R*0.9,R*1.8,R*1.8); }   /* the seeding burst as the shot lands */
     for(const q of (cl.mist||[])){ if(cl.t<q.dl) continue; const px=cl.x+q.x, py=cl.y+q.y, sz=q.s*0.7;
-      ctx.globalAlpha=(0.07*fade+0.55*fl)*q.al; ctx.drawImage(fl>0.05?spr:blobs[q.k],px-sz/2,py-sz/2,sz,sz); }
+      ctx.globalAlpha=(0.12*fade+0.8*fl)*q.al; ctx.drawImage(fl>0.05?spr:blobs[q.k],px-sz/2,py-sz/2,sz,sz); }
     ctx.fillStyle='#ffffff';
     for(let i=0;i<10;i++){ const u=((tm*0.3+i*0.093+cl.seed)%1), q=cl.mist&&cl.mist[i%cl.mist.length]; if(!q) break; const px=cl.x+q.x+Math.sin(tm*1.7+i)*6, py=cl.y+q.y-14+u*28;
       ctx.globalAlpha=0.55*fade*Math.sin(u*3.1416); ctx.beginPath(); ctx.arc(px,py,1.4,0,6.2832); ctx.fill(); } }
@@ -6976,10 +6976,10 @@ window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,dro
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 204</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 205</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=204; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=205; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
