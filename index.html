@@ -4007,7 +4007,7 @@ function updateEnemies(dt){
   }
   for(const e of G.enemies){
     if(e.dead) continue;
-    const d=dt*e.slow;
+    const d=dt*e.slow, y0=e.y;
     e.t+=d; e.flash=Math.max(0,e.flash-dt); e.ft=Math.max(0,e.ft-dt); e.rot+=e.spin*d; if(e.clk){ e.ct=(e.ct||0)+dt; if(e.rev>0) e.rev-=dt; }
     if(e.type==='invader'){ e.x=e.form.ox+e.col*56; e.y=e.form.oy+e.row*50; e.vx=e.form.dir*e.form.vx; }
     else if(e.type==='dart'){
@@ -4070,6 +4070,7 @@ function updateEnemies(dt){
       e.x+=e.vx*d; e.y+=e.vy*d;
       if(e.x<e.r){ e.x=e.r; e.vx=Math.abs(e.vx); } else if(e.x>W-e.r){ e.x=W-e.r; e.vx=-Math.abs(e.vx); }
     }
+    if(e.oz&&e.y>y0&&e.type!=='boss'&&e.type!=='invader') e.y=y0+(e.y-y0)*atmoK(e);   /* build 199: the atmosphere drags on anything falling through it */
     if(e.bf>0) e.bf-=dt;
     /* squad followers keep their slot around the leader; they fall on their own once the leader dies or a slow field drags them out of step */
     if(e.lead){ const L0=e.lead; if(L0.dead||e.slow<L0.slow-0.05){ e.lead=null; e.vx=rnd(-10,10); } else { e.x=clamp(L0.x+e.ax,e.r,W-e.r); e.y=L0.y+e.ay; } }
@@ -4179,9 +4180,10 @@ function shape(g,type,r,o){
   /* build 196: ship helpers. poly() takes the right half of a hull in units of r (nose toward +y, the way the mob flies) and mirrors it;
      flame() is an engine plume pointing back up the flight path. Fill only, no glow, so they cost little on phones. */
   const poly=(pts,f)=>{ g.beginPath(); for(let i=0;i<pts.length;i++){ const p=pts[i]; i?g.lineTo(p[0]*r,p[1]*r):g.moveTo(p[0]*r,p[1]*r); } for(let i=pts.length-1;i>=0;i--) g.lineTo(-pts[i][0]*r,pts[i][1]*r); g.closePath(); if(f){ g.fillStyle=grad(r); g.fill(); } g.stroke(); };
-  const flame=(x,y,w,len,k)=>{ const X=x*r, Y=y*r, Wd=w*r, L=len*r*(0.75+0.25*Math.sin(o.t*31+k*2.3+sd));
-    const tear=(ww,ll)=>{ g.beginPath(); g.moveTo(X-ww,Y); g.quadraticCurveTo(X-ww*.9,Y-ll*.55,X,Y-ll); g.quadraticCurveTo(X+ww*.9,Y-ll*.55,X+ww,Y); g.quadraticCurveTo(X,Y+ww*.7,X-ww,Y); g.fill(); };
-    g.fillStyle=o.color+'66'; tear(Wd,L); g.fillStyle='rgba(255,255,255,.7)'; tear(Wd*.5,L*.55); };
+  const flame=(x,y,w,len,k)=>{ const tn=o.tn||0, at=Math.abs(tn), X=x*r, Y=y*r, Wd=w*r*(1+0.25*at),
+      L=len*r*(1+0.35*at-0.4*tn*Math.sign(x))*(0.75+0.25*Math.sin(o.t*(31+20*at)+k*2.3+sd)), bx=-tn*L*0.5;   /* turning: the plume trails out of the turn and the outside engine burns harder */
+    const tear=(ww,ll,b)=>{ g.beginPath(); g.moveTo(X-ww,Y); g.quadraticCurveTo(X-ww*.9+b*.45,Y-ll*.55,X+b,Y-ll); g.quadraticCurveTo(X+ww*.9+b*.45,Y-ll*.55,X+ww,Y); g.quadraticCurveTo(X,Y+ww*.7,X-ww,Y); g.fill(); };
+    g.fillStyle=o.color+'66'; tear(Wd,L,bx); g.fillStyle='rgba(255,255,255,.7)'; tear(Wd*.5,L*.55,bx*.55); };
   switch(type){
     case 'rock': case 'small':
       g.rotate(o.rot); if(G.enemies.length>12) g.shadowBlur*=0.4; rock(r,type==='rock'&&G.enemies.length<=14);   /* crowded field: simpler rocks, less glow */
@@ -4296,14 +4298,48 @@ function drawDome(e){
   ctx.globalAlpha=0.5+0.4*f; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,cy,R+9,Math.PI*0.5-0.5*f,Math.PI*0.5+0.5*f); ctx.stroke();   /* strength meter under the bowl */
   ctx.restore();
 }
+/* build 199: atmosphere. Below the ozone line mobs fall a little slower (ATMO.drag at full depth, eased in over the first 60 px),
+   glow with an entry burn on their leading edge, and punch a puff of vapor as they cross. Ships also bend their engine plumes
+   and shed vapor when they turn hard. Vapor is a capped pool of soft puffs, no glow. */
+const ATMO={drag:0.15}, SHIPS={dart:1,swarm:1,invader:1,shield:1,drop:1,phantom:1,boss:1};
+function atmoK(e){ return 1-ATMO.drag*clamp((e.y-ozY(e.x))/60,0,1); }
+function puff(x,y,vx,vy,r,L){ const v=G.vap||(G.vap=[]); if(v.length<90) v.push({x:x,y:y,vx:vx,vy:vy,r:r,L:L,b:G.time}); }
+function steer(e){   /* how hard the mob is turning sideways, -1..1, from its on-screen motion */
+  const t=G.time, dtf=t-(e.lt===undefined?t:e.lt); e.lt=t;
+  if(!(dtf>0)||dtf>0.1){ e.lx=e.x; return e.tn||0; }
+  const dx=e.x-e.lx; e.lx=e.x; if(Math.abs(dx)>40){ e.svx=0; return e.tn=0; }   /* a blink or warp is not a turn */
+  const pv=e.svx===undefined?dx/dtf:e.svx; e.svx=pv+(dx/dtf-pv)*Math.min(1,dtf*10);
+  const tn=e.tn||0; e.tn=tn+(clamp((e.svx-pv)/dtf/140,-1,1)-tn)*Math.min(1,dtf*7);
+  if(SHIPS[e.type]&&Math.abs(e.tn)>0.55&&Math.random()<dtf*5*Math.abs(e.tn)){   /* hard turn: vapor sheds off the outside of the turn */
+    const s=e.tn>0?-1:1; puff(e.x+s*e.r*0.7,e.y-e.r*0.5,s*rnd(10,30),rnd(-30,-10),Math.max(2.5,e.r*0.28),rnd(0.5,0.8)); }
+  return e.tn; }
+function entryBurn(e,front){
+  const dep=e.y-ozY(e.x); if(dep<0||e.y>GROUND) return;
+  if(!e.vpz){ e.vpz=1; for(let k=0;k<4;k++) puff(e.x+rnd(-e.r,e.r),e.y-rnd(0,e.r*0.6),rnd(-35,35),rnd(-25,5),Math.max(3,e.r*0.35),rnd(0.6,0.9)); }   /* punching through the ozone */
+  const fi=Math.min(1,dep/30)*(0.78+0.22*Math.sin(G.time*23+(e.ph||0)*5));
+  let vx=(e.vx||0)*0.5, vy=Math.max(e.vy||0,25); const L=Math.hypot(vx,vy); vx/=L; vy/=L;
+  const a=Math.atan2(vy,vx), R=e.r*1.05*(e.sc||1);
+  ctx.save(); ctx.shadowBlur=0; ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
+  if(!front){ ctx.globalAlpha=0.16*fi; ctx.fillStyle='#ff7a2a'; ctx.beginPath(); ctx.moveTo(e.x+Math.cos(a+1.55)*R,e.y+Math.sin(a+1.55)*R); ctx.lineTo(e.x-vx*R*3,e.y-vy*R*3); ctx.lineTo(e.x+Math.cos(a-1.55)*R,e.y+Math.sin(a-1.55)*R); ctx.closePath(); ctx.fill(); }
+  else { ctx.globalAlpha=0.5*fi; ctx.strokeStyle='#ff6a1a'; ctx.lineWidth=Math.max(3,R*0.34); ctx.beginPath(); ctx.arc(e.x,e.y,R,a-1.15,a+1.15); ctx.stroke();
+    ctx.globalAlpha=0.85*fi; ctx.strokeStyle='#ffe0a0'; ctx.lineWidth=Math.max(1.3,R*0.11); ctx.beginPath(); ctx.arc(e.x,e.y,R*0.97,a-0.72,a+0.72); ctx.stroke(); }
+  ctx.restore(); }
+function drawVapor(){
+  const v=G.vap; if(!v||!v.length) return; const t=G.time;
+  ctx.save(); ctx.shadowBlur=0; ctx.fillStyle='rgb(220,232,255)';
+  let n=0; for(const p of v){ const u=(t-p.b)/p.L; if(u<0||u>=1) continue; v[n++]=p; const k=t-p.b;
+    ctx.globalAlpha=0.2*(1-u)*(u<0.15?u/0.15:1); ctx.beginPath(); ctx.arc(p.x+p.vx*k,p.y+p.vy*k,p.r*(1+1.8*u),0,6.2832); ctx.fill(); }
+  v.length=n; ctx.restore(); }
 function drawEnemy(e){
   if(clk(e)){ ctx.save(); ctx.translate(e.x,e.y); ctx.globalAlpha=0.16+0.06*Math.sin(G.time*6+e.ph); shape(ctx,e.type,e.r,{color:e.color,flash:0,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph}); ctx.restore(); return; }   /* cloaked: a faint shimmer only */
   if(e.type==='shield'&&e.bub>0) drawDome(e);
+  steer(e); const burn=e.oz&&e.type!=='boss'&&!e.latched; if(burn) entryBurn(e,false);
   ctx.save(); ctx.translate(e.x,e.y);
   if(TOPX>0&&e.type==='invader'&&e.y<30) ctx.globalAlpha=clamp((e.y+100)/130,0.12,1);   /* a formation fades in instead of popping into the taller field */
   if(ROCKY[e.type]){ const tg=0.55+0.45*Math.max(0,Math.min(1,e.hp/e.maxhp)); e.sc=e.sc===undefined?1:e.sc+(tg-e.sc)*0.25; ctx.scale(e.sc,e.sc); }
-  shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph});
+  shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:e.tn||0});
   ctx.restore();
+  if(burn) entryBurn(e,true);
   if(e.vet){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.6; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+4,0,6.2832); ctx.stroke(); ctx.globalAlpha=0.45; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+8,0,6.2832); ctx.stroke(); ctx.restore(); }
   if(e.carry){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.4; ctx.setLineDash([4,5]); ctx.lineDashOffset=-G.time*20; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+13,0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=MOB[e.carry].color; for(let k=0;k<3;k++){ const a=G.time*2+k*2.094; ctx.beginPath(); ctx.arc(e.x+Math.cos(a)*(e.r+13),e.y+Math.sin(a)*(e.r+13),2.6,0,6.2832); ctx.fill(); } ctx.restore(); }
   if(e.jam&&!e.jd){ const ch=e.jc>0; ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=ch?2.6:1.3; ctx.globalAlpha=ch?0.55+0.45*Math.sin(G.time*22):0.7; ctx.setLineDash([3,4]); ctx.lineDashOffset=-G.time*30; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+(ch?8+14*(1.5-e.jc):6),0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
@@ -5028,6 +5064,7 @@ function render(dt){
     for(const m of G.mines) drawMine(m,false);
   }
   if(G.chips) for(const c of G.chips){ const k=c.life/c.max; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot); ctx.globalAlpha=Math.max(0,Math.min(1,k*1.6)); ctx.shadowBlur=0; ctx.fillStyle=c.color+'66'; ctx.strokeStyle=c.color; ctx.lineWidth=1.2; ctx.beginPath(); for(let i=0;i<5;i++){ const a=i*1.2566, q=c.s*(0.6+0.7*Math.abs(Math.sin(c.sd+i*2.3))); ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  drawVapor();
   for(const e of G.enemies) drawEnemy(e);
   drawWarps();
   if(G.blobs){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; for(const b of G.blobs){ const k=b.t/b.life, e=1-Math.pow(1-k,2), r=b.r+(b.max-b.r)*e, a=Math.max(0,1-k); const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,r); g.addColorStop(0,'rgba(255,255,255,'+(0.95*a).toFixed(3)+')'); g.addColorStop(0.35,b.color+Math.round(a*200).toString(16).padStart(2,'0')); g.addColorStop(1,b.color+'00'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(b.x,b.y,r,0,6.2832); ctx.fill(); } ctx.restore(); }
@@ -5225,7 +5262,7 @@ function startLevel(n,world,elite){
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
   G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
-  G.enemies=[]; G.bullets=[]; G.parts=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[];
+  G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[];
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
@@ -6563,10 +6600,10 @@ window.__rr={droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:r
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 199</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 200</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=199; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=200; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
