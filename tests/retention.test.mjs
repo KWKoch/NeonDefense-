@@ -86,4 +86,11 @@ t('fail-forward milestones claimed on either device stay claimed (bits OR togeth
     assert(/a==='reset2'&&TEST_BUILD\)/.test(html)&&/a==='reset2'&&isTestAcct\(\)/.test(html),'the erase action must check TEST_BUILD or the test account');
     assert(/a==='reset'\)\{ if\(TEST_BUILD\|\|isTestAcct\(\)\)/.test(html),'the reset prompt must check TEST_BUILD or the test account');
   }); }
+t('skins bought on either device are unioned, and the equipped skin comes from the winning save (build 201)',()=>{
+  const A=base(); A.skin={own:{t:{ember:1},r:{plasma:1}},t:'ember',r:'plasma'}; const B=base(); B.prog.belt.best=14; B.skin={own:{t:{volt:1},r:{}},t:'volt',r:'std'};
+  for(const [x,y] of [[A,B],[B,A]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.skin.own.t,{ember:1,volt:1}); assert.deepStrictEqual(m.skin.own.r,{plasma:1}); assert.strictEqual(m.skin.t,'volt','B is further along, so its pick wins'); }
+  const C=base(); C.skin={own:{t:{reaper:1},r:{}},t:'reaper',r:'std'}; const D=base(); D.prog.belt.best=14;
+  for(const [x,y] of [[C,D],[D,C]]){ const m=P(merge(J(x),J(y))); assert.deepStrictEqual(m.skin.own.t,{reaper:1},'a save with no skins never erases the other side\'s'); assert.strictEqual(m.skin.t,'reaper'); }
+  const E=base(), F=base(); assert.strictEqual(P(merge(J(E),J(F))).skin,undefined,'no empty skin field added');
+});
 console.log(n+' passed');

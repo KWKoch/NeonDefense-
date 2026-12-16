@@ -29,14 +29,14 @@ return ctx; };
 /* Shelved weapons (mine, and since build 191 the field) are out of play by default; these tests exercise them with the shelf emptied, which is how they come back. */
 const ctx=loadApi(false), A=ctx.api;
 { const D=loadApi(true).api; const ids=D.achList().map(d=>d.id);
-  assert.deepEqual([...D.SHELVED],['mine','field','chain'],'mine, field and chain are shelved by default');
-  assert(!ids.some(i=>/_(mine|field)@/.test(i)),'no awards for shelved weapons'); assert(ids.some(i=>i==='wm0_turret@belt')&&ids.some(i=>i==='wm0_mortar@belt')&&ids.some(i=>i==='wm0_saw@belt'),'other weapons keep theirs, the saw included');
+  assert.deepEqual([...D.SHELVED],['mine','field','chain','saw'],'mine, field, chain and (build 201) the saw are shelved by default');
+  assert(!ids.some(i=>/_(mine|field|saw)@/.test(i)),'no awards for shelved weapons'); assert(ids.some(i=>i==='wm0_turret@belt')&&ids.some(i=>i==='wm0_mortar@belt')&&ids.some(i=>i==='wm0_rail@belt'),'other weapons keep theirs, the railgun included');
   assert(A.achList().some(i=>i.id==='wm0_mine@belt')&&A.achList().some(i=>i.id==='wl2_field@belt'),'emptying the shelf restores them'); }
 const reset=()=>{ A.setP({seen:{},prog:{},st:A.newSt(),bf:0,gems:0,ce:{pow:0,tmp:0,rch:0,cap:0,frt:0}}); A.G.run=null; };
 const mob=(type)=>({type,res:{k:1,b:1,e:1}});
 const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   const e=mob(type); A.stSpawn(e);
-  for(const w of weapons) A.stHit(e,w,resKind||({turret:'k',saw:'k',mine:'b',mortar:'b',field:'e',chain:'e',laser:'e',cryo:'e'})[w],m);
+  for(const w of weapons) A.stHit(e,w,resKind||({turret:'k',saw:'k',rail:'k',mine:'b',mortar:'b',field:'e',chain:'e',laser:'e',cryo:'e'})[w],m);
   A.stResolve(e,won,won?src:undefined);
 };
 
@@ -49,7 +49,7 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   assert(list.every(d=>d.wid&&d.id.endsWith('@'+d.wid)||d.id==='world_'+d.wid),'every award belongs to a world');
   for(const wd of A.WORLDS){
     const wl=list.filter(d=>d.wid===wd.id);
-    assert.equal(wl.filter(d=>d.cat==='wpn').length,48,wd.id+': six awards per weapon');
+    assert.equal(wl.filter(d=>d.cat==='wpn').length,54,wd.id+': six awards per weapon (9 weapons with the shelf emptied, the railgun included)');
     assert(wl.filter(d=>d.cat==='wpn').every(d=>d.grp&&d.icon===d.grp));
     assert.equal(wl.filter(d=>d.id==='world_'+wd.id).length,1,wd.id+': one survey');
     assert.equal(wl.filter(d=>d.grp==='sight').length,4); assert.equal(wl.filter(d=>d.cat==='odds').length,10);

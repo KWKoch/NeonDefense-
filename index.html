@@ -181,6 +181,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 #toolLaser{border-radius:4px 4px 16px 16px}
 #toolCryo{border-radius:14px 4px 14px 4px}
 #toolSaw{border-radius:50%; width:63px; min-width:63px; padding:5px 0 4px}
+#toolRail{border-radius:4px 16px 4px 16px}
 .tool[data-w]{cursor:grab}
 .tool.man{border-style:dashed}
 .tool.held,.tool.grab{opacity:1}
@@ -361,6 +362,14 @@ body.menu{background:radial-gradient(140% 55% at 50% -5%,rgba(255,43,214,.22),rg
 .cmflt{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0}
 .cmflt .chip.cf{cursor:pointer; font:inherit; font-size:11px; opacity:.7; background:#000}
 .cmflt .chip.cf.on{opacity:1; box-shadow:0 0 10px var(--c); background:color-mix(in srgb,var(--c) 22%,#000)}
+.skh{margin:14px 2px 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim)}
+.skgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+@media (min-width:560px){ .skgrid{grid-template-columns:repeat(4,1fr)} }
+.sktile{display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 4px 8px; border-radius:14px; min-width:0;
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--c) 16%,#070a10),#04060a 75%); border:1.5px solid color-mix(in srgb,var(--c) 55%,#000)}
+.sktile.eq{box-shadow:0 0 0 1px var(--c),0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.sktile canvas{width:100%; height:auto; aspect-ratio:150/105; border:0; background:none; border-radius:10px}
+.sktile .skn{font-size:11px; font-weight:800; color:var(--c); text-align:center; line-height:1.15; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .cmgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
 @media (min-width:560px){ .cmgrid{grid-template-columns:repeat(4,1fr)} }
 .cmtile{position:relative; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 4px 8px; border-radius:14px; cursor:pointer; font:inherit; color:var(--fg); min-width:0;
@@ -975,7 +984,7 @@ body.menu{background:
   <header id="hud">
     <div class="stat"><span class="lbl">Level</span><span class="val" id="lvlVal">1/50</span></div>
     <div class="stat"><span class="lbl">Wave</span><span class="val" id="credVal">1/20</span></div>
-    <div class="stat"><span class="lbl">Base</span><div class="bar" id="bar"><i id="hpFill"></i></div><div class="bar sh" id="shBar"><i id="shFill"></i></div></div>
+    <div class="stat"><span class="lbl">Base</span><div class="bar" id="bar"><i id="hpFill"></i></div><div class="bar sh" id="shBar" hidden><i id="shFill"></i></div></div>
   </header>
 
   <main id="stage">
@@ -995,6 +1004,7 @@ body.menu{background:
       <div class="tool" id="toolChain" style="--c:var(--yellow)" aria-label="Chain lightning" title="Chain lightning. Fires automatically." hidden><span class="ts" id="chainS"></span><span class="tt" id="chainT"></span><i class="tp" id="chainP"></i></div>
       <div class="tool" id="toolLaser" style="--c:var(--magenta)" aria-label="Laser" title="Laser. Fires automatically." hidden><span class="ts" id="lasS"></span><span class="tt" id="lasT"></span><i class="tp" id="lasP"></i></div>
       <div class="tool" id="toolCryo" style="--c:#8fdcff" aria-label="Cryo gun" title="Cryo gun. Fires automatically." hidden><span class="ts" id="cryS"></span><span class="tt" id="cryT"></span><i class="tp" id="cryP"></i></div>
+      <div class="tool" id="toolRail" style="--c:#3d8bff" aria-label="Railgun" title="Railgun. Fires automatically." hidden><span class="ts" id="railS"></span><span class="tt" id="railT"></span><i class="tp" id="railP"></i></div>
       <div class="tool" id="toolSaw" style="--c:var(--lime)" aria-label="Buzz saw" title="Buzz saw. Launches automatically." hidden><span class="ts" id="sawS"></span><span class="tt" id="sawT"></span><i class="tp" id="sawP"></i></div>
     </div>
     <div id="cmdDock"><button type="button" class="cmo" id="cmdA2" hidden></button><button type="button" class="cmo" id="cmdA1" hidden></button></div>
@@ -1179,6 +1189,7 @@ const ST={
   cdmg:l=>5*Math.pow(1.18,l), cj:l=>3+l, ccool:l=>2.8*Math.pow(0.93,l), cfk:l=>1+l,
   ldps:l=>4*Math.pow(1.18,l), lret:l=>0.6*Math.pow(0.86,l), lwid:l=>l, lramp:l=>2+0.25*l,
   cydps:l=>2.5*Math.pow(1.18,l), cyrech:l=>6*Math.pow(0.9,l), cyrad:l=>70+l*8, cyfrz:l=>2+0.25*l,
+  rdmg:l=>12*Math.pow(1.18,l), rchg:l=>2.2*Math.pow(0.93,l), rwid:l=>12+3*l,
   sdmg:l=>3*Math.pow(1.18,l), slife:l=>8+l, ssz:l=>2*22.75*(1+0.07*l), scool:l=>0.18*Math.pow(0.9,l),
   mortdmg:l=>14*Math.pow(1.18,l), mortrad:l=>64+l*8, mortrech:l=>7*Math.pow(0.9,l), mortmax:l=>2+l
 };
@@ -1188,11 +1199,11 @@ const fslowLv=l=>Math.min(6,Math.floor(l/4));
 const MAN={d:1.6,r:1.25,ai:false};
 const CP=1.27;   /* base defense in-run Power cards: +27% per pick. Build 171 sets every base defense card halfway between the Dec 7 cut (+14%) and the build 168 restore (+40%) */
 const cmW=k=>{ try{ return (G&&G.cm&&G.cm.M)?G.cm.M[k]:1; }catch(e){ return 1; } };
-['mdmg','fdps','cdmg','sdmg','mortdmg','ldps','cydps'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.d*cmW('wdmg'); });
+['mdmg','fdps','cdmg','sdmg','mortdmg','ldps','cydps','rdmg'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.d*cmW('wdmg'); });
 /* AI_RECH: base defenses can't be aimed by hand anymore, so every AI shot gets the old hands-on bonus (it recharged 35% faster) built in (build 168). */
 const AI_RECH=0.825;   /* build 171: half of the build 168 bonus (0.65), halfway back to no bonus (1) */
-['mrech','frech','ccool','scool','mortrech','lret','cyrech'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*cmW('wcd')*AI_RECH; });
-['mrad','fwid','ssz','mortrad','cyrad'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.r; });
+['mrech','frech','ccool','scool','mortrech','lret','cyrech','rchg'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*cmW('wcd')*AI_RECH; });
+['mrad','fwid','ssz','mortrad','cyrad','rwid'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.r; });
 
 /* Universal card types: every weapon has one upgrade line per type (ty). Rarity gates how deep a line can go. */
 const UPS=[
@@ -1221,6 +1232,9 @@ const UPS=[
   {id:'cyrech', tab:'cryo',  ty:'tmp',name:'Quick Chill',   max:8, kind:'e',txt:l=>'recharges in '+ST.cyrech(l).toFixed(1)+' s'},
   {id:'cyrad',  tab:'cryo',  ty:'rch',name:'Cold Front',    max:6, kind:'e',txt:l=>Math.round(ST.cyrad(l))+' px burst'},
   {id:'cyfrz',  tab:'cryo',  ty:'cap',name:'Long Freeze',   max:6, kind:'e',txt:l=>'freezes for '+ST.cyfrz(l).toFixed(2)+' s'},
+  {id:'rdmg',   tab:'rail',  ty:'pow',name:'Slug Mass',     max:25,kind:'k',txt:l=>n1(ST.rdmg(l))+' to every mob on the line'},
+  {id:'rchg',   tab:'rail',  ty:'tmp',name:'Fast Capacitor',max:8, kind:'k',txt:l=>'charges in '+ST.rchg(l).toFixed(2)+' s'},
+  {id:'rwid',   tab:'rail',  ty:'rch',name:'Wide Bore',     max:6, kind:'k',txt:l=>Math.round(ST.rwid(l))+' px beam'},
   {id:'sdmg',   tab:'saw',   ty:'pow',name:'Razor Edge',    max:25,kind:'k',txt:l=>n1(ST.sdmg(l))+' per hit'},
   {id:'scool',  tab:'saw',   ty:'tmp',name:'Frenzy',        max:8, kind:'k',txt:l=>'hits each mob every '+ST.scool(l).toFixed(2)+' s'},
   {id:'ssz',    tab:'saw',   ty:'rch',name:'Big Blade',      max:6, kind:'k',txt:l=>ST.ssz(l).toFixed(1)+' px'},
@@ -1245,7 +1259,9 @@ const UP_HIDE=['cjmp','mortmax','pierce','fwid','sspd','lwid'], upHidden=u=>UP_H
 /* build 191 (Keith, Dec 13 2026: "pull the dimensional field and replace it with the saw"): the field is shelved and the saw is back. Players who owned the field get the saw
    and keep their field upgrades on it (see fieldToSaw); the field's own levels stay in the save, so un-shelving it brings it back as it was. */
 /* build 193 (Keith, Dec 15 2026: "Drop chain"): Chain Lightning is shelved and the Laser takes its place, the same way the saw replaced the field (see chainToLaser). */
-const SHELVED=['mine','field','chain'];
+/* build 201 (Keith, Dec 15 2026: "Pull the saw out, I don't like the visual" then "Railgun"): the saw is shelved and the Railgun takes its place. Saw owners get the railgun
+   with their saw upgrades carried over (see sawToRail), the same way chain upgrades carried to the laser. */
+const SHELVED=['mine','field','chain','saw'];
 const shelved=k=>SHELVED.indexOf(k)>=0;
 const TOOLS={
   mine:{name:'Mine layer',color:'#aeb8bf',cost:150,kind:'b',desc:'Drops proximity mines on the field. Each mine explodes when an enemy gets close and damages everything in the blast.'},
@@ -1257,8 +1273,8 @@ const WORLDS=[
   {id:'belt',  name:'Meteor Belt',  sub:'The Reavers are raiding Halcyon to steal its power.',                      color:C.cyan,   price:0,gate:0,      uw:null, sig:[],                    bias:{},                       hp:1},
   {id:'nebula',name:'Swarm Nebula', sub:'The Brood has built its nest here and attacks anything that comes close to its young.',           color:C.mint,   price:1,uw:LV({rock:1,swarm:2,dart:4,leech:6,regen:9,tender:12,phantom:15,egg:18,chunk:24,shield:30,invader:36,brute:42}),        sig:['swarm','dart'],      bias:{mine:2.2,laser:2,mortar:1.5}, hp:1.7},
   {id:'armada',name:'Iron Armada',  sub:'The Ironclad fleets gather here and build new hulls out of stolen steel.',color:C.steel,price:1,uw:LV({rock:1,shield:3,invader:5,brute:10,phantom:14,chunk:18,dart:22,tender:30,egg:36,leech:40}),      sig:['shield','invader','brute'], bias:{mortar:2.2,cryo:2,mine:1.5}, hp:2.5},
-  {id:'rift',  name:'Plasma Rift',  sub:'The Wraiths live in a tear in space, where they feed on raw light.',color:C.violet, price:1,uw:LV({rock:1,dart:2,phantom:4,shield:7,swarm:10,invader:14,leech:20,regen:26,chunk:30,egg:36,tender:42}),     sig:['dart','shield'],     bias:{saw:2.2,turret:1.4,laser:1.5}, hp:3.5},
-  {id:'void',  name:'Void Gate',    sub:'The Hollow guard the gate, and they were here before anyone else arrived.',          color:C.red,    price:1,uw:LV({rock:1,chunk:3,brute:8,shield:13,regen:18,egg:22,leech:26,swarm:30,dart:34,tender:38,phantom:42}),       sig:['chunk','brute'],     bias:{mortar:2.2,saw:2,cryo:1.5}, hp:4.8}
+  {id:'rift',  name:'Plasma Rift',  sub:'The Wraiths live in a tear in space, where they feed on raw light.',color:C.violet, price:1,uw:LV({rock:1,dart:2,phantom:4,shield:7,swarm:10,invader:14,leech:20,regen:26,chunk:30,egg:36,tender:42}),     sig:['dart','shield'],     bias:{rail:2.2,turret:1.4,laser:1.5}, hp:3.5},
+  {id:'void',  name:'Void Gate',    sub:'The Hollow guard the gate, and they were here before anyone else arrived.',          color:C.red,    price:1,uw:LV({rock:1,chunk:3,brute:8,shield:13,regen:18,egg:22,leech:26,swarm:30,dart:34,tender:38,phantom:42}),       sig:['chunk','brute'],     bias:{mortar:2.2,rail:2,cryo:1.5}, hp:4.8}
 ];
 /* build 192 (Keith, Dec 14 2026: "Just one world"): only the first SHIP_WORLDS worlds ship, on the site, the app and the portals. The others are hidden,
    not shown locked. They stay in the code and in saves (progress is never dropped) and come back as updates by raising SHIP_WORLDS.
@@ -1368,7 +1384,7 @@ function profileFor(wd,n,elite){
   const p={s3:plan&&!elite?plan.s:null,roster:roster,feat:feat,mut:mut,mut2:mut2,doc:doc,cargo:cargoT||null,carrier:carrierT||null,debut:debut,name:isBoss(n)?(plan?plan.t:n===LEVELS?'Mega boss':skinName(wd.id,'boss')):(plan?plan.t:(themeFor(wd.id,feat)||'Skirmish'))+(mut?' \u00b7 '+MUTS[mut].name:'')+(doc.length?' \u00b7 '+doc.map(k=>DOCS[k].name).join(' + '):'')};
   return PROF[key]=p;
 }
-const TABS=[{id:'turret',name:'Turret',color:C.cyan},{id:'base',name:'Base',color:C.mint},{id:'mine',name:'Mines',color:C.orange},{id:'field',name:'Field',color:C.violet},{id:'chain',name:'Chain',color:C.yellow},{id:'laser',name:'Laser',color:C.magenta},{id:'cryo',name:'Cryo',color:C.ice},{id:'saw',name:'Saw',color:C.lime},{id:'mortar',name:'Mortar',color:C.amber},{id:'bestiary',name:'Bestiary',color:C.lime}].filter(t=>!shelved(t.id)&&!arsenalHidden(t.id));
+const TABS=[{id:'turret',name:'Turret',color:C.cyan},{id:'base',name:'Base',color:C.mint},{id:'mine',name:'Mines',color:C.orange},{id:'field',name:'Field',color:C.violet},{id:'chain',name:'Chain',color:C.yellow},{id:'laser',name:'Laser',color:C.magenta},{id:'cryo',name:'Cryo',color:C.ice},{id:'saw',name:'Saw',color:C.lime},{id:'rail',name:'Railgun',color:C.blue},{id:'mortar',name:'Mortar',color:C.amber},{id:'bestiary',name:'Bestiary',color:C.lime}].filter(t=>!shelved(t.id)&&!arsenalHidden(t.id));
 
 /* ================= save ================= */
 const SKEY='rave-rampart-v5';
@@ -1471,6 +1487,15 @@ function fieldToSaw(){
 }
 /* build 193: Chain Lightning is shelved and a chain owner gets the Laser. Chain levels raise the matching laser lines (Live Wire -> Focus Lens, Quick Charge -> Quick Lock,
    Fork Lightning -> Heat Build, capped at its max) and each chain bonus skill unlocks the laser's skill in the same spot. Only ever raises; the chain's own levels stay in the save. */
+/* build 201: the saw is shelved and a saw owner gets the Railgun. Saw levels raise the matching railgun lines (Razor Edge -> Slug Mass, Frenzy -> Fast Capacitor,
+   Big Blade -> Wide Bore, capped at its max) and each saw bonus skill unlocks the railgun's skill in the same spot. Only ever raises; the saw's own levels stay in the save.
+   It runs after fieldToSaw, so a player who only ever had the field gets the railgun too. */
+const S2R={sdmg:'rdmg',scool:'rchg',ssz:'rwid'};
+function sawToRail(){
+  if(!shelved('saw')||!P||!P.lv) return;
+  for(const f in S2R){ const sv=S2R[f], u=UPS.find(x=>x.id===sv), v=Math.min(u?u.max:0,+P.lv[f]||0); if(v>(+P.lv[sv]||0)) P.lv[sv]=v; }
+  if(P.tn) for(const id of ['pt','px','tx','ap']) if(P.tn['saw_'+id]&&!P.tn['rail_'+id]) P.tn['rail_'+id]=1;
+}
 const C2L={cdmg:'ldps',ccool:'lret',cfk:'lramp'};
 function chainToLaser(){
   if(!shelved('chain')||!P||!P.lv) return;
@@ -1497,6 +1522,7 @@ function hydrate(s){
     }
     P.intro=o.intro||(Object.keys(P.prog).some(k=>(P.prog[k].best||0)>0)?1:0);
     if(o.cmd&&typeof o.cmd==='object') P.cmd=o.cmd;
+    if(o.skin&&typeof o.skin==='object') P.skin=o.skin;   /* build 201 skins: owned and equipped turret and round skins */
     if(o.tut&&typeof o.tut==='object') P.tut=o.tut;
     P.epoch=+o.epoch||0;
     if(o.vault&&o.vault.items&&typeof o.vault.items==='object') P.vault={v:1,items:Object.assign({},o.vault.items)};
@@ -1508,7 +1534,7 @@ try{
   let s=NDStore.get(SKEY), ok=false;
   if(s){ try{ JSON.parse(s); ok=true; }catch(e){} }
   if(!ok){ const b=NDStore.get(BAKK); if(b){ try{ JSON.parse(b); s=b; ok=true; NDStore.set(SKEY,b); }catch(e){} } }
-  if(ok){ hydrate(s); fieldToSaw(); chainToLaser(); }
+  if(ok){ hydrate(s); fieldToSaw(); chainToLaser(); sawToRail(); }
   else {
     const old=NDStore.get('rave-rampart-v4');
     if(old){ const o=JSON.parse(old); P.prog.belt={best:+o.best||0,sel:+o.sel||1,perf:{},eclr:{}}; }
@@ -1516,16 +1542,16 @@ try{
 }catch(e){}
 /* Teaching "seen" flags live in their own key too, so a cloud save swap or a mid-run close can never make a tooltip repeat. */
 const SEENK='nd-seen-v1';
-try{ if(!NDStore.get(SEENK)&&Object.keys(P.prog||{}).some(k=>(P.prog[k].best||0)>1)&&!(P.seenW&&Object.keys(P.seenW).length)){ P.seenW={}; ['turret','mine','field','chain','laser','cryo','saw','mortar'].forEach(k=>P.seenW[k]=1); } } catch(e){}
+try{ if(!NDStore.get(SEENK)&&Object.keys(P.prog||{}).some(k=>(P.prog[k].best||0)>1)&&!(P.seenW&&Object.keys(P.seenW).length)){ P.seenW={}; ['turret','mine','field','chain','laser','cryo','saw','rail','mortar'].forEach(k=>P.seenW[k]=1); } } catch(e){}
 try{ const q=JSON.parse(NDStore.get(SEENK)||'{}'); P.seen=Object.assign({},q.m||{},P.seen||{}); P.seenW=Object.assign({},q.w||{},P.seenW||{}); }catch(e){}
 function persistSeen(){ try{ NDStore.set(SEENK,JSON.stringify({m:P.seen||{},w:P.seenW||{}})); }catch(e){} }
 /* Loadout: a run starts with the turret plus at most LOADMAX equipped weapons, chosen in the Arsenal beforehand. Weapons are no longer found mid-run. Kept on this device. */
-const LOADK='nd_loadout_v1', LOADMAX=2, EQW=['mine','field','chain','laser','cryo','saw','mortar'];
+const LOADK='nd_loadout_v1', LOADMAX=2, EQW=['mine','field','chain','laser','cryo','saw','rail','mortar'];
 /* No weapon comes free: each one is bought once with Ember crystals, then equipped. Players who already upgraded a weapon keep it. */
-const WPRICE={mortar:15,mine:25,field:35,chain:50,saw:35,laser:50,cryo:35};   /* build 193: the laser takes the chain's price */   /* build 191: the saw takes the field's price along with its place */
+const WPRICE={mortar:15,mine:25,field:35,chain:50,saw:35,laser:50,cryo:35,rail:35};   /* build 201: the railgun takes the saw's price */   /* build 193: the laser takes the chain's price */   /* build 191: the saw takes the field's price along with its place */
 const wOwned0=w=>!!((P.wown&&P.wown[w])||UPS.some(u=>u.tab===w&&L(u.id)>0));
 /* while the field is shelved, owning the field means owning the saw (worked out on every check, so a cloud merge can never lose it) */
-const wOwned=w=>wOwned0(w)||(w==='saw'&&shelved('field')&&wOwned0('field'))||(w==='laser'&&shelved('chain')&&wOwned0('chain'));
+const wOwned=w=>wOwned0(w)||(w==='saw'&&shelved('field')&&wOwned0('field'))||(w==='laser'&&shelved('chain')&&wOwned0('chain'))||(w==='rail'&&shelved('saw')&&(wOwned0('saw')||(shelved('field')&&wOwned0('field'))));
 function crySpendAny(n){ let left=n; for(const t of CTYPES.slice().sort((a,b)=>cry(b)-cry(a))){ if(left<=0) break; left-=crySpend(t,left); } return left<=0; }
 function buyWeapon(w){
   if(!WPRICE[w]||wOwned(w)||cryAll()<WPRICE[w]) return false;
@@ -1536,6 +1562,9 @@ function buyWeapon(w){
 let LOAD=[]; try{ const q=JSON.parse(NDStore.get(LOADK)||'[]'); if(Array.isArray(q)) LOAD=q; }catch(e){}
 /* build 191: a loadout that had the field equipped gets the saw in the same slot */
 if(shelved('field')&&LOAD.indexOf('field')>=0){ const i=LOAD.indexOf('field'); if(LOAD.indexOf('saw')>=0) LOAD.splice(i,1); else LOAD[i]='saw'; try{ NDStore.set(LOADK,JSON.stringify(LOAD)); }catch(e){} }
+/* build 201: a loadout that had the saw equipped gets the railgun in the same slot (the field line above runs first, so field -> saw -> railgun) */
+const LOAD_S2R=()=>{ if(shelved('saw')&&LOAD.indexOf('saw')>=0){ const i=LOAD.indexOf('saw'); if(LOAD.indexOf('rail')>=0) LOAD.splice(i,1); else LOAD[i]='rail'; try{ NDStore.set(LOADK,JSON.stringify(LOAD)); }catch(e){} } };
+LOAD_S2R();
 /* build 193: a loadout that had chain lightning equipped gets the laser in the same slot */
 if(shelved('chain')&&LOAD.indexOf('chain')>=0){ const i=LOAD.indexOf('chain'); if(LOAD.indexOf('laser')>=0) LOAD.splice(i,1); else LOAD[i]='laser'; try{ NDStore.set(LOADK,JSON.stringify(LOAD)); }catch(e){} }
 const loadout=()=>LOAD.filter((w,i)=>EQW.indexOf(w)>=0&&!shelved(w)&&LOAD.indexOf(w)===i).slice(0,LOADMAX);
@@ -1568,7 +1597,7 @@ function save(){ if(window.RRcloud&&RRcloud.hold) return; if(TESTERS_OPEN&&!P.te
 let pendAdopt=null;
 function tryAdopt(){
   try{ if(!pendAdopt||G.state!=='armory'||(window.RRcloud&&RRcloud.hold)) return; const j=pendAdopt; pendAdopt=null;
-  P=newP(); hydrate(j); fieldToSaw(); chainToLaser(); NDStore.set(SKEY,JSON.stringify(P)); applySkin(P.world); if(!armoryEl.hidden) renderArmory(); }catch(e){}
+  P=newP(); hydrate(j); fieldToSaw(); chainToLaser(); sawToRail(); NDStore.set(SKEY,JSON.stringify(P)); applySkin(P.world); if(!armoryEl.hidden) renderArmory(); }catch(e){}
 }
 window.NDAdopt=j=>{ pendAdopt=j; tryAdopt(); };
 setInterval(tryAdopt,1500);
@@ -1615,13 +1644,19 @@ const TREE={
     {id:'px',a:0,b:2,name:'Wide Cut',eff:{sdmg:1.10,ssz:1.12}},
     {id:'tx',a:1,b:2,name:'Grinder',eff:{scool:0.90,ssz:1.12}},
     {id:'ap',cap:1,name:'Blade Storm',eff:{sdmg:1.15,scool:0.90,ssz:1.15}}]},
+  /* build 201: the railgun's tree. Same node ids as the others, so the saw's skills carry over (sawToRail). */
+  rail:{lines:['rdmg','rchg','rwid'],nodes:[
+    {id:'pt',a:0,b:1,name:'Capacitor Surge',eff:{rdmg:1.12,rchg:0.92}},
+    {id:'px',a:0,b:2,name:'Heavy Slug',eff:{rdmg:1.10,rwid:1.12}},
+    {id:'tx',a:1,b:2,name:'Cooling Coils',eff:{rchg:0.90,rwid:1.12}},
+    {id:'ap',cap:1,name:'Mass Driver',eff:{rdmg:1.15,rchg:0.90,rwid:1.15}}]},
   mortar:{lines:['mortdmg','mortrech','mortrad'],nodes:[
     {id:'pt',a:0,b:1,name:'Rapid Barrage',eff:{mortdmg:1.10,mortrech:0.92}},
     {id:'px',a:0,b:2,name:'Big Boom',eff:{mortdmg:1.10,mortrad:1.12}},
     {id:'tx',a:1,b:2,name:'Blast Cycle',eff:{mortrech:0.90,mortrad:1.12}},
     {id:'ap',cap:1,name:'Siege Master',eff:{mortdmg:1.15,mortrech:0.90,mortrad:1.20}}]}
 };
-const TNSTAT={dmg:'damage',rate:'fire rate',slide:'swivel speed',fdps:'burn',frech:'recharge',fdur:'duration',cdmg:'bolt damage',ccool:'recharge',ldps:'beam damage',lret:'lock time',lramp:'top heat',cydps:'chill damage',cyrech:'recharge',cyrad:'burst size',sdmg:'cut damage',scool:'cut rate',ssz:'blade size',mortdmg:'shell damage',mortrech:'reload',mortrad:'blast size'};
+const TNSTAT={rdmg:'beam damage',rchg:'charge time',rwid:'beam width',dmg:'damage',rate:'fire rate',slide:'swivel speed',fdps:'burn',frech:'recharge',fdur:'duration',cdmg:'bolt damage',ccool:'recharge',ldps:'beam damage',lret:'lock time',lramp:'top heat',cydps:'chill damage',cyrech:'recharge',cyrad:'burst size',sdmg:'cut damage',scool:'cut rate',ssz:'blade size',mortdmg:'shell damage',mortrech:'reload',mortrad:'blast size'};
 const TNBY={};   /* stat id -> [[owned-key, factor]] */
 Object.keys(TREE).forEach(w=>TREE[w].nodes.forEach(n=>{ n.w=w; n.key=w+'_'+n.id; for(const s in n.eff) (TNBY[s]=TNBY[s]||[]).push([n.key,n.eff[s]]); }));
 Object.keys(TNBY).forEach(s=>{ const f=ST[s], by=TNBY[s]; ST[s]=l=>{ let m=1; const t=P.tn; if(t) for(let i=0;i<by.length;i++) if(t[by[i][0]]) m*=by[i][1]; return f(l)*m; }; });
@@ -1634,16 +1669,21 @@ const RICO_HOPS=3, RICO_R=220, RICO_MIN=0.15;
 /* Hot Barrel (turret_tx): HB_KILLS turret kills fire it; for HB_T seconds the turret fires HB_X times as fast. Kills during it and for HB_REST seconds after don't count.
    It takes the bigger of itself and the other speed boosts (Supercharge, commander haste) rather than stacking on them. */
 const HB_KILLS=50, HB_T=15, HB_X=3, HB_REST=60;
+/* build 201: the Hot Barrel in-run card is a random proc, not a kill count: every a to b seconds (random) it fires HB_X as fast for t seconds. It has no rest after it
+   and doesn't feed the talent's kill count, so the talent and the card each keep their own timing. */
+const HBC=[null,{a:25,b:45,t:5},{a:18,b:32,t:7}];
 /* phones: the turret fires at most 25 volleys a second, and past BULLET_CAP live rounds a volley flies as one round carrying all its damage */
 const COOL_MIN=0.04, BULLET_CAP=260;
 const hbOn=()=>!!(G.hb&&G.hb.on>0);
 function hbKill(){
   const h=G.hb; if(!h||!tnHas('turret_tx')||h.on>0||h.rest>0) return;
-  if(++h.k>=HB_KILLS){ h.k=0; h.on=HB_T; float(T.x,TY()-64,'HOT BARREL',C.orange); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.orange}); }
+  if(++h.k>=HB_KILLS){ h.k=0; h.on=HB_T; h.dur=HB_T; h.card=0; float(T.x,TY()-64,'HOT BARREL',C.orange); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.orange}); }
 }
 function hbTick(dt){
   const h=G.hb; if(!h) return;
-  if(h.on>0){ h.on-=dt; if(h.on<=0){ h.on=0; h.rest=HB_REST; } } else if(h.rest>0) h.rest=Math.max(0,h.rest-dt);
+  if(h.on>0){ h.on-=dt; if(h.on<=0){ h.on=0; if(!h.card) h.rest=HB_REST; h.card=0; } } else if(h.rest>0) h.rest=Math.max(0,h.rest-dt);
+  const l=bst('hbar'); if(l&&G.state==='playing'){ const c=HBC[Math.min(2,l)]; if(h.pc===undefined) h.pc=rnd(c.a,c.b); h.pc-=dt;
+    if(h.pc<=0){ h.pc=rnd(c.a,c.b); if(!(h.on>0)){ h.on=c.t; h.dur=c.t; h.card=1; float(T.x,TY()-64,'HOT BARREL',C.orange); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.orange}); } } }
 }
 const BOOST_RATE=1.2;   /* the optional pre-level boost (build 184): one rewarded ad, +20% turret fire rate for one run */
 /* the turret's speed boosts: Supercharge and commander haste stack as before; Hot Barrel replaces them when it is the bigger one */
@@ -2045,7 +2085,7 @@ function syncOrb(skip){
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&orbOpen){ closeOrb(); const g=document.getElementById('gearBtn'); if(g) g.focus(); } });
 
 /* ================= game state ================= */
-const G={state:'armory',tools:{},mort:2,mortT:0,saws:[],bolts:[],shells:[],fires:[],delay:[],pickQ:0,rerolls:1,offer:[],superOn:0,superCd:10,chainT:2,las:null,las2:null,lasT:0,cryoT:0,cyb:[],blizT:18,sawCd:0,stormT:12,credits:0,boost:{},pot:0,bm:1,n:1,wave:1,NW:20,nextT:null,span:12,wFac:1,tag:null,speed:1,mode:'auto',hp:100,maxHp:100,earned:0,kills:0,hpS:1,spS:1,cs:1,
+const G={state:'armory',tools:{},mort:2,mortT:0,saws:[],rail:null,railT:0,railQ:null,rbeams:[],railA:0,bolts:[],shells:[],fires:[],delay:[],pickQ:0,rerolls:1,offer:[],superOn:0,superCd:10,chainT:2,las:null,las2:null,lasT:0,cryoT:0,cyb:[],cyc:[],blizT:18,sawCd:0,stormT:12,credits:0,boost:{},pot:0,bm:1,n:1,wave:1,NW:20,nextT:null,span:12,wFac:1,tag:null,speed:1,mode:'auto',hp:100,maxHp:100,earned:0,kills:0,hpS:1,spS:1,cs:1,
   enemies:[],bullets:[],parts:[],rings:[],floats:[],mines:[],fields:[],events:[],waveT:0,shake:0,time:0,boss:null,
   armed:null,ghost:{x:W/2,y:500,show:false},placing:false,stock:0,mineT:0,fieldCd:0,autoT:0};
 const T={x:W/2,cool:0,recoil:0,target:null};
@@ -2054,8 +2094,8 @@ const input={x:W/2,active:false};
    Every weapon is AI-driven. Press and hold a weapon icon to freeze its AI, drag onto the field, release to fire there.
    A weapon that is still recharging keeps your aim pinned and fires the moment it is ready, then the AI takes over again.
    Any weapon, or all of them, can be set to Manual (settings gear or the Aim button in battle): then the AI never fires it. */
-const CTLK='nd_ctl_v1', WCTL=['turret','mine','field','chain','laser','cryo','saw','mortar'].filter(w=>!shelved(w));
-const WCOL={turret:C.cyan,mine:C.orange,field:C.violet,chain:C.yellow,laser:C.magenta,cryo:C.ice,saw:C.lime,mortar:C.amber};
+const CTLK='nd_ctl_v1', WCTL=['turret','mine','field','chain','laser','cryo','saw','rail','mortar'].filter(w=>!shelved(w));
+const WCOL={turret:C.cyan,mine:C.orange,field:C.violet,chain:C.yellow,laser:C.magenta,cryo:C.ice,saw:C.lime,rail:C.blue,mortar:C.amber};
 const CTL={all:false,w:{}};
 try{ const j=JSON.parse(NDStore.get(CTLK)||'null'); if(j){ CTL.all=!!j.all; for(const k of WCTL) if(j.w&&j.w[k]) CTL.w[k]=1; } }catch(e){}
 function ctlSave(){ NDStore.set(CTLK,JSON.stringify(CTL)); toolKey=''; }
@@ -2073,6 +2113,7 @@ function wReady(w){
   if(w==='laser') return G.lasT<=0.05;
   if(w==='cryo') return G.cryoT<=0.05;
   if(w==='saw') return G.saws.filter(x=>!x.mini).length<1+bst('scount')&&G.sawCd<=0;
+  if(w==='rail') return !G.rail&&G.railT<=0.05;
   return false;
 }
 function chainSnap(x,y){ let b=null, bd=230, bh=-1; for(const e of G.enemies){ if(e.dead||e.y<30-TOPX) continue; const d=Math.hypot(e.x-x,e.y-y); if(d>=230) continue; if(bst('chunt')){ if(e.hp>bh){ bh=e.hp; b=e; } } else if(d<bd){ bd=d; b=e; } } return b; }   /* Hunter's Chain: the first strike takes the toughest mob near your aim */
@@ -2084,6 +2125,7 @@ function fireWeaponAt(w,x,y){
   if(w==='chain'){ const tg=chainSnap(x,y); if(!tg) return false; G.cpend={e:tg,t:0.3,max:0.3,hits:chainPlan(tg)}; G.chainT=chainCd(); Music.place(true); return true; }
   if(w==='laser'){ const tg=lasTough(x,y,230); if(!tg) return false; G.las={e:tg,t:0,man:true}; G.lasT=0; Music.place(true); return true; }
   if(w==='cryo') return cryoFire(x,y);
+  if(w==='rail'){ if(G.rail||G.railT>0.05) return false; const o=railPivot(); G.rail={a:clamp(Math.atan2(x-o.x,o.y-y),-RAIL_A,RAIL_A),t:0,max:railChg(),man:true,rt:0}; Music.place(true); return true; }
   if(w==='saw'){
     const dp=defPos('saw'), ox=dp.x, oy=dp.y-30, a=clamp(Math.atan2(x-ox,oy-y),-1.25,1.25), r=ST.ssz(L('ssz'))*(bst('sbig')?1.6:1), life=ST.slife(L('sspd'))+1*bq('sspeed');
     G.saws.push({x:ox,y:oy,vx:Math.sin(a)*430,vy:-Math.cos(a)*430,r:r,life:life,max:life,rot:0}); G.sawCd=0.56; Music.place(false); return true;
@@ -2101,6 +2143,7 @@ function handsOn(w){
   else if(w==='laser') G.lasT*=1-hn;
   else if(w==='cryo') G.cryoT*=1-hn;
   else if(w==='saw') G.sawCd*=1-hn;
+  else if(w==='rail'){ if(G.rail) G.rail.max=Math.max(G.rail.t,G.rail.max*(1-hn*0.5)); else G.railT*=1-hn; }
   else return;
   G.handsN=(G.handsN||0)+1; float(clamp(GR.x||T.x,60,W-60),clamp((GR.y||OZ_Y)-34,60-TOPX,GROUND-60),'HANDS-ON',WCOL[w]||C.cyan);
 }
@@ -2123,10 +2166,10 @@ function grabEnd(fire){
   }
   GR.w=null; GR.live=false; toolKey='';
 }
-const WSHORT={turret:'Turret',mine:'Mines',field:'Field',chain:'Chain',laser:'Laser',cryo:'Cryo',saw:'Saw',mortar:'Mortar'};
+const WSHORT={turret:'Turret',mine:'Mines',field:'Field',chain:'Chain',laser:'Laser',cryo:'Cryo',saw:'Saw',rail:'Railgun',mortar:'Mortar'};
 function ctlHtml(){
   const rows=WCTL.filter(w=>w!=='turret').map(w=>{ const on=isManual(w); return '<button type="button" class="cw'+(on?' man':'')+'" data-cw="'+w+'" aria-pressed="'+on+'" aria-label="'+WSHORT[w]+': '+(on?'manual':'auto')+'" style="--c:'+WCOL[w]+'">'+ico(w,18)+'<b>'+WSHORT[w]+'</b><i>'+(on?'Manual':'Auto')+'</i></button>'; }).join('');
-  return '<h2 class="ch2">Base defense</h2><p class="cnote">Your base defenses (laser, cryo gun, saw and mortar) fire on their own. Set one to Manual only if you never want the AI to fire it. You steer the turret.</p>'
+  return '<h2 class="ch2">Base defense</h2><p class="cnote">Your base defenses (laser, cryo gun, railgun and mortar) fire on their own. Set one to Manual only if you never want the AI to fire it. You steer the turret.</p>'
     +'<button type="button" class="call'+(CTL.all?' on':'')+'" data-call="1" aria-pressed="'+CTL.all+'">All base defenses manual</button><div class="cgrid">'+rows+'</div>';
 }
 function ctlToggle(t){
@@ -2375,9 +2418,9 @@ function paceD(fn){
 /* Every weapon hit is tagged with its source (hurt(...,src)). A mob is "stopped" when it is destroyed, "through" when it reaches the base.
    Weapon success = of the mobs a weapon hit, the share that ended up destroyed. A weapon is off-type against a mob that takes
    RESISTED x or less from that weapon's main damage type (the same cut-off the Codex uses to flag a resist). */
-const WLIST=['turret','mine','field','chain','laser','cryo','saw','mortar'];
-const WKIND={turret:'k',saw:'k',mine:'b',mortar:'b',field:'e',chain:'e',laser:'e',cryo:'e'};
-const WNAME={turret:'Turret',mine:'Mines',field:'Dimensional field',chain:'Chain lightning',laser:'Laser',cryo:'Cryo gun',saw:'Buzz saw',mortar:'Mortar'};
+const WLIST=['turret','mine','field','chain','laser','cryo','saw','rail','mortar'];
+const WKIND={turret:'k',saw:'k',rail:'k',mine:'b',mortar:'b',field:'e',chain:'e',laser:'e',cryo:'e'};
+const WNAME={turret:'Turret',mine:'Mines',field:'Dimensional field',chain:'Chain lightning',laser:'Laser',cryo:'Cryo gun',saw:'Buzz saw',rail:'Railgun',mortar:'Mortar'};
 const RESISTED=0.65;
 const TIER=[{n:'Bronze',c:'#cd7f32'},{n:'Silver',c:'#c4d0d8'},{n:'Gold',c:'#ffc400'},{n:'Platinum',c:'#7df9ff'}];
 const stOf=()=>P.st||(P.st=newSt());
@@ -2515,11 +2558,12 @@ function achList(){
     laser:{m:["Hot Spot","Burn Unit","Sun Lance"],l:["Spot Welder","Melt Down","Giant Slayer"],mn:'the Laser'},
     cryo:{m:["Cold Snap","Flash Freezer","Ice Age"],l:["Chiller","Frostbite","Glacier"],mn:'the Cryo gun'},
     saw:{m:["Sharp Edge","Razor's Edge","Whirling Death"],l:["Gravel Grinder","Chop Shop","Blade Master"],mn:'the Saw'},
+    rail:{m:["Line Up","Skewer","Rail Lord"],l:["Bullseye","Through and Through","Gauss Master"],mn:'the Railgun'},
     mortar:{m:["Lobber","Artillery Ace","Rain of Fire"],l:["Crater Maker","Siege Breaker","Hive Hammer"],mn:'the Mortar'}
   };
-  const WMK={turret:[1200,2000,2800],mine:[300,700,1200],field:[300,700,1200],chain:[300,700,1200],laser:[300,700,1200],cryo:[300,700,1200],saw:[300,700,1200],mortar:[300,700,1200]},
-        WLK={turret:[2000,8000,20000],mine:[500,2500,7500],field:[500,2500,7500],chain:[500,2500,7500],laser:[500,2500,7500],cryo:[500,2500,7500],saw:[500,2500,7500],mortar:[500,2500,7500]};
-  const WSH={turret:'Turret',mine:'Mine',field:'Field',chain:'Chain',laser:'Laser',cryo:'Cryo',saw:'Saw',mortar:'Mortar'};
+  const WMK={turret:[1200,2000,2800],mine:[300,700,1200],field:[300,700,1200],chain:[300,700,1200],laser:[300,700,1200],cryo:[300,700,1200],saw:[300,700,1200],rail:[300,700,1200],mortar:[300,700,1200]},
+        WLK={turret:[2000,8000,20000],mine:[500,2500,7500],field:[500,2500,7500],chain:[500,2500,7500],laser:[500,2500,7500],cryo:[500,2500,7500],saw:[500,2500,7500],rail:[500,2500,7500],mortar:[500,2500,7500]};
+  const WSH={turret:'Turret',mine:'Mine',field:'Field',chain:'Chain',laser:'Laser',cryo:'Cryo',saw:'Saw',rail:'Railgun',mortar:'Mortar'};
   /* Every award exists once per world: id 'base@world', counted from that world's own record only. Hidden worlds keep theirs (build 192). */
   ALL_WORLDS.forEach(wd=>{
     const wid=wd.id, wn=wd.name;
@@ -2701,11 +2745,57 @@ function guardOf(e){
   for(const d of G.drones){ if(d.dead||!(d.bub>0)) continue; const dd=Math.hypot(e.x-d.x,e.y-d.y); if(dd<bd){ bd=dd; best=d; } }
   return best;
 }
+/* build 201: shield drones play as a team instead of falling where they spawn. Every DRONE_THINK seconds each free drone (one not riding escort on a Brute,
+   Splitter or Brood sac) picks the spot along the field where its dome would cover the most threat: mobs closest to the ozone line, mobs with the most health
+   left, mobs taking fire right now, and mobs no other dome already covers. It never picks a spot within DRONE_SEP of another drone, so domes don't stack,
+   and when two drones end up in the same lane the one further back holds position until the gap opens, which staggers them into a line.
+   Escort drones keep their charge; if two escorts drift together, their squads are pushed apart instead. */
+const DRONE_THINK=0.6, DRONE_SEP=Math.round(BUB_R*1.6), DRONE_VX=58;
+function droneThreat(m,dy){   /* how much this mob is worth covering */
+  const lk=clamp((m.y+TOPX)/(OZ_Y+TOPX),0,1.2), hp=clamp(m.hp/Math.max(1,m.maxhp),0.2,1);
+  let w=(0.4+lk*1.6)*(0.5+hp)*(1+Math.min(2,(m.dmg||1)/12));
+  if(G.time-(m.lh||-9)<0.8) w*=1.6;   /* under fire: cover it now */
+  if(m.lead&&m.lead.type==='shield') w*=1.3;   /* its own escort */
+  return w*(m.y>=dy-40?1:0.55);   /* the dome projects toward the base, so mobs ahead of it count fully */
+}
+function droneBrain(dt){
+  const ds=G.enemies.filter(e=>e.type==='shield'&&!e.dead); if(!ds.length) return;
+  const mobs=G.enemies.filter(e=>!e.dead&&e.type!=='shield'&&e.type!=='boss'&&e.type!=='orb'&&e.y>-TOPX-40&&e.y<OZ_Y+20);
+  for(const d of ds){
+    if(d.y<-TOPX-d.r) continue;   /* still entering */
+    const near=o=>o!==d&&Math.hypot(o.x-d.x,o.y-d.y)<DRONE_SEP;
+    if(d.lead&&!d.lead.dead){   /* escort: push its squad away from any other drone */
+      for(const o of ds){ if(!near(o)) continue; const L=d.lead, dx=(d.x-o.x)||(Math.random()-0.5); L.x=clamp(L.x+Math.sign(dx)*DRONE_VX*0.6*dt,L.r,W-L.r); }
+      continue;
+    }
+    d.dt3=(d.dt3||0)-dt;
+    if(d.dt3<=0){
+      d.dt3=DRONE_THINK*(0.85+Math.random()*0.3);
+      let best=d.x,bs=-1e9; const ox=o=>o.tx==null?o.x:o.tx;   /* judge other drones by where they are heading, so two never pick the same spot */
+      for(let k=0;k<=12;k++){
+        const x=clamp(50+k*(W-100)/12,d.r+12,W-d.r-12); let sc=0;
+        for(const m of mobs){ const dd=Math.hypot(m.x-x,m.y-d.y); if(dd>BUB_R*1.05) continue;
+          let w=droneThreat(m,d.y); for(const o of ds) if(o!==d&&o.bub>0&&Math.hypot(m.x-ox(o),m.y-o.y)<BUB_R) { w*=0.15; break; }
+          sc+=w*(1-0.35*dd/BUB_R); }
+        for(const o of ds){ if(o===d) continue; const dd=Math.hypot(x-ox(o),d.y-o.y); if(dd<BUB_R) sc-=1000-dd; else if(dd<DRONE_SEP) sc-=12*(1-dd/DRONE_SEP)+4; }   /* domes never overlap if any other spot is open */
+        sc-=Math.abs(x-d.x)/W*0.8;   /* small cost to move, so it doesn't twitch between equal spots */
+        if(!mobs.length) sc-=Math.abs(x-W/2)/W*0.3;
+        if(sc>bs){ bs=sc; best=x; }
+      }
+      d.tx=best;
+    }
+    const want=clamp(((d.tx==null?d.x:d.tx)-d.x)*2.2,-DRONE_VX,DRONE_VX);
+    d.vx+=(want-d.vx)*Math.min(1,dt*4);
+    /* the drone further back holds while another drone is in its lane ahead of it */
+    d.hold=ds.some(o=>o!==d&&o.y>d.y&&Math.abs(o.x-d.x)<DRONE_SEP*0.8&&o.y-d.y<DRONE_SEP)?0.35:1;
+  }
+}
 function bubPop(d){ d.bub=0; G.rings.push({x:d.x,y:d.y,r:20,max:BUB_R*1.2,life:0.45,t:0,color:d.color}); burst(d.x,d.y-30,d.color,16,220); float(d.x,d.y-d.r-14,'DOME DOWN',d.color); }
 /* Cloak (elite 5+ Darts and Phantoms): see-through 2 s in every 3. While cloaked nothing targets it and only energy weapons (Field, Chain Lightning, Laser, Cryo) can hurt it; their hits reveal it for 1.5 s. */
 const clk=e=>!!e.clk&&!(e.rev>0)&&((e.ct||0)%3)<2;
+const ORB_GRACE=0.6, orbGrace=e=>e.mo===1&&e.t<ORB_GRACE;   /* build 201: a fresh Mothership orb can't be hit yet */
 function hurt(e,amt,kind,dot,floor,src){
-  if(e.dead) return;
+  if(e.dead||orbGrace(e)) return;
   if(e.clk){ if(src==='field'||src==='chain'||src==='laser'||src==='cryo') e.rev=1.5; else if(clk(e)) return; }
   { const gd=guardOf(e); if(gd){ const m=src==='laser'?1:floor?Math.max(gd.res[kind],floor):gd.res[kind]; gd.bub-=amt*m; gd.bf=0.12;
       if(!dot){ burst(e.x,e.y+e.r*0.6,gd.color,2,90); if((e.ft||0)<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,'DOMED',gd.color); } }
@@ -2713,6 +2803,7 @@ function hurt(e,amt,kind,dot,floor,src){
   e.lh=G.time;
   if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(e.lmT>G.time) amt*=1.3;   /* Laser Meltdown */
+  if(e.rsT>G.time) amt*=1.25;   /* Railgun Armor Shred */
   if(e.cy&&e.cy.t>0&&bst('cybrit')) amt*=1.4;   /* Cryo Brittle */
   if(ROCKY[e.type]&&amt>0&&(!dot||Math.random()<0.05)) chip(e,dot?1:1+(Math.random()<0.6?1:0)+(amt>e.maxhp*0.25?2:0));
   const m=src==='laser'&&e.type==='shield'?1:floor?Math.max(e.res[kind],floor):e.res[kind]; e.hp-=amt*m; if(src) stHit(e,src,kind,m);
@@ -2724,6 +2815,9 @@ function hurt(e,amt,kind,dot,floor,src){
 }
 /* ---- Ozone shield: an energy barrier on the ozone line. Anything that reaches the line is burned away at a cost to the shield; whatever the shield cannot stop reaches the city.
    It recharges after SH_DELAY seconds without a hit. Base health itself is fixed; shields and repairs replace the old "more health" upgrades. ---- */
+/* build 201 (Keith, Dec 15 2026: "get rid of the ozone shield, keep the ozone layer and its goals"): the shield is off. G.shMax stays 0, so nothing is blocked
+   at the line and every leak reaches the city. The ozone line and its star goals are unchanged. The code stays so OZ_SHIELD=true brings it back. */
+const OZ_SHIELD=false;
 const SH_DELAY=4, SH_COST=1, SH_CARD_P=0.22;   /* the Ozone Shield card is on offer in about 1 level in 4.5 */
 function shieldAbsorb(amt){
   if(G.time<(G.shieldUntil||0)) return 0;
@@ -2766,8 +2860,8 @@ function drawSteadyRing(){
 }
 /* Hot Barrel meter: a thin orange arc fills with turret kills; while it burns, a pulsing ring shows the time left */
 function drawHotBarrel(){
-  const h=G.hb; if(!h||!tnHas('turret_tx')) return;
-  const on=h.on>0, p=on?h.on/HB_T:(h.rest>0?0:h.k/HB_KILLS); if(p<=0.01) return;
+  const h=G.hb; if(!h||!(tnHas('turret_tx')||h.on>0)) return;
+  const on=h.on>0, p=on?h.on/(h.dur||HB_T):(h.rest>0||!tnHas('turret_tx')?0:h.k/HB_KILLS); if(p<=0.01) return;
   ctx.save(); ctx.translate(T.x,TY()); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round'; ctx.strokeStyle='#ff6a2a'; ctx.shadowColor='#ff6a2a';
   ctx.shadowBlur=on?14:4; ctx.globalAlpha=on?0.6+0.35*Math.sin(G.time*14):0.45; ctx.lineWidth=on?3.2:2; ctx.beginPath(); ctx.arc(0,0,42,1.5708-3.1416*p,1.5708+3.1416*p); ctx.stroke(); ctx.restore();
 }
@@ -2816,7 +2910,7 @@ function pickTarget(){
   const sup=G.superOn>0, shot=ST.dmg(L('dmg'))*(bst('dmg')?CARD_PWR:1)*(sup?1.5:1), slide=ST.slide(L('rate'))*(bst('slide')?CARD_SLIDE:1);
   let best=null,bs=-1e9;
   for(const e of G.enemies){
-    if(e.dead||e.y<-TOPX-e.r*0.3||!inRange(e)||clk(e)) continue;
+    if(e.dead||e.y<-TOPX-e.r*0.3||!inRange(e)||clk(e)||orbGrace(e)) continue;
     const p=pend.get(e)||0;
     if(p>=e.hp*0.98) continue;                       /* kill already in flight: move on */
     let sc=e.y+e.dmg*2+((g=>g&&g!==e)(guardOf(e))?-220:0)+(e.type==='shield'&&e.bub>0?70:0)+(e.type==='boss'?120:0)+(e.type==='orb'?40:0)+(e.type==='tender'||e.type==='egg'?110:0)+(e.type==='leech'&&e.latched?260:0)+(e.res.k-1)*50+(e.jc>0?320:0)+(e.type==='drop'?140:0);   /* nearness + threat; a charging Jammer and a Carrier jump the queue */
@@ -3143,6 +3237,31 @@ function cmdBoom(x,y,R,frac,col){
 }
 /* ---- ability effect library: every commander ability is a short list of these, scaled by the ability's power (rarity and specialties) ---- */
 const cmLive=()=>G.enemies.filter(e=>!e.dead&&e.y>20-TOPX&&e.y<GROUND-10);
+/* ---- build 201: commander skills as in-run cards (Keith, Dec 15 2026). Slow Bubble, Strike Wing and Shove Pulse are now level-up cards that work
+   without a commander, at the same strength per level as the old talents. Keith first asked for level locks (6/10/14), then (Dec 15, 7:32 PM): "Remove the level lock on the slow bubble etc these are in run cards".
+   So they can be offered from level 1; ABIL_LV is kept only as a record and nothing reads it. They reuse the commander effects and drawing (G.bubbles, G.jets, G.pulses, drawCmdFx). ---- */
+const ABIL_LV={abub:6,ajet:10,apush:14}, ABIL_COL='#7ad8ff';
+function abilTick(dt){
+  if(G.state!=='playing'||G.cm) return; const k=G.ab||(G.ab={});
+  const T0=(key,first,gap)=>{ if(k[key]===undefined) k[key]=first; k[key]-=dt; if(k[key]>0) return false; k[key]=gap; return true; };
+  const nj=bst('ajet'), nb=bst('abub'), np=bst('apush');
+  /* Strike Wing: every 14 s, one jet per level bombs the toughest mobs */
+  if(nj>0&&T0('jw',4,14)){ const t=cmdTough(nj); t.forEach((e,i)=>G.delay.push({t:i*0.35,fn:()=>{ if(!e.dead) sendJet(e,C.amber); }})); if(t.length) float(W/2,90-TOPX*0.3,'STRIKE WING',C.amber); else k.jw=3; }
+  /* Slow Bubble: every 18 s, a bubble forms under the thickest group closing on the ozone and slows it 55% for 3 s + 1.5 s a level */
+  if(nb>0&&T0('bb',4,18)){ const c=cmLive().filter(e=>e.y>ozY(e.x)-270&&e.y<ozY(e.x)-20); let best=null,bn=0; for(const e of c){ let n=0; for(const o of c) if(Math.hypot(o.x-e.x,o.y-e.y)<95) n++; if(n>bn){ bn=n; best=e; } }
+    if(best){ G.bubbles.push({x:best.x,y:best.y,r:100,t:0,dur:3+1.5*nb}); float(best.x,best.y-70,'SLOW BUBBLE',ABIL_COL); } else k.bb=2; }
+  for(const b of G.bubbles){ b.t+=dt; for(const e of G.enemies) if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<=b.r+e.r*0.5) e.slow=Math.min(e.slow,0.45); } G.bubbles=G.bubbles.filter(b=>b.t<b.dur);
+  /* Shove Pulse: every 16 s, if mobs are closing on the ozone, a pulse shoves them back up the field, 30 px + 30 px a level */
+  if(np>0){ if(k.ps===undefined) k.ps=4; k.ps-=dt;
+    if(k.ps<=0){ const near=G.enemies.filter(e=>!e.dead&&e.type!=='boss'&&e.y>ozY(e.x)-120&&e.y<ozY(e.x)+10);
+      if(near.length){ const d=30+30*np; for(const e of near){ e.y=Math.max(30-TOPX,e.y-d); e.flash=0.2; burst(e.x,e.y,'#ffffff',4,120); } G.pulses.push({t:0,dur:0.55}); float(W/2,OZ_Y-40,'SHOVE PULSE','#ffffff'); G.shake=Math.max(G.shake,0.3); k.ps=16; } else k.ps=1; } }
+  for(const j of G.jets){ j.x+=j.dir*j.sp*dt; j.t+=dt;
+    if(G.parts.length<420) G.parts.push({x:j.x-j.dir*16,y:j.y+rnd(-2,2),vx:-j.dir*rnd(20,60),vy:rnd(-10,10),life:0.45,max:0.45,color:Math.random()<0.5?'#ffffff':j.col,size:rnd(1.2,2.6)});
+    const e=j.e; if(!j.bomb&&e&&!e.dead&&(j.dir>0?j.x>=e.x:j.x<=e.x)){ j.bomb=true; const bx=e.x, by=e.y; G.rings.push({x:bx,y:j.y,r:6,max:30,life:0.25,t:0,color:'#ffffff'});
+      G.delay.push({t:0.22,fn:()=>{ const tgt=e.dead?null:e; const x=tgt?tgt.x:bx, y=tgt?tgt.y:by; cmdBoom(clamp(x,20,W-20),clamp(y,60-TOPX,GROUND-60),72,0.18,j.col); if(tgt&&!tgt.dead) cmdHit(tgt,0.4,0.03); }}); } }
+  G.jets=G.jets.filter(j=>j.x>-80&&j.x<W+80&&j.t<5);
+  for(const p of G.pulses) p.t+=dt; G.pulses=G.pulses.filter(p=>p.t<p.dur);
+}
 function cmdStrike(n,R,frac,col){
   const live=cmLive().filter(e=>e.y>40-TOPX&&e.y<GROUND-60), used=[];
   for(let k=0;k<n;k++){
@@ -3170,7 +3289,7 @@ const FX={
   chainz(f,p,q){ const a=cmLive(); for(let k=0;k<f.n&&a.length;k++){ const e=a.splice(Math.floor(Math.random()*a.length),1)[0]; G.delay.push({t:0.07*k,fn:()=>{ if(e.dead) return; cmdHit(e,f.frac*p,f.boss); G.rings.push({x:e.x,y:e.y,r:4,max:46,life:0.25,t:0,color:q.c.color}); burst(e.x,e.y,q.c.color,10,200,2); }}); } },
   mines(f){ const a=cmLive(); for(let k=0;k<f.n;k++){ const e=a.length?a[Math.floor(Math.random()*a.length)]:null; G.mines.push({x:clamp(e?e.x+rnd(-30,30):rnd(60,W-60),24,W-24),y:clamp(e?e.y+rnd(20,80):rnd(300,600),200,GROUND-50),t:0.6,dead:false}); } Music.place(false); },
   invuln(f,p){ G.shieldUntil=Math.max(G.shieldUntil||0,G.time+f.t*p); G.shFlash=1; },
-  rally(f,p,q){ G.chainT=0; G.lasT=0; G.cryoT=0; G.sawCd=0; G.fieldCd=0; if(hasTool('mortar')&&G.mort<mortMax()) G.mort++; if(hasTool('mine')&&G.stock<mineMax()) G.stock++; if(f.cd!=null){ q.t1*=f.cd; q.t2*=f.cd; } },
+  rally(f,p,q){ G.chainT=0; G.lasT=0; G.cryoT=0; G.sawCd=0; G.railT=0; G.fieldCd=0; if(hasTool('mortar')&&G.mort<mortMax()) G.mort++; if(hasTool('mine')&&G.stock<mineMax()) G.stock++; if(f.cd!=null){ q.t1*=f.cd; q.t2*=f.cd; } },
   execute(f,p){ for(const e of cmLive()){ if(e.type==='boss') cmdHit(e,f.boss*p,1); else if(e.hp<e.maxhp*f.thr*Math.min(1.6,p)) hurt(e,e.hp+1,'e',false,1,null); } },
   pierce(f,p,q){ q.pierceT=Math.max(q.pierceT||0,f.t*p); q.pierceN=f.n; }
 };
@@ -3405,18 +3524,22 @@ function demoRun(root){
   const draw=()=>{ if(!cv.isConnected){ clearInterval(demoIv); demoIv=0; return; } g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,600,300); g.setTransform(2,0,0,2,0,0); g.fillStyle='#04070d'; g.fillRect(0,0,300,150); try{ fn(g,(performance.now()-t0)/1000); }catch(e){} };
   draw(); demoIv=setInterval(draw,33);
 }
-const cmdUnlocked=()=>Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=CMD_LVL);
+/* build 201 (Keith, Dec 15 2026: "get rid of commanders"): commanders are switched off. Nothing in a run reads them and the Arsenal tab is gone.
+   Their save data (P.cmd: who is recruited, ranks, talents) is left exactly as it is, so CMD_OFF=false brings every player's commanders back as they were.
+   Their pushback, slow spot and strike wing live on as level-locked in-run cards (see ABIL). */
+const CMD_OFF=true;
+const cmdUnlocked=()=>!CMD_OFF&&Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=CMD_LVL);
 const COACH={
   /* first launch: one step, done by doing it */
   tour:[
     {sel:'.pvgo',ok:'.pvwrap [data-act="deploy"]',act:'tap',t:'Deploy',x:'Tap Battle to start level 1. Each run costs a little energy, and your energy refills on its own over time.'}
   ],
   /* each menu explains itself the first time you open it */
-  nav_arsenal:[{sel:'#content .wpns',t:'Arsenal',x:'Spend crystals here to upgrade your turret and unlock base defenses. You can equip up to '+LOADMAX+' base defenses for a battle, and you must do it here before you start. Commanders unlock at level '+CMD_LVL+'.'}],
+  nav_arsenal:[{sel:'#content .wpns',t:'Arsenal',x:'Spend crystals here to upgrade your turret and unlock base defenses. You can equip up to '+LOADMAX+' base defenses for a battle, and you must do it here before you start.'}],
   nav_codex:[{t:'Codex',x:'The Codex lists every mob you have met and the damage types each one is weak to. It also tracks your achievements.'}],
   gift:[{sel:'.nav [data-nav="shop"]',t:'Your tester gift is waiting',x:'Thanks for joining the test group. Open the Shop to claim your free gems. There is one gift for each account.'}],
   gift2:[{sel:'[data-gift="1"]',t:'Claim your gift',x:'Tap here to add your free gems to your account. You can only claim it once.'}],
-  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'The shop has a daily chest, free gems, crystal crates, and the season pass. Crystals are used to upgrade your turret and base defenses, and to recruit commanders.'}],
+  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'The shop has a daily chest, free gems, crystal crates, and the season pass. Crystals are used to upgrade your turret and base defenses.'}],
   nav_worlds:[{t:'Worlds',x:WORLDS_HIDDEN?'Your levels and stars in the Meteor Belt. More worlds are on the way.':'Earn stars to open new worlds. Each world is attacked by a different enemy faction.'}],
   command:[
     {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'You can bring one commander into each battle. Every commander has a buff, a weakness, and two abilities that you tap during the level.'},
@@ -3549,7 +3672,7 @@ function coachGrab(){
   if(!coachOn()||coachSeen('grab')) return; let n=0;
   const tick=()=>{
     if(coachSeen('grab')||G.state==='armory'||G.state==='won'||G.state==='over') return;
-    if(!coachSt&&G.state==='playing'&&!document.getElementById('teachov')&&['mine','field','chain','laser','cryo','saw','mortar'].some(hasTool)){ coach('grab'); return; }
+    if(!coachSt&&G.state==='playing'&&!document.getElementById('teachov')&&['mine','field','chain','laser','cryo','saw','rail','mortar'].some(hasTool)){ coach('grab'); return; }
     if(++n<90) setTimeout(tick,700);
   };
   setTimeout(tick,1500);
@@ -3773,6 +3896,13 @@ function drawLaser(){ if(!hasTool('laser')) return; if(G.las) drawBeam(G.las,1);
 /* ---- cryo gun (build 193, auto, energy): fires a freezing burst at the biggest pack of mobs. Everything in the burst freezes,
    takes damage every moment it stays frozen, and takes a big hit (CY_SHAT x the frozen damage) when the ice breaks. ---- */
 const CY_SHAT=1.5, CY_FLY=0.35;
+/* build 201 (Keith, Dec 15 2026: "make the cryo gun a cryo cloud ... more striking so you know where it's hitting"): the burst now leaves a freezing cloud
+   for CY_CLOUD seconds. Every mob that drifts into it freezes once (at CY_IN power), so the spot it hit stays dangerous and easy to see. */
+const CY_CLOUD=3, CY_IN=0.7;
+let cyPuff=null;   /* one soft puff sprite, drawn once and reused for every cloud */
+function cyPuffSpr(){ if(cyPuff) return cyPuff; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), gr=g.createRadialGradient(64,64,4,64,64,64);
+  gr.addColorStop(0,'rgba(240,252,255,0.95)'); gr.addColorStop(0.35,'rgba(170,230,255,0.55)'); gr.addColorStop(0.7,'rgba(110,200,255,0.18)'); gr.addColorStop(1,'rgba(90,180,255,0)');
+  g.fillStyle=gr; g.fillRect(0,0,128,128); return (cyPuff=c); }
 function cyDps(){ return ST.cydps(L('cydps'))*Math.pow(CP,bq('cypow')); }
 function cyRech(){ return Math.max(1,ST.cyrech(L('cyrech'))*Math.pow(0.9,bq('cyfast'))); }
 function cyR(){ return ST.cyrad(L('cyrad'))*Math.pow(1.12,bq('cywide')); }
@@ -3783,8 +3913,10 @@ function cryoChill(e,k){
   e.cy={t:f,dps:d,sh:Math.max(old,d*f*CY_SHAT)}; if(e.clk) e.rev=1.5;
 }
 function cryoHit(x,y){
-  const R=cyR(); G.rings.push({x:x,y:y,r:8,max:R,life:0.4,t:0,color:C.ice}); burst(x,y,C.ice,22,260); G.shake=Math.min(1,G.shake+0.12);
-  for(const e of G.enemies){ if(e.dead||e.type==='orb'||e.y<-TOPX) continue; if(Math.hypot(e.x-x,e.y-y)<=R+e.r*0.5) cryoChill(e,1); }
+  const R=cyR(), cl={x:x,y:y,R:R,t:0,dur:CY_CLOUD,hit:new Set(),seed:Math.random()*6.28};
+  G.rings.push({x:x,y:y,r:8,max:R*1.15,life:0.45,t:0,color:'#eaffff'}); G.rings.push({x:x,y:y,r:4,max:R*0.7,life:0.3,t:0,color:C.ice}); burst(x,y,C.ice,30,300); G.shake=Math.min(1,G.shake+0.14);
+  for(const e of G.enemies){ if(e.dead||e.type==='orb'||e.y<-TOPX) continue; if(Math.hypot(e.x-x,e.y-y)<=R+e.r*0.5){ cryoChill(e,1); cl.hit.add(e); } }
+  G.cyc.push(cl);
 }
 function cryoShatter(e,sh){
   burst(e.x,e.y,C.ice,10,240); G.rings.push({x:e.x,y:e.y,r:4,max:e.r*2.2,life:0.25,t:0,color:'#e6f8ff'});
@@ -3802,7 +3934,10 @@ function cryoAim(){
   return bs>=3?best:null;
 }
 function updateCryo(dt){
-  if(!hasTool('cryo')){ G.cyb=[]; return; }
+  if(!G.cyc) G.cyc=[];
+  if(!hasTool('cryo')){ G.cyb=[]; G.cyc=[]; return; }
+  for(const cl of G.cyc){ cl.t+=dt; for(const e of G.enemies){ if(e.dead||e.type==='orb'||cl.hit.has(e)||e.y<-TOPX) continue; if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R+e.r*0.5){ cl.hit.add(e); cryoChill(e,CY_IN); burst(e.x,e.y,'#eaffff',5,120); } } }
+  G.cyc=G.cyc.filter(cl=>cl.t<cl.dur);
   G.cryoT=Math.max(0,G.cryoT-dt);
   if(G.cryoT<=0&&!aiOff('cryo')){ G.cyAim=(G.cyAim||0)-dt; if(G.cyAim<=0){ G.cyAim=0.3; const p=cryoAim(); if(p) cryoFire(p.x,p.y); } }
   for(const b of G.cyb){ b.t+=dt; if(b.t>=b.dur&&!b.done){ b.done=true; cryoHit(b.tx,b.ty); } }
@@ -3813,6 +3948,21 @@ function updateCryo(dt){
 function drawCryo(){
   if(!hasTool('cryo')) return;
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0;
+  /* the cloud: a bright landing flash, slow swirling puffs, a crisp frost ring at its edge and snow inside, all fading out over its last second */
+  const spr=cyPuffSpr(), tm=G.time;
+  for(const cl of (G.cyc||[])){ const R=cl.R, a=Math.min(1,cl.t/0.15,(cl.dur-cl.t)/1), fl=Math.max(0,1-cl.t/0.35);
+    if(fl>0){ ctx.globalAlpha=0.55*fl; ctx.drawImage(spr,cl.x-R*1.3,cl.y-R*1.3,R*2.6,R*2.6); }
+    for(let i=0;i<9;i++){ const ang=cl.seed+i*0.698+tm*(i%2?0.5:-0.4), rr=R*(0.15+0.42*((i*37%10)/10)), px=cl.x+Math.cos(ang)*rr, py=cl.y+Math.sin(ang)*rr*0.85, sz=R*(0.75+0.25*Math.sin(tm*1.3+i));
+      ctx.globalAlpha=0.32*a; ctx.drawImage(spr,px-sz/2,py-sz/2,sz,sz); }
+    ctx.globalAlpha=0.85*a; ctx.strokeStyle='#dff6ff'; ctx.lineWidth=2.4; ctx.setLineDash([10,7]); ctx.lineDashOffset=-tm*28; ctx.beginPath(); ctx.arc(cl.x,cl.y,R,0,6.2832); ctx.stroke();
+    ctx.globalAlpha=0.35*a; ctx.strokeStyle=C.ice; ctx.lineWidth=7; ctx.setLineDash([]); ctx.beginPath(); ctx.arc(cl.x,cl.y,R,0,6.2832); ctx.stroke();
+    ctx.lineWidth=1.4; ctx.strokeStyle='#ffffff';
+    for(let i=0;i<8;i++){ const ang=cl.seed*2+i*0.785+tm*0.6, px=cl.x+Math.cos(ang)*R, py=cl.y+Math.sin(ang)*R; ctx.globalAlpha=0.9*a; ctx.save(); ctx.translate(px,py); ctx.rotate(ang+tm);
+      for(let k=0;k<3;k++){ ctx.rotate(1.0472); ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.stroke(); } ctx.restore(); }
+    ctx.fillStyle='#ffffff';
+    for(let i=0;i<14;i++){ const u=((tm*0.35+i*0.071+cl.seed)%1), ang=cl.seed+i*2.39, rr=R*0.85*Math.sqrt((i*0.618)%1), px=cl.x+Math.cos(ang)*rr+Math.sin(tm*2+i)*4, py=cl.y+Math.sin(ang)*rr-12+u*24;
+      ctx.globalAlpha=0.7*a*Math.sin(u*3.1416); ctx.beginPath(); ctx.arc(px,py,1.6,0,6.2832); ctx.fill(); } }
+  ctx.setLineDash([]);
   for(const b of G.cyb){ const u=clamp(b.t/b.dur,0,1), at=v=>({x:b.sx+(b.tx-b.sx)*v,y:b.sy+(b.ty-b.sy)*v-Math.sin(v*Math.PI)*40}), q=at(u);
     for(let j=4;j>=1;j--){ const r=at(Math.max(0,u-j*0.05)); ctx.globalAlpha=0.3-0.05*j; ctx.fillStyle=C.ice; ctx.beginPath(); ctx.arc(r.x,r.y,6-j,0,6.2832); ctx.fill(); }
     ctx.globalAlpha=0.35; ctx.fillStyle=C.ice; ctx.beginPath(); ctx.arc(q.x,q.y,10,0,6.2832); ctx.fill();
@@ -3865,6 +4015,85 @@ function updateSaws(dt){
     const sp=Math.hypot(sw.vx,sw.vy); if(sp<330){ sw.vx*=330/sp; sw.vy*=330/sp; } else if(sp>640){ sw.vx*=640/sp; sw.vy*=640/sp; }
   }
   G.saws=G.saws.filter(sw=>sw.life>0);
+}
+
+/* ---- railgun (build 201, auto, kinetic; Keith, Dec 15 2026: it takes the Saw's slot). It charges for a couple of seconds while it swings onto the straight line
+   that crosses the most mobs (weighted toward tough mobs and mobs near the ozone), locks its aim for the last quarter of the charge, then fires one bright beam that
+   hits every mob on that line. A shield dome on the line soaks one hit for the mobs under it, the same as any other weapon. ---- */
+const RAIL_CD=0.6, RAIL_BEAM=0.42, RAIL_LOCK=0.75, RAIL_A=1.4, RAIL_LEN=1700;   /* rest after a shot; how long the beam shows; share of the charge spent tracking; widest swing (rad); beam length */
+const railChg=()=>ST.rchg(L('rchg'))*Math.pow(0.88,bq('rfast'));
+const railW=()=>ST.rwid(L('rwid'))*Math.pow(1.25,bq('rwide'))*(bst('rult')?1.5:1);
+const railDmg=()=>ST.rdmg(L('rdmg'))*Math.pow(CP,bq('rpow'))*(bst('rult')?2:1);
+function railPivot(){ const p=defPos('rail'); return {x:p.x,y:p.y-18}; }
+function railFrom(a){ const o=railPivot(); return {x:o.x+Math.sin(a)*30,y:o.y-Math.cos(a)*30}; }
+const railOk=e=>!e.dead&&e.y>-TOPX+4&&e.y<GROUND-4&&e.type!=='orb'&&!clk(e);
+const railOn=(o,ux,uy,w,e)=>{ const px=e.x-o.x, py=e.y-o.y; return px*ux+py*uy>0&&Math.abs(px*uy-py*ux)<w*0.5+e.r*0.8; };
+function railScore(o,a,w,dmg){
+  const ux=Math.sin(a), uy=-Math.cos(a); let s=0;
+  for(const e of G.enemies){ if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue; s+=1+0.6*Math.min(1,e.hp/Math.max(1,dmg*2))+0.5*clamp(e.y/GROUND,0,1); }
+  return s;
+}
+/* the best line: try the line through every mob and keep the one that crosses the most (skip lines within 0.15 rad of `not`, for Twin Rail) */
+function railAim(not){
+  const o=railPivot(), w=railW(), dmg=railDmg(); let best=null, bs=0;
+  for(const e of G.enemies){ if(!railOk(e)) continue; const a=clamp(Math.atan2(e.x-o.x,o.y-e.y),-RAIL_A,RAIL_A); if(not!=null&&Math.abs(a-not)<0.15) continue; const s=railScore(o,a,w,dmg); if(s>bs){ bs=s; best=a; } }
+  return best;
+}
+function railFire(a,k){
+  const o=railFrom(a), ux=Math.sin(a), uy=-Math.cos(a), w=railW(), dmg=railDmg()*(k||1), domes=new Set(), hits=[];
+  for(const e of G.enemies){
+    if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue;
+    const gd=guardOf(e); if(gd){ if(domes.has(gd)) continue; domes.add(gd); }
+    hits.push({x:e.x,y:e.y}); hurt(e,dmg,'k',false,0,'rail'); if(bst('rshred')&&!e.dead) e.rsT=G.time+3;
+    burst(e.x,e.y,C.blue,5,200);
+  }
+  G.rbeams.push({x0:o.x,y0:o.y,x1:o.x+ux*RAIL_LEN,y1:o.y+uy*RAIL_LEN,t:0,w:w*(k||1),hits:hits});
+  G.rings.push({x:o.x,y:o.y,r:4,max:30,life:0.25,t:0,color:'#cfe0ff'}); G.shake=Math.max(G.shake,0.12); G.railA=a;
+  if(hits.length>=4) float(clamp(o.x+ux*160,60,W-60),o.y+uy*160,'PIERCE x'+hits.length,C.blue);
+  Music.place(false);
+}
+function updateRail(dt){
+  if(!hasTool('rail')){ G.rail=null; G.railQ=null; return; }
+  for(const b of G.rbeams) b.t+=dt; G.rbeams=G.rbeams.filter(b=>b.t<RAIL_BEAM);
+  if(G.railQ){ G.railQ.t-=dt; if(G.railQ.t<=0){ railFire(G.railQ.a,0.6); G.railQ=null; } }
+  const r=G.rail;
+  if(!r){
+    G.railT=Math.max(0,G.railT-dt);
+    if(G.railT<=0&&!aiOff('rail')){ const a=railAim(); if(a!=null){ G.rail={a:G.railA||0,ta:a,t:0,max:railChg(),rt:0.12}; Music.place(false); } }
+    return;
+  }
+  if(!r.man&&aiOff('rail')){ G.rail=null; return; }   /* the player grabbed it, or set it to Manual */
+  r.t+=dt;
+  if(!r.man&&r.t<r.max*RAIL_LOCK){ r.rt-=dt; if(r.rt<=0){ r.rt=0.12; const a=railAim(); if(a!=null) r.ta=a; } }
+  if(!r.man&&r.ta!=null&&r.t<r.max*RAIL_LOCK) r.a+=clamp(r.ta-r.a,-3*dt,3*dt);
+  if(r.t>=r.max){
+    railFire(r.a,1); G.rail=null; G.railT=RAIL_CD;
+    if(bst('rtwin')){ const a2=railAim(r.a); if(a2!=null) G.railQ={t:0.22,a:a2}; }
+  }
+}
+function drawRail(){
+  if(!hasTool('rail')) return;
+  const ln=(x0,y0,x1,y1)=>{ ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); };
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round'; ctx.shadowBlur=0;
+  const r=G.rail;
+  if(r){
+    const k=clamp(r.t/r.max,0,1), o=railFrom(r.a), ux=Math.sin(r.a), uy=-Math.cos(r.a), ex=o.x+ux*RAIL_LEN, ey=o.y+uy*RAIL_LEN, lock=r.man||r.t>=r.max*RAIL_LOCK;
+    ctx.strokeStyle=C.blue; ctx.globalAlpha=0.06+0.16*k; ctx.lineWidth=railW(); ln(o.x,o.y,ex,ey);   /* the band the shot will cover */
+    ctx.setLineDash([10,10]); ctx.lineDashOffset=-G.time*140; ctx.globalAlpha=lock?(0.55+0.4*(Math.sin(G.time*30)>0?1:0)):0.3+0.4*k; ctx.lineWidth=1.5; ctx.strokeStyle=lock?'#ffffff':'#9cc4ff'; ln(o.x,o.y,ex,ey); ctx.setLineDash([]);
+    const g=ctx.createRadialGradient(o.x,o.y,1,o.x,o.y,8+18*k); g.addColorStop(0,'rgba(230,240,255,'+(0.4+0.6*k)+')'); g.addColorStop(1,'rgba(61,139,255,0)');
+    ctx.globalAlpha=1; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o.x,o.y,8+18*k,0,6.2832); ctx.fill();
+    ctx.fillStyle='#dfeaff'; for(let i=0;i<7;i++){ const q=(G.time*2.5+i/7)%1, a=i*0.9+G.time, d=(1-q)*34; ctx.globalAlpha=q*0.9*k; ctx.beginPath(); ctx.arc(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,1.6,0,6.2832); ctx.fill(); }
+  }
+  for(const b of G.rbeams){
+    const f=1-b.t/RAIL_BEAM, w=b.w;
+    ctx.strokeStyle=C.blue; ctx.globalAlpha=0.28*f; ctx.lineWidth=w*2.6; ln(b.x0,b.y0,b.x1,b.y1);
+    ctx.globalAlpha=0.75*f; ctx.lineWidth=w*1.1; ln(b.x0,b.y0,b.x1,b.y1);
+    ctx.strokeStyle='#ffffff'; ctx.globalAlpha=f; ctx.lineWidth=Math.max(1.5,w*0.35*(0.6+0.4*f)); ln(b.x0,b.y0,b.x1,b.y1);
+    ctx.fillStyle='#e8f0ff'; ctx.globalAlpha=f; ctx.beginPath(); ctx.arc(b.x0,b.y0,6+10*f,0,6.2832); ctx.fill();
+    ctx.strokeStyle='#cfe0ff'; ctx.lineWidth=1.4;
+    for(const h of b.hits){ ctx.globalAlpha=f; ctx.beginPath(); ctx.arc(h.x,h.y,4+16*(1-f),0,6.2832); ctx.stroke(); }
+  }
+  ctx.restore();
 }
 /* ---- mortar (manual aim, delayed shell: lead your target) ---- */
 function mortMax(){ return ST.mortmax(L('mortmax'))+bst('mortcap'); }
@@ -3992,6 +4221,7 @@ function updateEnemies(dt){
     if(G.peeps){ for(const q of G.peeps){ q.t+=dt; q.x+=q.vx*dt; } G.peeps=G.peeps.filter(q=>q.t<q.life&&q.x>-10&&q.x<W+10); } }
   if(G.jamT>0) G.jamT-=dt; if(G.jamCd>0) G.jamCd-=dt;
   G.drones=G.enemies.filter(e=>e.type==='shield'&&!e.dead&&e.bub>0);
+  droneBrain(dt);
   const forms=new Set();
   for(const e of G.enemies) if(e.form&&!e.dead) forms.add(e.form);
   for(const f of forms){
@@ -4046,15 +4276,22 @@ function updateEnemies(dt){
       e.bt=(e.bt===undefined?1.0+Math.random()*0.8:e.bt)-d; e.y+=e.vy*d; e.x=clamp(e.x+Math.sin(e.t*2+e.ph)*10*d,e.r,W-e.r);
       if(e.bt<=0){ e.bt=2.1; burst(e.x,e.y,e.color,8,140); e.x=rnd(e.r+24,W-e.r-24); burst(e.x,e.y,e.color,8,140); }
     }
+    else if(e.type==='shield'&&!e.lead){   /* build 201: steered by droneBrain */
+      e.x=clamp(e.x+e.vx*d,e.r+8,W-e.r-8); e.y+=e.vy*d*(e.hold==null?1:e.hold);
+    }
     else if(e.type==='tender'){
       e.x+=Math.sin(e.t*1.1+e.ph)*14*d; e.x=clamp(e.x,e.r,W-e.r); e.y+=e.vy*d; e.ht=(e.ht===undefined?0.6:e.ht)-d;
       if(e.ht<=0){ e.ht=1; let any=false; for(const o of G.enemies){ if(o.dead||o===e||o.type==='boss'||o.hp>=o.maxhp) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<125){ o.hp=Math.min(o.maxhp,o.hp+o.maxhp*0.09); any=true; } } if(any) G.rings.push({x:e.x,y:e.y,r:10,max:125,life:0.45,t:0,color:e.color}); }
     }
     else if(e.type==='boss'){
       const amp=W/2-e.r-30; e.x=W/2+Math.sin(e.t*0.6)*amp; e.vx=Math.cos(e.t*0.6)*0.6*amp;
-      if(e.y<150) e.y+=e.vy*d*2.5;
-      else {
-        if(e.y<290) e.y+=5*d;
+      if(e.y<150) e.y+=e.vy*d*2.5; else if(e.y<290) e.y+=5*d;
+      /* build 201 fix: the Mothership used to hold fire until it had sunk to y 150, then wait 3 s (darts) and 5 s (orbs). The slow descent took about 15 s,
+         so a decent build killed it before it ever fired. It now slides in quickly, arms once half its hull is on screen and opens fire within a couple of seconds.
+         Its orbs can't be hit for their first ORB_GRACE seconds, so a volley visibly leaves the ship before the turret answers it. */
+      if(e.y<e.r-TOPX) e.y+=e.vy*d*3;   /* slide in quickly until the hull is fully on screen */
+      if(!e.armed&&e.y>=-TOPX){ e.armed=1; e.bd=Math.min(e.bd,1.0); e.bo=Math.min(e.bo,1.8); float(e.x,e.y+e.r+16,'WEAPONS HOT',e.color); }
+      if(e.armed){
         e.bd-=d; e.bo-=d;
         if(e.mega){   /* the world boss (build 184): phase 1 launches darts and splitters, phase 2 (below half health) brood sacs and shield drones */
           const ph2=e.hp<e.maxhp*0.5; if(ph2&&!e.ph2){ e.ph2=1; e.bs=1.5; say('Phase 2','The flagship is launching brood sacs and shield drones.'); G.shake=Math.max(G.shake||0,10); }
@@ -4063,7 +4300,9 @@ function updateEnemies(dt){
         }
         else if(G.n===20){ e.bs=(e.bs===undefined?6:e.bs)-d; if(e.bs<=0){ e.bs=9; spawn('tender',e.x,e.y+60,{cr:0}); } }   /* Mothership II drops tenders that heal its escorts */
         if(e.bd<=0){ e.bd=Math.max(1.2,3.4-e.bt*0.4)*(G.elite?0.7:1); spawn('dart',e.x,e.y+30,{cr:0}); }
-        if(e.bo<=0){ e.bo=Math.max(2.2,4.8-e.bt*0.45)*(G.elite?0.75:1); const cnt=e.mega?7:e.bt>=3?5:3; for(let k=0;k<cnt;k++) spawn('orb',e.x+(k-(cnt-1)/2)*34,e.y+50,{vx:(k-(cnt-1)/2)*30,cr:0}); }
+        if(e.bo<=0){ e.bo=Math.max(2.2,4.8-e.bt*0.45)*(G.elite?0.75:1); const cnt=e.mega?7:e.bt>=3?5:3; for(let k=0;k<cnt;k++) spawn('orb',e.x+(k-(cnt-1)/2)*34,e.y+50,{vx:(k-(cnt-1)/2)*30,cr:0,mo:1});
+          /* a muzzle flash so the volley reads as fired, not dropped */
+          G.rings.push({x:e.x,y:e.y+e.r*0.7,r:8,max:e.r*1.4,life:0.35,t:0,color:C.yellow}); burst(e.x,e.y+e.r*0.7,C.yellow,14,200); G.shake=Math.max(G.shake||0,3); }
       }
     }
     else {
@@ -4086,7 +4325,67 @@ function updateEnemies(dt){
   }
 }
 const steadyCol=p=>'hsl('+Math.round(185-165*p)+',100%,'+Math.round(58+8*p)+'%)';
-const boltColor=()=>(G.cm&&G.cm.c&&G.cm.c.color)||C.cyan;
+/* ================= skins (build 201): looks only, bought with gems; they replace the commander screen =================
+   Turret skins reuse the commander turret painter (hull, barrels, side parts, effect) in a new colour. Round skins change the colour and shape of turret rounds.
+   Crit (gold) and Hot Barrel (orange) rounds keep their own colours so those procs still read. Saved as P.skin {own:{t:{},r:{}},t,r}; merged in cloud.js. */
+const SKT=[
+  {id:'std',name:'Standard',color:'#00f0ff',price:0},
+  {id:'ember',name:'Ember',color:'#ff7a2b',r:1,price:120,look:{hull:'wedge',brl:'cannon',side:'wings',fx:'flames'}},
+  {id:'glacier',name:'Glacier',color:'#7fe8ff',r:1,price:120,look:{hull:'dome',brl:'twin',side:'orbs',fx:'pulse'}},
+  {id:'volt',name:'Volt',color:'#b6ff3a',r:2,price:250,look:{hull:'dome',brl:'coil',side:'pods',fx:'rings'}},
+  {id:'phantom',name:'Phantom',color:'#9d6bff',r:2,price:250,look:{hull:'spire',brl:'rail',side:'fins',fx:'runes'}},
+  {id:'bastion',name:'Bastion',color:'#c9d6df',r:2,price:250,look:{hull:'slab',brl:'twin',side:'fins',fx:'halo'}},
+  {id:'solar',name:'Solar Crown',color:'#ffd84a',r:3,price:400,look:{hull:'crown',brl:'twin',side:'orbs',fx:'pulse'}},
+  {id:'reaper',name:'Reaper',color:'#ff2bd6',r:3,price:400,look:{hull:'spire',brl:'rail',side:'wings',fx:'sparks'}}
+];
+const SKR=[
+  {id:'std',name:'Standard bolt',color:'#00f0ff',st:'bolt',price:0},
+  {id:'crimson',name:'Crimson bolt',color:'#ff3b5c',st:'bolt',price:60},
+  {id:'toxic',name:'Toxic bolt',color:'#7dff3a',st:'bolt',price:60},
+  {id:'violet',name:'Violet bolt',color:'#b07bff',st:'bolt',price:60},
+  {id:'plasma',name:'Plasma ball',color:'#ff4fd8',st:'ball',price:120},
+  {id:'comet',name:'Comet',color:'#8fd8ff',st:'comet',price:120},
+  {id:'star',name:'Starlight',color:'#e8f4ff',st:'star',price:200},
+  {id:'prism',name:'Prism',color:'#ff5cf0',st:'prism',price:200}
+];
+function skinP(){ const k=P.skin&&typeof P.skin==='object'?P.skin:(P.skin={}); k.own=k.own||{}; k.own.t=k.own.t||{}; k.own.r=k.own.r||{};
+  if(!SKT.some(x=>x.id===k.t)) k.t='std'; if(!SKR.some(x=>x.id===k.r)) k.r='std'; return k; }
+const skinT=()=>SKT.find(x=>x.id===skinP().t)||SKT[0], skinR=()=>SKR.find(x=>x.id===skinP().r)||SKR[0];
+const skinOwned=(kind,id)=>id==='std'||!!skinP().own[kind][id];
+function skinAct(a){
+  const [op,kind,id]=a.split(':'), L0=kind==='t'?SKT:SKR, sk=L0.find(x=>x.id===id); if(!sk||(kind!=='t'&&kind!=='r')) return;
+  const k=skinP();
+  if(op==='buy'&&!skinOwned(kind,id)){
+    if((P.gems||0)<sk.price){ toast('You need '+sk.price+' gems for '+sk.name+'. Play levels and claim daily rewards to earn more.'); return; }
+    P.gems-=sk.price; k.own[kind][id]=1; k[kind]=id; logEv('skin',kind+':'+id); save(); Music.up(); toast(sk.name+' is yours and equipped.'); return;
+  }
+  if(op==='eq'&&skinOwned(kind,id)){ k[kind]=id; save(); }
+}
+function skinsHtml(){
+  const k=skinP(), tile=(kind,x)=>{ const own=skinOwned(kind,x.id), on=k[kind]===x.id;
+    return '<div class="sktile'+(on?' eq':'')+'" style="--c:'+x.color+'"><canvas class="'+(kind==='t'?'tprev':'rprev')+'" width="150" height="105" data-sk="'+x.id+'"></canvas>'
+      +'<div class="skn">'+x.name+'</div>'
+      +(on?'<button class="btn sm" type="button" disabled>Equipped</button>'
+        :own?'<button class="btn sm" type="button" data-skin="eq:'+kind+':'+x.id+'" style="--c:'+x.color+'">Equip</button>'
+        :'<button class="btn sm" type="button" data-skin="buy:'+kind+':'+x.id+'" style="--c:'+x.color+'"'+((P.gems||0)<x.price?' title="You have '+(P.gems||0)+' gems"':'')+'>'+ico('gem',11)+' '+x.price+'</button>')
+      +'</div>'; };
+  return '<div class="wrap skv"><div class="note"><b>Skins change how your turret and its rounds look.</b> They never change damage or fire rate. Buy them with gems; you have <b style="color:var(--fg)">'+(P.gems||0)+'</b>.</div>'
+    +'<h3 class="skh">Turret skins</h3><div class="skgrid">'+SKT.map(x=>tile('t',x)).join('')+'</div>'
+    +'<h3 class="skh">Round skins</h3><div class="skgrid">'+SKR.map(x=>tile('r',x)).join('')+'</div></div>';
+}
+/* one round in the chosen style, drawn pointing up at the origin (also used by the Skins previews) */
+function drawRound(g,st,col,t){
+  if(st==='ball'){ g.fillStyle=col; g.globalAlpha=.25; g.beginPath(); g.arc(0,0,9,0,6.2832); g.fill(); g.globalAlpha=.6; g.beginPath(); g.arc(0,0,5.5,0,6.2832); g.fill(); g.globalAlpha=1; g.fillStyle='#fff'; g.beginPath(); g.arc(0,0,2.6,0,6.2832); g.fill(); g.strokeStyle=col; g.globalAlpha=.35; g.lineWidth=3; g.beginPath(); g.moveTo(0,6); g.lineTo(0,20); g.stroke(); g.globalAlpha=1; return; }
+  if(st==='comet'){ const gr=g.createLinearGradient(0,-6,0,40); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.strokeStyle=gr; g.lineCap='round'; g.globalAlpha=.7; g.lineWidth=7; g.beginPath(); g.moveTo(0,-4); g.lineTo(0,40); g.stroke(); g.globalAlpha=1; g.lineWidth=2.4; g.strokeStyle='#fff'; g.beginPath(); g.moveTo(0,-6); g.lineTo(0,10); g.stroke(); return; }
+  if(st==='star'){ g.save(); g.rotate(t*9); g.fillStyle=col; g.globalAlpha=.35; g.beginPath(); g.arc(0,0,8,0,6.2832); g.fill(); g.globalAlpha=1; g.fillStyle='#fff'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, rr=i%2?2:7.5; g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } g.closePath(); g.fill(); g.restore(); g.strokeStyle=col; g.globalAlpha=.3; g.lineWidth=2; g.beginPath(); g.moveTo(0,8); g.lineTo(0,24); g.stroke(); g.globalAlpha=1; return; }
+  if(st==='prism') col='hsl('+((t*240)%360).toFixed(0)+',100%,62%)';
+  g.lineCap='round'; g.strokeStyle=col;
+  g.globalAlpha=.3; g.lineWidth=2; g.beginPath(); g.moveTo(0,8); g.lineTo(0,28); g.stroke();
+  g.globalAlpha=.16; g.lineWidth=9; g.beginPath(); g.moveTo(0,-8); g.lineTo(0,8); g.stroke();
+  g.globalAlpha=.4; g.lineWidth=5.5; g.stroke(); g.globalAlpha=.9; g.lineWidth=3.2; g.stroke();
+  g.globalAlpha=1; g.strokeStyle='#ffffff'; g.lineWidth=1.8; g.beginPath(); g.moveTo(0,-8); g.lineTo(0,7); g.stroke();
+}
+const boltColor=()=>(G.cm&&G.cm.c&&G.cm.c.color)||skinR().color||C.cyan;
 /* laser splash: neon flash, crossed star, back-scatter sparks and a ring where a turret round lands */
 function boltSplash(x,y,b){
   if(!G.splash) G.splash=[]; if(G.splash.length>70) return;
@@ -4115,7 +4414,7 @@ function updateBullets(dt){
         if(bst('shard')&&!b.rico&&G.bullets.length<150) shardOff(b,e);
         hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1),'k',false,0,'turret'); b.pierce--; boltSplash(b.x,b.y,b);
         if(b.crit&&G.floats.length<24) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1});
-        if(e.dead&&(b.rico||0)<RICO_HOPS&&tnHas('turret_px')) ricochet(b,e);
+        if(e.dead&&(b.rico||0)<RICO_HOPS&&(tnHas('turret_px')||bst('rico'))) ricochet(b,e);
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
         if(bst('frag')){ const fx=e.x, fy=e.y, fr=54+16*(bst('frag')-1); for(const o of G.enemies){ if(o.dead||o===e) continue; if(Math.hypot(o.x-fx,o.y-fy)<fr+o.r*0.4) hurt(o,b.dmg*0.3*bst('frag'),'b',true,0,'turret'); } fireball(fx,fy,fr,C.orange,bst('frag')); }
         if(b.pierce<0){ b.dead=true; break; }
@@ -4140,8 +4439,8 @@ function update(dt){
   { const csl=G.cm&&G.cm.slowT>0?G.cm.slowF:1, sn=G.snapT>0?0.55:1; if(bst('cold')){ G.snapC=(G.snapC==null?rnd(15,30):G.snapC)-dt; if(G.snapC<=0){ G.snapT=5; G.snapC=rnd(15,30); float(W/2,GROUND-120,'COLD SNAP',C.cyan); G.rings.push({x:W/2,y:GROUND-200,r:20,max:260,life:0.6,t:0,color:'#aee8ff'}); } } if(G.snapT>0) G.snapT-=dt; for(const e of G.enemies){ e.slow=sn; if(e.frz>0){ e.frz-=dt; e.slow=0.04; } else if(csl<1) e.slow=Math.min(csl,sn); } }
   updateFields(dt); updateMines(dt);
   updateTurret(dt);
-  tickPins(dt); autoTools(dt); autoMortar(dt); updateCmd(dt);
-  updateChain(dt); updateLaser(dt); updateCryo(dt); updateSaws(dt); updateMortar(dt); updateFires(dt);
+  tickPins(dt); autoTools(dt); autoMortar(dt); updateCmd(dt); abilTick(dt);
+  updateChain(dt); updateLaser(dt); updateCryo(dt); updateSaws(dt); updateRail(dt); updateMortar(dt); updateFires(dt);
   updateWarps(dt); updateEnemies(dt); updateBullets(dt);
   for(const d of G.delay) d.t-=dt; for(const d of G.delay) if(d.t<=0&&!d.done){ d.done=true; d.fn(); } G.delay=G.delay.filter(d=>!d.done);
   for(const b of G.bolts) b.t+=dt; G.bolts=G.bolts.filter(b=>b.t<b.life);
@@ -4576,6 +4875,11 @@ function drawGrab(){
       else { ctx.globalAlpha=0.9; ctx.strokeStyle=C.red; ctx.beginPath(); ctx.moveTo(x-9,y-9); ctx.lineTo(x+9,y+9); ctx.moveTo(x+9,y-9); ctx.lineTo(x-9,y+9); ctx.stroke(); ctx.fillStyle=C.red; ctx.font='600 12px "Chakra Petch", monospace'; ctx.fillText('No target is close enough.',x,y-24); }
     }
     else if(w==='cryo'){ const R=cyR(), cx=clamp(x,20,W-20), cy=clamp(y,60-TOPX,GROUND-60); ctx.globalAlpha*=0.6; ctx.setLineDash([5,7]); ctx.beginPath(); ctx.arc(cx,cy,R,0,6.2832); ctx.stroke(); ctx.setLineDash([]); }
+    else if(w==='rail'){
+      const o=railPivot(), a=clamp(Math.atan2(x-o.x,o.y-y),-RAIL_A,RAIL_A), ux=Math.sin(a), uy=-Math.cos(a);
+      ctx.globalAlpha=0.22; ctx.lineWidth=railW(); ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(o.x+ux*RAIL_LEN,o.y+uy*RAIL_LEN); ctx.stroke();
+      ctx.globalAlpha=0.8; ctx.lineWidth=1.4; ctx.setLineDash([6,8]); ctx.lineDashOffset=-tt*60; ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(o.x+ux*RAIL_LEN,o.y+uy*RAIL_LEN); ctx.stroke(); ctx.setLineDash([]);
+    }
     else if(w==='saw'){
       const a=clamp(Math.atan2(x-sx,sy-y),-1.25,1.25), len=Math.max(120,Math.hypot(x-sx,sy-y)), ex=sx+Math.sin(a)*len, ey=sy-Math.cos(a)*len;
       ctx.globalAlpha=0.7; ctx.setLineDash([4,6]); ctx.lineDashOffset=-tt*30; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke(); ctx.setLineDash([]);
@@ -4825,17 +5129,29 @@ function paintTurret(g,o){
 let prevTick=0;
 setInterval(()=>{
   if(typeof armoryEl==='undefined'||armoryEl.hidden) return;
-  const cs=armoryEl.querySelectorAll('canvas.tprev'); if(!cs.length) return;
+  const cs=armoryEl.querySelectorAll('canvas.tprev,canvas.rprev'); if(!cs.length) return;
   const t=performance.now()/1000, vh=innerHeight; prevTick++;
   cs.forEach(cv=>{ const big=cv.classList.contains('big'); if(!big&&(prevTick&1)) return; const b=cv.getBoundingClientRect(); if(b.bottom<0||b.top>vh) return;
+    if(cv.dataset.sk){ skinPrev(cv,t); return; }
     const g=cv.getContext('2d'), id=cv.dataset.tp, c=CMDBY[id]; if(!c) return; const r=+cv.dataset.r||0, k=(t*.55)%3, pulse=Math.max(0,Math.sin(t*2.2)), sc=Math.min(cv.width/150,cv.height/105);
     g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(sc,0,0,sc,cv.width/2,cv.height*.66);
     paintTurret(g,{id:id,rgb:hexRgb(c.color),look:c.look,r:r,t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,over:(id==='rook'||c.look&&c.look.fx==='flames')&&k>2?1:0,n:1+Math.min(2,r),sh:.55+.45*Math.sin(t*1.2)**2,flash:id==='warden'&&k<.3?1-k/.3:0,a1:true,a2:r>=1,c1:1}); });
 },40);
+function skinPrev(cv,t){
+  const g=cv.getContext('2d'), sc=Math.min(cv.width/150,cv.height/105), id=cv.dataset.sk;
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
+  if(cv.classList.contains('rprev')){ const sk=SKR.find(x=>x.id===id); if(!sk) return; g.globalCompositeOperation='lighter';
+    for(let i=0;i<3;i++){ const f=(t*0.9+i/3)%1; g.setTransform(sc,0,0,sc,cv.width/2+(i-1)*28*sc,cv.height*(0.95-f*0.9)); g.globalAlpha=1; g.strokeStyle=sk.color; drawRound(g,sk.st,sk.color,t+i); }
+    g.globalCompositeOperation='source-over'; g.globalAlpha=1; return; }
+  const sk=SKT.find(x=>x.id===id); if(!sk) return; const pulse=Math.max(0,Math.sin(t*2.2));
+  g.setTransform(sc,0,0,sc,cv.width/2,cv.height*.66);
+  if(!sk.look){ g.strokeStyle=sk.color; g.shadowColor=sk.color; g.shadowBlur=10; g.lineWidth=2.4; g.beginPath(); g.arc(0,10,20,Math.PI,0); g.stroke(); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-34+(pulse>.9?3:0)); g.stroke(); g.shadowBlur=0; return; }
+  paintTurret(g,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,over:0,n:1+Math.min(2,sk.r||0),sh:.55+.45*Math.sin(t*1.2)**2,flash:0,a1:false,a2:false,c1:0});
+}
 /* ================= base defenses: animated machines standing on the base =================
    Each equipped base defense is drawn as a working machine (spinning, sliding and pulsing parts) and its shots start from it. */
 const DEFX=[64,W-64,150,W-150,214];
-const defList=()=>['mine','field','chain','laser','cryo','saw','mortar'].filter(hasTool);
+const defList=()=>['mine','field','chain','laser','cryo','saw','rail','mortar'].filter(hasTool);
 function defPos(w){ const i=Math.max(0,defList().indexOf(w)), x=DEFX[i]||64; return {x:x,y:GROUND+arc(x)-6}; }
 const defK=w=>{ const k=G.time-((G.dk&&G.dk[w])||-9); return k; };
 function defTrack(){
@@ -4847,7 +5163,8 @@ function defTrack(){
   if(d.fieldCd!=null&&G.fieldCd>d.fieldCd+0.2) kk.field=n;
   if(G.las&&G.las.e!==d.lasE) kk.laser=n;
   if(d.cryoT!=null&&G.cryoT>d.cryoT+0.2) kk.cryo=n;
-  d.mort=G.mort; d.stock=G.stock; d.cp=!!G.cpend; d.sawCd=G.sawCd; d.fieldCd=G.fieldCd; d.lasE=G.las?G.las.e:null; d.cryoT=G.cryoT;
+  if(d.railT!=null&&G.railT>d.railT+0.2) kk.rail=n;
+  d.mort=G.mort; d.stock=G.stock; d.cp=!!G.cpend; d.sawCd=G.sawCd; d.fieldCd=G.fieldCd; d.lasE=G.las?G.las.e:null; d.cryoT=G.cryoT; d.railT=G.railT;
 }
 function defCog(r,teeth,ang){ ctx.beginPath(); for(let i=0;i<teeth*2;i++){ const a=ang+i*Math.PI/teeth, rr=i%2?r*0.78:r; ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } ctx.closePath(); }
 function defLed(x,y,ready,t){ ctx.save(); ctx.shadowBlur=0; ctx.fillStyle=ready?'#5dff8a':(Math.sin(t*8)>0?'#ffb000':'#5a3a00'); ctx.beginPath(); ctx.arc(x,y,1.9,0,6.2832); ctx.fill(); ctx.restore(); }
@@ -4910,6 +5227,18 @@ function drawDefCryo(c,t,k){
   ctx.restore();
   defLed(14,-4,ready,t);
 }
+function drawDefRail(c,t,k){
+  const r=G.rail, ready=!!r||wReady('rail'), ch=r?clamp(r.t/r.max,0,1):0, kick=k<0.3?1-k/0.3:0, a=clamp(r?r.a:(G.railA||0),-RAIL_A,RAIL_A);
+  ctx.fillStyle=DEF_FILL; ctx.beginPath(); ctx.moveTo(-18,0); ctx.lineTo(-13,-12); ctx.lineTo(13,-12); ctx.lineTo(18,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,-14,8,Math.PI,6.2832); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.translate(0,-18); ctx.rotate(a); ctx.translate(0,kick*5);
+  ctx.fillStyle=DEF_FILL; for(const x of [-5.5,2.5]){ ctx.beginPath(); ctx.rect(x,-30,3,28); ctx.fill(); ctx.stroke(); }
+  for(let i=0;i<4;i++){ const y=-7-i*6.5, lit=ch>(i+0.5)/4||(ready&&!r&&i===0); ctx.save(); ctx.globalAlpha=lit?1:0.35; ctx.beginPath(); ctx.ellipse(0,y,7.5,2,0,0,6.2832); ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; ctx.fillStyle='rgba(160,200,255,'+(0.15+0.8*ch)+')'; ctx.fillRect(-2.2,-30+28*(1-ch),4.4,28*ch);
+  if(kick>0){ ctx.globalAlpha=kick; ctx.fillStyle='#eef4ff'; ctx.beginPath(); ctx.arc(0,-32,4+9*(1-kick),0,6.2832); ctx.fill(); }
+  ctx.restore(); ctx.restore();
+  defLed(14,-4,ready,t);
+}
 function drawDefSaw(c,t,k){
   const ready=wReady('saw'), fresh=k<0.9?clamp((k-0.25)/0.65,0,1):1, gone=G.sawCd>0&&k<0.25;
   ctx.fillStyle=DEF_FILL; ctx.beginPath(); ctx.rect(-19,-10,38,10); ctx.fill(); ctx.stroke();
@@ -4953,7 +5282,7 @@ function drawDefenses(){
     ctx.save(); ctx.translate(p.x,p.y); neon(c,7,1.6); ctx.fillStyle=DEF_FILL;
     ctx.beginPath(); ctx.moveTo(-26,3); ctx.lineTo(-22,0); ctx.lineTo(22,0); ctx.lineTo(26,3); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.lineWidth=1.5;
-    if(w==='mortar') drawDefMortar(c,t,k); else if(w==='chain') drawDefChain(c,t,k); else if(w==='laser') drawDefLaser(c,t,k); else if(w==='cryo') drawDefCryo(c,t,k); else if(w==='saw') drawDefSaw(c,t,k); else if(w==='field') drawDefField(c,t,k); else if(w==='mine') drawDefMine(c,t,k);
+    if(w==='mortar') drawDefMortar(c,t,k); else if(w==='chain') drawDefChain(c,t,k); else if(w==='laser') drawDefLaser(c,t,k); else if(w==='cryo') drawDefCryo(c,t,k); else if(w==='saw') drawDefSaw(c,t,k); else if(w==='rail') drawDefRail(c,t,k); else if(w==='field') drawDefField(c,t,k); else if(w==='mine') drawDefMine(c,t,k);
     ctx.restore();
   }
   ctx.restore();
@@ -4966,6 +5295,9 @@ function drawTurret(){
       sh:G.shMax?Math.max(0,G.sh)/G.shMax:0,flash:G.shFlash,a1:q.t1<=0,a2:q.M.unlock2&&q.t2<=0,c1:1-q.t1/Math.max(1,q.c.ab[0].cd*q.M.cd1)});
     ctx.restore(); return;
   }
+  { const sk=skinT(); if(sk.look){ ctx.save(); ctx.translate(T.x,TY());
+    paintTurret(ctx,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:G.time,hot:T.recoil,recoil:T.recoil,over:0,n:barrelN(),sh:G.shMax?Math.max(0,G.sh)/G.shMax:0,flash:G.shFlash,a1:false,a2:false,c1:0});
+    ctx.restore(); return; } }
   const n=barrelN(), col=C.cyan, rc='0,240,255', t=G.time, hot=Math.min(1,T.recoil);
   ctx.save(); ctx.translate(T.x,TY());
   /* thruster glow under the hull */
@@ -5071,21 +5403,17 @@ function render(dt){
   for(const sw of G.saws) drawSaw(sw);
   for(const sh of G.shells) drawShell(sh);
   for(const b of G.bolts) drawBolt(b);
-  drawChainPending(); drawLaser(); drawCryo();
+  drawChainPending(); drawLaser(); drawCryo(); drawRail();
   if(G.snapT>0){ ctx.fillStyle='rgba(150,215,255,'+(0.13*Math.min(1,G.snapT/0.6,(5-G.snapT)/0.3+0.2)).toFixed(3)+')'; ctx.fillRect(-60,-TOPX-60,W+120,H+TOPX+120); }
   if(G.flashA>0.01){ ctx.fillStyle='rgba(255,226,170,'+(G.flashA*0.4).toFixed(3)+')'; ctx.fillRect(-60,-TOPX-60,W+120,H+TOPX+120); G.flashA*=0.9; }
   ctx.shadowBlur=0; ctx.globalCompositeOperation='lighter';
   /* blaster bolts: white-hot core inside a neon halo (commander colour, else cyan), with a fading tail */
-  const bcol=boltColor();
+  const bcol=boltColor(), rst=skinR().st;
   for(const b of G.bullets){
     if(b.frag){ ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.atan2(b.vx,-b.vy)); ctx.lineCap='round'; ctx.strokeStyle='#ff9a3c'; ctx.globalAlpha=.45; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,-4); ctx.lineTo(0,10); ctx.stroke(); ctx.globalAlpha=1; ctx.strokeStyle='#fff3d0'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(0,5); ctx.stroke(); ctx.restore(); continue; }
     ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(Math.atan2(b.vx,-b.vy)); { const bs=1+0.09*L('dmg')+0.16*bq('dmg')+0.1*(bst('frag')+bst('arc')); ctx.scale(bs,bs); }
     ctx.lineCap='round'; const bsp=b.sp||0; ctx.strokeStyle=b.crit?'#ffd23f':b.hot?'#ff6a2a':bsp>0.03?steadyCol(bsp):bcol; if(bsp>0.03){ const gs=1+0.5*bsp; ctx.scale(gs,1+0.35*bsp); }
-    ctx.globalAlpha=.3; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,8); ctx.lineTo(0,28); ctx.stroke();
-    ctx.globalAlpha=.16; ctx.lineWidth=9; ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(0,8); ctx.stroke();
-    ctx.globalAlpha=.4; ctx.lineWidth=5.5; ctx.stroke();
-    ctx.globalAlpha=.9; ctx.lineWidth=3.2; ctx.stroke();
-    ctx.globalAlpha=1; ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(0,7); ctx.stroke();
+    drawRound(ctx,(b.crit||b.hot||bsp>0.03||G.cm)?'bolt':rst,ctx.strokeStyle,G.time+b.x*0.01);
     ctx.restore();
   }
   if(G.splash) for(const q of G.splash){
@@ -5143,6 +5471,7 @@ const IC={
   laser:'<path d="M2 14 8.2 7.8"/><path d="M8 2.5h5.5L10.2 9z"/><path d="M3.5 9.5 2 8M6.5 12.5 8 14"/>',
   cryo:'<path d="M8 1.5v13M2.4 4.8l11.2 6.4M2.4 11.2l11.2-6.4"/><path d="M6.4 2.8 8 4.3l1.6-1.5M6.4 13.2 8 11.7l1.6 1.5"/>',
   saw:'<circle cx="8" cy="8" r="3"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15M3 3l1.8 1.8M11.2 11.2 13 13M3 13l1.8-1.8M11.2 4.8 13 3"/>',
+  rail:'<path d="M3 14 12.5 4.5M5 15.5 14.5 6"/><path d="M4 11.5l2.5 2.5M7 8.5l2.5 2.5M10 5.5l2.5 2.5"/><path d="M13 1.5l1.5 1.5"/>',
   pow:'<path d="M8 1.5l1.7 4.3 4.3.2-3.4 2.8 1.2 4.2L8 10.7 4.2 13l1.2-4.2L2 6l4.3-.2z"/>',
   tmp:'<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/>',
   rch:'<circle cx="8" cy="8" r="2"/><circle cx="8" cy="8" r="5.5"/>',
@@ -5167,8 +5496,8 @@ const IC={
 };
 const rarPips=r=>'<i class="pips" aria-hidden="true">'+'<u></u>'.repeat(r+1)+'</i>';
 const ico=(n,sz)=>'<svg class="ic" viewBox="0 0 16 16" width="'+(sz||14)+'" height="'+(sz||14)+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
-[['toolMine','mine'],['toolMortar','mortar'],['toolField','field'],['toolChain','chain'],['toolLaser','laser'],['toolCryo','cryo'],['toolSaw','saw']].forEach(a=>$(a[0]).insertAdjacentHTML('afterbegin',ico(a[1])));
-const toolMine=$('toolMine'), toolField=$('toolField'), toolMortar=$('toolMortar'), toolChain=$('toolChain'), toolSaw=$('toolSaw'), toolLaser=$('toolLaser'), toolCryo=$('toolCryo');
+[['toolMine','mine'],['toolMortar','mortar'],['toolField','field'],['toolChain','chain'],['toolLaser','laser'],['toolCryo','cryo'],['toolSaw','saw'],['toolRail','rail']].forEach(a=>$(a[0]).insertAdjacentHTML('afterbegin',ico(a[1])));
+const toolMine=$('toolMine'), toolField=$('toolField'), toolMortar=$('toolMortar'), toolChain=$('toolChain'), toolSaw=$('toolSaw'), toolLaser=$('toolLaser'), toolCryo=$('toolCryo'), toolRail=$('toolRail');
 let hudKey='', toolKey='', thumbKey='', lastCred=0;
 function say(t,s){
   bannerEl.innerHTML=t+'<small>'+s+'</small>';
@@ -5195,10 +5524,11 @@ function renderTools(){
   const sp=sw0?Math.round(sw0.life/sw0.max*100):(so?Math.round((1-Math.min(1,scd/0.56))*100):0);
   const lo=hasTool('laser'), yo=hasTool('cryo'), lcd=lo?Math.max(0,G.lasT):0, lh=lo&&G.las?clamp(G.las.t/LAS_RAMPT,0,1):0, lp=lo?(G.las?Math.round(lh*100):Math.round((1-Math.min(1,lcd/Math.max(0.1,lasRet())))*100)):0;
   const ycd=yo?Math.max(0,G.cryoT):0, yp=yo?Math.round((1-Math.min(1,ycd/cyRech()))*100):0;
+  const ro=hasTool('rail'), rch=ro&&G.rail?clamp(G.rail.t/G.rail.max,0,1):0, rcd=ro?Math.max(0,G.railT):0, rp=ro?(G.rail?Math.round(rch*100):Math.round((1-Math.min(1,rcd/RAIL_CD))*100)):0;
   const live=G.state==='playing';
-  const k=[lo,yo,Math.ceil(lcd*10),lp,!!G.las,Math.ceil(ycd*10),yp,mo,fo,mt,co,so,G.stock,mineMax(),Math.ceil(mrem*10),Math.ceil(fcd*10),Math.ceil(fact*10),G.mort,mortMax(),Math.ceil(trem*10),Math.ceil(ccd*10),Math.ceil(sact*10),Math.ceil(scd*10),G.armed,live,mp,fp,mrp,cp,sp,GR.w,GR.live,Object.keys(G.pin).join(','),CTL.all,WCTL.map(w=>isManual(w)?1:0).join('')].join('|');
+  const k=[ro,Math.round(rch*20),Math.ceil(rcd*10),rp,lo,yo,Math.ceil(lcd*10),lp,!!G.las,Math.ceil(ycd*10),yp,mo,fo,mt,co,so,G.stock,mineMax(),Math.ceil(mrem*10),Math.ceil(fcd*10),Math.ceil(fact*10),G.mort,mortMax(),Math.ceil(trem*10),Math.ceil(ccd*10),Math.ceil(sact*10),Math.ceil(scd*10),G.armed,live,mp,fp,mrp,cp,sp,GR.w,GR.live,Object.keys(G.pin).join(','),CTL.all,WCTL.map(w=>isManual(w)?1:0).join('')].join('|');
   if(k===toolKey) return; toolKey=k;
-  toolMine.hidden=!mo; toolField.hidden=!fo; toolMortar.hidden=!mt; toolChain.hidden=!co; toolSaw.hidden=!so; toolLaser.hidden=!lo; toolCryo.hidden=!yo;
+  toolMine.hidden=!mo; toolField.hidden=!fo; toolMortar.hidden=!mt; toolChain.hidden=!co; toolSaw.hidden=!so; toolLaser.hidden=!lo; toolCryo.hidden=!yo; toolRail.hidden=!ro;
   $('mortS').textContent=G.mort; $('mortT').textContent=trem>0?fmtS(trem):''; $('mortP').style.width=mrp+'%';
   toolMortar.classList.toggle('off',!live||!canMortar()); toolMortar.classList.toggle('rdy',live&&canMortar());
   $('mineS').textContent=G.stock; $('mineT').textContent=mrem>0?fmtS(mrem):''; $('mineP').style.width=mp+'%';
@@ -5206,9 +5536,10 @@ function renderTools(){
   $('chainS').textContent=''; toolChain.classList.toggle('rdy',ccd<=0.05); $('chainT').textContent=ccd>0.05?fmtS(ccd):''; $('chainP').style.width=cp+'%';
   $('lasS').textContent=''; toolLaser.classList.toggle('rdy',!!G.las); $('lasT').textContent=G.las?lasHeat(G.las).toFixed(1)+'x':(lcd>0.05?fmtS(lcd):''); $('lasP').style.width=lp+'%';
   $('cryS').textContent=''; toolCryo.classList.toggle('rdy',ycd<=0.05); $('cryT').textContent=ycd>0.05?fmtS(ycd):''; $('cryP').style.width=yp+'%';
+  $('railS').textContent=''; toolRail.classList.toggle('rdy',!!G.rail); $('railT').textContent=G.rail?Math.round(rch*100)+'%':(rcd>0.05?fmtS(rcd):''); $('railP').style.width=rp+'%';
   $('sawS').textContent=''; toolSaw.classList.toggle('rdy',sact>0); $('sawT').textContent=sact>0?fmtS(sact):(scd>0.05?fmtS(scd):''); $('sawP').style.width=sp+'%';
   toolMine.classList.toggle('off',!live||G.stock<1); toolField.classList.toggle('off',!live||!canField());
-  [['mine',toolMine],['field',toolField],['chain',toolChain],['laser',toolLaser],['cryo',toolCryo],['saw',toolSaw],['mortar',toolMortar]].forEach(a=>{ const w=a[0], el=a[1]; el.classList.toggle('man',isManual(w)); el.classList.toggle('held',!!G.pin[w]); el.classList.toggle('grab',GR.w===w&&GR.live); el.setAttribute('aria-label',WSHORT[w]+(isManual(w)?' is set to manual. Hold and drag to aim.':' is controlled by the AI. Hold and drag to take over.')); });
+  [['mine',toolMine],['field',toolField],['chain',toolChain],['laser',toolLaser],['cryo',toolCryo],['saw',toolSaw],['rail',toolRail],['mortar',toolMortar]].forEach(a=>{ const w=a[0], el=a[1]; el.classList.toggle('man',isManual(w)); el.classList.toggle('held',!!G.pin[w]); el.classList.toggle('grab',GR.w===w&&GR.live); el.setAttribute('aria-label',WSHORT[w]+(isManual(w)?' is set to manual. Hold and drag to aim.':' is controlled by the AI. Hold and drag to take over.')); });
   toolMine.classList.toggle('rdy',live&&G.stock>=1); toolMine.setAttribute('aria-pressed',String(G.armed==='mine')); toolField.setAttribute('aria-pressed',String(G.armed==='field'));
 }
 function setMode(m){
@@ -5260,9 +5591,9 @@ function startLevel(n,world,elite){
   const boosted=!!UI.boost; UI.boost=0;
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=ST.shield(L('armor')); G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyc=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rbeams=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
-  G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[];
+  G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={};
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
@@ -5758,7 +6089,7 @@ const uwFor=wd=>(wd&&wd.uw)||UW;
 function levelMobs(n){ return profileFor(curWorld(),n,UI.elite).roster; }
 /* the four crystal balances, shown on the screens that spend them */
 const cryStrip=()=>'<div class="crys" aria-label="Crystals">'+CTYPES.map(t=>'<span class="cy" style="--c:'+CT[t].color+'" title="'+CT[t].name+' crystals">'+ico('crystal',15)+'<b>'+cry(t)+'</b><small>'+CT[t].name+'</small></span>').join('')+'</div>';
-const TABICO={command:'bolt',turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',laser:'laser',cryo:'cryo',saw:'saw',mortar:'mortar'};
+const TABICO={skins:'gem',command:'bolt',turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',laser:'laser',cryo:'cryo',saw:'saw',rail:'rail',mortar:'mortar'};
 const NAVS=[['arsenal','Arsenal','pow'],['codex','Codex','eye'],['battle','Battle','aim'],['shop','Shop','gem'],['worlds','Worlds','world']];
 function fillEnergy(){
   enTick(); const cost=UI.elite&&UI.nav==='battle'?EN_COST*2:EN_COST, nx=enNext();
@@ -5868,7 +6199,8 @@ function treeHtml(w){
 }
 function arsenalHtml(){
   /* Weapons across the top (wraps to more rows), the four crystal balances, then each upgrade; tap one for its next level and Upgrade button. */
-  let h='<div class="wpns" role="tablist" aria-label="Weapon">'+TABS.filter(t=>t.id!=='bestiary').map(t=>'<button class="wpn" role="tab" data-tab="'+t.id+'" style="--c:'+t.color+'" aria-selected="'+(tab===t.id)+'" type="button">'+ico(TABICO[t.id],18)+'<span>'+t.name+'</span></button>').join('')+'<button class="wpn'+(cmdUnlocked()?'':' lk')+'" role="tab" data-tab="command" style="--c:#ffc400" aria-selected="'+(tab==='command')+'" type="button">'+ico('bolt',18)+'<span>Command</span></button></div>';
+  let h='<div class="wpns" role="tablist" aria-label="Weapon">'+TABS.filter(t=>t.id!=='bestiary').map(t=>'<button class="wpn" role="tab" data-tab="'+t.id+'" style="--c:'+t.color+'" aria-selected="'+(tab===t.id)+'" type="button">'+ico(TABICO[t.id],18)+'<span>'+t.name+'</span></button>').join('')+'<button class="wpn" role="tab" data-tab="skins" style="--c:#ff5cf0" aria-selected="'+(tab==='skins')+'" type="button">'+ico('gem',18)+'<span>Skins</span></button></div>';
+  if(tab==='skins') return h+skinsHtml();
   if(tab==='command') return h+commandHtml();
   h+=loadoutHtml()+cryStrip()+'<div class="note">Upgrade prices grow with the furthest level you\'ve reached.</div>';
   if(TREE[tab]) h+=treeHtml(tab);
@@ -6101,7 +6433,8 @@ armoryEl.addEventListener('click',e=>{
   if((UI.uc||UI.tn)&&!e.target.closest('.tpanel,[data-uc],[data-tn],[data-nav],[data-orb]')){ UI.uc=''; UI.tn=''; renderArmory(); return; }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq]'); if(!t) return;
+  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin]'); if(!t) return;
+  if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.ac){ UI.ac=t.dataset.ac; renderArmory(); const c1=$('content'); if(c1) c1.scrollTop=0; return; }
@@ -6153,7 +6486,7 @@ const EVO_LV=4, ULT_LV=8, EVO_MST=6, ULT_MST=14;
 const OVERLOAD_HP=0.5, U_COMMON=1.5, U_RARE=1.5, U_EPIC=1, W_BIG=4, RARE_FLOOR=0.12;   /* weight per remaining copy (common / rare / epic), weight of an evolution or ultimate, lowest rare multiplier */
 /* Investment per weapon this level: every card taken for it. specGap = how far one weapon runs ahead of the average of your other weapons. */
 const spec=w=>CARDS.reduce((a,c)=>a+(c.w===w&&!c.unlock&&c.id!=='repair'?bst(c.id):0),0);
-const ownedW=()=>['turret'].concat(['mine','field','chain','laser','cryo','saw','mortar'].filter(hasTool));
+const ownedW=()=>['turret'].concat(['mine','field','chain','laser','cryo','saw','rail','mortar'].filter(hasTool));
 function specGap(w){ const o=ownedW().filter(x=>x!==w); return o.length?spec(w)-o.reduce((a,x)=>a+spec(x),0)/o.length:0; }
 /* the further a weapon runs ahead, the less often its cards (and far less its rare ones) are offered */
 function specPen(c){ const g=specGap(c.w); if(g<=2) return 1; const p=1/(1+0.3*(g-2)); return Math.max(0.15,c.t>=2||c.evo||c.ult?p*p:p); }
@@ -6171,8 +6504,8 @@ const CARD_PWR=1.25, CARD_SPD=1.25, CARD_SLIDE=1.3, MAXBARRELS=6;
 const barrelN=()=>Math.min(MAXBARRELS,1+L('barrels')+bst('barrel'));
 /* Levels are shorter now, so picks come sooner: levels 1-5 offer a card on every wave from wave 2, later levels on waves 2-7 and then every other wave. */
 const pickWave=w=>{ const pe=G.n<=5?99:6; return w>=2&&(w<=1+pe||(w-1-pe)%PICKM===0); };
-const wcount=()=>['mine','field','chain','laser','cryo','saw','mortar'].filter(hasTool).length;
-const WEAPN={turret:{name:'Turret',color:C.cyan},base:{name:'Base',color:C.lime},mine:{name:'Mine layer',color:'#aeb8bf'},field:{name:'Dimensional field',color:C.violet},chain:{name:'Chain lightning',color:C.yellow},laser:{name:'Laser',color:C.magenta},cryo:{name:'Cryo gun',color:C.ice},saw:{name:'Buzz saw',color:C.lime},mortar:{name:'Mortar',color:C.amber}};
+const wcount=()=>['mine','field','chain','laser','cryo','saw','rail','mortar'].filter(hasTool).length;
+const WEAPN={turret:{name:'Turret',color:C.cyan},base:{name:'Base',color:C.lime},mine:{name:'Mine layer',color:'#aeb8bf'},field:{name:'Dimensional field',color:C.violet},chain:{name:'Chain lightning',color:C.yellow},laser:{name:'Laser',color:C.magenta},cryo:{name:'Cryo gun',color:C.ice},saw:{name:'Buzz saw',color:C.lime},rail:{name:'Railgun',color:C.blue},mortar:{name:'Mortar',color:C.amber}};
 const CARDS=[
  {id:'rate',w:'turret',t:1,max:1,name:'Rapid Fire',txt:l=>'+'+Math.round((CARD_SPD-1)*100)+'% fire rate'},
  {id:'dmg',w:'turret',t:1,max:1,name:'Heavy Rounds',txt:l=>'+'+Math.round((CARD_PWR-1)*100)+'% damage'},
@@ -6212,7 +6545,7 @@ const CARDS=[
  {id:'lsplit',w:'laser',t:2,max:1,name:'Split Beam',txt:l=>'Evolve: a second beam burns the next toughest mob at 60% power',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['lmelt']},
  {id:'lmelt',w:'laser',t:2,max:1,name:'Meltdown',txt:l=>'Evolve: the mob under the beam takes +30% damage from every weapon',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['lsplit']},
  {id:'lprism',w:'laser',t:3,max:1,name:'Prism Lance',txt:l=>'Ultimate: the beam goes through its target and burns every mob behind it at half power',ult:1,lv:ULT_LV,mst:ULT_MST,any:['lsplit','lmelt']},
- {id:'tcryo',w:'cryo',t:1,max:1,unlock:true,name:'Cryo Gun',desc:'New base defense. The cryo gun fires a freezing burst at packs of mobs. Frozen mobs take damage while they stay frozen and a big hit when the ice breaks. It deals energy damage.'},
+ {id:'tcryo',w:'cryo',t:1,max:1,unlock:true,name:'Cryo Gun',desc:'New base defense. The cryo gun fires a freezing cloud at packs of mobs, and anything that drifts into the cloud freezes too. Frozen mobs take damage while they stay frozen and a big hit when the ice breaks. It deals energy damage.'},
  {id:'cypow',w:'cryo',t:1,max:5,name:'Cold Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% cryo damage'},
  {id:'cywide',w:'cryo',t:1,max:3,name:'Wide Burst',txt:l=>'+'+Math.round((Math.pow(1.12,l)-1)*100)+'% burst size'},
  {id:'cyfast',w:'cryo',t:1,max:4,name:'Fast Chill',txt:l=>'-'+Math.round((1-Math.pow(0.9,l))*100)+'% recharge'},
@@ -6226,6 +6559,13 @@ const CARDS=[
  {id:'sfire',w:'saw',t:2,max:1,name:'Molten Saw',txt:l=>'Evolve: hits burst into flame for blast damage and burning',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sbleed']},
  {id:'sbleed',w:'saw',t:2,max:1,name:'Serrated Edge',txt:l=>'Evolve: hits cause a 4-second bleed, and the damage stacks',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sfire']},
  {id:'sbig',w:'saw',t:3,max:1,name:'Mega Saw',txt:l=>'Ultimate: the saw is 60% bigger and hits 50% harder',ult:1,lv:ULT_LV,mst:ULT_MST,any:['sfire','sbleed']},
+ {id:'trail',w:'rail',t:1,max:1,unlock:true,name:'Railgun',desc:'New base defense. The railgun charges for a couple of seconds, then fires one bright beam that goes through every mob in a straight line. It aims for the line that crosses the most mobs. It deals kinetic damage.'},
+ {id:'rpow',w:'rail',t:1,max:5,name:'Slug Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% railgun damage'},
+ {id:'rfast',w:'rail',t:1,max:4,name:'Quick Charge',txt:l=>'-'+Math.round((1-Math.pow(0.88,l))*100)+'% charge time'},
+ {id:'rwide',w:'rail',t:1,max:3,name:'Wide Beam',txt:l=>'+'+Math.round((Math.pow(1.25,l)-1)*100)+'% beam width'},
+ {id:'rtwin',w:'rail',t:2,max:1,name:'Twin Rail',txt:l=>'Evolve: a second beam follows each shot down the next best line at 60% power',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['rshred']},
+ {id:'rshred',w:'rail',t:2,max:1,name:'Armor Shred',txt:l=>'Evolve: mobs the beam hits take +25% damage from every weapon for 3 seconds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['rtwin']},
+ {id:'rult',w:'rail',t:3,max:1,name:'Gauss Cannon',txt:l=>'Ultimate: the beam is 50% wider and hits twice as hard',ult:1,lv:ULT_LV,mst:ULT_MST,any:['rtwin','rshred']},
  {id:'tmortar',w:'mortar',t:1,max:1,unlock:true,name:'Mortar',desc:'New base defense. The AI controls the mortar. It picks clusters and big targets and leads its shots. It holds two shells and reloads slowly. It deals blast damage.'},
  {id:'mortpow',w:'mortar',t:1,max:3,name:'Shell Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% shell damage'},
  {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*10.5)+'% blast radius'},
@@ -6246,13 +6586,19 @@ const CARDS=[
  {id:'ovc',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Overcharge',txt:l=>'Your next 30 turret volleys deal 2.5x damage'},
  {id:'cold',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Cold Snap',txt:l=>'Every 15 to 30 seconds (random) a cold snap hits for 5 seconds and every mob moves 45% slower'},
  {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every base defense reloads instantly, right now'},
+ {id:'rico',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Ricochet',cond:()=>!tnHas('turret_px'),txt:l=>'A killing shot bounces its leftover damage on to the nearest mob, up to '+RICO_HOPS+' hops'},
+ {id:'hbar',w:'turret',t:1,max:2,tag:'TURRET',wt:5,name:'Hot Barrel',txt:l=>'At random, every '+HBC[l].a+' to '+HBC[l].b+' seconds, the barrel overheats and fires '+HB_X+'x as fast for '+HBC[l].t+' seconds'},
+ {id:'abub',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
+ {id:'ajet',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
+ {id:'apush',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
  {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
 ];
 const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
-const CARD_HIDE=['focus','barrel','mortcap','cjump','pierce','deep','fwidb','mcount','fcount','scount'];   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+/* build 201 (Keith, Dec 15 2026: "take away the turret in-run cards to make space"): every turret card is off except Ricochet and Hot Barrel (both new as cards). */
+const CARD_HIDE=['focus','barrel','mortcap','cjump','pierce','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc'];   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
@@ -6283,7 +6629,7 @@ function offerCards(){
     for(;i<pool.length;i++){ r-=pool[i].w; if(r<=0) break; }
     i=Math.min(i,pool.length-1); out.push(pool[i].c); pool.splice(i,1);
   }
-  if(early&&!out.some(c=>c.w==='turret')){ const tp=CARDS.filter(c=>c.w==='turret'&&eligible(c)&&c.id!=='repair'); if(tp.length){ const pick=tp[Math.floor(Math.random()*tp.length)]; if(out.length<3) out.push(pick); else out[out.length-1]=pick; } }
+  if(false&&early&&!out.some(c=>c.w==='turret')){ const tp=CARDS.filter(c=>c.w==='turret'&&eligible(c)&&c.id!=='repair'); if(tp.length){ const pick=tp[Math.floor(Math.random()*tp.length)]; if(out.length<3) out.push(pick); else out[out.length-1]=pick; } }
   /* early game: make sure a first weapon is on the table from level 2 */
   if(early&&G.n>=2&&wcount()===0&&!out.some(c=>c.unlock)){ const up=CARDS.filter(c=>c.unlock&&eligible(c)); if(up.length){ const pk=up[Math.floor(Math.random()*up.length)]; const j=out.findIndex(c=>c.w!=='turret'||c.t!==1); if(out.length<3) out.push(pk); else out[j>=0?j:out.length-1]=pk; } }
   return out;
@@ -6298,11 +6644,11 @@ function applyCard(c){
   if(c.id==='repair'){ G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.3); float(W/2,GROUND-120,'REPAIRED',C.lime); }
   if(c.id==='ovc'){ G.ovc=30; float(W/2,GROUND-120,'OVERCHARGED',C.yellow); }
   if(c.id==='cold'){ G.snapT=5; G.snapC=rnd(15,30); float(W/2,GROUND-120,'COLD SNAP',C.cyan); G.rings.push({x:W/2,y:GROUND-200,r:20,max:260,life:0.6,t:0,color:'#aee8ff'}); }
-  if(c.id==='surge'){ G.stock=mineMax(); G.mineT=0; G.mort=mortMax(); G.mortT=0; G.chainT=0; G.lasT=0; G.cryoT=0; G.sawCd=0; G.fieldCd=0; float(W/2,GROUND-120,'POWER SURGE',C.amber); }
+  if(c.id==='surge'){ G.stock=mineMax(); G.mineT=0; G.mort=mortMax(); G.mortT=0; G.chainT=0; G.lasT=0; G.cryoT=0; G.sawCd=0; G.railT=0; G.fieldCd=0; float(W/2,GROUND-120,'POWER SURGE',C.amber); }
   if(c.id==='focus') G.focus=9;
   toolKey=''; hudKey='';
 }
-const CIC={shard:'rch',mecho:'tmp',ssplit:'bolt',chunt:'bolt',cmshock:'bolt',cmcond:'bolt',cmexpo:'pow',steady:'pow',focus:'tmp',ovc:'pow',cold:'rch',surge:'tmp',repair:'cap',rate:'tmp',dmg:'pow',barrel:'cap',pierce:'rch',slide:'tmp',arc:'bolt',frag:'pow',deep:'rch',super:'bolt',
+const CIC={rico:'rch',hbar:'tmp',abub:'rch',ajet:'bolt',apush:'pow',shard:'rch',mecho:'tmp',ssplit:'bolt',chunt:'bolt',cmshock:'bolt',cmcond:'bolt',cmexpo:'pow',steady:'pow',focus:'tmp',ovc:'pow',cold:'rch',surge:'tmp',repair:'cap',rate:'tmp',dmg:'pow',barrel:'cap',pierce:'rch',slide:'tmp',arc:'bolt',frag:'pow',deep:'rch',super:'bolt',
   mine:'pow',marea:'rch',mcount:'cap',mrech:'tmp',mcluster:'bolt',mchain:'bolt',mfreeze:'bolt',fpull:'bolt',cshock:'bolt',sbleed:'bolt',mortbust:'bolt',field:'pow',fwidb:'rch',fcount:'cap',fdurc:'cap',fchill:'bolt',fstorm:'bolt',
   cpow:'pow',cjump:'rch',crate:'tmp',cfork:'bolt',cstorm:'bolt',lpow:'pow',lfast:'tmp',lheat:'cap',lsplit:'bolt',lmelt:'bolt',lprism:'bolt',cypow:'pow',cywide:'rch',cyfast:'tmp',cybrit:'bolt',cyspread:'bolt',cyblizz:'bolt',spow:'pow',scount:'cap',sspeed:'cap',sfire:'bolt',sbig:'bolt',
   mortpow:'pow',mortarea:'rch',mortcap:'cap',mortspd:'tmp',mortclu:'bolt',mortnap:'bolt'};
@@ -6310,7 +6656,7 @@ const CIC={shard:'rch',mecho:'tmp',ssplit:'bolt',chunt:'bolt',cmshock:'bolt',cmc
 const lvCard=c=>c.t===1&&!c.unlock&&!c.tag&&typeof c.txt==='function';
 const lvStat=c=>{ const t=c.txt(1).replace(/^[+-]?[\d.]+%?s?\s+/,''); return t.charAt(0).toUpperCase()+t.slice(1); };
 const lvTxt=(c,l)=>lvStat(c)+' \u00b7 '+(l?'Lv '+l+' \u2192 ':'')+'Lv '+(l+1);
-const WIC={turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',laser:'laser',cryo:'cryo',saw:'saw',mortar:'mortar'};
+const WIC={turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',laser:'laser',cryo:'cryo',saw:'saw',rail:'rail',mortar:'mortar'};
 function renderCards(){
   const rr=G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':'<button class="btn" data-pick="ad" type="button">Reroll '+(passActive()?'':'<small>(ad)</small>')+'</button>';
   let h='<div class="wrap"><div class="ahead"><h1>Level up</h1><div class="fhr"><span class="note">Wave '+G.wave+'/'+G.NW+(G.pickQ>0?' \u00b7 +'+G.pickQ:'')+'</span>'+rr+'</div></div><div class="pickgrid">';
@@ -6334,11 +6680,12 @@ const WTEACH={
   field:{kind:'Energy',good:'Fast or heavy mobs. Slowed mobs also take more damage from every other weapon.',bad:'Ionized levels, where energy damage is weakened.',how:'It lays a slow zone across the field. Its icon shows when it is ready.'},
   chain:{kind:'Energy',good:'Crowds, because the bolt jumps from mob to mob.',bad:'Shield drones and Ionized levels.',how:'It fires on its own at the mobs farthest from the turret. Its icon shows when it is ready.'},
   laser:{kind:'Energy',good:'Big, tough mobs and bosses. It locks onto the toughest mob and stays on it, burning hotter the longer it holds.',bad:'Big crowds of small mobs, and Ionized levels.',how:'It fires on its own at the toughest mob on the field. Its icon shows the heat building.'},
-  cryo:{kind:'Energy',good:'Packs of mobs. Frozen mobs stop, burn while frozen and take a big hit when the ice breaks.',bad:'Lone fast mobs, and Ionized levels.',how:'It fires a freezing burst at the biggest pack of mobs. Its icon shows when it is ready.'},
+  cryo:{kind:'Energy',good:'Packs of mobs. Frozen mobs stop, burn while frozen and take a big hit when the ice breaks.',bad:'Lone fast mobs, and Ionized levels.',how:'It fires a freezing cloud at the biggest pack of mobs. The cloud hangs there for a few seconds and freezes anything that drifts in. Its icon shows when it is ready.'},
   saw:{kind:'Kinetic',good:'Tight groups and soft mobs.',bad:'Hard plating and bosses.',how:'It launches itself and ricochets around the field. Its icon shows when it is ready.'},
+  rail:{kind:'Kinetic',good:'Mobs lined up one behind another. One shot hits every mob on the line.',bad:'Hard plating, and lone mobs spread far apart.',how:'It charges for a couple of seconds while it swings onto the line that crosses the most mobs, then fires. A dotted line shows where the shot will go.'},
   mortar:{kind:'Blast',good:'Big targets and clusters of mobs.',bad:'Fast movers.',how:'It lobs shells at clusters of mobs, and a flare marks each landing spot. Its icon shows when it is ready.'}
 };
-function teachRes(res){ const lst=(a)=>a.filter(x=>!shelved(x)).join(', '), nm={k:'Kinetic ('+lst(['turret','saw'])+')',b:'Blast ('+lst(['mine','mortar'])+')',e:'Energy ('+lst(['field','chain','laser','cryo'])+')'}, w=[],r=[]; for(const k of ['k','b','e']){ if(res[k]>=1.3) w.push(nm[k]); else if(res[k]<=0.7) r.push(nm[k]); } return {w:w,r:r}; }
+function teachRes(res){ const lst=(a)=>a.filter(x=>!shelved(x)).join(', '), nm={k:'Kinetic ('+lst(['turret','saw','rail'])+')',b:'Blast ('+lst(['mine','mortar'])+')',e:'Energy ('+lst(['field','chain','laser','cryo'])+')'}, w=[],r=[]; for(const k of ['k','b','e']){ if(res[k]>=1.3) w.push(nm[k]); else if(res[k]<=0.7) r.push(nm[k]); } return {w:w,r:r}; }
 function queueTeach(it){ if(!TEACH()) return; if(!G.teachQ) G.teachQ=[]; G.teachQ.push(it); if(G.state==='playing') openTeach(); }
 function openTeach(){
   if(!G.teachQ||!G.teachQ.length||G.state==='teach') return;
@@ -6438,7 +6785,7 @@ $('cmdA2').addEventListener('click',()=>{ useCmd(1); renderCmd(); });
 toolField.addEventListener('click',()=>{ if(GR.sup) return; arm('field'); });
 /* hold a weapon icon to freeze its AI; after a short hold the reticle follows the finger. Release over the field to fire (or pin the aim if it is still recharging); release over the icons to cancel. */
 function chipPoint(e){ const p=toWorld(e), r=canvas.getBoundingClientRect(); GR.x=p.x; GR.y=clamp(p.y-(e.pointerType==='mouse'?0:70),40-TOPX,GROUND-30); GR.out=e.clientY>r.bottom-6; }
-[['mine',toolMine],['field',toolField],['chain',toolChain],['laser',toolLaser],['cryo',toolCryo],['saw',toolSaw],['mortar',toolMortar]].forEach(a=>{
+[['mine',toolMine],['field',toolField],['chain',toolChain],['laser',toolLaser],['cryo',toolCryo],['saw',toolSaw],['rail',toolRail],['mortar',toolMortar]].forEach(a=>{
   const w=a[0], el=a[1]; el.dataset.w=w;
   el.addEventListener('pointerdown',e=>{
     if(G.state!=='playing'||!hasTool(w)||GR.w||(e.button>0)) return;
@@ -6595,15 +6942,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 200</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 201</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=200; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=201; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
