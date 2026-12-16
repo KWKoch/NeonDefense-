@@ -1,5 +1,5 @@
 // Neon Defense app icon generator. Draws the icon as vectors at every size (no upscaling), in the game's own style:
-// turret firing up past the ozone line at a Meteor Belt meteor, aurora sky, neon city.
+// single-barrel turret firing up past the ozone line at a Meteor Belt meteor, aurora sky, neon city.
 // Run: copy this file into a scratch folder, there `npm i canvas@3`, then `node make-icons.mjs <repo root>`.
 // Writes icon-180/192/512 + icon-maskable-512 (site) and android-wrapper/icons/res (launcher icons, adaptive layers). prepare.mjs copies res into the APK.
 import fs from 'node:fs'; import path from 'node:path';
@@ -73,6 +73,8 @@ function scene(g, S, { bg = true, fg = true, k = 1 } = {}) {
     g.shadowColor = '#00f0ff'; g.shadowBlur = 26 * px; g.strokeStyle = 'rgba(125,249,255,0.55)'; g.lineWidth = 14; ozPath(); g.stroke();
     g.setLineDash([46, 26]); g.lineDashOffset = 10; g.shadowBlur = 14 * px; g.strokeStyle = 'rgba(190,252,255,0.95)'; g.lineWidth = 6; ozPath(); g.stroke(); g.setLineDash([]);
     g.restore();
+    /* the city stays faint so the turret and the meteor carry the icon */
+    g.save(); g.globalAlpha = 0.32;
     /* distant skyline */
     g.fillStyle = 'rgba(60,30,130,.55)'; g.strokeStyle = 'rgba(110,70,220,.5)'; g.lineWidth = 2;
     seed = 3;
@@ -101,12 +103,13 @@ function scene(g, S, { bg = true, fg = true, k = 1 } = {}) {
       if (kind === 1) { g.fillStyle = 'rgba(0,240,255,.7)'; g.beginPath(); g.arc(x + w / 2, top + 14, 7, 0, TAU); g.fill(); }
       g.restore();
     }
+    g.restore();
   }
   if (fg) {
     const TX = 500, TYp = 812, TS = 5.4, AIM = 0.13;   // turret position, scale, aim toward the meteor
     const MX = 640, MY = 238, MR = 118;
     const HX = 590, HY = 300;                              // where the streams converge on the meteor
-    const BAR = [-8, 0, 8].map(o => { const bx = TX + o * TS, a = Math.atan2(HX - bx, TYp - HY); return { o, a, tx: bx + Math.sin(a) * 34 * TS, ty: TYp - Math.cos(a) * 34 * TS }; });
+    const BAR = [0].map(o => { const bx = TX + o * TS, a = Math.atan2(HX - bx, TYp - HY); return { o, a, tx: bx + Math.sin(a) * 34 * TS, ty: TYp - Math.cos(a) * 34 * TS }; });
     /* small rocks in the field */
     const rockShape = (x, y, r, rot, s0, full) => {
       seed = s0; g.save(); g.translate(x, y); g.rotate(rot); g.lineJoin = 'round';
@@ -147,7 +150,7 @@ function scene(g, S, { bg = true, fg = true, k = 1 } = {}) {
     /* bolts in flight: three parallel barrels converging on the meteor */
     for (const b of BAR) {
       const dx = HX - b.tx, dy = HY - b.ty, L2 = Math.hypot(dx, dy), ux = dx / L2, uy = dy / L2;
-      for (const [d0, d1] of (b.o === 0 ? [[30, 105], [175, 255]] : b.o < 0 ? [[70, 150], [230, 300]] : [[0, 70], [130, 205]])) bolt(b.tx + ux * d0, b.ty + uy * d0, b.tx + ux * d1, b.ty + uy * d1, 13);
+      for (const [d0, d1] of [[15, 85], [130, 200], [245, 310]]) bolt(b.tx + ux * d0, b.ty + uy * d0, b.tx + ux * d1, b.ty + uy * d1, 13);
     }
     rockShape(205, 175, 46, 0.8, 21, false);
     rockShape(860, 470, 30, 2.1, 33, false);
