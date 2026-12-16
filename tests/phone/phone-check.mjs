@@ -186,6 +186,14 @@ async function runDevice(d, url, expectBuild) {
       chk('tap on a card picks it and closes the panel', back && await page.evaluate(() => document.getElementById('shop').hidden || __rr.G.state !== 'cards'), 'state ' + await page.evaluate(() => __rr.G.state));
       await clearTips(page, 500);
     }
+    // build 204: the cryo cloud draws as drifting mist, and the shatter tick flashes blue-white (screenshots for review)
+    const cyOk = await page.evaluate(() => { try { const R = __rr, G = R.G; if (G.state !== 'playing') return 'state ' + G.state; G.tools.cryo = true;
+      for (let i = 0; i < 6; i++) { const e = R.spawn('rock', 260 + (i % 3) * 40, 360 + (i / 3 | 0) * 40, { cr: 0 }); e.vy = 0; e.vx = 0; e.hp = e.maxhp = 1e6; }
+      R.cryoHit(300, 380); return G.cyc.length ? '' : 'no cloud'; } catch (e) { return e.message; } });
+    if (!cyOk) { await page.waitForTimeout(700); await shot(page, '04c-cryo-cloud');
+      await page.evaluate(() => { for (const e of __rr.G.enemies) if (e.cy) e.cy.t = 0.001; });
+      await page.waitForTimeout(120); await shot(page, '04d-cryo-flash'); }
+    chk('cryo cloud draws, and its shatter flashes', !cyOk && await page.evaluate(() => (__rr.G.cyf || []).length > 0 || __rr.G.cyc.some(c => c.fl > 0)), cyOk || 'no flash');
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');

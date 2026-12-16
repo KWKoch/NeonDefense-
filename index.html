@@ -3904,10 +3904,26 @@ const CY_SHAT=1.5, CY_FLY=0.35;
 /* build 201 (Keith, Dec 15 2026: "make the cryo gun a cryo cloud ... more striking so you know where it's hitting"): the burst now leaves a freezing cloud
    for CY_CLOUD seconds. Every mob that drifts into it freezes once (at CY_IN power), so the spot it hit stays dangerous and easy to see. */
 const CY_CLOUD=3, CY_IN=0.7;
-let cyPuff=null;   /* one soft puff sprite, drawn once and reused for every cloud */
+/* build 204 (Keith: "needs to look like a cloud ... seeding that space with a cold cloud", "edges amoebic and undefined"): the cloud is a drifting heap of
+   uneven mist puffs. Each puff sprite is a lumpy blob made of several offset soft spots, so no two puffs and no two clouds share an outline. */
+let cyPuff=null, cyBlobs=null;
 function cyPuffSpr(){ if(cyPuff) return cyPuff; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), gr=g.createRadialGradient(64,64,4,64,64,64);
   gr.addColorStop(0,'rgba(240,252,255,0.95)'); gr.addColorStop(0.35,'rgba(170,230,255,0.55)'); gr.addColorStop(0.7,'rgba(110,200,255,0.18)'); gr.addColorStop(1,'rgba(90,180,255,0)');
   g.fillStyle=gr; g.fillRect(0,0,128,128); return (cyPuff=c); }
+function cyBlobSpr(){ if(cyBlobs) return cyBlobs; cyBlobs=[];
+  for(let v=0;v<5;v++){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), n=5+v;
+    for(let i=0;i<n;i++){ const a=Math.random()*6.2832, d=Math.random()*30, x=64+Math.cos(a)*d, y=64+Math.sin(a)*d*0.8, r=18+Math.random()*16, gr=g.createRadialGradient(x,y,1,x,y,r);
+      gr.addColorStop(0,'rgba(236,250,255,0.55)'); gr.addColorStop(0.5,'rgba(185,232,255,0.28)'); gr.addColorStop(1,'rgba(150,215,255,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128); }
+    cyBlobs.push(c); }
+  return cyBlobs; }
+/* a fresh cloud: 16 to 20 puffs scattered unevenly inside the radius, bunched into two or three lobes so the outline is lopsided, each drifting on its own */
+function cyMist(R){ const ps=[], lobes=[], nl=2+(Math.random()*2|0);
+  for(let i=0;i<nl;i++){ const a=Math.random()*6.2832; lobes.push({x:Math.cos(a)*R*rnd(0.25,0.55),y:Math.sin(a)*R*rnd(0.2,0.45)}); }
+  const n=16+(Math.random()*5|0);
+  for(let i=0;i<n;i++){ const lb=i<5?{x:0,y:0}:lobes[i%nl], a=Math.random()*6.2832, d=R*Math.sqrt(Math.random())*0.6;
+    ps.push({x:lb.x+Math.cos(a)*d,y:lb.y+Math.sin(a)*d*0.8,s:R*rnd(0.55,1.05),vx:rnd(-9,9),vy:rnd(-6,6),ph:Math.random()*6.28,w:rnd(0.6,1.4),k:Math.random()*5|0,rot:Math.random()*6.28,
+      dl:Math.random()*0.35,al:rnd(0.6,1)}); }
+  return ps; }
 function cyDps(){ return ST.cydps(L('cydps'))*Math.pow(CP,bq('cypow')); }
 function cyRech(){ return Math.max(1,ST.cyrech(L('cyrech'))*Math.pow(0.9,bq('cyfast'))); }
 function cyR(){ return ST.cyrad(L('cyrad'))*Math.pow(1.12,bq('cywide')); }
@@ -3918,13 +3934,15 @@ function cryoChill(e,k){
   e.cy={t:f,dps:d,sh:Math.max(old,d*f*CY_SHAT)}; if(e.clk) e.rev=1.5;
 }
 function cryoHit(x,y){
-  const R=cyR(), cl={x:x,y:y,R:R,t:0,dur:CY_CLOUD,hit:new Set(),seed:Math.random()*6.28};
-  G.rings.push({x:x,y:y,r:8,max:R*1.15,life:0.45,t:0,color:'#eaffff'}); G.rings.push({x:x,y:y,r:4,max:R*0.7,life:0.3,t:0,color:C.ice}); burst(x,y,C.ice,30,300); G.shake=Math.min(1,G.shake+0.14);
+  const R=cyR(), cl={x:x,y:y,R:R,t:0,dur:CY_CLOUD,hit:new Set(),seed:Math.random()*6.28,mist:cyMist(R),fl:0};
+  burst(x,y,'#eaffff',18,220); G.shake=Math.min(1,G.shake+0.14);
   for(const e of G.enemies){ if(e.dead||e.type==='orb'||e.y<-TOPX) continue; if(Math.hypot(e.x-x,e.y-y)<=R+e.r*0.5){ cryoChill(e,1); cl.hit.add(e); } }
   G.cyc.push(cl);
 }
 function cryoShatter(e,sh){
-  burst(e.x,e.y,C.ice,10,240); G.rings.push({x:e.x,y:e.y,r:4,max:e.r*2.2,life:0.25,t:0,color:'#e6f8ff'});
+  /* build 204: the big shatter tick is a clear blue-white flash: a bloom at the mob, and the whole cloud around it lights up */
+  burst(e.x,e.y,'#f2fbff',12,260); if(!G.cyf) G.cyf=[]; if(G.cyf.length<24) G.cyf.push({x:e.x,y:e.y,R:Math.max(46,e.r*3.2),t:0,dur:0.45});
+  for(const cl of (G.cyc||[])) if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R*1.2) cl.fl=1;
   hurt(e,sh,'e',false,0,'cryo');
   if(bst('cyspread')) for(const o of G.enemies){ if(o===e||o.dead||o.type==='orb') continue; if(Math.hypot(o.x-e.x,o.y-e.y)<60+o.r) hurt(o,sh*0.4,'e',false,0,'cryo'); }
 }
@@ -3941,7 +3959,8 @@ function cryoAim(){
 function updateCryo(dt){
   if(!G.cyc) G.cyc=[];
   if(!hasTool('cryo')){ G.cyb=[]; G.cyc=[]; return; }
-  for(const cl of G.cyc){ cl.t+=dt; for(const e of G.enemies){ if(e.dead||e.type==='orb'||cl.hit.has(e)||e.y<-TOPX) continue; if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R+e.r*0.5){ cl.hit.add(e); cryoChill(e,CY_IN); burst(e.x,e.y,'#eaffff',5,120); } } }
+  if(!G.cyf) G.cyf=[]; for(const f of G.cyf) f.t+=dt; G.cyf=G.cyf.filter(f=>f.t<f.dur);
+  for(const cl of G.cyc){ cl.t+=dt; cl.fl=Math.max(0,(cl.fl||0)-dt*2.6); if(cl.mist) for(const q of cl.mist){ q.x+=q.vx*dt; q.y+=q.vy*dt; } for(const e of G.enemies){ if(e.dead||e.type==='orb'||cl.hit.has(e)||e.y<-TOPX) continue; if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R+e.r*0.5){ cl.hit.add(e); cryoChill(e,CY_IN); burst(e.x,e.y,'#eaffff',5,120); } } }
   G.cyc=G.cyc.filter(cl=>cl.t<cl.dur);
   G.cryoT=Math.max(0,G.cryoT-dt);
   if(G.cryoT<=0&&!aiOff('cryo')){ G.cyAim=(G.cyAim||0)-dt; if(G.cyAim<=0){ G.cyAim=0.3; const p=cryoAim(); if(p) cryoFire(p.x,p.y); } }
@@ -3953,20 +3972,25 @@ function updateCryo(dt){
 function drawCryo(){
   if(!hasTool('cryo')) return;
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0;
-  /* the cloud: a bright landing flash, slow swirling puffs, a crisp frost ring at its edge and snow inside, all fading out over its last second */
-  const spr=cyPuffSpr(), tm=G.time;
-  for(const cl of (G.cyc||[])){ const R=cl.R, a=Math.min(1,cl.t/0.15,(cl.dur-cl.t)/1), fl=Math.max(0,1-cl.t/0.35);
-    if(fl>0){ ctx.globalAlpha=0.55*fl; ctx.drawImage(spr,cl.x-R*1.3,cl.y-R*1.3,R*2.6,R*2.6); }
-    for(let i=0;i<9;i++){ const ang=cl.seed+i*0.698+tm*(i%2?0.5:-0.4), rr=R*(0.15+0.42*((i*37%10)/10)), px=cl.x+Math.cos(ang)*rr, py=cl.y+Math.sin(ang)*rr*0.85, sz=R*(0.75+0.25*Math.sin(tm*1.3+i));
-      ctx.globalAlpha=0.32*a; ctx.drawImage(spr,px-sz/2,py-sz/2,sz,sz); }
-    ctx.globalAlpha=0.85*a; ctx.strokeStyle='#dff6ff'; ctx.lineWidth=2.4; ctx.setLineDash([10,7]); ctx.lineDashOffset=-tm*28; ctx.beginPath(); ctx.arc(cl.x,cl.y,R,0,6.2832); ctx.stroke();
-    ctx.globalAlpha=0.35*a; ctx.strokeStyle=C.ice; ctx.lineWidth=7; ctx.setLineDash([]); ctx.beginPath(); ctx.arc(cl.x,cl.y,R,0,6.2832); ctx.stroke();
-    ctx.lineWidth=1.4; ctx.strokeStyle='#ffffff';
-    for(let i=0;i<8;i++){ const ang=cl.seed*2+i*0.785+tm*0.6, px=cl.x+Math.cos(ang)*R, py=cl.y+Math.sin(ang)*R; ctx.globalAlpha=0.9*a; ctx.save(); ctx.translate(px,py); ctx.rotate(ang+tm);
-      for(let k=0;k<3;k++){ ctx.rotate(1.0472); ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.stroke(); } ctx.restore(); }
+  /* build 204: the cloud. Puffs bloom out from where the shot lands (seeding the spot), then drift, swell and thin out on their own, so the edge is
+     ragged and keeps changing. Soft mist is drawn normally; a faint glow and the shatter flash are added on top. No rings, no fixed pattern. */
+  const blobs=cyBlobSpr(), spr=cyPuffSpr(), tm=G.time;
+  ctx.globalCompositeOperation='source-over';
+  for(const cl of (G.cyc||[])){ const R=cl.R, fade=Math.min(1,(cl.dur-cl.t)/1.1);
+    for(const q of (cl.mist||[])){ const g=clamp((cl.t-q.dl)/0.5,0,1); if(g<=0) continue; const grow=1-Math.pow(1-g,3),
+        sz=q.s*(0.35+0.65*grow)*(1+0.12*Math.sin(tm*q.w+q.ph))*(1+0.25*(1-fade)), px=cl.x+q.x*(0.3+0.7*grow)+Math.sin(tm*0.7*q.w+q.ph)*R*0.06, py=cl.y+q.y*(0.3+0.7*grow)+Math.cos(tm*0.5*q.w+q.ph)*R*0.05;
+      ctx.globalAlpha=0.5*q.al*fade*g; ctx.save(); ctx.translate(px,py); ctx.rotate(q.rot+tm*0.08*(q.k%2?1:-1)); ctx.drawImage(blobs[q.k],-sz/2,-sz/2,sz,sz*0.85); ctx.restore(); } }
+  ctx.globalCompositeOperation='lighter';
+  for(const cl of (G.cyc||[])){ const R=cl.R, fade=Math.min(1,(cl.dur-cl.t)/1.1), seed=Math.max(0,1-cl.t/0.3), fl=cl.fl||0;
+    if(seed>0){ ctx.globalAlpha=0.45*seed; ctx.drawImage(spr,cl.x-R*0.9,cl.y-R*0.9,R*1.8,R*1.8); }   /* the seeding burst as the shot lands */
+    for(const q of (cl.mist||[])){ if(cl.t<q.dl) continue; const px=cl.x+q.x, py=cl.y+q.y, sz=q.s*0.7;
+      ctx.globalAlpha=(0.07*fade+0.55*fl)*q.al; ctx.drawImage(fl>0.05?spr:blobs[q.k],px-sz/2,py-sz/2,sz,sz); }
     ctx.fillStyle='#ffffff';
-    for(let i=0;i<14;i++){ const u=((tm*0.35+i*0.071+cl.seed)%1), ang=cl.seed+i*2.39, rr=R*0.85*Math.sqrt((i*0.618)%1), px=cl.x+Math.cos(ang)*rr+Math.sin(tm*2+i)*4, py=cl.y+Math.sin(ang)*rr-12+u*24;
-      ctx.globalAlpha=0.7*a*Math.sin(u*3.1416); ctx.beginPath(); ctx.arc(px,py,1.6,0,6.2832); ctx.fill(); } }
+    for(let i=0;i<10;i++){ const u=((tm*0.3+i*0.093+cl.seed)%1), q=cl.mist&&cl.mist[i%cl.mist.length]; if(!q) break; const px=cl.x+q.x+Math.sin(tm*1.7+i)*6, py=cl.y+q.y-14+u*28;
+      ctx.globalAlpha=0.55*fade*Math.sin(u*3.1416); ctx.beginPath(); ctx.arc(px,py,1.4,0,6.2832); ctx.fill(); } }
+  /* shatter blooms: a quick ethereal blue-white flare at each mob whose ice breaks */
+  for(const f of (G.cyf||[])){ const u=f.t/f.dur, k=1-u, sz=f.R*(1.4+1.2*u);
+    ctx.globalAlpha=0.85*k*k; ctx.drawImage(spr,f.x-sz/2,f.y-sz/2,sz,sz); ctx.globalAlpha=0.6*k*k*k; ctx.drawImage(spr,f.x-sz*0.3,f.y-sz*0.3,sz*0.6,sz*0.6); }
   ctx.setLineDash([]);
   for(const b of G.cyb){ const u=clamp(b.t/b.dur,0,1), at=v=>({x:b.sx+(b.tx-b.sx)*v,y:b.sy+(b.ty-b.sy)*v-Math.sin(v*Math.PI)*40}), q=at(u);
     for(let j=4;j>=1;j--){ const r=at(Math.max(0,u-j*0.05)); ctx.globalAlpha=0.3-0.05*j; ctx.fillStyle=C.ice; ctx.beginPath(); ctx.arc(r.x,r.y,6-j,0,6.2832); ctx.fill(); }
@@ -5596,7 +5620,7 @@ function startLevel(n,world,elite){
   const boosted=!!UI.boost; UI.boost=0;
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyc=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rbeams=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rbeams=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={};
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
@@ -6952,10 +6976,10 @@ window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,dro
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 203</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 204</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=203; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=204; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
