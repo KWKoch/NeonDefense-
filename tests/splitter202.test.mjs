@@ -28,7 +28,7 @@ await t('a Splitter breaks into three pieces in its own colour with a tenth of i
   R.killEnemy(s,true,'turret');
   const kids=G.enemies.filter(e=>e.type==='small');
   assert.strictEqual(kids.length,3);
-  for(const k of kids){ assert.strictEqual(k.color,'#123456'); assert(k.kid); assert.strictEqual(k.maxhp,Math.max(2,Math.round(s.maxhp*0.1))); assert.strictEqual(k.hp,k.maxhp); }
+  for(const k of kids){ assert.strictEqual(k.color,'#123456'); assert(k.kid); assert.strictEqual(k.maxhp,Math.max(2,Math.round(s.maxhp*0.1))+2); assert.strictEqual(k.hp,k.maxhp); }
 });
 await t('the pieces keep the Splitter colour in a real level, and a vet Splitter gives tougher pieces',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);

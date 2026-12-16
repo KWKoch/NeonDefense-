@@ -2718,9 +2718,9 @@ function explode(e){
   if(e.type==='boss'){ burst(e.x,e.y,C.cyan,60,360); G.shake=1; }
 }
 /* build 202: a Splitter breaks into three asteroids in its own colour, each carrying a tenth of the Splitter's health (a fifth in build 202) and a health bar that shows from the start */
-const KID_HP=0.1;   /* build 203: halved from a fifth (Keith) */
+const KID_HP=0.1, KID_ADD=2;   /* build 203: halved from a fifth; build 207: +2 flat (Keith) */
 function splitKids(e){
-  for(let k=-1;k<=1;k++){ const c=spawn('small',e.x+k*14,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*55+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0,color:e.color,kid:1}); c.hp=c.maxhp=Math.max(2,Math.round(e.maxhp*KID_HP)); }
+  for(let k=-1;k<=1;k++){ const c=spawn('small',e.x+k*14,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*55+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0,color:e.color,kid:1}); c.hp=c.maxhp=Math.max(2,Math.round(e.maxhp*KID_HP))+KID_ADD; }
 }
 function killEnemy(e,reward,src){
   if(e.dead) return; e.dead=true; explode(e);
@@ -6977,10 +6977,10 @@ window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,dro
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 206</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 207</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=206; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=207; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
