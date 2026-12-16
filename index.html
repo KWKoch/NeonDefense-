@@ -2643,9 +2643,9 @@ stBackfill(); stPwMigrate();
 const _rsc={};
 function mutRes(r){ const m=MUTRES[G.prof&&G.prof.mut]; if(!m) return r; return {k:Math.max(0.12,r.k*m.k),b:Math.max(0.12,r.b*m.b),e:Math.max(0.12,r.e*m.e)}; }
 function scaleRes(r,n){ const x=1+0.009*Math.max(0,n-1), k=r.k+'|'+r.b+'|'+r.e+'|'+x.toFixed(3); if(_rsc[k]) return _rsc[k]; const f=v=>Math.max(0.15,Math.min(2.6,Math.pow(v,x))); return _rsc[k]={k:f(r.k),b:f(r.b),e:f(r.e)}; }
-function spawn(type,x,y,o){
+function spawn(type,x,y,o,at){
   const d=MOB[type], n=G.n, dn=DL(n);
-  if(TOPX>0&&y<=-10) y-=TOPX;   /* enter from the top of the taller field */
+  if(TOPX>0&&y<=-10&&!at) y-=TOPX;   /* enter from the top of the taller field (at: a warp-in, which lands exactly where it was drawn) */
   const crowd=o&&o.cr===0?1:crowdOf(n);   /* wave mobs come in smaller, tougher squads; mobs spawned by other mobs (hatchlings, fragments, cargo, boss launches) keep the old scale */
   let hp=Math.max(1,Math.round(d.hp*G.hpS*(G.wFac||1)*HPK/mobn(n)*(crowd<1?(G.wHpK||1):1)*(G.mutHp||1)*earlyHp(n)));
   { const sk=skinKey(type); if(!P.seen[sk]){ P.seen[sk]=1; persistSeen(); if(d.spawn||type==='boss'||type==='drop') queueTeach({kind:'mob',type:type}); } }
@@ -2673,7 +2673,7 @@ function releaseCarry(e,mid){
 const WARP_K=0.5, warpMaxY=x=>Math.round(-TOPX+WARP_K*(ozY(x)+TOPX));   /* halfway between the true top of the screen (taller phones show more sky above y=0) and the ozone line */
 function warpIn(type,x,y,o){ y=clamp(y,10-TOPX,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:0.75,max:0.75}); }
 function updateWarps(dt){
-  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o); G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); burst(w.x,w.y,e.color,10,160); } }
+  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); burst(w.x,w.y,e.color,10,160); } }
   G.warps=G.warps.filter(w=>!w.done);
 }
 function drawWarps(){
@@ -6977,10 +6977,10 @@ window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,dro
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 207</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 208</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=207; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=208; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
