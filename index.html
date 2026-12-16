@@ -1255,6 +1255,7 @@ const RAR=[{name:'Mk I',ab:'I',color:'#9fb2be'},{name:'Mk II',ab:'II',color:'#4f
 const ARSENAL_HIDE=['base'], arsenalHidden=k=>ARSENAL_HIDE.indexOf(k)>=0;
 /* Single upgrades left out of the Arsenal: chain lightning's Reach (base jumps) the mortar's Capacity (charges) the turret's Reach (pierce) and the dimensional field's Reach (bar width). It stays at level 0 and the weapon works as before. Delete the id to bring it back. */
 /* build 191: the saw's Capacity (Long Run, spin time) is hidden too. A saw already spins about 93% of the time, so the line did almost nothing; its tree uses Big Blade as the third line. */
+const PC_THRU=0.5;   /* build 206 (Keith): Piercing Rounds bullets deal half damage to every mob after the first one they pass through */
 const UP_HIDE=['cjmp','mortmax','pierce','fwid','sspd','lwid'], upHidden=u=>UP_HIDE.indexOf(u.id)>=0;
 /* build 191 (Keith, Dec 13 2026: "pull the dimensional field and replace it with the saw"): the field is shelved and the saw is back. Players who owned the field get the saw
    and keep their field upgrades on it (see fieldToSaw); the field's own levels stay in the save, so un-shelving it brings it back as it was. */
@@ -2882,7 +2883,7 @@ function fire(target){
   const full=G.bullets.length>=BULLET_CAP, k=full?1:n;   /* too many rounds in the air: one round carries the whole volley */
   for(let i=0;i<k;i++){
     const a=full?0:(i-(n-1)/2)*BARREL_SPREAD, crit=Math.random()<cc, dmg=(crit?base*cx:base)*(full?n:1);
-    G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,hits:[],target:target,sp:T.fsp||0,crit:crit?1:0,hot:hot?1:0});
+    G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,pc:bst('pierce')?1:0,np:0,hits:[],target:target,sp:T.fsp||0,crit:crit?1:0,hot:hot?1:0});
   }
   T.cool=Math.max(COOL_MIN,ST.rate(L('rate'))*(bst('rate')?1/CARD_SPD:1)/((G.cm?G.cm.M.rate:1)*turretHaste())); T.recoil=1; Music.shot();
   if(!G.blobs) G.blobs=[]; if(G.blobs.length<40) G.blobs.push({x:T.x,y:TY()-34,r:3,max:9+2.5*n+1.2*L('dmg')+2*bq('dmg'),t:0,life:0.12,color:hot?'#ff6a2a':'#00f0ff'});
@@ -4441,7 +4442,7 @@ function updateBullets(dt){
       if(dx*dx+dy*dy<rr*rr){
         b.hits.push(e); if(b.frag){ hurt(e,b.dmg,'k',false,0,'turret'); boltSplash(b.x,b.y,b); b.dead=true; break; }
         if(bst('shard')&&!b.rico&&G.bullets.length<150) shardOff(b,e);
-        hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1),'k',false,0,'turret'); b.pierce--; boltSplash(b.x,b.y,b);
+        hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1)*(b.pc&&b.np>0?PC_THRU:1),'k',false,0,'turret'); b.np=(b.np||0)+1; b.pierce--; boltSplash(b.x,b.y,b);   /* build 206: with Piercing Rounds, every mob after the first takes half */
         if(b.crit&&G.floats.length<24) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1});
         if(e.dead&&(b.rico||0)<RICO_HOPS&&(tnHas('turret_px')||bst('rico'))) ricochet(b,e);
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
@@ -6539,7 +6540,7 @@ const CARDS=[
  {id:'rate',w:'turret',t:1,max:1,name:'Rapid Fire',txt:l=>'+'+Math.round((CARD_SPD-1)*100)+'% fire rate'},
  {id:'dmg',w:'turret',t:1,max:1,name:'Heavy Rounds',txt:l=>'+'+Math.round((CARD_PWR-1)*100)+'% damage'},
  {id:'barrel',w:'turret',t:1,max:MAXBARRELS-1,name:'Extra Barrel',txt:l=>'Adds 1 barrel'},
- {id:'pierce',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Piercing Rounds',txt:l=>'Turret bullets pass through one more mob before they stop'},   /* build 203: back as a single pick (Keith) */
+ {id:'pierce',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Piercing Rounds',txt:l=>'Turret bullets pass through one more mob, dealing half damage to it'},   /* build 203: back as a single pick (Keith) */
  {id:'arc',w:'turret',t:2,max:3,name:'Arc Rounds',txt:l=>'Shots add +'+(l*35)+'% energy damage and fork into 3 mini lightning bolts that deal '+(l*15)+'% damage',lv:EVO_LV,ovl:1},
  {id:'frag',w:'turret',t:2,max:3,name:'Explosive Rounds',txt:l=>'Shots splash for +'+(l*30)+'% blast damage',lv:EVO_LV,ovl:1},
  {id:'deep',w:'turret',t:2,max:1,name:'Deep Pierce',txt:l=>'+2 more pierce',lv:EVO_LV},
@@ -6617,9 +6618,9 @@ const CARDS=[
  {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every base defense reloads instantly, right now'},
  {id:'rico',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Ricochet',cond:()=>!tnHas('turret_px'),txt:l=>'A killing shot bounces its leftover damage on to the nearest mob, up to '+RICO_HOPS+' hops'},
  {id:'hbar',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Hot Barrel',txt:l=>'At random, every '+HBC[l].a+' to '+HBC[l].b+' seconds, the barrel overheats and fires '+HB_X+'x as fast for '+HBC[l].t+' seconds'},
- {id:'abub',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
+ {id:'abub',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
  {id:'ajet',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
- {id:'apush',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
+ {id:'apush',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
  {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
 ];
@@ -6976,10 +6977,10 @@ window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,dro
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 205</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 206</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=205; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=206; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

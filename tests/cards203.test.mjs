@@ -21,7 +21,7 @@ async function boot(store){
 const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},gems:0,intro:1},o));
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-const ONE=['ajet','hbar','pierce'];
+const ONE=['ajet','hbar','pierce','abub','apush'];
 
 await t('Strike Wing, Hot Barrel and Piercing Rounds are each a single pick, and pierce is back in the pool',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; play(w,12);
@@ -41,5 +41,14 @@ await t('Piercing Rounds lets turret bullets pass through one more mob',async()=
   const shot=()=>{ G.bullets.length=0; R.fire(); const b=G.bullets.find(x=>x.pierce!==undefined); return b?b.pierce:null; };
   const a=shot(); R.applyCard(R.CARDS.find(c=>c.id==='pierce')); const b=shot();
   assert(a!==null&&b===a+1,'pierce '+a+' -> '+b);
+});
+await t('with Piercing Rounds, the first mob takes full damage and the next one half (build 206)',async()=>{
+  const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,12);
+  G.enemies.length=0; G.events=[]; G.nextT=1e9; G.bullets.length=0; R.applyCard(R.CARDS.find(c=>c.id==='pierce'));
+  const a=R.spawn('rock',300,300,{}), b=R.spawn('rock',300,250,{}); for(const e of [a,b]){ e.vy=0; e.vx=0; e.hp=e.maxhp=1e6; e.res={k:1,b:1,e:1}; }
+  R.fire(); const bl=G.bullets.find(x=>x.pc); assert(bl,'bullet carries the Piercing Rounds mark'); const D=bl.dmg;
+  G.bullets=[bl]; bl.x=300; bl.y=330; bl.vx=0; bl.vy=-900; bl.crit=0;
+  for(let s=0;s<10;s++) R.update(1/60);
+  const la=1e6-a.hp, lb=1e6-b.hp; assert(la>0&&lb>0,'both hit '+la+' '+lb); assert(Math.abs(lb/la-0.5)<0.02,'second mob took '+(lb/la).toFixed(3)+' of the first');
 });
 console.log(n+' passed'); process.exit(0);
