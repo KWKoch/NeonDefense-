@@ -3947,12 +3947,31 @@ function cryoShatter(e,sh){
   hurt(e,sh,'e',false,0,'cryo');
   if(bst('cyspread')) for(const o of G.enemies){ if(o===e||o.dead||o.type==='orb') continue; if(Math.hypot(o.x-e.x,o.y-e.y)<60+o.r) hurt(o,sh*0.4,'e',false,0,'cryo'); }
 }
-function cryoAim(){
-  const R=cyR(); let best=null,bs=0;
+/* build 209 (Keith, Dec 16 2026: "make sure that cryo gun and mortar don't double target unless there's nothing else to target"):
+   a mob is claimed when a cryo or mortar shot already covers it: a mortar shell or cryo burst in flight that will land on it, a live cryo cloud
+   it stands in, or cryo ice still on it. The cryo gun and the mortar aim only at unclaimed mobs and only count unclaimed mobs when they score a
+   spot. They go back to claimed mobs only when no unclaimed mob is a target they could pick. This also stops a second mortar shell from going
+   at the pack the first shell is already falling on. */
+function aoeClaimed(){
+  const set=new Set(), sh=G.shells.filter(s=>!s.done), cb=(G.cyb||[]).filter(b=>!b.done), cc=G.cyc||[];
+  const mR=sh.length?mortR():0, cR=cb.length?cyR():0;
   for(const e of G.enemies){
-    if(e.dead||e.type==='orb'||e.y<60-TOPX||e.y>GROUND-120||clk(e)) continue;
+    if(e.dead) continue;
+    let hit=!!(e.cy&&e.cy.t>0);
+    if(!hit) for(const s of sh){ const tr=Math.max(0,s.dur-s.t); if(Math.hypot(e.x+(e.vx||0)*tr-s.tx,e.y+(e.vy||0)*tr-s.ty)<mR*0.9+e.r*0.3){ hit=true; break; } }
+    if(!hit) for(const b of cb){ const tr=Math.max(0,b.dur-b.t); if(Math.hypot(e.x+(e.vx||0)*tr-b.tx,e.y+(e.vy||0)*tr-b.ty)<=cR+e.r*0.5){ hit=true; break; } }
+    if(!hit) for(const cl of cc){ if(cl.t<cl.dur&&Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R+e.r*0.5){ hit=true; break; } }
+    if(hit) set.add(e);
+  }
+  return set;
+}
+function cryoAim(){
+  const R=cyR(), cl=aoeClaimed(), ok=e=>!(e.dead||e.type==='orb'||e.y<60-TOPX||e.y>GROUND-120||clk(e)), free=G.enemies.some(e=>ok(e)&&!cl.has(e));
+  let best=null,bs=0;
+  for(const e of G.enemies){
+    if(!ok(e)||(free&&cl.has(e))) continue;
     const lx=e.x+(e.vx||0)*CY_FLY, ly=e.y+(e.vy||30)*CY_FLY; let sc=e.y>GROUND-220?6:0;
-    for(const o of G.enemies){ if(o.dead||o.type==='orb'||(o.cy&&o.cy.t>0.6)) continue; if(Math.hypot(o.x-lx,o.y-ly)<=R) sc+=1+Math.min(o.hp,80)/40; }
+    for(const o of G.enemies){ if(o.dead||o.type==='orb'||(o.cy&&o.cy.t>0.6)||(free&&cl.has(o))) continue; if(Math.hypot(o.x-lx,o.y-ly)<=R) sc+=1+Math.min(o.hp,80)/40; }
     if(sc>bs){ bs=sc; best={x:lx,y:ly}; }
   }
   return bs>=3?best:null;
@@ -4145,13 +4164,14 @@ function autoMortar(dt){
   if(!live.length) return;
   let best=null, bs=0;
   const sx=T.x, sy=TY()-30, lkOn=live.some(isLeaker), yCap=lkOn?GROUND-90:OZ_Y-OZ_CAP;
+  const cl=aoeClaimed(), cand=c=>!sp.has(c)&&(lkOn||c.y<=OZ_Y-OZ_CAP), free=live.some(c=>cand(c)&&!cl.has(c));   /* build 209: skip mobs a shell or the cryo gun already covers, unless nothing else is a target */
   for(const c of live){
-    if(sp.has(c)||(!lkOn&&c.y>OZ_Y-OZ_CAP)) continue;      /* nothing is leaking: only shell mobs that are still above the line */
+    if(!cand(c)||(free&&cl.has(c))) continue;      /* nothing is leaking: only shell mobs that are still above the line */
     let tx=c.x, ty=c.y;
     for(let k=0;k<2;k++){ const d=Math.hypot(tx-sx,ty-sy), t=0.8+0.9*d/700; tx=clamp(c.x+(c.vx||0)*t,24,W-24); ty=clamp(c.y+(c.vy||0)*t,110-TOPX,yCap); }
     let sc=0;
     for(const e of live){
-      if(sp.has(e)) continue;
+      if(sp.has(e)||(free&&cl.has(e))) continue;
       const t=0.8+0.9*Math.hypot(tx-sx,ty-sy)/700, ex=e.x+(e.vx||0)*t, ey=e.y+(e.vy||0)*t, d=Math.hypot(ex-tx,ey-ty);
       if(d<R*0.85+e.r*0.4){ const m=(e.res&&e.res.b)||1; sc+=(e.type==='boss'?8:1+Math.min(4,(e.maxhp||e.hp)/8))*Math.min(1.5,m)*(1-0.4*d/(R+e.r)); if(isLeaker(e)) sc+=1.5; }
     }
@@ -6628,7 +6648,7 @@ const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
 /* build 201 (Keith, Dec 15 2026: "take away the turret in-run cards to make space"): every turret card is off except Ricochet and Hot Barrel (both new as cards). */
-const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc'];   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold'];   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
@@ -6972,15 +6992,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 208</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 209</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=208; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=209; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
