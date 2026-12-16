@@ -3240,11 +3240,15 @@ function drawCmdFx(){
   ctx.shadowBlur=0;
   for(const e of G.enemies){ if(e.dead||!(e.mk>0)) continue; const r=e.r+10+Math.sin(t*8)*2, a=Math.min(1,e.mk/0.6); ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(t*1.5); ctx.strokeStyle='rgba(255,70,70,'+(0.85*a)+')'; ctx.shadowColor='#ff3030'; ctx.shadowBlur=10; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(0,0,r,0,6.2832); ctx.stroke(); for(let i=0;i<4;i++){ ctx.rotate(1.5708); ctx.beginPath(); ctx.moveTo(r-5,0); ctx.lineTo(r+5,0); ctx.stroke(); } ctx.restore(); }
   ctx.restore();
-  for(const j of G.jets){ ctx.save(); ctx.translate(j.x,j.y); ctx.scale(j.dir,1); const big=j.k==='c'?1.4:1;
-    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.6+0.3*Math.random(); ctx.fillStyle='#ffd27a'; ctx.beginPath(); ctx.moveTo(-14*big,0); ctx.lineTo(-34*big-Math.random()*8,0); ctx.lineTo(-14*big,3*big); ctx.lineTo(-14*big,-3*big); ctx.closePath(); ctx.fill();
-    ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; ctx.shadowColor=j.col; ctx.shadowBlur=14; ctx.fillStyle='#10131c'; ctx.strokeStyle=j.col; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.moveTo(20*big,0); ctx.lineTo(4*big,-4*big); ctx.lineTo(-6*big,-17*big); ctx.lineTo(-12*big,-17*big); ctx.lineTo(-8*big,-3*big); ctx.lineTo(-16*big,-6*big); ctx.lineTo(-16*big,0); ctx.lineTo(-16*big,6*big); ctx.lineTo(-8*big,3*big); ctx.lineTo(-12*big,17*big); ctx.lineTo(-6*big,17*big); ctx.lineTo(4*big,4*big); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore(); }
+  for(const j of G.jets) drawJet(j.x,j.y,j.dir>0?0:Math.PI,j.col,j.k==='c'?1.4:1,'#ffd27a');
+}
+/* the Strike Wing fighter, nose along +x, turned to angle a. Since build 213 the cryo gun flies it too (flame colour fl, null for no flame) */
+function drawJet(x,y,a,col,big,fl,al){
+  if(al==null) al=1; ctx.save(); ctx.translate(x,y); ctx.rotate(a);
+  if(fl){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=(0.6+0.3*Math.random())*al; ctx.fillStyle=fl; ctx.beginPath(); ctx.moveTo(-14*big,0); ctx.lineTo(-34*big-Math.random()*8,0); ctx.lineTo(-14*big,3*big); ctx.lineTo(-14*big,-3*big); ctx.closePath(); ctx.fill(); }
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=al; ctx.shadowColor=col; ctx.shadowBlur=14; ctx.fillStyle='#10131c'; ctx.strokeStyle=col; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(20*big,0); ctx.lineTo(4*big,-4*big); ctx.lineTo(-6*big,-17*big); ctx.lineTo(-12*big,-17*big); ctx.lineTo(-8*big,-3*big); ctx.lineTo(-16*big,-6*big); ctx.lineTo(-16*big,0); ctx.lineTo(-16*big,6*big); ctx.lineTo(-8*big,3*big); ctx.lineTo(-12*big,17*big); ctx.lineTo(-6*big,17*big); ctx.lineTo(4*big,4*big); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
 }
 function updateCmd(dt){ const q=G.cm; if(!q) return; q.t1=Math.max(0,q.t1-dt); q.t2=Math.max(0,q.t2-dt); if(q.over>0) q.over-=dt; if(q.dmgT>0) q.dmgT-=dt; if(q.slowT>0) q.slowT-=dt; if(q.pierceT>0) q.pierceT-=dt;
   if(q.mendT>0){ q.mendT-=dt; if(G.shMax&&G.hp>0){ G.sh=Math.min(G.shMax,G.sh+G.shMax*q.mendV*dt); G.shT=0; if(G.sh>0.5) G.shBreak=0; } } cmdSkills(dt); renderCmd(); }
@@ -3942,6 +3946,12 @@ function cyRech(){ return Math.max(1,ST.cyrech(L('cyrech'))*Math.pow(0.9,bq('cyf
 function cyR(){ return ST.cyrad(L('cyrad'))*Math.pow(1.12,bq('cywide')); }
 function cyFrz(){ return ST.cyfrz(L('cyfrz')); }
 function cryoFire(x,y){ const dp=defPos('cryo'); G.cyb.push({sx:dp.x,sy:dp.y-40,tx:clamp(x,20,W-20),ty:clamp(y,60-TOPX,GROUND-60),t:0,dur:CY_FLY}); G.cryoT=cyRech(); Music.place(false); return true; }
+/* build 213 (Keith, Dec 16 2026: "use that animation for the cryo gun cloud delivery... make the cryo gun animation the jet launching"):
+   each cryo shot is a Strike Wing jet. It launches straight up off the gun, bends over toward the target, passes just above it (CY_JET px) and drops
+   the cloud there; then it flies on along its heading and off the field. Same flight time (CY_FLY), aim and landing spot as the old cryo orb. */
+const CY_JET=46;
+function cyPath(b,u){ const v=u*(0.4+0.6*u), ex=b.tx, ey=b.ty-CY_JET, cx=b.sx, cy=b.sy-(b.sy-ey)*0.6, w=1-v;
+  return {x:w*w*b.sx+2*w*v*cx+v*v*ex, y:w*w*b.sy+2*w*v*cy+v*v*ey, dx:2*w*(cx-b.sx)+2*v*(ex-cx), dy:2*w*(cy-b.sy)+2*v*(ey-cy)}; }
 function cryoChill(e,k){
   freeze(e,cyFrz()); const d=cyDps()*k, f=Math.max(0.3,e.frz||cyFrz()), old=e.cy&&e.cy.t>0?e.cy.sh:0;
   e.cy={t:f,dps:d,sh:Math.max(old,d*f*CY_SHAT)}; if(e.clk) e.rev=1.5;
@@ -3990,13 +4000,18 @@ function cryoAim(){
 }
 function updateCryo(dt){
   if(!G.cyc) G.cyc=[];
-  if(!hasTool('cryo')){ G.cyb=[]; G.cyc=[]; return; }
+  if(!hasTool('cryo')){ G.cyb=[]; G.cyc=[]; G.cyj=[]; return; }
   if(!G.cyf) G.cyf=[]; for(const f of G.cyf) f.t+=dt; G.cyf=G.cyf.filter(f=>f.t<f.dur);
   for(const cl of G.cyc){ cl.t+=dt; cl.fl=Math.max(0,(cl.fl||0)-dt*2.6); if(cl.mist) for(const q of cl.mist){ q.x+=q.vx*dt; q.y+=q.vy*dt; } for(const e of G.enemies){ if(e.dead||e.type==='orb'||cl.hit.has(e)||e.y<-TOPX) continue; if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R+e.r*0.5){ cl.hit.add(e); cryoChill(e,CY_IN); burst(e.x,e.y,'#eaffff',5,120); } } }
   G.cyc=G.cyc.filter(cl=>cl.t<cl.dur);
   G.cryoT=Math.max(0,G.cryoT-dt);
   if(G.cryoT<=0&&!aiOff('cryo')){ G.cyAim=(G.cyAim||0)-dt; if(G.cyAim<=0){ G.cyAim=0.3; const p=cryoAim(); if(p) cryoFire(p.x,p.y); } }
-  for(const b of G.cyb){ b.t+=dt; if(b.t>=b.dur&&!b.done){ b.done=true; cryoHit(b.tx,b.ty); } }
+  for(const b of G.cyb){ b.t+=dt; const q=cyPath(b,clamp(b.t/b.dur,0,1)); if(G.parts.length<420) G.parts.push({x:q.x-q.dx/Math.hypot(q.dx,q.dy)*16,y:q.y-q.dy/Math.hypot(q.dx,q.dy)*16,vx:rnd(-30,30),vy:rnd(-30,30),life:0.45,max:0.45,color:Math.random()<0.5?'#ffffff':C.ice,size:rnd(1.2,2.6)});
+    if(b.t>=b.dur&&!b.done){ b.done=true; G.rings.push({x:b.tx,y:b.ty-CY_JET,r:6,max:30,life:0.25,t:0,color:'#ffffff'}); cryoHit(b.tx,b.ty);
+      const sp=Math.max(700,Math.hypot(q.dx,q.dy)*1.6/b.dur), n=Math.hypot(q.dx,q.dy)||1; G.cyj.push({x:q.x,y:q.y,vx:q.dx/n*sp,vy:q.dy/n*sp,t:0}); } }
+  if(!G.cyj) G.cyj=[];
+  for(const j of G.cyj){ j.x+=j.vx*dt; j.y+=j.vy*dt; j.t+=dt; if(G.parts.length<420){ const n=Math.hypot(j.vx,j.vy)||1; G.parts.push({x:j.x-j.vx/n*16,y:j.y-j.vy/n*16,vx:rnd(-30,30),vy:rnd(-30,30),life:0.45,max:0.45,color:Math.random()<0.5?'#ffffff':C.ice,size:rnd(1.2,2.6)}); } }
+  G.cyj=G.cyj.filter(j=>j.t<3&&j.x>-80&&j.x<W+80&&j.y>-120-TOPX&&j.y<GROUND+80);
   G.cyb=G.cyb.filter(b=>!b.done);
   for(const e of G.enemies){ const c=e.cy; if(!c||e.dead) continue; c.t-=dt; if(c.t>0) hurt(e,c.dps*dt,'e',true,0,'cryo'); else { e.cy=null; cryoShatter(e,c.sh); } }
   if(bst('cyblizz')){ G.blizT-=dt; if(G.blizT<=0&&G.enemies.some(e=>!e.dead&&e.y>-TOPX)){ G.blizT=18; for(const e of G.enemies) if(!e.dead&&e.type!=='orb'&&e.y>-TOPX) cryoChill(e,0.6); G.rings.push({x:W/2,y:GROUND-260,r:20,max:W*0.7,life:0.6,t:0,color:C.ice}); float(W/2,GROUND-200,'BLIZZARD',C.ice); } }
@@ -4024,15 +4039,14 @@ function drawCryo(){
   for(const f of (G.cyf||[])){ const u=f.t/f.dur, k=1-u, sz=f.R*(1.4+1.2*u);
     ctx.globalAlpha=0.85*k*k; ctx.drawImage(spr,f.x-sz/2,f.y-sz/2,sz,sz); ctx.globalAlpha=0.6*k*k*k; ctx.drawImage(spr,f.x-sz*0.3,f.y-sz*0.3,sz*0.6,sz*0.6); }
   ctx.setLineDash([]);
-  for(const b of G.cyb){ const u=clamp(b.t/b.dur,0,1), at=v=>({x:b.sx+(b.tx-b.sx)*v,y:b.sy+(b.ty-b.sy)*v-Math.sin(v*Math.PI)*40}), q=at(u);
-    for(let j=4;j>=1;j--){ const r=at(Math.max(0,u-j*0.05)); ctx.globalAlpha=0.3-0.05*j; ctx.fillStyle=C.ice; ctx.beginPath(); ctx.arc(r.x,r.y,6-j,0,6.2832); ctx.fill(); }
-    ctx.globalAlpha=0.35; ctx.fillStyle=C.ice; ctx.beginPath(); ctx.arc(q.x,q.y,10,0,6.2832); ctx.fill();
-    ctx.globalAlpha=0.95; ctx.fillStyle='#eaffff'; ctx.beginPath(); ctx.arc(q.x,q.y,4,0,6.2832); ctx.fill(); }
+  /* build 213: the cryo shot is a jet (drawn after this block) */
   ctx.strokeStyle=C.ice; ctx.fillStyle=C.ice; ctx.lineWidth=1.5;
   for(const e of G.enemies){ if(e.dead||!e.cy||e.cy.t<=0) continue; const f=clamp(e.cy.t/2,0,1), r=e.r+5;
     ctx.beginPath(); for(let i=0;i<6;i++){ const a=i*1.0472+0.5236; ctx.lineTo(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r); } ctx.closePath();
     ctx.globalAlpha=0.08+0.12*f; ctx.fill(); ctx.globalAlpha=0.3+0.4*f; ctx.stroke(); }
   ctx.restore();
+  for(const b of G.cyb){ const u=clamp(b.t/b.dur,0,1), q=cyPath(b,u); drawJet(q.x,q.y,Math.atan2(q.dy,q.dx),C.ice,0.5+0.5*Math.min(1,u*3),'#bfefff'); }
+  for(const j of (G.cyj||[])) drawJet(j.x,j.y,Math.atan2(j.vy,j.vx),C.ice,1,'#bfefff');
 }
 /* ---- buzz saw (auto, kinetic, slices through mobs on a damage budget, bounces off walls) ---- */
 const SAW_POOL=8;   /* cuts' worth of damage a saw carries between wall bounces */
@@ -5281,8 +5295,9 @@ function drawDefCryo(c,t,k){
   ctx.beginPath(); ctx.arc(0,-14,11,Math.PI,6.2832); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.save(); ctx.translate(0,kick*4); ctx.beginPath(); ctx.rect(-4.5,-40,9,16); ctx.fill(); ctx.stroke();
   ctx.globalAlpha=0.8; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(-6.5,-28-i*4.5); ctx.lineTo(6.5,-28-i*4.5); ctx.stroke(); } ctx.globalAlpha=1;
-  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; ctx.fillStyle='rgba(143,220,255,'+(0.2+0.7*ch)+')'; ctx.beginPath(); ctx.arc(0,-41,2.5+2.5*ch,0,6.2832); ctx.fill(); ctx.restore();
   ctx.restore();
+  /* build 213: a small jet sits nose-up on the launch rail and fills in as the gun recharges; when it fires the jet leaves (the flying one starts here) */
+  if(kick<0.05) drawJet(0,-44,-Math.PI/2,ready?C.ice:ctx.strokeStyle,0.55,ready?'#bfefff':null,0.25+0.75*ch);
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; ctx.fillStyle='#d8f6ff';
   for(let i=0;i<4;i++){ const x=-13+i*8.5, y=-3-((t*10+i*7)%11); ctx.globalAlpha=0.6*ch*(1-((t*10+i*7)%11)/11); ctx.beginPath(); ctx.arc(x,y,1.2,0,6.2832); ctx.fill(); }
   if(kick>0){ ctx.globalAlpha=kick; ctx.strokeStyle='#e6f8ff'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(0,-44,6+14*(1-kick),0,6.2832); ctx.stroke(); }
@@ -5653,7 +5668,7 @@ function startLevel(n,world,elite){
   const boosted=!!UI.boost; UI.boost=0;
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rbeams=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rbeams=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={};
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
@@ -6660,7 +6675,7 @@ const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
 /* build 201 (Keith, Dec 15 2026: "take away the turret in-run cards to make space"): every turret card is off except Ricochet and Hot Barrel (both new as cards). */
-const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge'];   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge','ajet'];   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either. build 213 (Keith: "pull the strike wing card"): Strike Wing is never offered; its jet now flies the cryo gun's cloud */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
@@ -7009,10 +7024,10 @@ window.__rr={aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 212</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 213</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=212; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=213; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
