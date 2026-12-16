@@ -1615,7 +1615,7 @@ const TREE={
   turret:{lines:['dmg','rate','barrels'],nodes:[
     /* build 211 (Keith, Dec 16 2026): Ricochet and Hot Barrel are in-run cards now, so the turret's three bonus skills are Last Line, Vampire Shot and Elite Hunter
        (they replace Deadeye, Ricochet and Hot Barrel). Same ids (turret_pt/px/tx), so owned skills carry over and saves don't change. */
-    {id:'pt',a:0,b:1,name:'Last Line',eff:{},d:'Turret hits do +40% damage to mobs past the middle of the screen'},
+    {id:'pt',a:0,b:1,name:'Last Line',eff:{},d:'Turret hits do +12% damage to mobs past the middle of the screen'},
     {id:'px',a:0,b:2,name:'Vampire Shot',eff:{},d:'A turret killing blow repairs the city by 5% of that hit\'s damage, up to 2 health per wave'},
     {id:'tx',a:1,b:2,name:'Elite Hunter',eff:{},d:'Turret hits do +30% damage to elite mobs: every mob on elite levels, and veterans on normal levels'},
     {id:'ap',cap:1,name:'Apex Turret',eff:{dmg:1.18,rate:0.88}}]},
@@ -1669,7 +1669,7 @@ const CRIT_CAP=0.4, CRIT_X=2.5;
 /* Last Line (turret_pt): turret damage x LL_X on mobs below LL_Y, the middle of the field from the top of the sky to the city.
    Vampire Shot (turret_px): a turret killing blow heals the city by VS_K of the damage it took to kill (overkill doesn't count), at most VS_CAP health a wave, only while the city is hurt.
    Elite Hunter (turret_tx): turret damage x EH_X on elite mobs (every mob on an elite level; veterans on a normal level). */
-const LL_X=1.4, VS_K=0.05, VS_CAP=2, EH_X=1.3;
+const LL_X=1.12, VS_K=0.05, VS_CAP=2, EH_X=1.3;
 const LL_Y=()=>(GROUND-TOPX)/2;
 const isEliteMob=e=>!!(G.elite||e.vet);
 function vampHeal(raw){
@@ -7009,10 +7009,10 @@ window.__rr={aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 211</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 212</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=211; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=212; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
