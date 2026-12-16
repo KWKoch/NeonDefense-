@@ -1,4 +1,4 @@
-/* Build 202: a Splitter breaks into three asteroids in its own colour, each with a fifth of its health and a health bar that shows from the start.
+/* Build 202: a Splitter breaks into three asteroids in its own colour, each with a tenth of its health and a health bar that shows from the start.
    Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/splitter202.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
@@ -22,13 +22,13 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 
-await t('a Splitter breaks into three pieces in its own colour with a fifth of its health each',async()=>{
+await t('a Splitter breaks into three pieces in its own colour with a tenth of its health each',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);
   const s=R.spawn('chunk',300,200,{}); s.color='#123456';
   R.killEnemy(s,true,'turret');
   const kids=G.enemies.filter(e=>e.type==='small');
   assert.strictEqual(kids.length,3);
-  for(const k of kids){ assert.strictEqual(k.color,'#123456'); assert(k.kid); assert.strictEqual(k.maxhp,Math.max(2,Math.round(s.maxhp*0.2))); assert.strictEqual(k.hp,k.maxhp); }
+  for(const k of kids){ assert.strictEqual(k.color,'#123456'); assert(k.kid); assert.strictEqual(k.maxhp,Math.max(2,Math.round(s.maxhp*0.1))); assert.strictEqual(k.hp,k.maxhp); }
 });
 await t('the pieces keep the Splitter colour in a real level, and a vet Splitter gives tougher pieces',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);

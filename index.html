@@ -2716,8 +2716,8 @@ function explode(e){
   G.rings.push({x:e.x,y:e.y,r:e.r,max:e.r*(e.type==='boss'?4:3),life:0.4,t:0,color:e.color});
   if(e.type==='boss'){ burst(e.x,e.y,C.cyan,60,360); G.shake=1; }
 }
-/* build 202: a Splitter breaks into three asteroids in its own colour, each carrying a fifth of the Splitter's health and a health bar that shows from the start */
-const KID_HP=0.2;
+/* build 202: a Splitter breaks into three asteroids in its own colour, each carrying a tenth of the Splitter's health (a fifth in build 202) and a health bar that shows from the start */
+const KID_HP=0.1;   /* build 203: halved from a fifth (Keith) */
 function splitKids(e){
   for(let k=-1;k<=1;k++){ const c=spawn('small',e.x+k*14,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*55+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0,color:e.color,kid:1}); c.hp=c.maxhp=Math.max(2,Math.round(e.maxhp*KID_HP)); }
 }
@@ -6515,7 +6515,7 @@ const CARDS=[
  {id:'rate',w:'turret',t:1,max:1,name:'Rapid Fire',txt:l=>'+'+Math.round((CARD_SPD-1)*100)+'% fire rate'},
  {id:'dmg',w:'turret',t:1,max:1,name:'Heavy Rounds',txt:l=>'+'+Math.round((CARD_PWR-1)*100)+'% damage'},
  {id:'barrel',w:'turret',t:1,max:MAXBARRELS-1,name:'Extra Barrel',txt:l=>'Adds 1 barrel'},
- {id:'pierce',w:'turret',t:1,max:2,name:'Piercing Rounds',txt:l=>'+'+l+' pierce'},
+ {id:'pierce',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Piercing Rounds',txt:l=>'Turret bullets pass through one more mob before they stop'},   /* build 203: back as a single pick (Keith) */
  {id:'arc',w:'turret',t:2,max:3,name:'Arc Rounds',txt:l=>'Shots add +'+(l*35)+'% energy damage and fork into 3 mini lightning bolts that deal '+(l*15)+'% damage',lv:EVO_LV,ovl:1},
  {id:'frag',w:'turret',t:2,max:3,name:'Explosive Rounds',txt:l=>'Shots splash for +'+(l*30)+'% blast damage',lv:EVO_LV,ovl:1},
  {id:'deep',w:'turret',t:2,max:1,name:'Deep Pierce',txt:l=>'+2 more pierce',lv:EVO_LV},
@@ -6592,9 +6592,9 @@ const CARDS=[
  {id:'cold',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Cold Snap',txt:l=>'Every 15 to 30 seconds (random) a cold snap hits for 5 seconds and every mob moves 45% slower'},
  {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every base defense reloads instantly, right now'},
  {id:'rico',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Ricochet',cond:()=>!tnHas('turret_px'),txt:l=>'A killing shot bounces its leftover damage on to the nearest mob, up to '+RICO_HOPS+' hops'},
- {id:'hbar',w:'turret',t:1,max:2,tag:'TURRET',wt:5,name:'Hot Barrel',txt:l=>'At random, every '+HBC[l].a+' to '+HBC[l].b+' seconds, the barrel overheats and fires '+HB_X+'x as fast for '+HBC[l].t+' seconds'},
+ {id:'hbar',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Hot Barrel',txt:l=>'At random, every '+HBC[l].a+' to '+HBC[l].b+' seconds, the barrel overheats and fires '+HB_X+'x as fast for '+HBC[l].t+' seconds'},
  {id:'abub',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
- {id:'ajet',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
+ {id:'ajet',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
  {id:'apush',w:'base',t:1,max:3,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
  {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
@@ -6603,7 +6603,7 @@ const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
 /* build 201 (Keith, Dec 15 2026: "take away the turret in-run cards to make space"): every turret card is off except Ricochet and Hot Barrel (both new as cards). */
-const CARD_HIDE=['focus','barrel','mortcap','cjump','pierce','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc'];   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc'];   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
@@ -6952,10 +6952,10 @@ window.__rr={skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,dro
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 202</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 203</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=202; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=203; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
