@@ -6648,7 +6648,7 @@ const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
 /* build 201 (Keith, Dec 15 2026: "take away the turret in-run cards to make space"): every turret card is off except Ricochet and Hot Barrel (both new as cards). */
-const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold'];   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge'];   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
@@ -6997,10 +6997,10 @@ window.__rr={aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 209</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 210</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=209; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=210; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

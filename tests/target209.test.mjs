@@ -1,4 +1,4 @@
-/* Build 209: Cold Snap is pulled, and the cryo gun and mortar don't aim at mobs another cryo or mortar shot already covers, unless nothing else is a target.
+/* Builds 209-210: Cold Snap and Power Surge are pulled, and the cryo gun and mortar don't aim at mobs another cryo or mortar shot already covers, unless nothing else is a target.
    Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/target209.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
@@ -23,9 +23,9 @@ const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const pack=(R,x,y)=>{ const a=[]; for(let i=0;i<5;i++){ const e=R.spawn('rock',x+(i%3)*30,y+(i/3|0)*30,{cr:0}); e.vy=0; e.vx=0; e.hp=e.maxhp=1e6; a.push(e); } return a; };
 
-await t('Cold Snap is never offered',async()=>{
+await t('Cold Snap and Power Surge are never offered',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; play(w,12);
-  assert(!R.eligible(R.CARDS.find(c=>c.id==='cold')));
+  for(const id of ['cold','surge']) assert(!R.eligible(R.CARDS.find(c=>c.id===id)),id);
 });
 await t('the cryo gun skips a pack the mortar is already shelling and goes for the other pack',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,12);
