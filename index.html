@@ -2673,17 +2673,59 @@ function releaseCarry(e,mid){
 }
 /* Warp-ins never appear lower than 25% of the ozone's height above the ozone line, so the player always has time to react. */
 const WARP_K=0.5, warpMaxY=x=>Math.round(-TOPX+WARP_K*(ozY(x)+TOPX));   /* halfway between the true top of the screen (taller phones show more sky above y=0) and the ozone line */
-function warpIn(type,x,y,o){ y=clamp(y,10-TOPX,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:0.75,max:0.75}); }
+/* build 221: warp-ins open a rift in spacetime first. A hairline crack forms and crackles, space dims and ripples inward,
+   then the crack tears open into a glowing lens with a dark void inside, and the ship slides out of it. The warning lasts 1.2 s. */
+const WARP_T=1.2, wHash=n=>{ const s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); }, wEase=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+function warpIn(type,x,y,o){ y=clamp(y,10-TOPX,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:WARP_T,max:WARP_T,ang:(Math.random()-0.5)*0.7,sd:Math.floor(Math.random()*997)}); }
 function updateWarps(dt){
-  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); burst(w.x,w.y,e.color,10,160); } }
+  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); G.rings.push({x:w.x,y:w.y,r:e.r*0.5,max:e.r*4.5,life:0.45,t:0,color:'#ffffff'}); burst(w.x,w.y,e.color,10,160); } }
   G.warps=G.warps.filter(w=>!w.done);
 }
 function drawWarps(){
+  const many=G.warps.length>6, tick=Math.floor(G.time*18);
   for(const w of G.warps){
-    const d=MOB[w.type], p=1-w.t/w.max, rr=d.r*(2.4-1.4*p);
-    ctx.save(); ctx.translate(w.x,w.y); ctx.globalAlpha=0.15+0.45*p;
-    shape(ctx,w.type,d.r,{color:d.color,flash:0,t:G.time,rot:0,vx:0,vy:1,bs:sx,lw:2,col:0});
-    ctx.restore(); ctx.globalAlpha=0.35+0.5*p; neon(d.color,10,1.6); ctx.setLineDash([4,5]); ctx.beginPath(); ctx.arc(w.x,w.y,rr,0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; ctx.shadowBlur=0;
+    const d=MOB[w.type], col=d.color, p=1-w.t/w.max, sd=w.sd||0, L=Math.max(34,d.r*3.4), N=10;
+    const grow=wEase(p/0.45), open=wEase((p-0.38)/0.62), fade=p>0.92?1-(p-0.92)/0.08*0.5:1;
+    /* the crack: a jagged line along the rift, re-seeded many times a second so it crackles */
+    const cx=[], cy=[]; for(let i=0;i<N;i++){ const u=i/(N-1), env=Math.sin(Math.PI*u); cx.push((u-0.5)*L*grow); cy.push((wHash(sd+i*7.3+tick*13.1)-0.5)*L*0.16*env*(1-open*0.6)); }
+    ctx.save(); ctx.translate(w.x,w.y); ctx.shadowBlur=0;
+    /* space dims and bends around the tear */
+    ctx.save(); ctx.rotate(w.ang||0); ctx.scale(1,0.6);
+    const hr=L*(0.75+0.25*p), hg=ctx.createRadialGradient(0,0,0,0,0,hr); hg.addColorStop(0,'rgba(2,0,10,'+(0.6*Math.min(1,p*2)*fade).toFixed(3)+')'); hg.addColorStop(1,'rgba(2,0,10,0)');
+    ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,hr,0,6.2832); ctx.fill();
+    ctx.strokeStyle=col; ctx.lineWidth=0.8;
+    for(let j=0;j<3;j++){ const f=(p*1.7+j/3)%1, rr=L*(1.15-0.85*f); ctx.globalAlpha=0.13*f*(1-f)*4*fade*Math.min(1,p*4); ctx.beginPath(); ctx.arc(0,0,rr,0,6.2832); ctx.stroke(); }
+    ctx.restore();
+    /* light and dust pulled in toward the tear */
+    ctx.fillStyle=col; for(let i=0;i<8;i++){ const f=(G.time*1.4+wHash(sd+i*3.1))%1, a=wHash(sd+i*5.7)*6.2832+f*1.4, rr=L*0.95*(1-f); ctx.globalAlpha=Math.min(1,p*3)*f*0.9*fade; ctx.fillRect(Math.cos(a)*rr-1,Math.sin(a)*rr*0.7-1,2,2); }
+    ctx.rotate(w.ang||0);
+    const lens=(k,dy)=>{ ctx.beginPath(); for(let i=0;i<N;i++){ const u=i/(N-1); ctx.lineTo(cx[i],cy[i]-k*Math.pow(Math.sin(Math.PI*u),0.8)*(0.75+0.5*wHash(sd+i*2.1))+dy); } for(let i=N-1;i>=0;i--){ const u=i/(N-1); ctx.lineTo(cx[i],cy[i]+k*Math.pow(Math.sin(Math.PI*u),0.8)*(0.75+0.5*wHash(sd+i*3.7+5))+dy); } ctx.closePath(); };
+    const h=d.r*0.75*open;
+    if(open>0.02){
+      /* the void inside the tear, with a little starlight from the other side */
+      const vg=ctx.createRadialGradient(0,0,0,0,0,L*0.5); vg.addColorStop(0,'#000000'); vg.addColorStop(0.7,'#07021a'); vg.addColorStop(1,col);
+      ctx.globalAlpha=0.95*fade; ctx.fillStyle=vg; lens(h,0); ctx.fill();
+      ctx.fillStyle='#ffffff'; for(let i=0;i<5;i++){ const sx2=(wHash(sd+i*9.1)-0.5)*L*0.6*grow, sy2=(wHash(sd+i*4.3)-0.5)*h*0.9; ctx.globalAlpha=open*(0.4+0.5*wHash(sd+i+tick))*fade; ctx.fillRect(sx2,sy2,1.3,1.3); }
+      /* split edges, as if the light itself is bending */
+      ctx.lineWidth=1.3; ctx.globalAlpha=0.55*open*fade;
+      ctx.strokeStyle='#ff3df0'; lens(h+1.5,-1); ctx.stroke(); ctx.strokeStyle='#3df5ff'; lens(h+1.5,1); ctx.stroke();
+    }
+    /* the glowing edge of the tear (or the hairline crack before it opens) */
+    ctx.globalAlpha=(0.55+0.45*Math.min(1,p*2.5))*fade;
+    if(!many){ ctx.shadowColor=col; ctx.shadowBlur=14*sx*GLOW.k; }
+    ctx.strokeStyle=col; ctx.lineWidth=open>0.02?2.2:1.6; lens(Math.max(0.6,h),0); ctx.stroke();
+    ctx.shadowBlur=0; ctx.strokeStyle='#ffffff'; ctx.lineWidth=0.9; ctx.globalAlpha=(0.5+0.5*wHash(tick+sd))*fade;
+    ctx.beginPath(); for(let i=0;i<N;i++) ctx.lineTo(cx[i],cy[i]); ctx.stroke();
+    /* small fractures branching off the tear */
+    ctx.strokeStyle=col; ctx.lineWidth=1; for(let b=0;b<4;b++){ const i=1+Math.floor(wHash(sd+b*2.9+Math.floor(tick/3))*(N-2)), s=b%2?1:-1, bl=L*(0.12+0.14*wHash(sd+b+tick)); ctx.globalAlpha=0.7*Math.min(1,p*3)*fade; ctx.beginPath(); ctx.moveTo(cx[i],cy[i]+s*h*0.8); ctx.lineTo(cx[i]+bl*0.5*(wHash(b+tick)-0.5),cy[i]+s*(h*0.8+bl*0.6)); ctx.lineTo(cx[i]+bl*(wHash(b*3+tick)-0.5),cy[i]+s*(h*0.8+bl)); ctx.stroke(); }
+    ctx.restore();
+    /* the ship slides out of the tear */
+    if(p>0.55){ const k=(p-0.55)/0.45; ctx.save(); ctx.translate(w.x,w.y); ctx.globalAlpha=0.75*k; ctx.scale(0.55+0.45*k,0.55+0.45*k);
+      shape(ctx,w.type,d.r,{color:col,flash:0,t:G.time,rot:0,vx:0,vy:1,bs:sx,lw:2,col:0}); ctx.restore(); }
+    /* a flash along the tear the instant before it lets go */
+    if(p>0.86){ const k=(p-0.86)/0.14; ctx.save(); ctx.translate(w.x,w.y); ctx.rotate(w.ang||0); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.8*k; ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.ellipse(0,0,L*0.55,1+h*0.35*k,0,0,6.2832); ctx.fill(); ctx.restore(); }
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
   }
 }
 function spawnFormation(cols,rows,speed,pts){
@@ -7105,15 +7147,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 220</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 221</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=220; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=221; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
