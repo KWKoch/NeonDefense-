@@ -38,4 +38,21 @@ await t('the slug flies down the line and hits each mob on it once, when it gets
   for(let i=0;i<60;i++) R.update(1/30); assert.strictEqual(hn-near.hp,dn,'hit only once'); assert.strictEqual(G.rslugs.length,0,'the slug is gone once it leaves the field');
   R.render(); assert.deepStrictEqual(errs,[]);
 });
+await t('build 218: the slug breaks armor; armored and elite mobs take 1.5x with no kinetic resistance, a shield dome takes 2x',async()=>{
+  const w=await boot({'rave-rampart-v5':save({}),'nd_loadout_v1':JSON.stringify(['rail'])}), R=w.__rr;
+  R.MAN.ai=false; R.startLevel(3,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove();
+  G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; G.railT=1e9;
+  const piv=R.defPos('rail'), plain=R.spawn('rock',piv.x,560,{vx:0}), tough=R.spawn('brute',piv.x,380,{vx:0});
+  plain.res={k:1,b:1,e:1}; tough.res={k:0.5,b:1.5,e:0.7}; for(const e of [plain,tough]){ e.hp=e.maxhp=1e6; e.vet=0; }
+  const dmg=R.railDmg(); R.railFire(0,1);
+  for(let i=0;i<40;i++){ for(const e of [plain,tough]){ e.vx=e.vy=0; e.x=piv.x; } plain.y=560; tough.y=380; G.teachQ=[]; G.state='playing'; R.update(1/120); }
+  const dp=1e6-plain.hp, dt=1e6-tough.hp;
+  assert(Math.abs(dp-dmg)<1e-6,'plain mob takes the base damage: '+dp+' vs '+dmg);
+  assert(Math.abs(dt-dmg*R.RAIL_HEAVY)<1e-6,'a Brute (half kinetic armor) takes 1.5x: '+dt+' vs '+dmg*R.RAIL_HEAVY);
+  G.enemies.length=0; G.rslugs.length=0;
+  const dr=R.spawn('shield',piv.x,420,{vx:0}); dr.hp=dr.maxhp=1e6; const b0=dr.bub; assert(b0>0,'the drone has a dome');
+  R.railFire(0,1); for(let i=0;i<40;i++){ dr.vx=dr.vy=0; dr.x=piv.x; dr.y=420; G.teachQ=[]; G.state='playing'; R.update(1/120); }
+  const db=b0-dr.bub; assert(Math.abs(db-dmg*R.RAIL_DOME)<1e-6||dr.bub<=0,'the dome takes 2x: '+db+' vs '+dmg*R.RAIL_DOME);
+  R.render(); assert.deepStrictEqual(errs,[]);
+});
 console.log(n+' passed'); process.exit(0);
