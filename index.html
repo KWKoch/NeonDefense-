@@ -951,7 +951,9 @@ body.menu{background:
     var n=k===0?3:k===1?4:6; for(var i=0;i<=n;i++){ var a=i/n*6.2832-1.5708; if(i) g.lineTo(Math.cos(a)*s,Math.sin(a)*s); else g.moveTo(Math.cos(a)*s,Math.sin(a)*s); } g.stroke(); g.restore(); }
   function draw(now){
     var t=(now-t0)/1000, dt=Math.min(0.05,(now-last)/1000||0); last=now;
-    g.setTransform(D,0,0,D,0,0); g.fillStyle='#05030c'; g.fillRect(0,0,W,H);
+    g.setTransform(D,0,0,D,0,0);
+    if(window.NDArt){ var ok=true; try{ window.NDArt.title(g,W,H,still?0:dt); }catch(e){ ok=false; } if(ok){ if(!still&&!gate.hidden) raf=requestAnimationFrame(draw); else raf=0; return; } g.setTransform(D,0,0,D,0,0); }   /* build 216: the game's own art once it has loaded */
+    g.fillStyle='#05030c'; g.fillRect(0,0,W,H);
     var hz=H*0.64, cx=W/2;
     var sky=g.createLinearGradient(0,0,0,hz); sky.addColorStop(0,'rgba(157,77,255,0)'); sky.addColorStop(1,'rgba(255,43,214,.16)'); g.fillStyle=sky; g.fillRect(0,0,W,hz);
     for(var i=0;i<stars.length;i++){ var st=stars[i]; g.fillStyle='rgba(170,215,255,'+(0.25+0.35*Math.sin(t*1.5+st.p))+')'; g.beginPath(); g.arc(st.x*W,st.y*H,st.r,0,6.2832); g.fill(); }
@@ -975,6 +977,7 @@ body.menu{background:
   }
   function start(){ if(gate.hidden||raf) return; size(); t0=last=performance.now(); raf=requestAnimationFrame(draw); }
   seed(); start();
+  window.NDArtReady=function(){ if(!gate.hidden&&!raf){ size(); last=performance.now(); raf=requestAnimationFrame(draw); } };
   window.addEventListener('resize',function(){ if(!gate.hidden) size(); });
   if(window.MutationObserver) new MutationObserver(start).observe(gate,{attributes:true,attributeFilter:['hidden']});
 })();
@@ -1751,7 +1754,7 @@ function buyTn(w,id){
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rnd=(a,b)=>a+Math.random()*(b-a);
-const canvas=$('c'), ctx=canvas.getContext('2d');
+const canvas=$('c'); let ctx=canvas.getContext('2d');   /* let, so the menu art can borrow the run's painters (onCtx) */
 /* glow: on by default, switchable in Settings; turns itself off on a device that can't hold the frame rate */
 const bloomCv=$('bloom'), bctx=bloomCv&&bloomCv.getContext('2d');
 const GLOW={on:(()=>{ try{ return localStorage.getItem('nd-glow')!=='0'; }catch(e){ return true; } })(),k:1,n:0,sum:0,checked:false};
@@ -3492,8 +3495,10 @@ const CMD_LVL=6;
 const DC={cy:'#00f0ff',mg:'#ff2bd6',lime:'#b6ff3a',yel:'#ffe14a',red:'#ff5c78',mint:'#00ffa3',vio:'#9d6bff'};
 const dGlow=(g,c,w,b)=>{ g.strokeStyle=c; g.fillStyle=c; g.shadowColor=c; g.shadowBlur=b==null?8:b; g.lineWidth=w||1.5; g.lineCap='round'; g.lineJoin='round'; };
 const dEase=x=>x<0?0:x>1?1:x*x*(3-2*x);
-function dTurret(g,x,y,ang,c){ dGlow(g,c||DC.cy,1.6); g.beginPath(); g.arc(x,y,10,Math.PI,0); g.stroke(); g.save(); g.translate(x,y-5); g.rotate(ang); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-17); g.stroke(); g.restore(); }
-function dMob(g,x,y,c,r){ r=r||7; dGlow(g,c||DC.mg,1.5,7); g.beginPath(); g.moveTo(x,y+r); g.lineTo(x-r,y-r*0.7); g.lineTo(x+r,y-r*0.7); g.closePath(); g.stroke(); }
+/* build 216: the trainers draw the real turret and real ships (same art as a run) instead of an arc and triangles */
+function dTurret(g,x,y,ang,c){ g.save(); g.translate(x,y-7); g.scale(0.45,0.45); g.shadowBlur=0; menuTurret(g,performance.now()/1000,0,ang||0);
+  if(c&&c!==DC.cy){ g.globalCompositeOperation='lighter'; g.fillStyle=c; g.globalAlpha=0.18; g.beginPath(); g.arc(0,4,30,0,6.2832); g.fill(); } g.restore(); }
+function dMob(g,x,y,c,r){ r=r||7; c=c||DC.mg; const k=c===DC.lime?'invader':'dart'; g.save(); g.shadowBlur=0; menuShip(g,k,x,y,r*1.35,performance.now()/1000,{color:c,lw:1.6,seed:x*0.1}); g.restore(); }
 function dFinger(g,x,y,press,a){ g.save(); g.globalAlpha=a==null?1:a; g.shadowBlur=0; g.fillStyle='rgba(255,255,255,'+(press?0.5:0.24)+')'; g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=1.5; const r=press?8:11; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill(); g.stroke(); g.restore(); }
 function dGround(g){ dGlow(g,'rgba(0,240,255,.35)',1,0); g.beginPath(); g.moveTo(0,134); g.lineTo(300,134); g.stroke(); }
 function dBurst(g,x,y,k,c){ if(k<=0||k>=1) return; g.save(); dGlow(g,c||DC.yel,1.6,10); g.globalAlpha=1-k; g.beginPath(); g.arc(x,y,4+k*26,0,6.2832); g.stroke(); g.beginPath(); g.arc(x,y,2+k*12,0,6.2832); g.stroke(); g.restore(); }
@@ -4631,13 +4636,21 @@ function shape(g,type,r,o){
       g.fillStyle=o.color+'55'; g.beginPath(); g.moveTo(-.3*r,.62*r); g.lineTo(.3*r,.62*r); g.lineTo(.2*r,.76*r); g.lineTo(-.2*r,.76*r); g.closePath(); g.fill(); g.stroke();
       g.fillStyle=col; g.shadowBlur=8*o.bs; dot(-.81*r,.38*r,2.4); dot(.81*r,.38*r,2.4); g.shadowBlur=0;
       break;
-    case 'brute':
-      g.rotate(o.rot*0.4); circ(0,0,r,true); tri(0,-r*.82,-r*.71,r*.41,r*.71,r*.41,true); thin();
-      circ(0,-r*.82,r*.14); circ(-r*.71,r*.41,r*.14); circ(r*.71,r*.41,r*.14); circ(0,0,r*.18);
-      for(let k=0;k<3;k++){ const a=k*2.094+.52; line(Math.cos(a)*r*.2,Math.sin(a)*r*.2,Math.cos(a)*r*.95,Math.sin(a)*r*.95); }
-      g.beginPath(); g.arc(0,0,r*.62,0,6.28); g.setLineDash([3,4]); g.stroke(); g.setLineDash([]);
-      g.fillStyle=col; for(let k=0;k<8;k++){ const a=k*.785; dot(Math.cos(a)*r*.9,Math.sin(a)*r*.9,1); }
-      break;
+    case 'brute': {   /* build 216 (Keith: "Brute art is too shapey, needs to look like a ship"): an armored battlecruiser with a long ram prow, swept wings, engine pods and twin gun turrets */
+      g.translate(0,Math.sin(o.t*2.2+sd)*1.2);
+      flame(-.78,-.8,.09,.42,1); flame(.78,-.8,.09,.42,2); flame(-.2,-.84,.11,.56,3); flame(.2,-.84,.11,.56,4);
+      for(const sg of [-1,1]){
+        g.beginPath(); g.moveTo(sg*.34*r,.26*r); g.lineTo(sg*.72*r,-.06*r); g.lineTo(sg*.9*r,-.2*r); g.lineTo(sg*.9*r,-.58*r); g.lineTo(sg*.36*r,-.48*r); g.closePath(); g.fillStyle=grad(r); g.fill(); g.stroke();
+        g.beginPath(); g.rect((sg*.78-.1)*r,-.82*r,.2*r,.74*r); g.fill(); g.stroke();
+      }
+      poly([[0,1.18],[.1,.98],[.15,.66],[.28,.46],[.34,.14],[.38,-.5],[.3,-.8],[.12,-.86],[0,-.74]],true); thin();
+      line(0,.98*r,0,.5*r); line(-.28*r,.46*r,.28*r,.46*r); line(-.36*r,-.12*r,.36*r,-.12*r); line(-.37*r,-.5*r,.37*r,-.5*r);
+      for(const sg of [-1,1]){ line(sg*.46*r,.1*r,sg*.8*r,-.18*r); line(sg*.7*r,-.2*r,sg*.7*r,-.06*r); line(sg*.68*r,-.82*r,sg*.88*r,-.82*r); }
+      g.fillStyle=o.color+'44'; g.beginPath(); g.rect(-.13*r,-.42*r,.26*r,.26*r); g.fill(); g.stroke();
+      for(const sg of [-1,1]){ g.fillStyle=grad(r*.2); g.beginPath(); g.arc(sg*.19*r,.24*r,.09*r,0,6.2832); g.fill(); g.stroke(); line(sg*.17*r,.3*r,sg*.17*r,.5*r); line(sg*.21*r,.3*r,sg*.21*r,.5*r); }
+      g.fillStyle=col; g.shadowBlur=8*o.bs; g.beginPath(); g.ellipse(0,.84*r,.06*r,.1*r,0,0,6.2832); g.fill(); g.shadowBlur=0;
+      for(let k=0;k<3;k++){ dot(-(.5+k*.12)*r,-.34*r,1.1); dot((.5+k*.12)*r,-.34*r,1.1); } dot(0,-.29*r,1.3);
+      break; }
     case 'phantom':   /* stealth flying wing with a sawtooth trailing edge; keeps its cloak flicker */
       g.globalAlpha=0.55+0.4*Math.sin(o.t*8); poly([[0,.95],[1,-.18],[.8,-.5],[.52,-.26],[.26,-.56],[0,-.3]],true); thin();
       g.beginPath(); g.moveTo(-.12*r,.42*r); g.lineTo(0,.62*r); g.lineTo(.12*r,.42*r); g.closePath(); g.stroke();
@@ -5242,7 +5255,7 @@ function skinPrev(cv,t){
     g.globalCompositeOperation='source-over'; g.globalAlpha=1; return; }
   const sk=SKT.find(x=>x.id===id); if(!sk) return; const pulse=Math.max(0,Math.sin(t*2.2));
   g.setTransform(sc,0,0,sc,cv.width/2,cv.height*.66);
-  if(!sk.look){ g.strokeStyle=sk.color; g.shadowColor=sk.color; g.shadowBlur=10; g.lineWidth=2.4; g.beginPath(); g.arc(0,10,20,Math.PI,0); g.stroke(); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-34+(pulse>.9?3:0)); g.stroke(); g.shadowBlur=0; return; }
+  if(!sk.look){ paintStock(g,{t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,n:1,k:1}); return; }   /* build 216: the default turret as a run draws it, not an arc and a line */
   paintTurret(g,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,over:0,n:1+Math.min(2,sk.r||0),sh:.55+.45*Math.sin(t*1.2)**2,flash:0,a1:false,a2:false,c1:0});
 }
 /* ================= base defenses: animated machines standing on the base =================
@@ -5396,35 +5409,88 @@ function drawTurret(){
   { const sk=skinT(); if(sk.look){ ctx.save(); ctx.translate(T.x,TY());
     paintTurret(ctx,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:G.time,hot:T.recoil,recoil:T.recoil,over:0,n:barrelN(),sh:G.shMax?Math.max(0,G.sh)/G.shMax:0,flash:G.shFlash,a1:false,a2:false,c1:0});
     ctx.restore(); return; } }
-  const n=barrelN(), col=C.cyan, rc='0,240,255', t=G.time, hot=Math.min(1,T.recoil);
-  ctx.save(); ctx.translate(T.x,TY());
+  ctx.save(); ctx.translate(T.x,TY()); paintStock(ctx,{t:G.time,hot:Math.min(1,T.recoil),recoil:T.recoil,n:barrelN()}); ctx.restore();
+}
+/* build 216: the stock turret drawn on any canvas, so the menus and loading screens show the same turret as a run */
+function paintStock(g,o){
+  const n=o.n||1, col=C.cyan, rc='0,240,255', t=o.t, hot=Math.min(1,o.hot||0), K=o.k==null?sx*GLOW.k:o.k;
+  const nn=(c,b,lw)=>{ g.strokeStyle=c; g.shadowColor=c; g.shadowBlur=b*K; g.lineWidth=lw; };
+  g.save(); g.lineJoin='round';
   /* thruster glow under the hull */
-  ctx.globalCompositeOperation='lighter'; const tg=ctx.createRadialGradient(0,16,0,0,16,26); tg.addColorStop(0,'rgba('+rc+','+(0.35+0.1*Math.sin(t*12)).toFixed(2)+')'); tg.addColorStop(1,'rgba('+rc+',0)'); ctx.fillStyle=tg; ctx.fillRect(-28,0,56,34); ctx.globalCompositeOperation='source-over';
+  g.globalCompositeOperation='lighter'; const tg=g.createRadialGradient(0,16,0,0,16,26); tg.addColorStop(0,'rgba('+rc+','+(0.35+0.1*Math.sin(t*12)).toFixed(2)+')'); tg.addColorStop(1,'rgba('+rc+',0)'); g.fillStyle=tg; g.fillRect(-28,0,56,34); g.globalCompositeOperation='source-over';
   /* barrels */
   for(let i=0;i<n;i++){
-    ctx.save(); ctx.rotate((i-(n-1)/2)*BARREL_SPREAD); const rec=T.recoil*5;
-    const bg=ctx.createLinearGradient(-4,0,4,0); bg.addColorStop(0,'#2a3b46'); bg.addColorStop(.5,'#8fa6b4'); bg.addColorStop(1,'#2a3b46');
-    neon(col,8,1.4); ctx.fillStyle=bg; ctx.beginPath(); ctx.moveTo(-4.2,-4); ctx.lineTo(-2.6,-34+rec); ctx.lineTo(2.6,-34+rec); ctx.lineTo(4.2,-4); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.shadowBlur=0; ctx.strokeStyle='rgba('+rc+',.7)'; ctx.lineWidth=1; for(let v=0;v<3;v++){ const y=-12-v*7+rec*0.3; ctx.beginPath(); ctx.moveTo(-3.2,y); ctx.lineTo(3.2,y); ctx.stroke(); }
-    ctx.fillStyle='rgba('+rc+','+(0.5+0.5*hot)+')'; ctx.shadowColor=col; ctx.shadowBlur=(8+14*hot)*sx; ctx.beginPath(); ctx.arc(0,-34+rec,2.2+hot*1.5,0,6.2832); ctx.fill();
-    ctx.restore();
+    g.save(); g.rotate((o.ang||0)+(i-(n-1)/2)*BARREL_SPREAD); const rec=(o.recoil||0)*5;
+    const bg=g.createLinearGradient(-4,0,4,0); bg.addColorStop(0,'#2a3b46'); bg.addColorStop(.5,'#8fa6b4'); bg.addColorStop(1,'#2a3b46');
+    nn(col,8,1.4); g.fillStyle=bg; g.beginPath(); g.moveTo(-4.2,-4); g.lineTo(-2.6,-34+rec); g.lineTo(2.6,-34+rec); g.lineTo(4.2,-4); g.closePath(); g.fill(); g.stroke();
+    g.shadowBlur=0; g.strokeStyle='rgba('+rc+',.7)'; g.lineWidth=1; for(let v=0;v<3;v++){ const y=-12-v*7+rec*0.3; g.beginPath(); g.moveTo(-3.2,y); g.lineTo(3.2,y); g.stroke(); }
+    g.fillStyle='rgba('+rc+','+(0.5+0.5*hot)+')'; g.shadowColor=col; g.shadowBlur=(8+14*hot)*K; g.beginPath(); g.arc(0,-34+rec,2.2+hot*1.5,0,6.2832); g.fill();
+    g.restore();
   }
   /* wing armour */
   for(const sg of [-1,1]){
-    const wg=ctx.createLinearGradient(0,-2,0,16); wg.addColorStop(0,'#5e7482'); wg.addColorStop(1,'#1b2831');
-    neon(col,8,1.6); ctx.fillStyle=wg; ctx.beginPath(); ctx.moveTo(sg*6,-1); ctx.lineTo(sg*27,13); ctx.lineTo(sg*25,18); ctx.lineTo(sg*9,15); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.shadowBlur=0; ctx.strokeStyle='rgba('+rc+',.6)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(sg*10,6); ctx.lineTo(sg*22,13); ctx.stroke();
-    ctx.fillStyle=(Math.sin(t*6+sg)>0)?'rgb('+rc+')':'#1d3a40'; ctx.shadowColor=col; ctx.shadowBlur=8*sx; ctx.beginPath(); ctx.arc(sg*23,15,1.8,0,6.2832); ctx.fill();
+    const wg=g.createLinearGradient(0,-2,0,16); wg.addColorStop(0,'#5e7482'); wg.addColorStop(1,'#1b2831');
+    nn(col,8,1.6); g.fillStyle=wg; g.beginPath(); g.moveTo(sg*6,-1); g.lineTo(sg*27,13); g.lineTo(sg*25,18); g.lineTo(sg*9,15); g.closePath(); g.fill(); g.stroke();
+    g.shadowBlur=0; g.strokeStyle='rgba('+rc+',.6)'; g.lineWidth=1; g.beginPath(); g.moveTo(sg*10,6); g.lineTo(sg*22,13); g.stroke();
+    g.fillStyle=(Math.sin(t*6+sg)>0)?'rgb('+rc+')':'#1d3a40'; g.shadowColor=col; g.shadowBlur=8*K; g.beginPath(); g.arc(sg*23,15,1.8,0,6.2832); g.fill();
   }
   /* hull + dome */
-  const hg=ctx.createLinearGradient(0,-6,0,16); hg.addColorStop(0,'#8fa6b4'); hg.addColorStop(.5,'#3a4d59'); hg.addColorStop(1,'#16222a');
-  neon(col,10,1.8); ctx.fillStyle=hg; ctx.beginPath(); ctx.moveTo(-11,16); ctx.lineTo(-13,4); ctx.quadraticCurveTo(0,-14,13,4); ctx.lineTo(11,16); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(-8,2); ctx.quadraticCurveTo(-2,-7,5,-4); ctx.stroke();
+  const hg=g.createLinearGradient(0,-6,0,16); hg.addColorStop(0,'#8fa6b4'); hg.addColorStop(.5,'#3a4d59'); hg.addColorStop(1,'#16222a');
+  nn(col,10,1.8); g.fillStyle=hg; g.beginPath(); g.moveTo(-11,16); g.lineTo(-13,4); g.quadraticCurveTo(0,-14,13,4); g.lineTo(11,16); g.closePath(); g.fill(); g.stroke();
+  g.shadowBlur=0; g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1; g.beginPath(); g.moveTo(-8,2); g.quadraticCurveTo(-2,-7,5,-4); g.stroke();
   /* energy core */
-  const cr=5+hot*1.5+Math.sin(t*5)*0.6, cg=ctx.createRadialGradient(0,6,0,0,6,cr*2); cg.addColorStop(0,'rgba(255,255,255,.95)'); cg.addColorStop(.35,'rgba('+rc+',.9)'); cg.addColorStop(1,'rgba('+rc+',0)');
-  ctx.globalCompositeOperation='lighter'; ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(0,6,cr*2,0,6.2832); ctx.fill(); ctx.globalCompositeOperation='source-over';
-  ctx.restore();
+  const cr=5+hot*1.5+Math.sin(t*5)*0.6, cg=g.createRadialGradient(0,6,0,0,6,cr*2); cg.addColorStop(0,'rgba(255,255,255,.95)'); cg.addColorStop(.35,'rgba('+rc+',.9)'); cg.addColorStop(1,'rgba('+rc+',0)');
+  g.globalCompositeOperation='lighter'; g.fillStyle=cg; g.beginPath(); g.arc(0,6,cr*2,0,6.2832); g.fill(); g.globalCompositeOperation='source-over';
+  g.restore();
 }
+/* ---- build 216 (Keith, Dec 17 2026: "all loading screens and menu screens have game accurate art and not shapes") ----
+   Menu and loading art uses the same painters as a run: the real ships, the turret with the equipped skin, the Belt, the ozone and the city. */
+function onCtx(g,fn){ const keep=ctx; ctx=g; try{ fn(); } finally{ ctx=keep; } }
+function menuTurret(g,t,hot,ang){ const sk=skinT();
+  if(sk&&sk.look) paintTurret(g,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:t,hot:hot||0,recoil:hot||0,over:0,n:1+Math.min(2,sk.r||0),sh:0,flash:0,a1:false,a2:false,c1:0});
+  else paintStock(g,{t:t,hot:hot||0,recoil:hot||0,n:1,k:1,ang:ang||0}); }
+function menuShip(g,k,x,y,sz,t,o){ const m=MOB[k]; if(!m) return; const sc=sz/m.r; o=o||{};
+  g.save(); g.translate(x,y); g.scale(sc,sc); g.lineJoin='round';
+  shape(g,k,m.r,{color:o.color||m.color,flash:o.flash||0,t:t,rot:o.rot||0,vx:o.vx||0,vy:o.vy==null?1:o.vy,bs:1,lw:(o.lw||2.2)/Math.max(0.35,sc),col:0,seed:o.seed||0,tn:o.tn||0});
+  g.restore(); }
+/* the city exactly as a run draws it at full health, in game units (W x H, ground at GROUND) */
+function menuCity(g,t){ const keep={hp:G.hp,maxHp:G.maxHp,sc:G.scorch,pp:G.peeps,tm:G.time};
+  G.hp=1; G.maxHp=1; G.scorch=[]; G.peeps=[]; if(t!=null) G.time=t;
+  try{ onCtx(g,()=>{ g.save(); drawGround(0); g.restore(); }); } finally{ G.hp=keep.hp; G.maxHp=keep.maxHp; G.scorch=keep.sc; G.peeps=keep.pp; G.time=keep.tm; } }
+function menuSky(g,t){ const keep={sh:G.shMax,fl:G.ozFlash,tm:G.time}; G.shMax=0; G.ozFlash=0; if(t!=null) G.time=t;
+  try{ onCtx(g,()=>{ g.save(); if(stWid()==='belt') drawBelt(); drawAtmos(); drawOzone(); g.restore(); }); } finally{ G.shMax=keep.sh; G.ozFlash=keep.fl; G.time=keep.tm; } }
+/* the loading / sign-in backdrop: a live slice of the Meteor Belt field. Ships fall toward the city, burn in at the ozone, and the turret picks them off. */
+const TA={ships:[],bolts:[],booms:[],stars:[],fire:0.8,t:0};
+const TA_KINDS=['dart','swarm','invader','shield','drop','phantom','rock','dart','swarm'];
+function taShip(y){ const k=TA_KINDS[(Math.random()*TA_KINDS.length)|0], m=MOB[k]; return {k:k,x:70+Math.random()*(W-140),y:y==null?-40:y,v:(m.vy||40)*0.45+20,ph:Math.random()*6,rot:Math.random()*6}; }
+function titleArt(g,w,h,dt){
+  if(!TA.stars.length){ for(let i=0;i<70;i++) TA.stars.push({x:Math.random()*W,y:-TOPX+Math.random()*(H+TOPX),r:Math.random()*1.4+0.3,p:Math.random()*6}); for(let i=0;i<6;i++) TA.ships.push(taShip(-20+Math.random()*(OZ_Y-60))); }
+  TA.t+=dt; const t=TA.t, s=Math.max(h/(H+40),w/W), ox=(w-W*s)/2, oy=h-H*s;
+  g.save(); g.fillStyle='#05030c'; g.fillRect(0,0,w,h); g.translate(ox,oy); g.scale(s,s);
+  for(const st of TA.stars){ g.fillStyle='rgba(170,215,255,'+(0.2+0.3*Math.sin(t*1.5+st.p)).toFixed(3)+')'; g.beginPath(); g.arc(st.x,st.y,st.r,0,6.2832); g.fill(); }
+  menuSky(g,t);
+  /* ships: same hulls and flames as a run; they glow orange once inside the ozone */
+  const tx=W/2, ty=TURRET_Y;
+  for(const e of TA.ships){ e.y+=e.v*dt; const sway=Math.sin(t*1.3+e.ph)*0.6, vx=e.k==='dart'||e.k==='swarm'?sway*40:0; e.x+=vx*dt*0.5;
+    if(e.y>GROUND-60) Object.assign(e,taShip());
+    const inz=e.y>ozY(e.x), m=MOB[e.k];
+    if(inz){ const f=Math.min(1,(e.y-ozY(e.x))/30); g.save(); g.globalCompositeOperation='lighter'; g.globalAlpha=0.5*f; g.strokeStyle='#ff8a3c'; g.lineWidth=3; g.beginPath(); g.arc(e.x,e.y,m.r*1.05,0.35,Math.PI-0.35); g.stroke(); g.restore(); }
+    g.save(); g.translate(e.x,e.y); shape(g,e.k,m.r,{color:m.color,flash:0,t:t,rot:e.k==='rock'?e.rot+t*0.6:0,vx:vx,vy:e.v,bs:1,lw:2.2,col:0,seed:e.ph,tn:sway*0.5}); g.restore(); }
+  /* the turret fires real bolts at the lowest ship */
+  TA.fire-=dt; if(TA.fire<=0){ let best=null; for(const e of TA.ships) if(e.y>30&&(!best||e.y>best.y)) best=e;
+    if(best){ const dx=best.x-tx, dy=best.y-(ty-34), L=Math.hypot(dx,dy)||1; TA.bolts.push({x:tx,y:ty-34,vx:dx/L*620,vy:dy/L*620,tg:best}); } TA.fire=0.55+Math.random()*0.7; }
+  for(const b of TA.bolts){ b.x+=b.vx*dt; b.y+=b.vy*dt; const e=b.tg;
+    if(e&&Math.hypot(e.x-b.x,e.y-b.y)<MOB[e.k].r+4){ b.dead=true; TA.booms.push({x:e.x,y:e.y,t:0,c:MOB[e.k].color}); Object.assign(e,taShip()); }
+    if(b.y<-TOPX-20) b.dead=true;
+    g.save(); g.globalCompositeOperation='lighter'; g.translate(b.x,b.y); g.rotate(Math.atan2(b.vx,-b.vy)); g.strokeStyle=C.cyan; drawRound(g,'bolt',C.cyan,t); g.restore(); }
+  TA.bolts=TA.bolts.filter(b=>!b.dead);
+  for(const q of TA.booms){ q.t+=dt; const k=q.t/0.5; g.save(); g.globalCompositeOperation='lighter'; g.globalAlpha=Math.max(0,1-k); g.strokeStyle=q.c; g.lineWidth=2.4; g.beginPath(); g.arc(q.x,q.y,6+k*30,0,6.2832); g.stroke(); g.fillStyle=q.c; g.globalAlpha=Math.max(0,0.5-k); g.beginPath(); g.arc(q.x,q.y,6+k*14,0,6.2832); g.fill(); g.restore(); }
+  TA.booms=TA.booms.filter(q=>q.t<0.5);
+  menuCity(g,t);
+  g.save(); g.translate(tx,ty); menuTurret(g,t,TA.fire>0.45?0.6:0); g.restore();
+  g.restore();
+}
+window.NDArt={title:titleArt}; if(window.NDArtReady) try{ NDArtReady(); }catch(e){}
 const MINE_R=17;
 function drawMine(m,ghost){
   ctx.save(); ctx.translate(m.x,m.y);
@@ -6460,10 +6526,9 @@ function pvFrame(now){
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); }
   const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h); g.lineJoin='round';
   const col=UI.elite?C.red:curWorld().color, S=w/300;
-  g.strokeStyle='rgba(0,240,255,.07)'; g.lineWidth=1;
-  for(let x=0;x<=w;x+=28*S){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
-  for(let y=(PV.t*12*S)%(28*S);y<=h;y+=28*S){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
-  const tx=w/2, ty=h-14*S;
+  /* build 216: the world's real backdrop (Belt, ozone, city) in place of a grid */
+  const gsc=w/W; g.save(); g.translate(0,h-H*gsc); g.scale(gsc,gsc); menuSky(g,PV.t); menuCity(g,PV.t); g.restore(); g.lineJoin='round';
+  const tx=w/2, ty=h-(H-TURRET_Y)*gsc;
   // mobs
   for(const m of PV.mobs){
     m.y+=m.vy*dt; m.rot+=dt*0.8;
@@ -6479,7 +6544,7 @@ function pvFrame(now){
   if(PV.fire<=0){
     PV.fire=0.55+Math.random()*0.5;
     const tg=PV.mobs.filter(m=>m.py>h*0.12).sort((a,b)=>b.py-a.py)[0];
-    if(tg){ const dx=tg.px-tx, dy=tg.py-ty, L=Math.hypot(dx,dy)||1; PV.bul.push({x:tx,y:ty-8*S,vx:dx/L*430*S,vy:dy/L*430*S,tg:tg}); }
+    if(tg){ const dx=tg.px-tx, dy=tg.py-ty, L=Math.hypot(dx,dy)||1; PV.bul.push({x:tx,y:ty-34*gsc,vx:dx/L*430*S,vy:dy/L*430*S,tg:tg}); }
   }
   g.shadowColor=col; g.shadowBlur=8;
   for(const b of PV.bul){
@@ -6494,7 +6559,7 @@ function pvFrame(now){
   PV.bul=PV.bul.filter(b=>!b.dead);
   for(const p of PV.par){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.l-=dt; g.globalAlpha=Math.max(0,p.l/0.4); g.fillStyle=p.c; g.fillRect(p.x-1.5,p.y-1.5,3,3); }
   g.globalAlpha=1; PV.par=PV.par.filter(p=>p.l>0);
-  g.strokeStyle=col; g.lineWidth=2*S; g.shadowBlur=12; g.beginPath(); g.moveTo(tx,ty-16*S); g.lineTo(tx+11*S,ty+4*S); g.lineTo(tx-11*S,ty+4*S); g.closePath(); g.stroke(); g.shadowBlur=0;
+  g.shadowBlur=0; g.save(); g.translate(tx,ty); g.scale(gsc,gsc); menuTurret(g,PV.t,PV.fire>0.4?0.6:0); g.restore();   /* the real turret, wearing the equipped skin */
 }
 requestAnimationFrame(pvFrame);
 
@@ -6990,7 +7055,6 @@ function playCinematic(done){
   const R=(()=>{ let sd=7; return ()=>{ sd=(sd*9301+49297)%233280; return sd/233280; }; })();
   const stars=Array.from({length:90},()=>({x:R(),y:R()*0.75,z:0.3+R()*0.9,tw:R()*6}));
   const rocks=Array.from({length:14},(_,i)=>({a:0.1+R()*0.6, s:0.5+R()*0.8, d:6.5+i*0.45, y:R()}));
-  const bld=Array.from({length:22},(_,i)=>({x:i/22, w:0.03+R()*0.035, h:0.05+R()*0.13, win:Array.from({length:14},()=>({r:R(),k:R()}))}));
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,t)=>{ t=cl((t-a)/(b-a),0,1); return t*t*(3-2*t); };
   function finish(){ if(fin) return; fin=true; cancelAnimationFrame(raf); window.removeEventListener('resize',onR); io.style.transition='opacity .5s'; io.style.opacity='0'; setTimeout(()=>{ io.remove(); try{ done(); }catch(e){} },520); }
   sk.addEventListener('click',finish); go.addEventListener('click',finish);
@@ -6999,34 +7063,32 @@ function playCinematic(done){
     let k=-1; for(let i=0;i<CINE.length;i++) if(t>=CINE[i].t) k=i;
     if(k!==ci){ ci=k; cap.style.opacity='0'; setTimeout(()=>{ if(ci===k&&CINE[k]){ cap.textContent=CINE[k].x; cap.style.opacity='1'; } },350); }
     ttl.style.opacity=t>=27.5?'1':'0'; ttl.style.transform=t>=27.5?'scale(1)':'scale(1.25)';
-    const dark=sm(13.5,22,t), boot=sm(21,26,t), gy=h*0.82;
+    const dark=sm(13.5,22,t), boot=sm(21,26,t);
     /* sky */
     const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#02030a'); g.addColorStop(0.7,'#0a0620'); g.addColorStop(1,'#1a0838'); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
     for(const s of stars){ const a=0.35+0.5*Math.abs(Math.sin(t*0.8+s.tw)); ctx.fillStyle='rgba(200,230,255,'+(a*s.z).toFixed(2)+')'; ctx.fillRect(((s.x*w - t*6*s.z)%w+w)%w, s.y*h, 1.4*s.z+0.4, 1.4*s.z+0.4); }
-    /* drifting belt */
-    ctx.fillStyle='rgba(60,40,90,0.55)'; for(let i=0;i<18;i++){ const x=((i*97 - t*(8+i%5*3))%(w+80)+w+80)%(w+80)-40, y=h*(0.12+((i*53)%40)/100), r=3+(i*7)%9; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill(); }
-    /* mothership */
-    const ms=sm(12.5,17,t)*(1-sm(29,32,t)*0.0);
-    if(ms>0){ const mx=w*0.5, my=h*(-0.12+0.3*ms), mw=w*0.92;
-      ctx.save(); ctx.translate(mx,my); ctx.fillStyle='#0b0616'; ctx.strokeStyle='#ff2bd6'; ctx.lineWidth=2; ctx.shadowColor='#ff2bd6'; ctx.shadowBlur=18;
-      ctx.beginPath(); ctx.moveTo(-mw/2,0); ctx.lineTo(-mw*0.3,-h*0.06); ctx.lineTo(mw*0.3,-h*0.06); ctx.lineTo(mw/2,0); ctx.lineTo(mw*0.22,h*0.07); ctx.lineTo(-mw*0.22,h*0.07); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur=0; for(let i=0;i<9;i++){ const lx=(-0.4+i*0.1)*mw, on=Math.sin(t*3+i)>-0.3; ctx.fillStyle=on?'#ff2bd6':'#3a1040'; ctx.fillRect(lx-3,6,6,4); }
-      ctx.restore();
-      /* tractor beam draining the city */
-      const bm=sm(14.5,16.5,t)*(1-boot*0.9); if(bm>0){ const bg=ctx.createLinearGradient(0,my+h*0.07,0,gy); bg.addColorStop(0,'rgba(255,43,214,'+(0.5*bm).toFixed(2)+')'); bg.addColorStop(1,'rgba(255,43,214,0)'); ctx.fillStyle=bg; ctx.beginPath(); ctx.moveTo(mx-mw*0.18,my+h*0.07); ctx.lineTo(mx+mw*0.18,my+h*0.07); ctx.lineTo(mx+mw*0.42,gy); ctx.lineTo(mx-mw*0.42,gy); ctx.closePath(); ctx.fill(); } }
-    /* falling rocks */
-    for(const r of rocks){ const u=(t-r.d)/2.2; if(u<0||u>1) continue; const x=w*(0.05+r.a*0.35)+u*w*0.5*r.s, y=-20+u*(gy+20); ctx.fillStyle='#8a7ab0'; ctx.shadowColor='#ffb347'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(x,y,4+r.s*3,0,6.283); ctx.fill(); ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,179,71,0.5)'; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-w*0.08*r.s,y-h*0.07); ctx.stroke(); if(u>0.93){ ctx.fillStyle='rgba(255,200,120,'+(1-(u-0.93)/0.07).toFixed(2)+')'; ctx.beginPath(); ctx.arc(x,gy,16,0,6.283); ctx.fill(); } }
-    /* city skyline: lights fade with the drain, and a flicker while the rocks land */
-    ctx.fillStyle='#07040f'; ctx.fillRect(0,gy,w,h-gy);
-    for(const b of bld){ const bw=b.w*w, bh=b.h*h, bx=b.x*w; ctx.fillStyle='#0b0718'; ctx.fillRect(bx,gy-bh,bw,bh); ctx.strokeStyle='rgba(0,240,255,'+(0.25*(1-dark*0.8)).toFixed(2)+')'; ctx.strokeRect(bx+0.5,gy-bh+0.5,bw-1,bh-1);
-      for(let i=0;i<b.win.length;i++){ const wd=b.win[i], wx=bx+3+(i%3)*(bw/3.4), wy=gy-bh+6+Math.floor(i/3)*10; if(wy>gy-4) continue; const fl=(t>6.5&&t<14)?(Math.sin(t*17+wd.k*40)>0.55?0.2:1):1; const alive=wd.r>dark*1.05?1:0; if(!alive) continue; ctx.fillStyle='rgba('+(wd.k>0.5?'255,220,120':'120,235,255')+','+(0.85*fl).toFixed(2)+')'; ctx.fillRect(wx,wy,3,4); } }
-    /* RAVE: the Rampart turret boots up */
-    if(boot>0){ const tx=w*0.5, ty=gy-6; const gl=ctx.createRadialGradient(tx,ty,0,tx,ty,w*0.55*boot); gl.addColorStop(0,'rgba(0,240,255,'+(0.45*boot).toFixed(2)+')'); gl.addColorStop(1,'rgba(0,240,255,0)'); ctx.fillStyle=gl; ctx.fillRect(0,0,w,h);
-      ctx.save(); ctx.translate(tx,ty); ctx.strokeStyle='#00f0ff'; ctx.fillStyle='#07101c'; ctx.lineWidth=2; ctx.shadowColor='#00f0ff'; ctx.shadowBlur=16*boot;
-      ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(-16,-16); ctx.lineTo(16,-16); ctx.lineTo(26,0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      const bl=18+22*boot; for(const dx of [-5,0,5]){ ctx.beginPath(); ctx.moveTo(dx,-16); ctx.lineTo(dx*0.6,-16-bl); ctx.stroke(); }
-      if(t>25.5&&t<29){ const q=(t-25.5)/3.5; ctx.shadowBlur=22; ctx.strokeStyle='rgba(180,255,255,'+(1-q).toFixed(2)+')'; ctx.lineWidth=2; for(let i=0;i<3;i++){ const px=(i-1)*8+Math.sin(t*9+i)*2; ctx.beginPath(); ctx.moveTo(px*0.6,-16-bl); ctx.lineTo(px*0.6-i*6+6,-h*0.6*q-30); ctx.stroke(); } }
-      ctx.restore(); }
+    /* build 216: the rest of the intro is drawn with the game's own art (Belt, ozone, Mothership, meteors, city, turret), in game units */
+    const gs=Math.max(h/(H+40),w/W), gox=(w-W*gs)/2, goy=h-H*gs, gTop=-goy/gs;
+    ctx.save(); ctx.translate(gox,goy); ctx.scale(gs,gs);
+    menuSky(ctx,t);
+    /* the Mothership slides in and drains the city */
+    const ms=sm(12.5,17,t);
+    if(ms>0){ const mx=W*0.5, mr=Math.min(220,W*0.36), my=gTop-mr*1.3+(mr*1.3+150)*ms;
+      const bm=sm(14.5,16.5,t)*(1-boot*0.9); if(bm>0){ const by=my+mr*0.55, bg=ctx.createLinearGradient(0,by,0,GROUND); bg.addColorStop(0,'rgba(255,43,214,'+(0.5*bm).toFixed(2)+')'); bg.addColorStop(1,'rgba(255,43,214,0)'); ctx.fillStyle=bg; ctx.beginPath(); ctx.moveTo(mx-mr*0.3,by); ctx.lineTo(mx+mr*0.3,by); ctx.lineTo(mx+W*0.42,GROUND); ctx.lineTo(mx-W*0.42,GROUND); ctx.closePath(); ctx.fill(); }
+      menuShip(ctx,'boss',mx,my,mr,t,{lw:2.6}); }
+    /* meteors: the game's own rocks, burning in with an orange trail */
+    for(const r of rocks){ const u=(t-r.d)/2.2; if(u<0||u>1) continue; const x=W*(0.05+r.a*0.35)+u*W*0.5*r.s, y=gTop-20+u*(GROUND-gTop), rr=6+r.s*7;
+      ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle='rgba(255,150,60,0.55)'; ctx.lineWidth=rr*0.7; ctx.lineCap='round'; ctx.shadowColor='#ff8a3c'; ctx.shadowBlur=14; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-W*0.5*r.s*0.09,y-(GROUND-gTop)*0.09); ctx.stroke(); ctx.restore();
+      menuShip(ctx,'rock',x,y,rr,t,{rot:r.y*6+t*2,seed:r.y*9}); }
+    /* the city: its lights fade with the drain and flicker while the meteors land */
+    menuCity(ctx,t);
+    const fl=(t>6.5&&t<14)&&Math.sin(t*17)>0.55?0.35:0, dk=Math.min(0.8,dark*0.75+fl);
+    if(dk>0){ ctx.fillStyle='rgba(2,3,10,'+dk.toFixed(2)+')'; ctx.fillRect(-W,GROUND-150,W*3,H-GROUND+150+TOPMAX); }
+    /* the turret boots up and opens fire */
+    if(boot>0){ const tx=W*0.5, ty=TURRET_Y; const gl=ctx.createRadialGradient(tx,ty,0,tx,ty,W*0.6*boot); gl.addColorStop(0,'rgba(0,240,255,'+(0.4*boot).toFixed(2)+')'); gl.addColorStop(1,'rgba(0,240,255,0)'); ctx.fillStyle=gl; ctx.fillRect(-W,gTop,W*3,H-gTop);
+      ctx.save(); ctx.translate(tx,ty); ctx.globalAlpha=boot; const hot=t>25.5&&t<29?0.8:0; menuTurret(ctx,t,hot); ctx.restore();
+      if(t>25.5&&t<29){ const q=(t-25.5)/3.5; ctx.save(); ctx.globalCompositeOperation='lighter'; for(let i=0;i<3;i++){ const yy=ty-40-(ty-gTop)*((q*1.6+i*0.22)%1); ctx.save(); ctx.translate(tx+(i-1)*6,yy); ctx.globalAlpha=1-q*0.6; drawRound(ctx,'bolt',C.cyan,t); ctx.restore(); } ctx.restore(); } }
+    ctx.restore();
     /* vignette */
     const v=ctx.createRadialGradient(w/2,h*0.5,Math.min(w,h)*0.35,w/2,h*0.5,Math.max(w,h)*0.75); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.6)'); ctx.fillStyle=v; ctx.fillRect(0,0,w,h);
     /* fade in from black at the very start */
@@ -7045,10 +7107,10 @@ window.__rr={ozY:ozY,LCH_UP:LCH_UP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:T
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 215</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 216</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=215; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=216; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
