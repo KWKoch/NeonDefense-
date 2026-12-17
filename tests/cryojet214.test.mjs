@@ -28,7 +28,9 @@ await t('the jet takes off upward from the gun, then makes a level run and drops
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,12);
   G.cryoT=0; R.cryoFire(150,400); const b=G.cyb[0]; assert(b,'jet launched');
   assert.strictEqual(R.CY_FLY,2.2); assert.strictEqual(b.dur,2.2); assert.strictEqual(b.ex,600+70,'target on the left, so it comes back from the right');
-  const p0=R.cyPath(b,0.02); assert(Math.abs(p0.x-b.sx)<3&&p0.dy<0&&Math.abs(p0.dx)<Math.abs(p0.dy),'starts nose-up at the gun');
+  const p0=R.cyPath(b,0.02), a0=Math.atan2(-p0.dy,p0.dx)*180/Math.PI; assert(Math.abs(p0.x-b.sx)<3&&p0.dy<0&&p0.dx>0,'leaves the gun climbing toward the side it comes back from');
+  assert(a0>8&&a0<25,'build 222: takes off at a shallow angle like a real jet, not straight up (was '+a0.toFixed(1)+' deg)');
+  for(const f of [0.3,0.6,0.9]){ const q=R.cyPath(b,R.CY_TO*f), a=Math.atan2(-q.dy,q.dx)*180/Math.PI; assert(a>8&&a<50,'stays on a slant at '+f+': '+a.toFixed(1)+' deg'); }
   const pm=R.cyPath(b,R.CY_TO*0.95); assert(pm.y<b.sy-250,'climbs high on takeoff');
   assert(!R.cyPath(b,R.CY_TO+0.1).vis,'out of sight while it turns around');
   for(const u of [0.1,0.5,0.9]){ const q=R.cyPath(b,R.CY_TO+R.CY_GAP+u); assert(q.vis); assert.strictEqual(q.y,b.ty-R.CY_JET,'level run'); assert.strictEqual(q.dy,0); assert(q.dx<0,'flies right to left'); }
