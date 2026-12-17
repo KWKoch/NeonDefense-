@@ -1239,7 +1239,7 @@ const UPS=[
   {id:'cyfrz',  tab:'cryo',  ty:'cap',name:'Long Freeze',   max:6, kind:'e',txt:l=>'freezes for '+ST.cyfrz(l).toFixed(2)+' s'},
   {id:'rdmg',   tab:'rail',  ty:'pow',name:'Slug Mass',     max:25,kind:'k',txt:l=>n1(ST.rdmg(l))+' to every mob on the line'},
   {id:'rchg',   tab:'rail',  ty:'tmp',name:'Fast Capacitor',max:8, kind:'k',txt:l=>'charges in '+ST.rchg(l).toFixed(2)+' s'},
-  {id:'rwid',   tab:'rail',  ty:'rch',name:'Wide Bore',     max:6, kind:'k',txt:l=>Math.round(ST.rwid(l))+' px beam'},
+  {id:'rwid',   tab:'rail',  ty:'rch',name:'Wide Bore',     max:6, kind:'k',txt:l=>Math.round(ST.rwid(l))+' px slug'},
   {id:'sdmg',   tab:'saw',   ty:'pow',name:'Razor Edge',    max:25,kind:'k',txt:l=>n1(ST.sdmg(l))+' per hit'},
   {id:'scool',  tab:'saw',   ty:'tmp',name:'Frenzy',        max:8, kind:'k',txt:l=>'hits each mob every '+ST.scool(l).toFixed(2)+' s'},
   {id:'ssz',    tab:'saw',   ty:'rch',name:'Big Blade',      max:6, kind:'k',txt:l=>ST.ssz(l).toFixed(1)+' px'},
@@ -2106,7 +2106,7 @@ function syncOrb(skip){
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&orbOpen){ closeOrb(); const g=document.getElementById('gearBtn'); if(g) g.focus(); } });
 
 /* ================= game state ================= */
-const G={state:'armory',tools:{},mort:2,mortT:0,saws:[],rail:null,railT:0,railQ:null,rbeams:[],railA:0,bolts:[],shells:[],fires:[],delay:[],pickQ:0,rerolls:1,offer:[],superOn:0,superCd:10,chainT:2,las:null,las2:null,lasT:0,cryoT:0,cyb:[],cyc:[],blizT:18,sawCd:0,stormT:12,credits:0,boost:{},pot:0,bm:1,n:1,wave:1,NW:20,nextT:null,span:12,wFac:1,tag:null,speed:1,mode:'auto',hp:100,maxHp:100,earned:0,kills:0,hpS:1,spS:1,cs:1,
+const G={state:'armory',tools:{},mort:2,mortT:0,saws:[],rail:null,railT:0,railQ:null,rslugs:[],railA:0,bolts:[],shells:[],fires:[],delay:[],pickQ:0,rerolls:1,offer:[],superOn:0,superCd:10,chainT:2,las:null,las2:null,lasT:0,cryoT:0,cyb:[],cyc:[],blizT:18,sawCd:0,stormT:12,credits:0,boost:{},pot:0,bm:1,n:1,wave:1,NW:20,nextT:null,span:12,wFac:1,tag:null,speed:1,mode:'auto',hp:100,maxHp:100,earned:0,kills:0,hpS:1,spS:1,cs:1,
   enemies:[],bullets:[],parts:[],rings:[],floats:[],mines:[],fields:[],events:[],waveT:0,shake:0,time:0,boss:null,
   armed:null,ghost:{x:W/2,y:500,show:false},placing:false,stock:0,mineT:0,fieldCd:0,autoT:0};
 const T={x:W/2,cool:0,recoil:0,target:null};
@@ -2232,6 +2232,7 @@ const TUNE={speed:0.55, hp:1.45, late:1.25*1.30, field:1.10, stretch:1.2};
    one: the biggest share of a wave's bodies any one mob may have. fast: the biggest share Darts and Swarmers together may have.
    feat: the featured mob's cap on its debut level. rush: both caps on a rush level (one per decade). */
 const droneCap=n=>n<10?1:n<20?2:3;   /* build 194: most shield drones in one wave */
+const bruteCap=n=>n<20?3:4;   /* build 216 (Keith, Dec 17 2026: too many Brutes at a time): most Brutes in one wave */
 const SQ={crowd:0.7, hp:0.65, dmg:0.85, dome:1, one:0.35, fast:0.25, feat:0.35, rush:0.6};   /* build 184: no mob over about 35% of a wave, debut levels included */   /* hp: a wave's total health vs the old builder's (each wave's mobs share it out). dmg: base damage per mob on top of 1/crowd. dome: Shield drone domes on or off. */
 const crowdOf=n=>n<=5?1-(1-SQ.crowd)*(n-1)/5:SQ.crowd;
 const crowdF=(c,k)=>(1/c)*(1-(1-k)*(1-c)/((1-SQ.crowd)||1));   /* damage multiplier for a crowd factor c: 1 at c=1, k/SQ.crowd at the full change */   /* health multiplier for a crowd factor c: 1 at c=1, SQ.hp/SQ.crowd at the full change */   /* levels 1-5 ease in: L1 keeps the old crowd, L6 on has the full change */
@@ -2282,7 +2283,7 @@ const curUW=()=>(G.wd&&G.wd.uw)||UW;
 function buildWave(n,w){
   const NW=waveCount(n), boss=isBoss(n), last=w===NW, dl=DL(n);
   const rng=mulberry(n*7919+w*131+7), R=(a,b)=>a+rng()*(b-a);
-  let paceNext=false; const ev=[], add=(t,fn)=>ev.push({t:t,fn:paceNext?paceD(fn):fn});
+  let paceNext=false; const ev=[], add=(t,fn)=>ev.push({t:t,fn:paceNext?paceD(fn,paceNext):fn});
   if(boss&&last){
     const mega=n===LEVELS;
     add(1.2,()=>{ G.boss=spawn('boss',W/2,-100,{mega:mega,r:mega?84:56,cr:Math.round((mega?150:50)*G.bm*1.5)}); say(mega?'Mega boss':skinName(G.wd.id,'boss'),mega?'Level '+n+' finale':'Destroy it.'); });
@@ -2317,6 +2318,7 @@ function buildWave(n,w){
   /* build 194: shield drones are a hard minority. A wave gets at most dCap of them (1 before level 10, 2 from 10, 3 from 20), whatever the budget or caps allow,
      and they never fill the gaps when other mobs are capped. Their tougher shields are what makes them matter, not their numbers. */
   const dCap=droneCap(n), dOk=()=>has('shield')&&(nb.shield||0)<dCap;
+  const bCap=bruteCap(n), bOk=()=>has('brute')&&(nb.brute||0)<bCap;   /* build 216: Brutes are a hard minority too; leftover budget goes to other mobs */
   const capOne=rush?Math.max(0.4,1/pool.length+0.1):Math.max(SQ.one,1/pool.length+0.1), capFast=rush?Math.max(SQ.rush,0.65):pool.length<=3?Math.max(SQ.fast,0.4):SQ.fast;
   const capFeat=prof.debut.indexOf(prof.feat)>=0?Math.max(capOne,SQ.feat):capOne;
   const fcols=Math.min(6,4+Math.floor(dl/15)), frows=Math.max(1,Math.round(Math.min(4,1+Math.floor(dl/14))*crowdOf(n)));   /* formations come with half the rows, each invader twice as tough */
@@ -2325,17 +2327,18 @@ function buildWave(n,w){
   const okType=k=>{
     const a=leadB(k), tb=totB()+a, mine=nb[k]||0;
     if(k==='shield'&&!dOk()) return false;
+    if(k==='brute'&&!bOk()) return false;
     if(mine>0&&mine+a>(k===prof.feat?capFeat:capOne)*tb) return false;
     if(SQ_FAST[k]&&fastB()>0&&fastB()+a>capFast*tb) return false;
     return true;
   };
   const pick=(ks,w0)=>{ const tot=w0.reduce((a,b)=>a+b,0); let r=rng()*tot; for(let i=0;i<ks.length;i++){ r-=w0[i]; if(r<=0) return ks[i]; } return ks[ks.length-1]; };
   /* when every mob is at its cap, the one with the smallest share so far fills in (never a fast mob over its cap) */
-  const filler=()=>{ const tb=Math.max(1,totB()); const ks=pool.filter(k=>k!=='invader'&&k!=='shield'&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>capFast*tb)); ks.sort((a,b)=>((nb[a]||0)-(nb[b]||0))||((cost[a]||9)-(cost[b]||9))); return ks[0]||pool.filter(k=>k!=='invader'&&k!=='shield'&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>0.5*tb))[0]||null; };   /* build 194: past half the wave, fast movers stop filling; the wave's health goes into the mobs already in it (hpk) */
+  const filler=()=>{ const tb=Math.max(1,totB()); const ks=pool.filter(k=>k!=='invader'&&k!=='shield'&&(k!=='brute'||bOk())&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>capFast*tb)); ks.sort((a,b)=>((nb[a]||0)-(nb[b]||0))||((cost[a]||9)-(cost[b]||9))); return ks[0]||pool.filter(k=>k!=='invader'&&k!=='shield'&&(k!=='brute'||bOk())&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>0.5*tb))[0]||null; };   /* build 194: past half the wave, fast movers stop filling; the wave's health goes into the mobs already in it (hpk) */
   let planHp=0; const pay=(k,c,b)=>{ b=b===undefined?1:b; budget-=c; nb[k]=(nb[k]||0)+b; planHp+=b*sqUnit(k,n)*(k==='shield'?1+BUB_HP*(SQ.dome?1:0):1); };   /* a drone's dome counts as part of its health */
   const refHp=oldWaveHp(n,w,pool0,budget/(crowdOf(n)*waveShape(n,w,elite)),elite,prof.feat,UWc,sigs)*waveShape(n,w,elite);
   /* followers that fit this level's roster and the budget left */
-  const mates=(ks)=>ks.filter(k=>has(k)&&(cost[k]||9)<=budget);
+  const mates=(ks)=>ks.filter(k=>has(k)&&(cost[k]||9)<=budget&&(k!=='brute'||bOk()));
   let forms=0; const maxForms=Math.ceil((1+Math.floor(dl/25))*mobn(n)/1.2);
   let guard=0;
   while(budget>0&&guard++<300){
@@ -2384,7 +2387,7 @@ function buildWave(n,w){
     } else if(type==='rock'){
       if(budget>=2&&rng()<0.5){ const nr=budget>=4&&rng()<0.4?2:1; for(let i=0;i<nr;i++){ take('rock'); mem.push({t:'rock',ax:i?-34:34,ay:-26-i*8}); } }
     }
-    paceNext=type==='shield'||mem.some(m=>m.t==='shield');   /* build 194: squads with a drone wait while DRONE_LIVE drones are already up */
+    { const nbq=(type==='brute'?1:0)+mem.filter(m=>m.t==='brute').length, dq=type==='shield'||mem.some(m=>m.t==='shield'); paceNext=dq||nbq?{d:dq,b:nbq}:false; }   /* build 194: squads with a drone wait while DRONE_LIVE drones are already up; build 216: squads with a Brute wait while BRUTE_LIVE Brutes are up */
     if(type==='swarm'){
       const cnt=Math.min(5,2+Math.floor(dl/12));
       if(warp) add(t,()=>{ for(let i=0;i<cnt;i++) warpIn('swarm',clamp(x+(i%3-1)*22,20,W-20),wy-Math.floor(i/3)*16,{}); });
@@ -2413,7 +2416,7 @@ function buildWave(n,w){
     else if(hasD('pincer')&&type!=='shield'&&rng()<0.5){
       const side=rng()<0.5?-1:1, ex=side<0?30:W-30, pv=-side*R(55,85), vo=vetO(type);
       add(t,()=>spawn(type,ex,-30,Object.assign({vx:pv},vo)));
-      if(budget>cost[type]){ pay(type,cost[type]); const vo2=vetO(type); add(t,()=>spawn(type,W-ex,-30,Object.assign({vx:-pv},vo2))); }
+      if(budget>cost[type]&&(type!=='brute'||bOk())){ pay(type,cost[type]); const vo2=vetO(type); add(t,()=>spawn(type,W-ex,-30,Object.assign({vx:-pv},vo2))); }
     }
     else { const vo=vetO(type); add(t,()=>spawn(type,x,-30,Object.assign({vx:type==='shield'?0:vx},vo))); }
   }
@@ -2425,11 +2428,12 @@ function buildWave(n,w){
 
 /* build 194: no more than DRONE_LIVE shield drones on the field at once. A wave's drone squad waits (a second at a time, up to 20 s) until one is down,
    so their domes can't stack into a wall across waves. Drones a boss launches are not held back. */
-const DRONE_LIVE=3;
-function paceD(fn){
+const DRONE_LIVE=3, BRUTE_LIVE=4;   /* build 216: no more than BRUTE_LIVE Brutes on the field at once either (Keith saw about 15 at level 17) */
+function paceD(fn,m){
+  m=m||{d:1,b:0}; const liveOf=ty=>G.enemies.reduce((a,e)=>a+(e.type===ty&&!e.dead?1:0),0);
   const go=k=>()=>{
-    const live=G.enemies.reduce((a,e)=>a+(e.type==='shield'&&!e.dead?1:0),0);
-    if(live>=DRONE_LIVE&&k<20){ const q={t:G.waveT+1,fn:go(k+1)}; let i=G.events.findIndex(o=>o.t>q.t); if(i<0) i=G.events.length; G.events.splice(i,0,q); return; }
+    const dFull=m.d&&liveOf('shield')>=DRONE_LIVE&&k<20, bFull=m.b&&liveOf('brute')+m.b>BRUTE_LIVE&&k<90;   /* a Brute squad waits until it fits under the cap (up to 90 s; Brutes are slow) */
+    if(dFull||bFull){ const q={t:G.waveT+1,fn:go(k+1)}; let i=G.events.findIndex(o=>o.t>q.t); if(i<0) i=G.events.length; G.events.splice(i,0,q); return; }
     fn();
   };
   return go(0);
@@ -4117,9 +4121,10 @@ function updateSaws(dt){
 }
 
 /* ---- railgun (build 201, auto, kinetic; Keith, Dec 15 2026: it takes the Saw's slot). It charges for a couple of seconds while it swings onto the straight line
-   that crosses the most mobs (weighted toward tough mobs and mobs near the ozone), locks its aim for the last quarter of the charge, then fires one bright beam that
+   that crosses the most mobs (weighted toward tough mobs and mobs near the ozone), locks its aim for the last quarter of the charge, then fires one fast slug that
    hits every mob on that line. A shield dome on the line soaks one hit for the mobs under it, the same as any other weapon. ---- */
-const RAIL_CD=0.6, RAIL_BEAM=0.42, RAIL_LOCK=0.75, RAIL_A=1.4, RAIL_LEN=1700;   /* rest after a shot; how long the beam shows; share of the charge spent tracking; widest swing (rad); beam length */
+const RAIL_SP=2400, RAIL_TRAIL=110, RAIL_FADE=0.18;   /* build 216: slug speed (px/s), trail length, trail fade after it leaves the field */
+const RAIL_CD=0.6, RAIL_LOCK=0.75, RAIL_A=1.4, RAIL_LEN=1700;   /* rest after a shot; share of the charge spent tracking; widest swing (rad); how far the slug flies */
 const railChg=()=>ST.rchg(L('rchg'))*Math.pow(0.88,bq('rfast'));
 const railW=()=>ST.rwid(L('rwid'))*Math.pow(1.25,bq('rwide'))*(bst('rult')?1.5:1);
 const railDmg=()=>ST.rdmg(L('rdmg'))*Math.pow(CP,bq('rpow'))*(bst('rult')?2:1);
@@ -4139,21 +4144,32 @@ function railAim(not){
   return best;
 }
 function railFire(a,k){
-  const o=railFrom(a), ux=Math.sin(a), uy=-Math.cos(a), w=railW(), dmg=railDmg()*(k||1), domes=new Set(), hits=[];
-  for(const e of G.enemies){
-    if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue;
-    const gd=guardOf(e); if(gd){ if(domes.has(gd)) continue; domes.add(gd); }
-    hits.push({x:e.x,y:e.y}); hurt(e,dmg,'k',false,0,'rail'); if(bst('rshred')&&!e.dead) e.rsT=G.time+3;
-    burst(e.x,e.y,C.blue,5,200);
-  }
-  G.rbeams.push({x0:o.x,y0:o.y,x1:o.x+ux*RAIL_LEN,y1:o.y+uy*RAIL_LEN,t:0,w:w*(k||1),hits:hits});
+  /* build 216 (Keith, Dec 17 2026: "The rail gun should shoot a projectile not a beam"): the shot is now a fast slug that flies down the aimed line and hits
+     each mob on that line as it reaches it, with the same width, damage and shield-dome rule the beam had */
+  const o=railFrom(a), ux=Math.sin(a), uy=-Math.cos(a);
+  G.rslugs.push({x0:o.x,y0:o.y,ux:ux,uy:uy,d:0,w:railW()*(k||1),dmg:railDmg()*(k||1),hit:new Set(),domes:new Set(),n:0,end:0});
   G.rings.push({x:o.x,y:o.y,r:4,max:30,life:0.25,t:0,color:'#cfe0ff'}); G.shake=Math.max(G.shake,0.12); G.railA=a;
-  if(hits.length>=4) float(clamp(o.x+ux*160,60,W-60),o.y+uy*160,'PIERCE x'+hits.length,C.blue);
   Music.place(false);
+}
+function railSlugStep(b,dt){
+  if(b.end>0){ b.end+=dt; return; }
+  b.d+=RAIL_SP*dt; const o={x:b.x0,y:b.y0};
+  for(const e of G.enemies){
+    if(b.hit.has(e)||!railOk(e)||!railOn(o,b.ux,b.uy,b.w,e)) continue;
+    if((e.x-o.x)*b.ux+(e.y-o.y)*b.uy>b.d+e.r) continue;   /* the slug has not reached it yet */
+    b.hit.add(e); const gd=guardOf(e); if(gd){ if(b.domes.has(gd)) continue; b.domes.add(gd); }
+    b.n++; hurt(e,b.dmg,'k',false,0,'rail'); if(bst('rshred')&&!e.dead) e.rsT=G.time+3;
+    burst(e.x,e.y,C.blue,5,200); G.rings.push({x:e.x,y:e.y,r:4,max:20,life:0.25,t:0,color:'#cfe0ff'});
+  }
+  const hx=b.x0+b.ux*b.d, hy=b.y0+b.uy*b.d;
+  if(b.d>=RAIL_LEN||hx<-40||hx>W+40||hy<-TOPX-40||hy>GROUND+40){
+    b.end=1e-6; b.d=Math.min(b.d,RAIL_LEN);
+    if(b.n>=4) float(clamp(b.x0+b.ux*160,60,W-60),b.y0+b.uy*160,'PIERCE x'+b.n,C.blue);
+  }
 }
 function updateRail(dt){
   if(!hasTool('rail')){ G.rail=null; G.railQ=null; return; }
-  for(const b of G.rbeams) b.t+=dt; G.rbeams=G.rbeams.filter(b=>b.t<RAIL_BEAM);
+  for(const b of G.rslugs) railSlugStep(b,dt); G.rslugs=G.rslugs.filter(b=>b.end<RAIL_FADE);
   if(G.railQ){ G.railQ.t-=dt; if(G.railQ.t<=0){ railFire(G.railQ.a,0.6); G.railQ=null; } }
   const r=G.rail;
   if(!r){
@@ -4183,14 +4199,17 @@ function drawRail(){
     ctx.globalAlpha=1; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o.x,o.y,8+18*k,0,6.2832); ctx.fill();
     ctx.fillStyle='#dfeaff'; for(let i=0;i<7;i++){ const q=(G.time*2.5+i/7)%1, a=i*0.9+G.time, d=(1-q)*34; ctx.globalAlpha=q*0.9*k; ctx.beginPath(); ctx.arc(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,1.6,0,6.2832); ctx.fill(); }
   }
-  for(const b of G.rbeams){
-    const f=1-b.t/RAIL_BEAM, w=b.w;
-    ctx.strokeStyle=C.blue; ctx.globalAlpha=0.28*f; ctx.lineWidth=w*2.6; ln(b.x0,b.y0,b.x1,b.y1);
-    ctx.globalAlpha=0.75*f; ctx.lineWidth=w*1.1; ln(b.x0,b.y0,b.x1,b.y1);
-    ctx.strokeStyle='#ffffff'; ctx.globalAlpha=f; ctx.lineWidth=Math.max(1.5,w*0.35*(0.6+0.4*f)); ln(b.x0,b.y0,b.x1,b.y1);
-    ctx.fillStyle='#e8f0ff'; ctx.globalAlpha=f; ctx.beginPath(); ctx.arc(b.x0,b.y0,6+10*f,0,6.2832); ctx.fill();
-    ctx.strokeStyle='#cfe0ff'; ctx.lineWidth=1.4;
-    for(const h of b.hits){ ctx.globalAlpha=f; ctx.beginPath(); ctx.arc(h.x,h.y,4+16*(1-f),0,6.2832); ctx.stroke(); }
+  for(const b of G.rslugs){
+    /* a bright slug with a short blue trail; once it leaves the field the trail fades out behind it */
+    const f=b.end>0?1-b.end/RAIL_FADE:1, w=b.w, hx=b.x0+b.ux*b.d, hy=b.y0+b.uy*b.d, tl=Math.min(b.d,RAIL_TRAIL*(b.end>0?f:1)), tx=hx-b.ux*tl, ty=hy-b.uy*tl;
+    ctx.strokeStyle=C.blue; ctx.globalAlpha=0.25*f; ctx.lineWidth=w*1.6; ln(tx,ty,hx,hy);
+    ctx.globalAlpha=0.7*f; ctx.lineWidth=Math.max(2,w*0.55); ln(tx,ty,hx,hy);
+    ctx.strokeStyle='#ffffff'; ctx.globalAlpha=f; ctx.lineWidth=Math.max(1.5,w*0.22); ln(hx-b.ux*tl*0.45,hy-b.uy*tl*0.45,hx,hy);
+    if(b.end<=0){
+      const g=ctx.createRadialGradient(hx,hy,1,hx,hy,w*0.9+6); g.addColorStop(0,'rgba(240,246,255,1)'); g.addColorStop(1,'rgba(61,139,255,0)');
+      ctx.globalAlpha=1; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(hx,hy,w*0.9+6,0,6.2832); ctx.fill();
+      ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(hx,hy,Math.max(2.5,w*0.28),0,6.2832); ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -5755,7 +5774,7 @@ function startLevel(n,world,elite){
   const boosted=!!UI.boost; UI.boost=0;
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rbeams=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={};
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
@@ -6722,13 +6741,13 @@ const CARDS=[
  {id:'sfire',w:'saw',t:2,max:1,name:'Molten Saw',txt:l=>'Evolve: hits burst into flame for blast damage and burning',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sbleed']},
  {id:'sbleed',w:'saw',t:2,max:1,name:'Serrated Edge',txt:l=>'Evolve: hits cause a 4-second bleed, and the damage stacks',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['sfire']},
  {id:'sbig',w:'saw',t:3,max:1,name:'Mega Saw',txt:l=>'Ultimate: the saw is 60% bigger and hits 50% harder',ult:1,lv:ULT_LV,mst:ULT_MST,any:['sfire','sbleed']},
- {id:'trail',w:'rail',t:1,max:1,unlock:true,name:'Railgun',desc:'New base defense. The railgun charges for a couple of seconds, then fires one bright beam that goes through every mob in a straight line. It aims for the line that crosses the most mobs. It deals kinetic damage.'},
+ {id:'trail',w:'rail',t:1,max:1,unlock:true,name:'Railgun',desc:'New base defense. The railgun charges for a couple of seconds, then fires one fast slug that punches through every mob in a straight line. It aims for the line that crosses the most mobs. It deals kinetic damage.'},
  {id:'rpow',w:'rail',t:1,max:5,name:'Slug Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% railgun damage'},
  {id:'rfast',w:'rail',t:1,max:4,name:'Quick Charge',txt:l=>'-'+Math.round((1-Math.pow(0.88,l))*100)+'% charge time'},
- {id:'rwide',w:'rail',t:1,max:3,name:'Wide Beam',txt:l=>'+'+Math.round((Math.pow(1.25,l)-1)*100)+'% beam width'},
- {id:'rtwin',w:'rail',t:2,max:1,name:'Twin Rail',txt:l=>'Evolve: a second beam follows each shot down the next best line at 60% power',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['rshred']},
- {id:'rshred',w:'rail',t:2,max:1,name:'Armor Shred',txt:l=>'Evolve: mobs the beam hits take +25% damage from every weapon for 3 seconds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['rtwin']},
- {id:'rult',w:'rail',t:3,max:1,name:'Gauss Cannon',txt:l=>'Ultimate: the beam is 50% wider and hits twice as hard',ult:1,lv:ULT_LV,mst:ULT_MST,any:['rtwin','rshred']},
+ {id:'rwide',w:'rail',t:1,max:3,name:'Wide Slug',txt:l=>'+'+Math.round((Math.pow(1.25,l)-1)*100)+'% slug width'},
+ {id:'rtwin',w:'rail',t:2,max:1,name:'Twin Rail',txt:l=>'Evolve: a second slug follows each shot down the next best line at 60% power',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['rshred']},
+ {id:'rshred',w:'rail',t:2,max:1,name:'Armor Shred',txt:l=>'Evolve: mobs the slug hits take +25% damage from every weapon for 3 seconds',evo:1,lv:EVO_LV,mst:EVO_MST,ex:['rtwin']},
+ {id:'rult',w:'rail',t:3,max:1,name:'Gauss Cannon',txt:l=>'Ultimate: the slug is 50% wider and hits twice as hard',ult:1,lv:ULT_LV,mst:ULT_MST,any:['rtwin','rshred']},
  {id:'tmortar',w:'mortar',t:1,max:1,unlock:true,name:'Mortar',desc:'New base defense. The AI controls the mortar. It picks clusters and big targets and leads its shots. It holds two shells and reloads slowly. It deals blast damage.'},
  {id:'mortpow',w:'mortar',t:1,max:3,name:'Shell Power',txt:l=>'+'+Math.round((Math.pow(CP,l)-1)*100)+'% shell damage'},
  {id:'mortarea',w:'mortar',t:1,max:3,name:'Wide Burst',txt:l=>'+'+(l*10.5)+'% blast radius'},
@@ -7102,15 +7121,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={ozY:ozY,LCH_UP:LCH_UP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={BRUTE_LIVE:BRUTE_LIVE,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 216</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 217</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=216; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=217; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

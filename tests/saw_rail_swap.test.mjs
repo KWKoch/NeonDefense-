@@ -53,7 +53,7 @@ await t('a level with the railgun equipped plays through without errors and fire
   const w=await boot({'rave-rampart-v5':save({wown:{rail:1,mortar:1}}),'nd_loadout_v1':JSON.stringify(['rail','mortar'])}), R=w.__rr; R.MAN.ai=true;
   R.startLevel(3,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing';
   let steps=0, beams=0;
-  while(steps<30*60*10&&G.state!=='won'&&G.state!=='over'){ if(G.state==='cards'){ R.pickCard(0); continue; } if(G.state!=='playing') G.state='playing'; R.update(1/30); steps++; if((G.rbeams||[]).length) beams++; }
+  while(steps<30*60*10&&G.state!=='won'&&G.state!=='over'){ if(G.state==='cards'){ R.pickCard(0); continue; } if(G.state!=='playing') G.state='playing'; R.update(1/30); steps++; if((G.rslugs||[]).length) beams++; }
   assert(R.hasTool('rail')&&beams>0,'the railgun fired'); assert.strictEqual(G.state,'won');
 });
 console.log(n+' passed');
