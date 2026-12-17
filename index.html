@@ -1015,6 +1015,9 @@ const W=600, H=800, GROUND=732, TURRET_Y=GROUND-14, BS=640, LEVELS=25;
    levels 1-5 keep the tutorial, 6 to 25 cover old 7 to 50. DS(n) is how many old levels one level now stands for, so a first clear pays that many old clears. */
 const TY=()=>TURRET_Y+arc(T.x);
 const BARREL_SPREAD=0.0595, TUR_RANGE=640;   /* angle between barrels (was 0.085, 30% tighter so volleys leave fewer gaps); the auto turret only engages things this close to its muzzle */
+/* build 222 (Keith, Dec 17 2026: "the main barrel isn't centered and is aimed to the right"): extra barrels sat on the same pivot and the right-hand one was drawn last, on top,
+   so the gun read as one barrel leaning right. Barrels now sit side by side, the outer ones behind, and the centre barrel (or the centre pair) is drawn last and points straight up the field, where the volley goes. */
+const BRL_OFF=6, brlOrder=n=>{ const a=[]; for(let i=0;i<n;i++) a.push(i); return a.sort((x,y)=>Math.abs(y-(n-1)/2)-Math.abs(x-(n-1)/2)); };
 /* A very gentle planetary curve: the ozone line, the ground, the city skyline and the turret's glide path all follow the same arc, a little higher in the middle than at the edges. */
 const CURV=14, arc=x=>{ const u=(x-W/2)/(W/2); return -CURV*(1-u*u); }, ozY=x=>OZ_Y+arc(x);
 const LCH_UP=4, LCH_VAMP=1;   /* build 215: latchers latch LCH_UP px above the ozone line and heal 1 health for each 1 health they drain from the base */
@@ -2660,7 +2663,7 @@ function spawn(type,x,y,o,at){
   if(type==='shield') e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK());
   /* elite evolutions (build 183): every elite Dart blinks and runs 25% faster; from elite 3 some carry a jammer, from elite 5 some Darts and every Phantom cloak. Mobs a Carrier drops don't jam or cloak. */
   if(G.elite&&type==='dart') e.evo=1;
-  if(G.elite&&!(o&&o.drop)){ const q=Math.random(); if(type==='dart'){ if(n>=5&&q<0.2){ e.clk=1; e.ct=Math.random()*3; } else if(n>=3&&q<0.32) e.jam=1; } else if(type==='phantom'&&n>=5){ e.clk=1; e.ct=Math.random()*3; } }
+  if(G.elite&&!(o&&o.drop)){ const q=Math.random(); if(type==='dart'){ if(n>=5&&q<0.2){ e.clk=1; e.ct=2; } else if(n>=3&&q<0.32) e.jam=1; } else if(type==='phantom'&&n>=5){ e.clk=1; e.ct=2; } }   /* build 222: a cloaker shows for its first second (it used to start cloaked two times in three, so a warp-in faded out as it landed) */
   if(e.vet){ e.hp=e.maxhp=Math.round(e.hp*1.9); const kk=['k','b','e'][e.vr||0]; e.res=Object.assign({},e.res); e.res[kk]=Math.max(0.12,e.res[kk]*0.5); e.vk=kk; if(e.bub) e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK()); }
   G.pot+=e.cr; stSpawn(e);
   if(type==='swarm'||type==='dart'||type==='invader'||type==='orb'||type==='boss') e.spin=0;
@@ -4392,7 +4395,11 @@ function updateEnemies(dt){
         if(e.jc>0){ e.vx=0; e.jc-=d; if(e.jc<=0){ e.jd=1; G.jamT=3; G.jamCd=6; G.shake=Math.max(G.shake,0.4); G.rings.push({x:e.x,y:e.y,r:8,max:W*0.7,life:0.7,t:0,color:C.yellow}); burst(e.x,e.y,C.yellow,24,260); float(W/2,GROUND-210,'DEFENSES JAMMED',C.yellow); } }
       } else {
         e.vx=Math.cos(e.t*2.6+e.ph)*55; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d*(e.evo?1.25:1);
-        if(e.evo){ e.bt=(e.bt===undefined?0.8+Math.random():e.bt)-d; if(e.bt<=0){ e.bt=1.6; burst(e.x,e.y,e.color,6,120); e.x=rnd(e.r+24,W-e.r-24); burst(e.x,e.y,e.color,6,120); } }
+        /* build 222 (Keith, Dec 17 2026: fast movers "warp in and then disappear" on elite levels): the elite blink fired 0.4 s after a warp-in and threw the Dart to any spot
+           across the field with six sparks, so it read as vanishing. Now the first blink waits 1.6-2.2 s after it appears, each hop is 90-170 px, and a bright streak and an afterimage show where it went. */
+        if(e.evo){ e.bt=(e.bt===undefined?1.6+Math.random()*0.6:e.bt)-d; if(e.bt<=0){ e.bt=1.6; const ox=e.x, lo=e.r+24, hi=W-e.r-24; let sg=Math.random()<0.5?-1:1; const hop=rnd(90,170); if(e.x+sg*hop<lo||e.x+sg*hop>hi) sg=-sg;
+          burst(e.x,e.y,e.color,6,120); e.x=clamp(e.x+sg*hop,lo,hi); e.bl={x:ox,y:e.y,t:0.35}; burst(e.x,e.y,e.color,8,140); G.rings.push({x:e.x,y:e.y,r:4,max:e.r*2.6,life:0.3,t:0,color:'#ffffff'}); } }
+        if(e.bl){ e.bl.t-=d; e.bl.y+=e.vy*d; if(e.bl.t<=0) e.bl=null; }
       }
     }
     else if(e.type==='swarm'||e.type==='hatch'){ e.vx=Math.cos(e.t*3+e.ph*0.2)*28; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; }
@@ -4785,6 +4792,9 @@ function drawVapor(){
     ctx.globalAlpha=0.2*(1-u)*(u<0.15?u/0.15:1); ctx.beginPath(); ctx.arc(p.x+p.vx*k,p.y+p.vy*k,p.r*(1+1.8*u),0,6.2832); ctx.fill(); }
   v.length=n; ctx.restore(); }
 function drawEnemy(e){
+  if(e.bl){ const k=e.bl.t/0.35; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round'; ctx.strokeStyle=e.color; ctx.shadowColor=e.color; ctx.shadowBlur=10*sx*GLOW.k;
+    ctx.globalAlpha=0.7*k; ctx.lineWidth=2+e.r*0.5*k; ctx.beginPath(); ctx.moveTo(e.bl.x,e.bl.y); ctx.lineTo(e.x,e.y); ctx.stroke(); ctx.shadowBlur=0; ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.2; ctx.globalAlpha=0.9*k; ctx.stroke();
+    ctx.translate(e.bl.x,e.bl.y); ctx.globalAlpha=0.45*k; shape(ctx,e.type,e.r,{color:e.color,flash:0,t:G.time,rot:e.rot,vx:0,vy:e.vy,bs:sx,lw:2,col:e.col||0,seed:e.ph}); ctx.restore(); }   /* build 222: blink streak and afterimage */
   if(clk(e)){ ctx.save(); ctx.translate(e.x,e.y); ctx.globalAlpha=0.16+0.06*Math.sin(G.time*6+e.ph); shape(ctx,e.type,e.r,{color:e.color,flash:0,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph}); ctx.restore(); return; }   /* cloaked: a faint shimmer only */
   if(e.type==='shield'&&e.bub>0) drawDome(e);
   steer(e); const burn=e.oz&&e.type!=='boss'&&!e.latched; if(burn) entryBurn(e,false);
@@ -5100,8 +5110,8 @@ function skWarden(g,o,rgb,t,r,rr,hot){
     tsGlow(g,ex,ey,11,rgb,.4+.35*sh+.5*fl); tsDot(g,ex,ey,1.7,'rgba(235,255,248,.95)');
   }
   /* armoured barrels with shield sleeves */
-  for(let i=0;i<n;i++){
-    g.save(); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
+  for(const i of brlOrder(n)){
+    g.save(); g.translate((i-(n-1)/2)*BRL_OFF,0); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
     tsBevel(g,tsPoly([-5.2,-3,-3.8,-31+rec,3.8,-31+rec,5.2,-3]),tsLin(g,-5,0,5,0,[[0,'#14201d'],[.32,'#9bbdb5'],[.55,'#4b6a63'],[1,'#0b1412']]));
     for(const y of [-11,-21]){ const yy=y+rec*.5; g.fillStyle=tsLin(g,-6,0,6,0,[[0,'#0c1613'],[.4,'#3d5c55'],[1,'#0c1613']]); g.fillRect(-6,yy,12,4.2); g.fillStyle='rgba('+rgb+',.95)'; g.fillRect(-6,yy+1.7,12,.9); }
     g.fillStyle='#0a1210'; g.fillRect(-4.6,-33+rec,9.2,3.4); g.strokeStyle='rgba('+rgb+',.9)'; g.lineWidth=.8; g.strokeRect(-4.6,-33+rec,9.2,3.4);
@@ -5136,8 +5146,8 @@ function skRook(g,o,rgb,t,r,rr,hot){
     tsDot(g,cx,cy,2,'#20262c'); tsGlow(g,cx,cy,7,rgb,.22+.4*ov);
   }
   /* shrouded cannons */
-  for(let i=0;i<n;i++){
-    g.save(); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
+  for(const i of brlOrder(n)){
+    g.save(); g.translate((i-(n-1)/2)*BRL_OFF,0); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
     tsBevel(g,tsPoly([-3,-3,-2.4,-36+rec,2.4,-36+rec,3,-3]),tsLin(g,-3,0,3,0,[[0,'#171b20'],[.5,'#9aa5ae'],[1,'#171b20']]));
     tsBevel(g,tsPoly([-5,-6,-4.6,-29+rec,4.6,-29+rec,5,-6]),tsLin(g,-5,0,5,0,[[0,'#1a1e24'],[.3,'#7b8791'],[.6,'#3a424a'],[1,'#12161a']]));
     for(let k=0;k<4;k++){ const y=-10-k*5.2+rec*.6; g.fillStyle='#07090b'; g.beginPath(); g.ellipse(0,y,2.3,1.5,0,0,6.2832); g.fill(); tsGlow(g,0,y,4.5,heat>.6?'255,220,150':rgb,.25+.7*heat); }
@@ -5198,8 +5208,8 @@ function skVex(g,o,rgb,t,r,rr,hot){
     g.restore();
   }
   /* rail barrels */
-  for(let i=0;i<n;i++){
-    g.save(); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
+  for(const i of brlOrder(n)){
+    g.save(); g.translate((i-(n-1)/2)*BRL_OFF,0); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
     tsBevel(g,tsPoly([-3.6,-3,-1.9,-35+rec,1.9,-35+rec,3.6,-3]),tsLin(g,-3.6,0,3.6,0,[[0,'#0e0820'],[.35,'#7a62b8'],[.6,'#2b1e52'],[1,'#080514']]));
     g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(-.9,-30+rec,1.8,24);
     g.globalCompositeOperation='lighter'; g.fillStyle='rgba('+rgb+',.9)'; g.fillRect(-.45,-30+rec,.9,24); g.globalCompositeOperation='source-over';
@@ -5245,8 +5255,8 @@ function skGeneric(g,o,rgb,t,r,rr,hot){
   }
   /* ---- barrels ---- */
   const tip=L.brl==='rail'?-37:L.brl==='cannon'?-30:L.brl==='coil'?-34:-32;
-  for(let i=0;i<n;i++){
-    g.save(); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
+  for(const i of brlOrder(n)){
+    g.save(); g.translate((i-(n-1)/2)*BRL_OFF,0); g.rotate((i-(n-1)/2)*BARREL_SPREAD);
     if(L.brl==='rail'){ tsBevel(g,tsPoly([-3,-3,-1.7,-37+rec,1.7,-37+rec,3,-3]),metalH(-3,3)); g.globalCompositeOperation='lighter'; g.fillStyle=A(.85); g.fillRect(-.5,-35+rec,1,30); g.globalCompositeOperation='source-over'; for(const sg of [-1,1]) tsBevel(g,tsPoly([2.2*sg,-12+rec*.5,4.8*sg,-17+rec*.5,2*sg,-21+rec*.5]),metalH(-4,4)); }
     else if(L.brl==='cannon'){ tsBevel(g,tsPoly([-5.6,-3,-4.6,-28+rec,4.6,-28+rec,5.6,-3]),metalH(-5,5)); tsBevel(g,tsPoly([-7,-28+rec,-7,-33+rec,7,-33+rec,7,-28+rec]),metalH(-7,7)); g.fillStyle='#050608'; g.fillRect(-4.5,-32+rec,1.2,2.6); g.fillRect(3.3,-32+rec,1.2,2.6); g.fillStyle=A(.9); g.fillRect(-5,-17+rec*.5,10,1.2); }
     else if(L.brl==='coil'){ tsBevel(g,tsPoly([-3.4,-3,-2.6,-34+rec,2.6,-34+rec,3.4,-3]),metalH(-3,3)); for(let k=0;k<4;k++){ const y=-9-k*7+rec*.5; g.strokeStyle=A(.45+.5*(.5+.5*Math.sin(t*6-k*1.2))); g.lineWidth=1.5; g.beginPath(); g.ellipse(0,y,4.2,1.5,0,0,6.2832); g.stroke(); } }
@@ -5464,8 +5474,8 @@ function paintStock(g,o){
   /* thruster glow under the hull */
   g.globalCompositeOperation='lighter'; const tg=g.createRadialGradient(0,16,0,0,16,26); tg.addColorStop(0,'rgba('+rc+','+(0.35+0.1*Math.sin(t*12)).toFixed(2)+')'); tg.addColorStop(1,'rgba('+rc+',0)'); g.fillStyle=tg; g.fillRect(-28,0,56,34); g.globalCompositeOperation='source-over';
   /* barrels */
-  for(let i=0;i<n;i++){
-    g.save(); g.rotate((o.ang||0)+(i-(n-1)/2)*BARREL_SPREAD); const rec=(o.recoil||0)*5;
+  for(const i of brlOrder(n)){
+    g.save(); g.rotate(o.ang||0); g.translate((i-(n-1)/2)*BRL_OFF,0); g.rotate((i-(n-1)/2)*BARREL_SPREAD); const rec=(o.recoil||0)*5;
     const bg=g.createLinearGradient(-4,0,4,0); bg.addColorStop(0,'#2a3b46'); bg.addColorStop(.5,'#8fa6b4'); bg.addColorStop(1,'#2a3b46');
     nn(col,8,1.4); g.fillStyle=bg; g.beginPath(); g.moveTo(-4.2,-4); g.lineTo(-2.6,-34+rec); g.lineTo(2.6,-34+rec); g.lineTo(4.2,-4); g.closePath(); g.fill(); g.stroke();
     g.shadowBlur=0; g.strokeStyle='rgba('+rc+',.7)'; g.lineWidth=1; for(let v=0;v<3;v++){ const y=-12-v*7+rec*0.3; g.beginPath(); g.moveTo(-3.2,y); g.lineTo(3.2,y); g.stroke(); }
@@ -7147,15 +7157,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 221</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 222</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=221; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=222; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
