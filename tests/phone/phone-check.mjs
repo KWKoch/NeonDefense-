@@ -197,10 +197,12 @@ async function runDevice(d, url, expectBuild) {
     chk('cryo cloud draws, and its shatter flashes', !cyOk && cyFl, cyOk || 'no flash');
     // build 222: the cryo jet takes off on a slant like a real jet, not straight up. Three jets at points of the climb-out, for review.
     const tkOk = await page.evaluate(() => { try { const R = __rr, G = R.G; G.cyb = []; const dp = R.defPos('cryo');
-      for (const t of [0.22, 0.42, 0.62]) G.cyb.push({ sx: dp.x, sy: dp.y - 40, tx: 150, ty: 380, t: t, dur: 1e9, ex: 670 });
-      const q = R.cyPath(G.cyb[0], 0.05), a = Math.atan2(-q.dy, q.dx) * 180 / Math.PI; return a > 8 && a < 25 ? '' : 'angle ' + a.toFixed(1); } catch (e) { return e.message; } });
-    await page.waitForTimeout(150); await shot(page, '04e-cryo-takeoff'); await page.evaluate(() => { __rr.G.cyb = []; });
-    chk('cryo jet takes off at an angle', !tkOk, tkOk);
+      for (const t of [0.12, 0.42, 0.75, 1.0]) G.cyb.push({ sx: dp.x, sy: dp.y - 11, tx: 150, ty: 380, t: t, dur: 1e9, ex: 670, face: 0 });
+      const h = R.cyPath(G.cyb[0], 0.4), q = R.cyPath(G.cyb[0], 0.9), a = Math.atan2(-q.dy, q.dx) * 180 / Math.PI;
+      return Math.abs(h.x - dp.x) > 1 ? 'hover drifts' : !(a > 8 && a < 50) ? 'angle ' + a.toFixed(1) : ''; } catch (e) { return e.message; } });
+    await page.waitForTimeout(150); await shot(page, '04e-cryo-takeoff'); await page.evaluate(() => { __rr.G.cyb = []; __rr.G.cryoT = 0; });
+    await page.waitForTimeout(150); await shot(page, '04f-cryo-pad');
+    chk('cryo jet lifts straight up off its pad, then flies off at an angle', !tkOk, tkOk);
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');
