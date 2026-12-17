@@ -1194,7 +1194,7 @@ const ST={
   ldps:l=>4*Math.pow(1.18,l), lret:l=>0.6*Math.pow(0.86,l), lwid:l=>l, lramp:l=>2+0.25*l,
   cydps:l=>2.1*Math.pow(1.18,l),   /* build 214: base chill 2.5 -> 2.1 (Keith: cryo a bit overpowered) */
   cyrech:l=>6*Math.pow(0.9,l), cyrad:l=>70+l*8, cyfrz:l=>2+0.25*l,
-  rdmg:l=>12*Math.pow(1.18,l), rchg:l=>2.2*Math.pow(0.93,l), rwid:l=>12+3*l,
+  rdmg:l=>12*Math.pow(1.18,l), rchg:l=>3.8*Math.pow(0.93,l),   /* build 219 (Keith, Dec 17 2026: slow the reload so the armor breaker isn't an auto win): was 2.2 */ rwid:l=>12+3*l,
   sdmg:l=>3*Math.pow(1.18,l), slife:l=>8+l, ssz:l=>2*22.75*(1+0.07*l), scool:l=>0.18*Math.pow(0.9,l),
   mortdmg:l=>14*Math.pow(1.18,l), mortrad:l=>64+l*8, mortrech:l=>7*Math.pow(0.9,l), mortmax:l=>2+l
 };
@@ -4126,7 +4126,7 @@ function updateSaws(dt){
 const RAIL_SP=2400, RAIL_TRAIL=110, RAIL_FADE=0.18;
 const RAIL_HEAVY=1.5, RAIL_DOME=2;   /* build 218: armor breaker. Bonus vs armored, elite and boss mobs; bonus vs shield domes */
 const railHeavy=e=>(e.res&&e.res.k<1)||isEliteMob(e)||e.type==='boss';   /* build 216: slug speed (px/s), trail length, trail fade after it leaves the field */
-const RAIL_CD=0.6, RAIL_LOCK=0.75, RAIL_A=1.4, RAIL_LEN=1700;   /* rest after a shot; share of the charge spent tracking; widest swing (rad); how far the slug flies */
+const RAIL_CD=1.2, RAIL_LOCK=0.75,   /* build 219: rest after a shot was 0.6 s */ RAIL_A=1.4, RAIL_LEN=1700;   /* rest after a shot; share of the charge spent tracking; widest swing (rad); how far the slug flies */
 const railChg=()=>ST.rchg(L('rchg'))*Math.pow(0.88,bq('rfast'));
 const railW=()=>ST.rwid(L('rwid'))*Math.pow(1.25,bq('rwide'))*(bst('rult')?1.5:1);
 const railDmg=()=>ST.rdmg(L('rdmg'))*Math.pow(CP,bq('rpow'))*(bst('rult')?2:1);
@@ -7132,10 +7132,10 @@ window.__rr={RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIV
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 218</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 219</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=218; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=219; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
