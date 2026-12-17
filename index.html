@@ -562,7 +562,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 #teachov .tx{background:rgba(255,56,96,.1); border:1px solid rgba(255,56,96,.4)}
 #teachov button{margin-top:6px; min-width:180px}
 #teachov button:disabled{opacity:.55}
-#gate{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px));background:#05030c;color:var(--fg);text-align:center;overflow:hidden}
+#gate{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px));background:#05030c url(loading-art.jpg) center bottom/cover no-repeat;color:var(--fg);text-align:center;overflow:hidden}
 #gate>*{position:relative;z-index:1}
 #gate>#gateFx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #gate::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 40% at 50% 42%,rgba(5,3,12,.78),rgba(5,3,12,0) 70%)}
@@ -939,45 +939,23 @@ body.menu{background:
   }).catch(function(){}); })();
 </script>
 <script>
-/* title screen backdrop: a neon horizon grid, drifting stars and raider shapes that a turret picks off. Runs only while the sign-in screen shows. */
+/* Loading / sign-in backdrop. Build 220 (Keith, Dec 17 2026: the first load screen still flashed plain shapes before the game art):
+   until the game's own painters load, the screen shows loading-art.jpg (a frame of the same live scene, set in CSS), and this canvas stays clear.
+   Once the game script is ready, window.NDArt.title draws the live scene: real ships falling through the Meteor Belt, the city and the turret. */
 (function(){
   var gate=document.getElementById('gate'), cv=document.getElementById('gateFx'); if(!gate||!cv||!cv.getContext) return;
-  var g=cv.getContext('2d'), W=0, H=0, D=1, raf=0, t0=0, last=0, still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var COL=['#ff2bd6','#b6ff00','#9d4dff','#ff8a00'], stars=[], mobs=[], shots=[], booms=[], fireT=0.8;
+  var g=cv.getContext('2d'), W=0, H=0, D=1, raf=0, last=0, still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size(){ var r=gate.getBoundingClientRect(); D=Math.min(window.devicePixelRatio||1,2); W=Math.max(1,r.width); H=Math.max(1,r.height); cv.width=Math.round(W*D); cv.height=Math.round(H*D); }
-  function seed(){ stars=[]; for(var i=0;i<90;i++) stars.push({x:Math.random(),y:Math.random()*0.62,r:Math.random()*1.4+0.3,p:Math.random()*6}); mobs=[]; for(var j=0;j<6;j++) mobs.push(mob(Math.random()*0.5)); }
-  function mob(y){ return {x:0.1+Math.random()*0.8,y:y==null?-0.05:y,v:0.025+Math.random()*0.03,s:7+Math.random()*7,c:COL[(Math.random()*COL.length)|0],r:Math.random()*6,k:(Math.random()*3)|0}; }
-  function shape(x,y,s,c,r,k){ g.save(); g.translate(x,y); g.rotate(r); g.strokeStyle=c; g.shadowColor=c; g.shadowBlur=12; g.lineWidth=1.8; g.beginPath();
-    var n=k===0?3:k===1?4:6; for(var i=0;i<=n;i++){ var a=i/n*6.2832-1.5708; if(i) g.lineTo(Math.cos(a)*s,Math.sin(a)*s); else g.moveTo(Math.cos(a)*s,Math.sin(a)*s); } g.stroke(); g.restore(); }
   function draw(now){
-    var t=(now-t0)/1000, dt=Math.min(0.05,(now-last)/1000||0); last=now;
+    var dt=Math.min(0.05,(now-last)/1000||0); last=now; raf=0;
+    if(!window.NDArt) return;   /* not loaded yet: the still frame in CSS shows; NDArtReady starts the live scene */
     g.setTransform(D,0,0,D,0,0);
-    if(window.NDArt){ var ok=true; try{ window.NDArt.title(g,W,H,still?0:dt); }catch(e){ ok=false; } if(ok){ if(!still&&!gate.hidden) raf=requestAnimationFrame(draw); else raf=0; return; } g.setTransform(D,0,0,D,0,0); }   /* build 216: the game's own art once it has loaded */
-    g.fillStyle='#05030c'; g.fillRect(0,0,W,H);
-    var hz=H*0.64, cx=W/2;
-    var sky=g.createLinearGradient(0,0,0,hz); sky.addColorStop(0,'rgba(157,77,255,0)'); sky.addColorStop(1,'rgba(255,43,214,.16)'); g.fillStyle=sky; g.fillRect(0,0,W,hz);
-    for(var i=0;i<stars.length;i++){ var st=stars[i]; g.fillStyle='rgba(170,215,255,'+(0.25+0.35*Math.sin(t*1.5+st.p))+')'; g.beginPath(); g.arc(st.x*W,st.y*H,st.r,0,6.2832); g.fill(); }
-    /* horizon grid scrolling toward the viewer */
-    g.save(); g.shadowColor='#ff2bd6'; g.shadowBlur=8; g.lineWidth=1.2;
-    g.strokeStyle='rgba(255,43,214,.75)'; g.beginPath(); g.moveTo(0,hz); g.lineTo(W,hz); g.stroke();
-    var off=(t*0.35)%1; for(var r=0;r<14;r++){ var q=(r+off)/14, y=hz+(H-hz)*q*q; g.strokeStyle='rgba(255,43,214,'+(0.12+0.55*q)+')'; g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
-    g.strokeStyle='rgba(0,240,255,.35)'; g.shadowColor='#00f0ff'; for(var v=-12;v<=12;v++){ g.beginPath(); g.moveTo(cx+v*W*0.02,hz); g.lineTo(cx+v*W*0.16,H); g.stroke(); }
-    g.restore();
-    /* raiders drift down; a turret at the horizon picks them off */
-    var tx=cx, ty=hz-4; fireT-=dt;
-    for(var m=0;m<mobs.length;m++){ var o=mobs[m]; if(!still){ o.y+=o.v*dt; o.r+=dt*0.8; } if(o.y>0.58) mobs[m]=mob(); shape(o.x*W,o.y*H,o.s,o.c,o.r,o.k); }
-    if(!still&&fireT<=0&&mobs.length){ var best=null; for(var b=0;b<mobs.length;b++) if(mobs[b].y>0.08&&(!best||mobs[b].y>best.y)) best=mobs[b];
-      if(best){ shots.push({x0:tx,y0:ty,x1:best.x*W,y1:best.y*H,l:0.18,c:best.c}); booms.push({x:best.x*W,y:best.y*H,l:0.6,c:best.c}); mobs[mobs.indexOf(best)]=mob(); } fireT=0.7+Math.random()*0.9; }
-    g.save(); g.globalCompositeOperation='lighter';
-    for(var s2=shots.length-1;s2>=0;s2--){ var sh=shots[s2]; sh.l-=dt; if(sh.l<=0){ shots.splice(s2,1); continue; } g.strokeStyle='rgba(174,248,255,'+(sh.l/0.18)+')'; g.shadowColor='#00f0ff'; g.shadowBlur=14; g.lineWidth=2.2; g.beginPath(); g.moveTo(sh.x0,sh.y0); g.lineTo(sh.x1,sh.y1); g.stroke(); }
-    for(var k2=booms.length-1;k2>=0;k2--){ var bo=booms[k2]; bo.l-=dt; if(bo.l<=0){ booms.splice(k2,1); continue; } var f=1-bo.l/0.6; g.strokeStyle=bo.c; g.shadowColor=bo.c; g.shadowBlur=16; g.globalAlpha=1-f; g.lineWidth=2; g.beginPath(); g.arc(bo.x,bo.y,4+f*34,0,6.2832); g.stroke(); g.beginPath(); g.arc(bo.x,bo.y,2+f*16,0,6.2832); g.stroke(); g.globalAlpha=1; }
-    g.restore();
-    g.save(); g.strokeStyle='#00f0ff'; g.shadowColor='#00f0ff'; g.shadowBlur=12; g.lineWidth=2; g.beginPath(); g.arc(tx,ty+4,12,Math.PI,0); g.stroke(); g.restore();
-    if(!still&&!gate.hidden) raf=requestAnimationFrame(draw); else raf=0;
+    try{ window.NDArt.title(g,W,H,still?0:dt); }catch(e){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); return; }
+    if(!still&&!gate.hidden) raf=requestAnimationFrame(draw);
   }
-  function start(){ if(gate.hidden||raf) return; size(); t0=last=performance.now(); raf=requestAnimationFrame(draw); }
-  seed(); start();
-  window.NDArtReady=function(){ if(!gate.hidden&&!raf){ size(); last=performance.now(); raf=requestAnimationFrame(draw); } };
+  function start(){ if(gate.hidden||raf||!window.NDArt) return; size(); last=performance.now(); raf=requestAnimationFrame(draw); }
+  window.NDArtReady=start;
+  start();
   window.addEventListener('resize',function(){ if(!gate.hidden) size(); });
   if(window.MutationObserver) new MutationObserver(start).observe(gate,{attributes:true,attributeFilter:['hidden']});
 })();
@@ -7132,10 +7110,10 @@ window.__rr={RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIV
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 219</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 220</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=219; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=220; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
