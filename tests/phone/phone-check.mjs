@@ -215,7 +215,7 @@ async function runDevice(d, url, expectBuild) {
     const shOk = await page.evaluate(() => { try { const R = __rr, G = R.G; G.teachQ = []; const ms = [];
       for (const [ty, x] of [['dart', 140], ['brute', 300], ['shield', 460]]) { const e = R.spawn(ty, x, R.ozY(x) - 30, { cr: 0 }); e.hp = e.maxhp = 1e7; ms.push(e); }
       window.__ships = ms; return ''; } catch (e) { return e.message; } });
-    const clearTeach = () => page.evaluate(() => { const G = __rr.G; G.teachQ = []; const to = document.getElementById('teachov'); if (to) to.remove(); if (G.state === 'teach') G.state = 'playing'; });
+    const clearTeach = () => page.evaluate(() => { const G = __rr.G; G.teachQ = []; if (G.state === 'playing') G.pickQ = 0; const to = document.getElementById('teachov'); if (to) to.remove(); if (G.state === 'teach') G.state = 'playing'; });
     for (let i = 0; i < 12; i++) { await clearTeach(); await page.waitForTimeout(300); }
     const shPk = await page.evaluate(() => { const ms = window.__ships || []; return ms.filter(e => !e.dead && e.park && e.y < __rr.ozY(e.x)).length; });
     await shot(page, '04i-ships-firing');
