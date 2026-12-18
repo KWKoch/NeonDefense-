@@ -221,6 +221,10 @@ async function runDevice(d, url, expectBuild) {
     await shot(page, '04i-ships-firing');
     await page.evaluate(() => { for (const e of (window.__ships || [])) e.dead = true; __rr.G.enemies = __rr.G.enemies.filter(e => !e.dead); __rr.G.eshots = []; });
     await clearTeach();
+    for (let i = 0; i < 4 && await page.evaluate(() => __rr.G.state === 'cards'); i++) {
+      await page.locator('#shop .pk').first().tap({ timeout: 4000 }).catch(() => {});
+      await page.waitForFunction(() => __rr.G.state !== 'cards', null, { timeout: 3000 }).catch(() => {});
+    }
     chk('spaceships stop above the ozone and fire', !shOk && shPk >= 2, shOk || ('parked ' + shPk));
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
