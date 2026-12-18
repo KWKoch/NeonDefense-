@@ -213,12 +213,14 @@ async function runDevice(d, url, expectBuild) {
     chk('laser beam leaves the mouth of its focusing bell', !lzOk, lzOk);
     // build 230: spaceships stop just above the ozone and fire at the city (screenshot for review)
     const shOk = await page.evaluate(() => { try { const R = __rr, G = R.G; G.teachQ = []; const ms = [];
-      for (const [ty, x] of [['dart', 140], ['brute', 300], ['shield', 460]]) { const e = R.spawn(ty, x, R.ozY(x) - 50, { cr: 0 }); e.hp = e.maxhp = 1e7; ms.push(e); }
+      for (const [ty, x] of [['dart', 140], ['brute', 300], ['shield', 460]]) { const e = R.spawn(ty, x, R.ozY(x) - 30, { cr: 0 }); e.hp = e.maxhp = 1e7; ms.push(e); }
       window.__ships = ms; return ''; } catch (e) { return e.message; } });
-    await page.waitForTimeout(2600);
+    const clearTeach = () => page.evaluate(() => { const G = __rr.G; G.teachQ = []; const to = document.getElementById('teachov'); if (to) to.remove(); if (G.state === 'teach') G.state = 'playing'; });
+    for (let i = 0; i < 12; i++) { await clearTeach(); await page.waitForTimeout(300); }
     const shPk = await page.evaluate(() => { const ms = window.__ships || []; return ms.filter(e => !e.dead && e.park && e.y < __rr.ozY(e.x)).length; });
     await shot(page, '04i-ships-firing');
-    await page.evaluate(() => { for (const e of (window.__ships || [])) e.dead = true; __rr.G.enemies = __rr.G.enemies.filter(e => !e.dead); });
+    await page.evaluate(() => { for (const e of (window.__ships || [])) e.dead = true; __rr.G.enemies = __rr.G.enemies.filter(e => !e.dead); __rr.G.eshots = []; });
+    await clearTeach();
     chk('spaceships stop above the ozone and fire', !shOk && shPk >= 2, shOk || ('parked ' + shPk));
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
