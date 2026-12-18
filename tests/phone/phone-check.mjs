@@ -203,6 +203,14 @@ async function runDevice(d, url, expectBuild) {
     await page.waitForTimeout(150); await shot(page, '04e-cryo-takeoff'); await page.evaluate(() => { __rr.G.cyb = []; __rr.G.cryoT = 0; });
     await page.waitForTimeout(150); await shot(page, '04f-cryo-pad');
     chk('cryo jet lifts straight up off its pad, then flies off at an angle', !tkOk, tkOk);
+    // build 229: the laser is an emitter with a focusing bell, and energy gathers at the bell's mouth (screenshots for review)
+    const lzOk = await page.evaluate(() => { try { const R = __rr, G = R.G; G.tools.laser = true; const e = R.spawn('rock', 340, 330, { cr: 0 }); e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e7;
+      G.las = { e: e, t: 2.4, man: true }; const p = R.defPos('laser'), q = R.lasTip(), d = Math.hypot(q.x - p.x, q.y - (p.y - R.LAS_PIV));
+      return Math.abs(d - R.LAS_LEN) > 0.5 ? 'tip ' + d.toFixed(1) : q.x <= p.x ? 'not aimed' : ''; } catch (e) { return e.message; } });
+    await page.waitForTimeout(150); await shot(page, '04g-laser-firing');
+    await page.evaluate(() => { const G = __rr.G; G.las = null; G.lasT = 0.6; }); await page.waitForTimeout(120); await shot(page, '04h-laser-charging');
+    await page.evaluate(() => { const G = __rr.G; G.las = null; G.las2 = null; delete G.tools.laser; });
+    chk('laser beam leaves the mouth of its focusing bell', !lzOk, lzOk);
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');
