@@ -1020,7 +1020,8 @@ const BARREL_SPREAD=0.0595, TUR_RANGE=640;   /* angle between barrels (was 0.085
 const BRL_OFF=6, brlOrder=n=>{ const a=[]; for(let i=0;i<n;i++) a.push(i); return a.sort((x,y)=>Math.abs(y-(n-1)/2)-Math.abs(x-(n-1)/2)); };
 /* A very gentle planetary curve: the ozone line, the ground, the city skyline and the turret's glide path all follow the same arc, a little higher in the middle than at the edges. */
 const CURV=14, arc=x=>{ const u=(x-W/2)/(W/2); return -CURV*(1-u*u); }, ozY=x=>OZ_Y+arc(x);
-const LCH_UP=4, LCH_VAMP=1, LCH_HP=0.5;   /* build 227 (Keith, Dec 18 2026: "Lvl 18 the latchers have too much health"): latchers spawn with half the health they used to, on every level */
+const LCH_UP=4, LCH_VAMP=1, LCH_HP=0.5, LCH_DRAIN=0.15;   /* build 230 (Keith, Dec 18 2026: "lower the damage the latchers do so slow the drain"): a latched latcher drains 0.15x its damage per second, was 0.3x */
+   /* build 227 (Keith, Dec 18 2026: "Lvl 18 the latchers have too much health"): latchers spawn with half the health they used to, on every level */
 /* build 215: latchers latch LCH_UP px above the ozone line and heal 1 health for each 1 health they drain from the base */
 const OZ_Y=Math.round(GROUND*0.6);   /* the ozone layer: defense is judged here. A mob must die above this line to count as held. */
 const C={cyan:'#00f0ff',magenta:'#ff2bd6',lime:'#b6ff00',violet:'#9d4dff',orange:'#ff8a00',amber:'#ffc400',yellow:'#fff200',red:'#ff3860',blue:'#3d8bff',mint:'#6dffb0',steel:'#dfeaf2',ice:'#8fdcff'};
@@ -1169,7 +1170,7 @@ const CHAIN_JUMP=0.5;   /* arcs that jump on from the first target hit for half 
 const CHAIN_DMG=0.375, CHAIN_SPD=0.75;   /* chain lightning nerfs: damage is 75% x 50% of the original, firing is 25% slower */
 const EN_MAX=50, EN_COST=5, EN_REGEN=96*1000, EN_AD=5;   /* 50 max, 5 per attempt (10 elite), ~8 min per attempt back, rewarded ad = +5 */
 const ST={
-  rate:l=>0.36*Math.pow(0.9,l), dmg:l=>Math.pow(1.18,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>100, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
+  rate:l=>0.36*Math.pow(0.9,l), dmg:l=>Math.pow(1.18,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>125, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
   mdmg:l=>8*Math.pow(1.18,l), mrad:l=>2*(48+l*8), mstock:l=>2+l, mrech:l=>5.6*Math.pow(0.88,l),
   fslow:l=>0.55-0.05*l, fdur:l=>5+l, fwid:l=>100+l*25, fdps:l=>1.2*Math.pow(1.2,l), frech:l=>9.8*Math.pow(0.9,l),
   cdmg:l=>5*Math.pow(1.18,l), cj:l=>3+l, ccool:l=>2.8*Math.pow(0.93,l), cfk:l=>1+l,
@@ -2429,14 +2430,14 @@ const FIRST_T=0.3;
 
 /* build 194: no more than DRONE_LIVE shield drones on the field at once. A wave's drone squad waits (a second at a time, up to 20 s) until one is down,
    so their domes can't stack into a wall across waves. Drones a boss launches are not held back. */
-const DRONE_LIVE=3, BRUTE_LIVE=4;
+const DRONE_LIVE=3, BRUTE_LIVE=4, SHIP_WAIT=600;   /* build 230: ships now stay at the ozone until killed instead of leaving by crashing in, so a drone or Brute squad waits up to 600 s for room under its cap (was 20 s and 90 s) */
 /* build 226 (Keith, Dec 18 2026: "The carrier is op. Let's slow it way down, and make a max of two on screen at a time"): no more than CARRIER_LIVE Carriers
    on the field; a Carrier waits until one is gone. It drops its pack every CAR_GAP s (was 5) after a first wait of CAR_FIRST s (was 2). */
 const CARRIER_LIVE=2, CAR_GAP=12, CAR_FIRST=5;   /* build 216: no more than BRUTE_LIVE Brutes on the field at once either (Keith saw about 15 at level 17) */
 function paceD(fn,m){
   m=m||{d:1,b:0}; const liveOf=ty=>G.enemies.reduce((a,e)=>a+(e.type===ty&&!e.dead?1:0),0);
   const go=k=>()=>{
-    const dFull=m.d&&liveOf('shield')>=DRONE_LIVE&&k<20, bFull=m.b&&liveOf('brute')+m.b>BRUTE_LIVE&&k<90, cFull=m.c&&liveOf('drop')+m.c>CARRIER_LIVE&&k<600;   /* a Brute squad waits until it fits under the cap (up to 90 s; Brutes are slow) */
+    const dFull=m.d&&liveOf('shield')>=DRONE_LIVE&&k<SHIP_WAIT, bFull=m.b&&liveOf('brute')+m.b>BRUTE_LIVE&&k<SHIP_WAIT, cFull=m.c&&liveOf('drop')+m.c>CARRIER_LIVE&&k<600;   /* a Brute squad waits until it fits under the cap (up to 90 s; Brutes are slow) */
     if(dFull||bFull||cFull){ const q={t:G.waveT+1,fn:go(k+1)}; let i=G.events.findIndex(o=>o.t>q.t); if(i<0) i=G.events.length; G.events.splice(i,0,q); return; }
     fn();
   };
@@ -2896,7 +2897,10 @@ function hurt(e,amt,kind,dot,floor,src){
 /* build 201 (Keith, Dec 15 2026: "get rid of the ozone shield, keep the ozone layer and its goals"): the shield is off. G.shMax stays 0, so nothing is blocked
    at the line and every leak reaches the city. The ozone line and its star goals are unchanged. The code stays so OZ_SHIELD=true brings it back. */
 const OZ_SHIELD=false;
-const SH_DELAY=4, SH_COST=1, SH_CARD_P=0.22;   /* the Ozone Shield card is on offer in about 1 level in 4.5 */
+const SH_DELAY=4, SH_COST=1, SH_CARD_P=0.22;
+/* build 230 (Keith, Dec 18 2026: "add an in run card giving ozone shield ... it only becomes available starting at 16"): the Ozone Shield card brings the shield back for
+   one run. It is offered from level 16 up (normal and elite). Each of its OZS_MAX picks sets the shield to the old menu upgrade's level OZS_LV x picks. */
+const OZS_FROM=16, OZS_MAX=3, OZS_LV=3;   /* the Ozone Shield card is on offer in about 1 level in 4.5 */
 function shieldAbsorb(amt){
   if(G.time<(G.shieldUntil||0)) return 0;
   if(!(G.sh>0)) return amt;
@@ -3824,6 +3828,42 @@ function updateFields(dt){
 }
 /* AI placement rule: defend the ozone line from above. Ground weapons (mines, fields, mortar shells) only land below it when the shield is down to 10% and a mob is already at the line or about to cross it. */
 const OZ_NEAR=60, OZ_CAP=34;
+/* build 230 (Keith, Dec 18 2026: "make all space ships stop at ozone and shoot ... make sure that ships that do a lot of damage have longer shoot times"):
+   a spaceship no longer dives through the ozone into the city. It stops just above the ozone line and fires at the city until it is killed. Each shot
+   does the ship's damage (the shield takes it first); the gap between shots grows with the ship's type damage: SHIP_GAP0 + SHIP_GAPK x damage seconds.
+   Invader formations stop descending when their bottom row reaches the line, and only that row fires. The Mothership already hovers and fires. */
+const SHIP_PARK={dart:1,swarm:1,shield:1,drop:1,phantom:1,brute:1}, SHIP_ARM=0.8, SHIP_GAP0=1.5, SHIP_GAPK=0.25, SHIP_SHOT=0.3;
+const shipGap=type=>SHIP_GAP0+SHIP_GAPK*((MOB[type]&&MOB[type].dmg)||5);
+const shipY=e=>ozY(e.x)-e.r-4;
+function shipShoot(e){
+  G.eshots=G.eshots||[]; const sh=G.sh>0, tx=clamp(e.x+rnd(-16,16),8,W-8);
+  G.eshots.push({x:e.x,y:e.y+e.r*0.6,tx:tx,ty:sh?ozY(tx)+2:GROUND-8,t:0,dur:sh?0.12:SHIP_SHOT,dmg:e.dmg,c:e.color});
+  G.rings.push({x:e.x,y:e.y+e.r*0.6,r:3,max:e.r*1.1,life:0.2,t:0,color:e.color});
+}
+function shipArm(e,d){
+  if(!e.park){ e.park=1; e.sht=SHIP_ARM; float(e.x,e.y-e.r-12,'FIRING',C.red); }
+  e.sht-=d; if(e.sht<=0){ e.sht=shipGap(e.type); shipShoot(e); }
+}
+function updateEShots(dt){
+  if(!G.eshots||!G.eshots.length) return;
+  for(const s of G.eshots){ s.t+=dt; if(s.t>=s.dur&&!s.done){ s.done=1; const di=shieldAbsorb(s.dmg); G.hp=Math.max(0,G.hp-di);
+    if(di>0){ cityHit(s.tx,di); float(s.tx,GROUND-24,'-'+Math.round(di),C.red); G.shake=Math.min(1,G.shake+di/40); } else G.rings.push({x:s.tx,y:s.ty,r:3,max:26,life:0.3,t:0,color:C.cyan});
+    if(G.hp<=0) gameOver(); } }
+  G.eshots=G.eshots.filter(s=>!s.done||s.t<s.dur+0.15);
+}
+function drawEShots(){
+  if(!G.eshots||!G.eshots.length) return;
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round'; ctx.shadowBlur=0;
+  for(const s of G.eshots){ const u=Math.min(1,s.t/s.dur), hx=s.x+(s.tx-s.x)*u, hy=s.y+(s.ty-s.y)*u, tl=0.35, bx=s.x+(s.tx-s.x)*Math.max(0,u-tl), by=s.y+(s.ty-s.y)*Math.max(0,u-tl), f=s.done?Math.max(0,1-(s.t-s.dur)/0.15):1;
+    ctx.globalAlpha=0.5*f; ctx.strokeStyle=s.c; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(hx,hy); ctx.stroke();
+    ctx.globalAlpha=f; ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(hx,hy); ctx.stroke();
+    if(s.done){ ctx.globalAlpha=0.8*f; ctx.fillStyle=s.c; ctx.beginPath(); ctx.arc(s.tx,s.ty,5+6*(1-f),0,6.2832); ctx.fill(); } }
+  ctx.restore();
+}
+/* build 230 (Keith, Dec 18 2026: "add some proximity priority to base defense weapons so that leakers are focused down"): a mob within PROX_Y px above the ozone
+   line (or past it) is near the base. While any is, the laser, railgun, cryo jet and mortar go for those first (the laser and cryo only consider them). */
+const PROX_Y=90;
+const nearBase=e=>!e.dead&&e.type!=='orb'&&e.y>=ozY(e.x)-PROX_Y&&e.y<GROUND-4&&!clk(e);
 const leakRules=()=>!G.shMax||G.sh<=G.shMax*0.10;   /* until the shield is nearly gone, everything is placed above the line, whatever is leaking */
 /* ---- weapon coordination ----
    Mortar, chain lightning and the dimensional field are all area weapons, so before any of them picks a spot it asks what is already on its way there.
@@ -3944,7 +3984,7 @@ function lasDps(){ return ST.ldps(L('ldps'))*Math.pow(CP,bq('lpow')); }
 function lasMax(){ return ST.lramp(L('lramp'))+0.5*bq('lheat'); }
 function lasRet(){ return Math.max(0.12,ST.lret(L('lret'))*Math.pow(0.85,bq('lfast'))); }
 function lasHeat(b){ return 1+(lasMax()-1)*clamp(b.t/LAS_RAMPT,0,1); }
-function lasTough(x,y,rad,ex){ let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||e.y<-TOPX+4||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; if(e.hp>bh){ bh=e.hp; b=e; } } return b; }
+function lasTough(x,y,rad,ex){ if(!rad){ let nb=null,ny=-1e9; for(const e of G.enemies){ if(e===ex||!nearBase(e)) continue; if(e.y>ny){ ny=e.y; nb=e; } } if(nb) return nb; } let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||e.y<-TOPX+4||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; if(e.hp>bh){ bh=e.hp; b=e; } } return b; }
 const lasGone=b=>!b||b.e.dead||b.e.y<-TOPX||b.e.y>GROUND;
 function lasFrom(){ const p=defPos('laser'); return {x:p.x,y:p.y-44}; }
 function lasBurn(b,dt,k){
@@ -3957,7 +3997,8 @@ function lasBurn(b,dt,k){
 function updateLaser(dt){
   if(!hasTool('laser')){ G.las=null; G.las2=null; return; }
   if(G.las&&lasGone(G.las)){ G.las=null; G.lasT=lasRet(); }
-  if(G.las&&!G.las.man&&aiOff('laser')) G.las=null;   /* the player is aiming it, or it is set to Manual */
+  if(G.las&&!G.las.man&&aiOff('laser')) G.las=null;
+  if(G.las&&!G.las.man&&!nearBase(G.las.e)&&G.enemies.some(nearBase)){ const e=lasTough(); if(e) G.las={e:e,t:0}; }   /* build 230: drop a far target when a mob nears the base */   /* the player is aiming it, or it is set to Manual */
   if(!G.las){ G.lasT=Math.max(0,G.lasT-dt); if(G.lasT<=0&&!aiOff('laser')){ const e=lasTough(); if(e){ G.las={e:e,t:0}; Music.place(true); } } }
   if(G.las) lasBurn(G.las,dt,1);
   if(bst('lsplit')&&G.las){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0}; } if(G.las2) lasBurn(G.las2,dt,0.6); }
@@ -4088,12 +4129,12 @@ function aoeClaimed(){
   return set;
 }
 function cryoAim(){
-  const R=cyR(), cl=aoeClaimed(), ok=e=>!(e.dead||e.type==='orb'||e.y<60-TOPX||e.y>GROUND-120||clk(e)), free=G.enemies.some(e=>ok(e)&&!cl.has(e));
+  const R=cyR(), cl=aoeClaimed(), nb=G.enemies.some(nearBase), ok=e=>!(e.dead||e.type==='orb'||e.y<60-TOPX||e.y>GROUND-120||clk(e))&&(!nb||nearBase(e)), free=G.enemies.some(e=>ok(e)&&!cl.has(e));
   let best=null,bs=0;
   for(const e of G.enemies){
     if(!ok(e)||(free&&cl.has(e))) continue;
     const lx=e.x+(e.vx||0)*CY_FLY, ly=e.y+(e.vy||30)*CY_FLY; let sc=e.y>GROUND-220?6:0;
-    for(const o of G.enemies){ if(o.dead||o.type==='orb'||(o.cy&&o.cy.t>0.6)||(free&&cl.has(o))) continue; if(Math.hypot(o.x-lx,o.y-ly)<=R) sc+=1+Math.min(o.hp,80)/40; }
+    for(const o of G.enemies){ if(o.dead||o.type==='orb'||(o.cy&&o.cy.t>0.6)||(free&&cl.has(o))) continue; if(Math.hypot(o.x-lx,o.y-ly)<=R) sc+=1+Math.min(o.hp,80)/40+(nearBase(o)?4:0); }
     if(sc>bs){ bs=sc; best={x:lx,y:ly}; }
   }
   return bs>=3?best:null;
@@ -4209,7 +4250,7 @@ const railOk=e=>!e.dead&&e.y>-TOPX+4&&e.y<GROUND-4&&e.type!=='orb'&&!clk(e);
 const railOn=(o,ux,uy,w,e)=>{ const px=e.x-o.x, py=e.y-o.y; return px*ux+py*uy>0&&Math.abs(px*uy-py*ux)<w*0.5+e.r*0.8; };
 function railScore(o,a,w,dmg){
   const ux=Math.sin(a), uy=-Math.cos(a); let s=0;
-  for(const e of G.enemies){ if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue; s+=1+0.6*Math.min(1,e.hp/Math.max(1,dmg*2))+0.5*clamp(e.y/GROUND,0,1); }
+  for(const e of G.enemies){ if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue; s+=1+0.6*Math.min(1,e.hp/Math.max(1,dmg*2))+0.5*clamp(e.y/GROUND,0,1)+(nearBase(e)?4:0); }
   return s;
 }
 /* the best line: try the line through every mob and keep the one that crosses the most (skip lines within 0.15 rad of `not`, for Twin Rail) */
@@ -4311,8 +4352,8 @@ function autoMortar(dt){
   const R=mortR(), live=G.enemies.filter(e=>!e.dead&&e.y>50-TOPX&&e.y<GROUND-60&&!clk(e)), sp=spokenSet();
   if(!live.length) return;
   let best=null, bs=0;
-  const sx=T.x, sy=TY()-30, lkOn=live.some(isLeaker), yCap=lkOn?GROUND-90:OZ_Y-OZ_CAP;
-  const cl=aoeClaimed(), cand=c=>!sp.has(c)&&(lkOn||c.y<=OZ_Y-OZ_CAP), free=live.some(c=>cand(c)&&!cl.has(c));   /* build 209: skip mobs a shell or the cryo gun already covers, unless nothing else is a target */
+  const sx=T.x, sy=TY()-30, nbOn=live.some(nearBase), lkOn=nbOn||live.some(isLeaker), yCap=lkOn?GROUND-90:OZ_Y-OZ_CAP;
+  const cl=aoeClaimed(), cand=c=>!sp.has(c)&&(nbOn?nearBase(c):(lkOn||c.y<=OZ_Y-OZ_CAP)), free=live.some(c=>cand(c)&&!cl.has(c));   /* build 209: skip mobs a shell or the cryo gun already covers, unless nothing else is a target */
   for(const c of live){
     if(!cand(c)||(free&&cl.has(c))) continue;      /* nothing is leaking: only shell mobs that are still above the line */
     let tx=c.x, ty=c.y;
@@ -4321,7 +4362,7 @@ function autoMortar(dt){
     for(const e of live){
       if(sp.has(e)||(free&&cl.has(e))) continue;
       const t=0.8+0.9*Math.hypot(tx-sx,ty-sy)/700, ex=e.x+(e.vx||0)*t, ey=e.y+(e.vy||0)*t, d=Math.hypot(ex-tx,ey-ty);
-      if(d<R*0.85+e.r*0.4){ const m=(e.res&&e.res.b)||1; sc+=(e.type==='boss'?8:1+Math.min(4,(e.maxhp||e.hp)/8))*Math.min(1.5,m)*(1-0.4*d/(R+e.r)); if(isLeaker(e)) sc+=1.5; }
+      if(d<R*0.85+e.r*0.4){ const m=(e.res&&e.res.b)||1; sc+=(e.type==='boss'?8:1+Math.min(4,(e.maxhp||e.hp)/8))*Math.min(1.5,m)*(1-0.4*d/(R+e.r)); if(isLeaker(e)) sc+=1.5; if(nearBase(e)) sc+=3; }
     }
     if(sc>bs){ bs=sc; best={x:tx,y:ty}; }
   }
@@ -4428,8 +4469,10 @@ function updateEnemies(dt){
     const gun=G.elite&&G.n>=5&&f.oy+mr*50>=OZ_Y-150;   /* elite 5+: a Gunner formation holds in mid orbit and shoots the shield every 2 s */
     f.ox+=f.dir*f.vx*dt*sl;
     const l=f.ox+mn*56-18, r=f.ox+mx*56+18;
-    if(l<8){ f.dir=1; f.ox+=8-l; if(!gun) f.oy+=26; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun) f.oy+=26; }
-    if(!gun) f.oy+=7*dt*sl;
+    if(l<8){ f.dir=1; f.ox+=8-l; if(!gun&&!f.park) f.oy+=26; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun&&!f.park) f.oy+=26; }
+    if(!f.park&&f.oy+mr*50>=OZ_Y-14-18){ f.park=1; f.br=mr; f.oy=OZ_Y-14-18-mr*50; }
+    if(f.park) f.br=mr;
+    if(!gun&&!f.park) f.oy+=7*dt*sl;
     else { if(!f.gun){ f.gun=1; f.ft=1; float(W/2,OZ_Y-200,'GUNNERS',C.lime); } f.ft-=dt*sl;
       if(f.ft<=0){ f.ft=2; const ms=G.enemies.filter(e=>e.form===f&&!e.dead); const g=ms[Math.floor(Math.random()*ms.length)]; if(g){ spawn('orb',g.x,g.y+g.r+4,{cr:0}); burst(g.x,g.y+g.r,C.lime,5,120); } } }
   }
@@ -4457,7 +4500,7 @@ function updateEnemies(dt){
       /* build 215 (Keith, Dec 16 2026: "Make latchers engage at ozone", "And give them vampire ... they regain life from what they drain"): a latcher stops
          just above the ozone line and drains the base from there along its tether, and it heals by what it drains (LCH_VAMP x, up to its full health) */
       if(!e.latched){ e.vx=Math.sin(e.t*3+e.ph)*30; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; const ly=ozY(e.x)-LCH_UP; if(e.y>=ly){ e.latched=true; e.y=ly; float(e.x,e.y-22,'LATCHED',C.red); } }
-      else { e.vx=0; const di=shieldAbsorb(e.dmg*0.3*d); G.hp=Math.max(0,G.hp-di); if(di>0&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+di*LCH_VAMP); if(di>0){ G.shake=Math.max(G.shake,0.08); if(Math.random()<0.04) cityHit(e.x,di*8); } if(G.hp<=0) gameOver(); }
+      else { e.vx=0; const di=shieldAbsorb(e.dmg*LCH_DRAIN*d); G.hp=Math.max(0,G.hp-di); if(di>0&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+di*LCH_VAMP); if(di>0){ G.shake=Math.max(G.shake,0.08); if(Math.random()<0.04) cityHit(e.x,di*8); } if(G.hp<=0) gameOver(); }
     }
     else if(e.type==='egg'){
       if(e.y<170) e.y+=70*d;
@@ -4518,6 +4561,8 @@ function updateEnemies(dt){
     /* squad followers keep their slot around the leader; they fall on their own once the leader dies or a slow field drags them out of step */
     if(e.lead){ const L0=e.lead; if(L0.dead||e.slow<L0.slow-0.05){ e.lead=null; e.vx=rnd(-10,10); } else { e.x=clamp(L0.x+e.ax,e.r,W-e.r); e.y=L0.y+e.ay; } }
     if(e.carry&&e.y>=250) releaseCarry(e,true);
+    if(SHIP_PARK[e.type]&&!e.oz&&e.y>=shipY(e)){ e.y=shipY(e); shipArm(e,d); }   /* build 230: ships stop at the ozone and fire */
+    else if(e.type==='invader'&&e.form&&e.form.park&&e.row===e.form.br) shipArm(e,d);
     if(e.regen&&e.hp<e.maxhp&&G.time-e.lh>1.2) e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.regen*d);
     if(!e.oz&&!e.ozx&&e.y>=ozY(e.x)&&G.sh>0&&e.type!=='boss'&&G.time>=(G.shieldUntil||0)){
       const cost=Math.max(1,e.dmg*SH_COST);
@@ -4647,7 +4692,7 @@ function update(dt){
   updateChain(dt); updateLaser(dt); updateCryo(dt); updateSaws(dt); updateRail(dt); updateMortar(dt); updateFires(dt);
   updateWarps(dt); updateEnemies(dt); updateBullets(dt);
   for(const d of G.delay) d.t-=dt; for(const d of G.delay) if(d.t<=0&&!d.done){ d.done=true; d.fn(); } G.delay=G.delay.filter(d=>!d.done);
-  for(const b of G.bolts) b.t+=dt; G.bolts=G.bolts.filter(b=>b.t<b.life);
+  for(const b of G.bolts) b.t+=dt; G.bolts=G.bolts.filter(b=>b.t<b.life); updateEShots(dt);
   if(G.blobs){ for(const b of G.blobs) b.t+=dt; G.blobs=G.blobs.filter(b=>b.t<b.life); }
   if(G.chips){ for(const c of G.chips){ c.life-=dt; c.x+=c.vx*dt; c.y+=c.vy*dt; c.vx*=0.97; c.vy=c.vy*0.97+40*dt; c.rot+=c.vr*dt; } G.chips=G.chips.filter(c=>c.life>0); }
   for(const p of G.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.985; p.vy*=0.985; if(p.g) p.vy+=p.g*dt; p.life-=dt; }
@@ -5712,6 +5757,7 @@ function render(dt){
   for(const sw of G.saws) drawSaw(sw);
   for(const sh of G.shells) drawShell(sh);
   for(const b of G.bolts) drawBolt(b);
+  drawEShots();
   drawChainPending(); drawLaser(); drawCryo(); drawRail();
   if(G.snapT>0){ ctx.fillStyle='rgba(150,215,255,'+(0.13*Math.min(1,G.snapT/0.6,(5-G.snapT)/0.3+0.2)).toFixed(3)+')'; ctx.fillRect(-60,-TOPX-60,W+120,H+TOPX+120); }
   if(G.flashA>0.01){ ctx.fillStyle='rgba(255,226,170,'+(G.flashA*0.4).toFixed(3)+')'; ctx.fillRect(-60,-TOPX-60,W+120,H+TOPX+120); G.flashA*=0.9; }
@@ -5900,7 +5946,7 @@ function startLevel(n,world,elite){
   const boosted=!!UI.boost; UI.boost=0;
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
-  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={};
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
@@ -6899,6 +6945,7 @@ const CARDS=[
  {id:'abub',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
  {id:'ajet',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
  {id:'apush',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
+ {id:'ozsh',w:'base',t:1,max:OZS_MAX,tag:'TACTIC',wt:4,name:'Ozone Shield',cond:()=>G.n>=OZS_FROM,txt:l=>'An energy shield on the ozone line takes hits for the base: '+ST.shield(OZS_LV*l)+' shield, recharges '+ST.shreg(OZS_LV*l).toFixed(2)+'/s after '+SH_DELAY+' s without a hit'},
  {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
 ];
@@ -6947,6 +6994,7 @@ function applyCard(c){
   G.pity=G.pity||{}; (G.offer||[]).forEach(o=>{ G.pity[o.id]=(G.pity[o.id]||0)+1; }); G.pity[c.id]=0; G.sinceW=c.unlock?0:(G.sinceW||0)+(c.id==='repair'?0:1);
   G.boost[c.id]=bst(c.id)+1;
   if(c.unlock){ G.tools[c.w]=true; if(c.w==='mortar'){ G.mort=mortMax(); G.mortT=0; say('Mortar online','The AI fires it at clusters of mobs.'); } if(c.w==='mine'){ G.stock=mineMax(); G.mineT=0; } }
+  if(c.id==='ozsh'){ const l=bst('ozsh'), m=ST.shield(OZS_LV*l), add=m-(G.ozsM||0); G.ozsM=m; G.shMax+=add; G.sh=Math.min(G.shMax,G.sh+add); G.shRg=ST.shreg(OZS_LV*l); G.shBreak=0; float(W/2,OZ_Y-26,'OZONE SHIELD UP',C.cyan); }
   if(c.id==='fort'){ const add=ST.shield(L('armor'))*0.25*cmw('fort'); G.shMax+=add; G.sh+=add; G.shRg*=1+0.1*cmw('fort'); }
   if(c.id==='mend') G.mend=(G.mend||0)+(8/60)*cmw('mend');
   if(c.id==='repair'){ G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.3); float(W/2,GROUND-120,'REPAIRED',C.lime); }
@@ -7247,7 +7295,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
