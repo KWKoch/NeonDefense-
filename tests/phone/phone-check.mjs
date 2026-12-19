@@ -287,6 +287,11 @@ async function runDevice(d, url, expectBuild) {
       const r = { shown: !ov.hidden, closer: !!c, levelProgress: !!ov.querySelector('.lprog .clbar'), head: c ? c.querySelector('.clh').textContent : '', bar: !!(c && c.querySelector('.clbar .b1')) };
       if (b) { b.click(); r.arsenal = __rr.UI.nav === 'arsenal' && __rr.G.state === 'armory'; } return r; });
     chk('loss screen shows level progress and progress toward an upgrade', loss.shown && loss.closer && loss.levelProgress && loss.bar && loss.arsenal !== false, JSON.stringify(loss));
+    // build 236: after the first level 1 clear, a required walkthrough points at Arsenal > Mortar > Unlock (screenshot of the first step)
+    const gd = await page.evaluate(async () => { const R = __rr, P = R.P; P.prog.belt.best = 1; if (P.wown) delete P.wown.mortar; for (const u of R.UPS) if (u.tab === 'mortar') delete P.lv[u.id];
+      R.cryAdd('pow', 20); R.toArmory(); await new Promise(r => setTimeout(r, 900)); return { need: R.guideNeed(), coach: R.coachSt && R.coachSt.id, step: R.coachSt && R.coachSt.i }; });
+    await shot(page, '12-guide-mortar');
+    chk('level 1 clear leads into the guided mortar unlock', gd.need === 'mortar' && gd.coach === 'gmortar' && gd.step === 0, JSON.stringify(gd));
   }
   chk('no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
