@@ -69,4 +69,15 @@ await t('guided clicks: level 1 walks to the mortar unlock, level 2 walks to the
   G = play(w, 2); G.hp = G.maxHp; R.win(); assert.strictEqual(R.guideNeed(), 'barrel');
   await walk(w, R, 'gbarrel'); assert.strictEqual(R.P.lv.barrels, 1, 'barrel bought through the guide'); assert.strictEqual(R.guideNeed(), null);
 });
+await t('build 237: no soft lock. Accounts already past level 2 are left alone; a due step tops up spent crystals; Settings stays reachable', async () => {
+  let w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 2, sel: 3 } } }) }), R = w.__rr;
+  assert.strictEqual(R.guideNeed(), null, 'already past level 2 without the step: not pulled in'); assert(R.tryStart(3, false), 'level 3 starts');
+  w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 2, sel: 3 } }, wown: { mortar: 1 }, gd: 'barrel', tut: { tour: 1, v2: 1, run: 1 } }) }); R = w.__rr; const P = R.P, doc = w.document;
+  P.ce = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.cs = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; assert.strictEqual(R.guideNeed(), 'barrel');
+  { const gt = doc.getElementById('gate'); if (gt) gt.hidden = true; } R.toArmory(); await sleep(800);
+  assert(R.coachSt && R.coachSt.id === 'gbarrel', 'guide started'); assert(R.cry('cap') >= 15, 'spent crystals topped up: ' + R.cry('cap'));
+  const gear = doc.getElementById('gearBtn'); assert(gear, 'gear button'); const ev = new w.MouseEvent('click', { bubbles: true, cancelable: true }); gear.dispatchEvent(ev); await sleep(50);
+  assert(!ev.defaultPrevented, 'Settings tap not blocked');
+  P.gd = null; await sleep(450); assert(!R.coachSt, 'guide closes once the step is no longer due (e.g. after a reset)');
+});
 process.exit(0);
