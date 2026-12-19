@@ -63,7 +63,7 @@ await t('focus: every base defense goes for the mob closest to the ozone, even m
   assert(!R.nearBase(mid), 'mid is outside the near zone'); assert.strictEqual(R.focusMob(), mid, 'focus is the lowest mob');
   G.las = { e: top1, t: 2 }; G.lasT = 0; run(w, 0.1); assert.strictEqual(G.las && G.las.e, mid, 'laser leaves the top ship for the lowest');
   const a = R.railAim(), o = R.defPos('rail'), want = Math.atan2(mid.x - o.x, (o.y - 18) - mid.y); assert(Math.abs(a - want) < 0.25, 'rail aims at the lowest ' + a + ' ' + want);
-  /* a shot already in flight at it counts as covered, so clear those to see where the next shot goes */ mid.cy = null; G.cyb = []; G.cyj = []; G.cyc = []; G.shells = []; const p = R.cryoAim(); assert(p && Math.hypot(p.x - mid.x, p.y - mid.y) < 80, 'cryo aims at the lowest ' + JSON.stringify(p));
+  /* a shot already in flight at it counts as covered, so clear those to see where the next shot goes */ mid.cy = null; G.cyb = []; G.cyj = []; G.cyc = []; G.shells = []; const p = R.cryoAim(); assert(p && Math.hypot(p.x - mid.x, p.y - mid.y) <= R.cyR(), 'cryo cloud covers the lowest (radius ' + R.cyR() + ') ' + JSON.stringify(p));
   G.mort = 2; G.amT = 0; const n0 = (G.shells || []).length; R.autoMortar(0.3); const sh = (G.shells || [])[n0]; assert(sh && Math.hypot(sh.tx - mid.x, sh.ty - mid.y) < 80, 'mortar shells the lowest ' + JSON.stringify(sh && { x: sh.tx, y: sh.ty }));
   const ship = tank(R, 'dart', 100, 200); ship.park = 1; assert.strictEqual(R.focusMob(), ship, 'a ship firing from the line comes first');
   run(w, 0.05); assert.strictEqual(G.las.e, ship, 'laser switches to the firing ship');
