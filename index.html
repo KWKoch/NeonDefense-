@@ -727,6 +727,30 @@ body.menu{background:
 #armory .ahead h1{filter:none; text-shadow:none}
 #armory .ahead h1{-webkit-text-stroke:0; paint-order:normal}
 #armory .shop .card{margin-bottom:12px}
+.stabs{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 10px; margin:0 -2px; scrollbar-width:none}
+.stabs::-webkit-scrollbar{display:none}
+.stab{flex:0 0 auto; position:relative; padding:8px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:var(--dim); font:inherit; font-size:13px; letter-spacing:.02em; cursor:pointer}
+.stab[aria-selected="true"]{color:var(--fg); border-color:var(--gemc); background:color-mix(in srgb,var(--gemc) 16%,transparent); box-shadow:0 0 10px color-mix(in srgb,var(--gemc) 45%,transparent)}
+.stab .dot{position:absolute; top:3px; right:5px; width:7px; height:7px; border-radius:50%; background:#ff3860; box-shadow:0 0 6px #ff3860}
+.spwrap{display:grid; grid-template-columns:22px 1fr; gap:4px; margin-top:8px}
+.splab{display:flex; flex-direction:column; gap:6px; padding-top:26px}
+.splab span{height:112px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; transform:rotate(180deg); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim)}
+.splab span:last-child{color:#c79bff}
+.sptrack{display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x proximity; padding:0 2px 10px; -webkit-overflow-scrolling:touch}
+.spcol{flex:0 0 96px; display:flex; flex-direction:column; gap:6px; scroll-snap-align:start}
+.spn{height:20px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--dim); border-bottom:3px solid rgba(255,255,255,.1)}
+.spcol.on .spn{color:#c79bff; border-color:#9d4dff; box-shadow:0 3px 6px -3px #9d4dff}
+.spcol.next .spn{color:var(--fg)}
+.sprw{height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; position:relative; padding:6px 4px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); color:var(--dim); font:inherit; font-size:11px}
+.sprw.prem{background:linear-gradient(180deg,rgba(157,77,255,.16),rgba(157,77,255,.03))}
+.sprw.open{color:var(--fg); border-color:#9d4dff; box-shadow:0 0 12px color-mix(in srgb,#9d4dff 60%,transparent); cursor:pointer}
+.sprw.got{opacity:.5}
+.sprw .spl{line-height:1.15; text-align:center; max-height:2.4em; overflow:hidden}
+.sprw .spst{position:absolute; top:4px; right:6px; font-size:12px; color:#7df9ff}
+.sprw .spc{font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#c79bff}
+.rart{display:flex; align-items:center; justify-content:center}
+.rart .ra{width:54px; height:54px}
+.rart.multi .ra{width:30px; height:30px; margin:0 -2px}
 .spbar{height:8px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden}
 .spbar i{display:block; height:100%; background:#9d4dff; box-shadow:0 0 8px #9d4dff}
 .sptiers{max-height:340px; overflow:auto; display:flex; flex-direction:column; gap:5px; margin-top:4px}
@@ -3875,7 +3899,7 @@ function coachArmory(){
   if(!coachOn()||coachSt||document.getElementById('introov')||G.state!=='armory') return;
   const gate=document.getElementById('gate'); if(gate&&!gate.hidden){ setTimeout(coachArmory,1000); return; }
   if(!coachSeen('tour')){ if(Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>0)){ coachMark('tour'); P.tut.navOld=1; } else { if(UI.nav!=='battle'){ UI.nav='battle'; renderArmory(); return; } setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&!document.getElementById('introov')) coach('tour'); },450); return; } }
-  if(giftReady()){ if(UI.nav==='shop'){ if(!coachSeen('gift2')){ setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&UI.nav==='shop'&&giftReady()) coach('gift2'); },450); return; } } else if(!coachSeen('gift')){ setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&giftReady()) coach('gift'); },450); return; } }
+  if(giftReady()){ if(UI.nav==='shop'&&(UI.stab||'daily')==='daily'){ if(!coachSeen('gift2')){ setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&UI.nav==='shop'&&giftReady()) coach('gift2'); },450); return; } } else if(!coachSeen('gift')){ setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&giftReady()) coach('gift'); },450); return; } }
   if(cmdUnlocked()&&!coachSeen('command')){ setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&!document.getElementById('introov')) coach('command'); },450); return; }
   if(NAV_TIPS.includes(UI.nav)&&!coachSeen('nav_'+UI.nav)){ const id='nav_'+UI.nav; setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&UI.nav===id.slice(4)) coach(id); },350); }
 }
@@ -6282,7 +6306,7 @@ function sugList(){ if(guideNeed()) return []; const t=P.tut||{}, out=[];
 function sugHtml(){ return sugList().map(q=>'<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Suggestion</span></div><div class="cv">'+q.txt+'</div>'
   +'<button class="btn" type="button" data-sug="go:'+q.id+'" style="--c:var(--gemc)">'+q.btn+'</button> <button class="btn sm" type="button" data-sug="no:'+q.id+'" style="--c:#8a9aa3">Not now</button></div>').join(''); }
 function sugAct(a){ const [op,id]=a.split(':'), q=sugList().find(x=>x.id===id); if(op==='no'||!q){ coachMark(id); renderArmory(); return; }
-  UI.nav=q.go; if(q.tab) tab=q.tab; renderArmory(); const c0=$('content'); if(c0&&q.go==='shop'){ const el=c0.querySelector('[data-cu]'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); } }
+  UI.nav=q.go; if(q.go==='shop') UI.stab='cards'; if(q.tab) tab=q.tab; renderArmory(); const c0=$('content'); if(c0&&q.go==='shop'){ const el=c0.querySelector('[data-cu]'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); } }
 function tryStart(n,el){ if(el===undefined) el=UI.elite;
   if(!el){ const g=guideNeed(); if(g&&n>=(g==='mortar'?2:3)){ guideGo(g); return false; } } if(!useEnergy(el?EN_COST*2:EN_COST)){ toArmory(); return false; } startLevel(n,P.world,el); return true; }
 let CDROP0=7, CDROPG=0.5;
@@ -6448,6 +6472,30 @@ function tierRw(t,prem){
 }
 const rwText=r=>[r.pack?PACKS.find(x=>x.id===r.pack).name:'',r.gems?r.gems+' gems':'',r.cry?r.cry+' crystals':'',r.boost?BOOSTS[r.boost].name+' '+BOOSTS[r.boost].h+' h':'',
   r.rev?r.rev+' revive'+(r.rev>1?'s':''):'',r.card?CARDBY[r.card].name+' card':'',r.skin?(SKT.find(x=>x.id===r.skin)||{}).name+' skin':''].filter(Boolean).join(' + ');
+/* build 241 (Keith: "Make the season pass horizontally designed with scroll rather than vertical and have visual representations of each reward") */
+const rwShort=r=>{ const p=[]; if(r.pack) p.push(PACKS.find(x=>x.id===r.pack).name); if(r.cry) p.push(r.cry+' crystals'); if(r.gems) p.push(r.gems+' gems');
+  if(r.boost){ const b=BOOSTS[r.boost]; p.push(b.name+' \u00b7 '+b.h+'h'); } if(r.rev) p.push(r.rev+' revive'+(r.rev>1?'s':'')); if(r.card) p.push(CARDBY[r.card].name); if(r.skin) p.push((SKT.find(x=>x.id===r.skin)||{}).name+' skin'); return p.join(' + '); };
+const RA_BC={mech:'#00f0ff',mineral:'#ffb020',bio:'#6dff8a'};
+function raOne(k,v){
+  const sv=(body,c)=>'<svg class="ra" viewBox="0 0 56 56" aria-hidden="true" style="--rc:'+c+'"><defs><radialGradient id="rg'+k+'" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="'+c+'" stop-opacity=".45"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs><circle cx="28" cy="28" r="27" fill="url(#rg'+k+')"/>'+body+'</svg>';
+  if(k==='cry') return sv('<polygon points="16,40 20,22 25,40" fill="#ff3860" stroke="#fff" stroke-width=".8"/><polygon points="23,42 28,12 34,42" fill="#00f0ff" stroke="#fff" stroke-width=".8"/><polygon points="32,40 37,24 41,40" fill="#b6ff00" stroke="#fff" stroke-width=".8"/><polygon points="26,30 28,16 30,30" fill="#fff" opacity=".55"/>','#00f0ff');
+  if(k==='pack'){ const c={s:'#00f0ff',m:'#b07bff',l:'#ffc400'}[v]||'#00f0ff', w={s:0,m:2,l:4}[v]||0;
+    return sv('<polygon points="'+(14-w)+',22 28,'+(15-w)+' '+(42+w)+',22 28,29" fill="'+c+'" opacity=".9"/><polygon points="'+(14-w)+',22 28,29 28,'+(45+w)+' '+(14-w)+',38" fill="'+c+'" opacity=".55"/><polygon points="'+(42+w)+',22 28,29 28,'+(45+w)+' '+(42+w)+',38" fill="'+c+'" opacity=".35"/><path d="M21 18.5 L35 25.5 M28 29 L28 '+(45+w)+'" stroke="#fff" stroke-width="1.4" opacity=".7"/><polygon points="26,8 28,3 30,8" fill="#fff" opacity=".8"/>',c); }
+  if(k==='boost'){ const b=BOOSTS[v]||{}, c=b.c?RA_BC[b.c]:'#ff7a2b';
+    return sv('<circle cx="28" cy="28" r="17" fill="none" stroke="'+c+'" stroke-width="2.4"/><path d="M31 11 L19 31 L27 31 L24 45 L37 24 L29 24 Z" fill="'+c+'" stroke="#fff" stroke-width=".8"/><circle cx="43" cy="43" r="8" fill="#111" stroke="#fff" stroke-width="1"/><path d="M43 38.5 V43 L46 45" stroke="#fff" stroke-width="1.4" fill="none"/>',c); }
+  if(k==='rev') return sv('<path d="M28 45 C14 35 9 28 9 21 C9 14 15 10 20 10 C24 10 27 13 28 15 C29 13 32 10 36 10 C41 10 47 14 47 21 C47 28 42 35 28 45 Z" fill="#ff3860" stroke="#fff" stroke-width="1"/><path d="M28 19 V33 M21 26 H35" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+(v>1?'<text x="46" y="50" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">x'+v+'</text>':''),'#ff3860');
+  if(k==='card') return sv('<rect x="15" y="7" width="26" height="40" rx="4" fill="#2a0f3a" stroke="#ff5cf0" stroke-width="2"/><rect x="18" y="10" width="20" height="34" rx="2" fill="none" stroke="#ff5cf0" stroke-width=".8" opacity=".6"/><polygon points="28,17 30.6,24 38,24 32,28.5 34.3,36 28,31.5 21.7,36 24,28.5 18,24 25.4,24" fill="#ffd84a" stroke="#fff" stroke-width=".6"/><text x="28" y="44" font-size="6" fill="#ff9bf0" text-anchor="middle" font-weight="700">ELITE</text>','#ff5cf0');
+  if(k==='skin'){ const c=(SKT.find(x=>x.id===v)||{}).color||'#38ffd2';
+    return sv('<rect x="25" y="6" width="6" height="22" rx="2" fill="'+c+'"/><path d="M12 40 Q12 24 28 24 Q44 24 44 40 Z" fill="'+c+'" opacity=".85" stroke="#fff" stroke-width="1"/><rect x="9" y="40" width="38" height="6" rx="3" fill="'+c+'" opacity=".55"/><circle cx="28" cy="33" r="3.5" fill="#fff"/><path d="M28 22 L33 16 M28 22 L23 16" stroke="'+c+'" stroke-width="1.6"/>',c); }
+  if(k==='gems') return sv('<polygon points="28,10 42,22 28,46 14,22" fill="#b07bff" stroke="#fff" stroke-width="1"/><polygon points="28,10 33,22 28,46 23,22" fill="#fff" opacity=".3"/>','#b07bff');
+  return '';
+}
+function rwArt(r){ const parts=[]; if(r.skin) parts.push(['skin',r.skin]); if(r.card) parts.push(['card',r.card]); if(r.pack) parts.push(['pack',r.pack]); if(r.boost) parts.push(['boost',r.boost]);
+  if(r.rev) parts.push(['rev',r.rev]); if(r.cry) parts.push(['cry',r.cry]); if(r.gems) parts.push(['gems',r.gems]);
+  return '<span class="rart'+(parts.length>1?' multi':'')+'">'+parts.map(p=>raOne(p[0],p[1])).join('')+'</span>'; }
+function spScroll(){ const el=document.getElementById('sptrack'); if(!el) return;
+  if(UI.spx!=null) el.scrollLeft=UI.spx; else { const c=el.querySelector('.spcol.next')||el.querySelector('.spcol.on:last-of-type'); if(c) el.scrollLeft=Math.max(0,c.offsetLeft-el.offsetLeft-80); }
+  el.addEventListener('scroll',()=>{ UI.spx=el.scrollLeft; },{passive:true}); }
 const rwIco=r=>ico(r.pack?'crate':r.card?'cards':r.boost?'bolt':r.rev?'heart':r.gems?'gem':'crystal',14);
 /* a crate from a reward: its crystals spread across the four types, favouring the ones levels drop least */
 function spreadCry(n){ const w=CTYPES.map(t=>PACK_TW[t]), q=splitN(n,w), m={}; CTYPES.forEach((t,i)=>{ if(q[i]) m[t]=q[i]; }); return m; }
@@ -6571,12 +6619,14 @@ function seasonHtml(){
     +'<div class="cv"><b>Premium</b> is the only way to remove ads. It also grants every reward ad instantly, gives you 15 gems every day, doubles the crystals in your daily chest, and unlocks the premium tier rewards.</div>';
   if(pa||old) h+='<button class="btn" data-claim="pass" type="button" style="--c:var(--gemc)" '+(P.passDay===today()?'disabled':'')+'>'+(P.passDay===today()?'Daily 15 gems claimed':'Claim 15 gems')+'</button>';
   if(!pa) h+=payBtns('pass',false);
-  h+='<div class="sptiers"><div class="sprow sphd"><span>Tier</span><span>Free</span><span>Premium'+(pa?'':' '+ico('lock',12))+'</span></div>';
+  h+='<div class="spwrap"><div class="splab"><span>Free</span><span>Premium'+(pa?'':' '+ico('lock',11))+'</span></div><div class="sptrack" id="sptrack" role="list" aria-label="Season tiers, scroll sideways">';
   for(let t=1;t<=SEASON.tiers;t++){
-    const btn=(prem)=>{ const r=tierRw(t,prem), got=s[prem?'cp':'cf']&(1<<(t-1)), open=t<=tier&&!got&&(!prem||pa);
-      return '<button class="spbtn'+(got?' got':open?' open':'')+'" type="button" data-tier="'+t+':'+(prem?'p':'f')+'" '+(open?'':'disabled')+' aria-label="Tier '+t+' '+(prem?'premium':'free')+' reward: '+rwText(r)+(got?', claimed':open?', claim':'')+'">'+(got?'✓ ':'')+rwIco(r)+'<span>'+rwText(r)+'</span></button>'; };
-    h+='<div class="sprow'+(t<=tier?' on':'')+'"><b>'+t+'</b>'+btn(false)+btn(true)+'</div>';
+    const tile=prem=>{ const r=tierRw(t,prem), got=s[prem?'cp':'cf']&(1<<(t-1)), open=t<=tier&&!got&&(!prem||pa), lock=prem&&!pa;
+      return '<button class="sprw'+(prem?' prem':'')+(got?' got':open?' open':'')+'" type="button" data-tier="'+t+':'+(prem?'p':'f')+'" '+(open?'':'disabled')+' aria-label="Tier '+t+' '+(prem?'premium':'free')+' reward: '+rwText(r)+(got?', claimed':open?', claim':'')+'">'
+        +'<span class="spst">'+(got?'\u2713':lock?ico('lock',12):'')+'</span>'+rwArt(r)+'<span class="spl">'+rwShort(r)+'</span>'+(open?'<span class="spc">Claim</span>':'')+'</button>'; };
+    h+='<div class="spcol'+(t<=tier?' on':'')+(t===tier+1?' next':'')+'" role="listitem"><div class="spn">'+t+'</div>'+tile(false)+tile(true)+'</div>';
   }
+  h+='</div></div>';
   return h+'</div></div>';
 }
 
@@ -6642,18 +6692,26 @@ function cuAct(a){
   if(op==='boost'&&P.cu[k]){ const b=+P.cb[k]||0, c=CB_COST[b]; if(c===undefined) return false; if((P.gems||0)<c){ toast('You need '+c+' gems for that boost.'); return false; } P.gems-=c; P.cb[k]=b+1; logEv('cardodds',k+':'+(b+1)); save(); Music.up(); toast(cuName(k)+' shows up '+(b?'twice as often':'50% more often')+'.'); return true; }
   return false;
 }
+const SHOP_TABS=[['daily','Daily'],['season','Season pass'],['cards','Cards'],['boosts','Boosts'],['crates','Crates'],['gems','Gems']];
+function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
+  return {daily:P.chestDay!==today()||!!adLeft()||giftReady(), season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
 function shopHtml(){
   const g=P.gems||0, can=P.chestDay!==today(), pa=passActive();
   let h='<div class="wrap shop"><div class="ahead"><h1>Shop</h1><div class="cr"><span class="lbl">Gems</span><b style="color:var(--gemc)">'+g+'</b></div></div>'+cryStrip()+welcomeHtml();
+  /* build 241 (Keith: "Let's make the season pass a tab on the market, same with cards, and all other categories"): one tab per category */
+  const st=SHOP_TABS.some(x=>x[0]===UI.stab)?UI.stab:'daily', dot=shopDots();
+  h+='<div class="stabs" role="tablist" aria-label="Shop sections">'+SHOP_TABS.map(x=>'<button class="stab" type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===st)+'">'+x[1]+(dot[x[0]]?'<i class="dot" aria-label="new"></i>':'')+'</button>').join('')+'</div>';
+  if(st==='season') return h+seasonHtml()+'</div>';
+  if(st==='cards') return h+cuHtml()+'</div>';
+  if(st==='boosts') return h+(boostHtml()||'<div class="card" style="--c:#ff5cf0"><div class="ct"><span class="cn">Boosts and rewards</span></div><div class="cv">Timed damage boosts, revive tokens and elite cards come from the season pass. Ones you earn wait here until you turn them on.</div></div>')+'</div>';
+  if(st==='crates') return h+crateHtml()+'</div>';
+  if(st==='daily'){
   h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
     +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
-  h+=boostHtml();
-  h+=crateHtml();
-  h+=cuHtml();
-  h+=seasonHtml();
+  return h+'</div>'; }
   const payLive=!PAID_SOON||isTestAcct();
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
   h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
@@ -6937,7 +6995,7 @@ function renderArmory(){
   armoryEl.querySelectorAll('canvas[data-t]').forEach(drawIcon);
   if(UI.nav==='battle') pvInit();
   coachArmory();
-  if(UI.nav==='shop') cdRun();
+  if(UI.nav==='shop'){ cdRun(); spScroll(); }
 }
 function drawIcon(cv){
   const ww=cv.dataset.w, keepSk=SKW; if(ww&&ww!==SKW) applySkin(ww);
@@ -7039,10 +7097,11 @@ armoryEl.addEventListener('click',e=>{
   if((UI.uc||UI.tn)&&!e.target.closest('.tpanel,[data-uc],[data-tn],[data-nav],[data-orb]')){ UI.uc=''; UI.tn=''; renderArmory(); return; }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost]'); if(!t) return;
+  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
+  if(t.dataset.stab){ UI.stab=t.dataset.stab; UI.spx=null; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.sug){ sugAct(t.dataset.sug); return; }
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
