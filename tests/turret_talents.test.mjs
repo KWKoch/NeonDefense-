@@ -19,7 +19,7 @@ t('the capstone still scales damage and fire rate',()=>{ assert(by('ap').cap&&by
 t('tuning stays in sane bounds',()=>{
   assert(num('CRIT_CAP')<=0.5); assert(num('LL_X')>1&&num('EH_X')>1); assert(num('VS_K')<=0.1&&num('VS_CAP')<=5,'Vampire Shot heal stays tiny');
   assert(num('HB_X')===3);
-  assert(num('COOL_MIN')>=0.03); assert(num('BULLET_CAP')<=400); assert(num('RICO_HOPS')<=3);
+  assert(num('COOL_MIN')>=0.03); assert(num('BULLET_CAP')<=400); assert(num('RICO_X')<=0.25);   /* build 231: Ricochet passes on 25% and never chains */
 });
 t('Hot Barrel takes the bigger speed boost instead of stacking',()=>{ assert(/hbOn\(\)\?Math\.max\(HB_X,o\):o/.test(src)); });
 console.log(n+' passed');

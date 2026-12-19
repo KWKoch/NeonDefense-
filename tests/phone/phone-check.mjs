@@ -226,6 +226,16 @@ async function runDevice(d, url, expectBuild) {
       await page.waitForFunction(() => __rr.G.state !== 'cards', null, { timeout: 3000 }).catch(() => {});
     }
     chk('spaceships stop above the ozone and fire', !shOk && shPk >= 2, shOk || ('parked ' + shPk));
+    // build 231: every base defense goes for the mob closest to the ozone, even mid-field (Keith's level 18 screenshot): laser must leave a ship near the top
+    const fcErr = await page.evaluate(() => { try { const R = __rr, G = R.G; G.enemies = G.enemies.filter(e => e.dead); G.bullets = []; G.eshots = [];
+      const mk = (ty, x, y) => { const e = R.spawn(ty, x, y, { cr: 0 }); e.hp = e.maxhp = 1e7; e.vy = 0; e.vx = 0; return e; };
+      const top = mk('brute', 470, 90), top2 = mk('brute', 330, 70), mid = mk('brute', 200, R.ozY(200) - 170);
+      G.tools.laser = true; G.las = { e: top, t: 2 }; window.__fc = { top, top2, mid }; return ''; } catch (e) { return e.message; } });
+    for (let i = 0; i < 8; i++) { await page.evaluate(() => { const G = __rr.G; G.teachQ = []; const to = document.getElementById('teachov'); if (to) to.remove(); if (G.state === 'teach') G.state = 'playing'; G.pickQ = 0; if (G.nextT !== null) G.nextT = 999; for (const e of G.enemies) { if (e.vy !== undefined && window.__fc && (e === window.__fc.top || e === window.__fc.mid)) { e.vy = 0; e.vx = 0; } } }); await page.waitForTimeout(150); }
+    const fcOn = await page.evaluate(() => { const G = __rr.G, f = window.__fc; return !!(f && G.las && G.las.e === f.mid) + '|' + (G.las && G.las.e && Math.round(G.las.e.y)) + '|' + G.state; });
+    await shot(page, '04j-focus-lowest');
+    await page.evaluate(() => { const f = window.__fc; if (f) { f.top.dead = true; f.top2.dead = true; f.mid.dead = true; } const G = __rr.G; G.enemies = G.enemies.filter(e => !e.dead); G.las = null; });
+    chk('laser leaves a ship near the top for the mob closest to the ozone', !fcErr && fcOn.startsWith('true'), fcErr || fcOn);
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');

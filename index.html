@@ -1667,8 +1667,10 @@ function vampHeal(raw){
   G.hp+=h; G.vamp=(G.vamp||0)+h;
   if(G.parts.length<420) for(let i=0;i<3;i++) G.parts.push({x:rnd(40,W-40),y:GROUND-rnd(6,30),vx:0,vy:-rnd(30,60),life:0.6,max:0.6,color:'#ff4d7a',size:rnd(1,2)});
 }
-/* Ricochet (in-run card): a killing hit sends its leftover damage on to the nearest mob within RICO_R, up to RICO_HOPS hops; tiny leftovers (under 15% of the shot) are dropped. */
-const RICO_HOPS=3, RICO_R=220, RICO_MIN=0.15;
+/* Ricochet (in-run card). Build 231 (Keith: "all rounds, passing on only 25pct damage and not targeted but actual angle of incident and can bounce off side of screen once"):
+   every turret round glances off the first mob it hits at the mirrored angle, carrying RICO_X of the round's damage. The glancing round is not aimed;
+   it hits whatever is in its path, can bounce off a side of the screen once, and does not ricochet again. (Was: kill shots only, leftover damage, homed on the nearest mob, 3 hops.) */
+const RICO_X=0.25, RICO_LIFE=1.6;
 /* Hot Barrel (in-run card only since build 211): for a few seconds the turret fires HB_X times as fast.
    It takes the bigger of itself and the other speed boosts (Supercharge, commander haste) rather than stacking on them. */
 const HB_T=15, HB_X=3;
@@ -1690,14 +1692,12 @@ function turretHaste(){
   const o=(G.superOn>0?2:1)*(G.cm&&G.cm.over>0?(G.cm.omul||2):1);
   return (hbOn()?Math.max(HB_X,o):o)*(G.boost?BOOST_RATE:1);
 }
-function ricochet(b,e){
-  const d0=b.d0||b.dmg, raw=Math.min(b.dmg,(-e.hp)/Math.max(0.05,e.res.k||1));
-  if(!(raw>=d0*RICO_MIN)||G.bullets.length>=BULLET_CAP) return;
-  let best=null, bd=RICO_R*RICO_R;
-  for(const o of G.enemies){ if(o.dead||o===e||b.hits.indexOf(o)>=0||o.y<-TOPX) continue; const dx=o.x-e.x, dy=o.y-e.y, q=dx*dx+dy*dy; if(q<bd){ bd=q; best=o; } }
-  if(!best) return;
-  const a=Math.atan2(best.y-e.y,best.x-e.x), sp=BS*1.15;
-  G.bullets.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:raw,d0:d0,pierce:0,hits:b.hits.slice(),rico:(b.rico||0)+1,life:0.6,sp:0});
+function ricochet(b,e,dmg){
+  if(G.bullets.length>=BULLET_CAP) return;
+  let nx=b.x-e.x, ny=b.y-e.y, nl=Math.hypot(nx,ny); if(nl<0.01){ nx=-b.vx; ny=-b.vy; nl=Math.hypot(nx,ny)||1; } nx/=nl; ny/=nl;   /* surface normal at the point of impact */
+  const dot=b.vx*nx+b.vy*ny; if(dot>=0) return;   /* already moving away from the surface */
+  const vx=b.vx-2*dot*nx, vy=b.vy-2*dot*ny, R=e.r+5;   /* angle of reflection equals angle of incidence */
+  G.bullets.push({x:e.x+nx*R,y:e.y+ny*R,vx:vx,vy:vy,dmg:dmg*RICO_X,pierce:0,hits:[e],rico:1,life:RICO_LIFE,sp:0});
 }
 const tnEffTxt=n=>n.d||Object.keys(n.eff).map(s=>{ const f=n.eff[s]; return (f<1?Math.round((1-f)*100)+'% faster ':'+'+Math.round((f-1)*100)+'% ')+TNSTAT[s]; }).join(', ');
 /* Bonus skills show the real values they lead to (damage per shot, seconds) at your current line levels, not a percent: "Live Wire: 14.5 per bolt \u2192 16.2 per bolt". P.tn is swapped only while the text is worked out. */
@@ -2878,6 +2878,7 @@ function hurt(e,amt,kind,dot,floor,src){
       if(!dot){ burst(e.x,e.y+e.r*0.6,gd.color,2,90); if((e.ft||0)<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,'DOMED',gd.color); } }
       if(gd.bub<=0) bubPop(gd); return; } }
   e.lh=G.time;
+  if(src==='turret'){ const ap=bst('apr'); if(ap&&kind==='k') floor=Math.max(floor||0,APR_F[ap]); const gs=bst('gsl'); if(gs&&GSL_T[e.type]) amt*=1+GSL_X*gs; const ex=bst('exe'); if(ex&&e.hp<e.maxhp*EXE_HP) amt*=1+EXE_X*ex; }   /* build 231 turret damage mods */
   if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(e.lmT>G.time) amt*=1.3;   /* Laser Meltdown */
   if(e.rsT>G.time) amt*=1.25;   /* Railgun Armor Shred */
@@ -2890,7 +2891,12 @@ function hurt(e,amt,kind,dot,floor,src){
     e.flash=0.08; burst(e.x,e.y,KIND[kind].color,3,120);
     if((m>=1.5||m<=0.6)&&e.ft<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,m>=1.5?'WEAK':'RESIST',m>=1.5?KIND[kind].color:'#8a9aa3'); }
   } else if(Math.random()<0.12) burst(e.x,e.y,KIND[kind].color,1,70);
-  if(e.hp<=0){ if(ROCKY[e.type]) chip(e,6); killEnemy(e,true,src); }
+  if(e.hp<=0){ if(ROCKY[e.type]) chip(e,6); killEnemy(e,true,src); if(src==='laser'&&!dot&&bst('larc')) lasArc(e); }
+}
+function lasArc(e){   /* build 231 Overflow Arc: a laser kill jumps to the nearest mob */
+  let o=null, bd=LARC_R; for(const q of G.enemies){ if(q.dead||q===e||q.type==='orb'||clk(q)) continue; const d=Math.hypot(q.x-e.x,q.y-e.y); if(d<bd){ bd=d; o=q; } }
+  if(!o) return; G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.3,color:'#ff4fd8'}); G.rings.push({x:o.x,y:o.y,r:4,max:o.r+18,life:0.25,t:0,color:'#ff4fd8'});
+  hurt(o,lasDps()*LARC_S[bst('larc')],'e',false,0,'laser-arc');
 }
 /* ---- Ozone shield: an energy barrier on the ozone line. Anything that reaches the line is burned away at a cost to the shield; whatever the shield cannot stop reaches the city.
    It recharges after SH_DELAY seconds without a hit. Base health itself is fixed; shields and repairs replace the old "more health" upgrades. ---- */
@@ -2900,7 +2906,14 @@ const OZ_SHIELD=false;
 const SH_DELAY=4, SH_COST=1, SH_CARD_P=0.22;
 /* build 230 (Keith, Dec 18 2026: "add an in run card giving ozone shield ... it only becomes available starting at 16"): the Ozone Shield card brings the shield back for
    one run. It is offered from level 16 up (normal and elite). Each of its OZS_MAX picks sets the shield to the old menu upgrade's level OZS_LV x picks. */
-const OZS_FROM=16, OZS_MAX=3, OZS_LV=3;   /* the Ozone Shield card is on offer in about 1 level in 4.5 */
+const OZS_FROM=16, OZS_MAX=1, OZS_LV=3, OZS_WT=1.5;   /* build 231 (Keith: "one time card ... on the rarer side since it recharges"): one pick, weight 1.5 (was up to 3 picks, weight 4) */
+/* build 231 (Keith): rare turret damage mods with capped levels, offered only from level 16 and only after wave 5 */
+const TMOD_FROM=16, TMOD_WAVE=5, TMOD_WT=1.5, APR_F=[0,0.65,0.8,1], GSL_X=0.15, EXE_HP=0.3, EXE_X=0.25;
+const GSL_T={chunk:1,shield:1,brute:1,drop:1,egg:1,boss:1};
+const tmodOk=()=>G.n>=TMOD_FROM&&G.wave>TMOD_WAVE;
+/* build 231 (Keith): level-capped, wave-gated upgrades for each base defense, same gate and rarity as the turret mods */
+const HULL_X=0.15, HULL_MAX=3, HULL_WT=3;   /* build 231 (Keith: "add base health increase to in run cards") */
+const MBURN_DUR=3, MBURN_X=0.1, RECHO_P=[0,0.2,0.3,0.4], RECHO_K=0.6, RECHO_T=0.3, LARC_S=[0,1,1.5,2], LARC_R=170, CYP_X=0.25;
 function shieldAbsorb(amt){
   if(G.time<(G.shieldUntil||0)) return 0;
   if(!(G.sh>0)) return amt;
@@ -3862,7 +3875,13 @@ function drawEShots(){
 }
 /* build 230 (Keith, Dec 18 2026: "add some proximity priority to base defense weapons so that leakers are focused down"): a mob within PROX_Y px above the ozone
    line (or past it) is near the base. While any is, the laser, railgun, cryo jet and mortar go for those first (the laser and cryo only consider them). */
-const PROX_Y=90;
+const PROX_Y=130;   /* build 231 (Keith: "make it stronger"): was 90 px; near-base weights raised below and ships firing from the line come first */
+const PROX_W=12, PROX_PARK=6, PROX_F=60, LAS_SW=40;
+/* build 231 (Keith, Dec 19 2026, screenshot of level 18: "Prox pri is obviously not working"): build 230 only reacted to mobs within 90 px of the ozone,
+   so a ship halfway down the field was ignored and the laser stayed on a ship near the top. Now there is always a focus mob: a ship firing from the line
+   first, otherwise the mob closest to the ozone line anywhere on the field. The laser locks on to it and switches when a mob gets 40 px closer; the railgun,
+   cryo and mortar add a large bonus (PROX_F) to any shot that covers it, on top of the near-base weights. */
+function focusMob(ex){ let b=null, bk=-1e9; for(const e of G.enemies){ if(e===ex||e.dead||e.type==='orb'||e.y<-TOPX+4||e.y>=GROUND-4||clk(e)) continue; const k=e.y-ozY(e.x)+(e.park?1e4:0); if(k>bk){ bk=k; b=e; } } return b; }
 const nearBase=e=>!e.dead&&e.type!=='orb'&&e.y>=ozY(e.x)-PROX_Y&&e.y<GROUND-4&&!clk(e);
 const leakRules=()=>!G.shMax||G.sh<=G.shMax*0.10;   /* until the shield is nearly gone, everything is placed above the line, whatever is leaking */
 /* ---- weapon coordination ----
@@ -3984,7 +4003,7 @@ function lasDps(){ return ST.ldps(L('ldps'))*Math.pow(CP,bq('lpow')); }
 function lasMax(){ return ST.lramp(L('lramp'))+0.5*bq('lheat'); }
 function lasRet(){ return Math.max(0.12,ST.lret(L('lret'))*Math.pow(0.85,bq('lfast'))); }
 function lasHeat(b){ return 1+(lasMax()-1)*clamp(b.t/LAS_RAMPT,0,1); }
-function lasTough(x,y,rad,ex){ if(!rad){ let nb=null,ny=-1e9; for(const e of G.enemies){ if(e===ex||!nearBase(e)) continue; if(e.y>ny){ ny=e.y; nb=e; } } if(nb) return nb; } let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||e.y<-TOPX+4||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; if(e.hp>bh){ bh=e.hp; b=e; } } return b; }
+function lasTough(x,y,rad,ex){ if(!rad){ const f=focusMob(ex); if(f) return f; } let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||e.y<-TOPX+4||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; if(e.hp>bh){ bh=e.hp; b=e; } } return b; }
 const lasGone=b=>!b||b.e.dead||b.e.y<-TOPX||b.e.y>GROUND;
 function lasFrom(){ const p=defPos('laser'); return {x:p.x,y:p.y-44}; }
 function lasBurn(b,dt,k){
@@ -3998,7 +4017,7 @@ function updateLaser(dt){
   if(!hasTool('laser')){ G.las=null; G.las2=null; return; }
   if(G.las&&lasGone(G.las)){ G.las=null; G.lasT=lasRet(); }
   if(G.las&&!G.las.man&&aiOff('laser')) G.las=null;
-  if(G.las&&!G.las.man&&!nearBase(G.las.e)&&G.enemies.some(nearBase)){ const e=lasTough(); if(e) G.las={e:e,t:0}; }   /* build 230: drop a far target when a mob nears the base */   /* the player is aiming it, or it is set to Manual */
+  if(G.las&&!G.las.man&&!aiOff('laser')){ const f=focusMob(), c=G.las.e; if(f&&f!==c&&((f.park&&!c.park)||(!c.park&&f.y-ozY(f.x)>c.y-ozY(c.x)+LAS_SW))) G.las={e:f,t:0}; }   /* build 231: switch to the focus mob */   /* the player is aiming it, or it is set to Manual */
   if(!G.las){ G.lasT=Math.max(0,G.lasT-dt); if(G.lasT<=0&&!aiOff('laser')){ const e=lasTough(); if(e){ G.las={e:e,t:0}; Music.place(true); } } }
   if(G.las) lasBurn(G.las,dt,1);
   if(bst('lsplit')&&G.las){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0}; } if(G.las2) lasBurn(G.las2,dt,0.6); }
@@ -4061,7 +4080,7 @@ function cyMist(R){ const ps=[], lobes=[], nl=2+(Math.random()*2|0);
 function cyDps(){ return ST.cydps(L('cydps'))*Math.pow(CP,bq('cypow')); }
 function cyRech(){ return Math.max(1,ST.cyrech(L('cyrech'))*Math.pow(0.9,bq('cyfast'))); }
 function cyR(){ return ST.cyrad(L('cyrad'))*Math.pow(1.12,bq('cywide')); }
-function cyFrz(){ return ST.cyfrz(L('cyfrz')); }
+function cyFrz(){ return ST.cyfrz(L('cyfrz'))*(1+CYP_X*bst('cyperm')); }   /* build 231 Permafrost */
 /* build 224: the parked jet sits CY_PAD px above the pad's base line, nose toward the middle of the field */
 const CY_PAD=11, cyFace=x=>x<W/2?0:Math.PI;
 function cryoFire(x,y){ const dp=defPos('cryo'); const tx=clamp(x,20,W-20); G.cyb.push({sx:dp.x,sy:dp.y-CY_PAD,tx:tx,ty:clamp(y,60-TOPX,GROUND-60),t:0,dur:CY_FLY,ex:tx<W/2?W+70:-70,face:cyFace(dp.x)}); G.cryoT=cyRech(); Music.place(false); return true; }
@@ -4129,12 +4148,12 @@ function aoeClaimed(){
   return set;
 }
 function cryoAim(){
-  const R=cyR(), cl=aoeClaimed(), nb=G.enemies.some(nearBase), ok=e=>!(e.dead||e.type==='orb'||e.y<60-TOPX||e.y>GROUND-120||clk(e))&&(!nb||nearBase(e)), free=G.enemies.some(e=>ok(e)&&!cl.has(e));
+  const F=focusMob(), R=cyR(), cl=aoeClaimed(), nb=G.enemies.some(nearBase), ok=e=>!(e.dead||e.type==='orb'||e.y<60-TOPX||e.y>GROUND-120||clk(e))&&(!nb||nearBase(e)||e===F), free=G.enemies.some(e=>ok(e)&&!cl.has(e));
   let best=null,bs=0;
   for(const e of G.enemies){
     if(!ok(e)||(free&&cl.has(e))) continue;
     const lx=e.x+(e.vx||0)*CY_FLY, ly=e.y+(e.vy||30)*CY_FLY; let sc=e.y>GROUND-220?6:0;
-    for(const o of G.enemies){ if(o.dead||o.type==='orb'||(o.cy&&o.cy.t>0.6)||(free&&cl.has(o))) continue; if(Math.hypot(o.x-lx,o.y-ly)<=R) sc+=1+Math.min(o.hp,80)/40+(nearBase(o)?4:0); }
+    for(const o of G.enemies){ if(o.dead||o.type==='orb'||(o.cy&&o.cy.t>0.6)||(free&&cl.has(o))) continue; if(Math.hypot(o.x-lx,o.y-ly)<=R) sc+=1+Math.min(o.hp,80)/40+(nearBase(o)?PROX_W*0.7+(o.park?PROX_PARK:0):0)+(o===F?PROX_F:0); }
     if(sc>bs){ bs=sc; best={x:lx,y:ly}; }
   }
   return bs>=3?best:null;
@@ -4248,14 +4267,15 @@ function railPivot(){ const p=defPos('rail'); return {x:p.x,y:p.y-18}; }
 function railFrom(a){ const o=railPivot(); return {x:o.x+Math.sin(a)*30,y:o.y-Math.cos(a)*30}; }
 const railOk=e=>!e.dead&&e.y>-TOPX+4&&e.y<GROUND-4&&e.type!=='orb'&&!clk(e);
 const railOn=(o,ux,uy,w,e)=>{ const px=e.x-o.x, py=e.y-o.y; return px*ux+py*uy>0&&Math.abs(px*uy-py*ux)<w*0.5+e.r*0.8; };
+let railF=null;
 function railScore(o,a,w,dmg){
   const ux=Math.sin(a), uy=-Math.cos(a); let s=0;
-  for(const e of G.enemies){ if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue; s+=1+0.6*Math.min(1,e.hp/Math.max(1,dmg*2))+0.5*clamp(e.y/GROUND,0,1)+(nearBase(e)?4:0); }
+  for(const e of G.enemies){ if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue; s+=1+0.6*Math.min(1,e.hp/Math.max(1,dmg*2))+0.5*clamp(e.y/GROUND,0,1)+(nearBase(e)?PROX_W+(e.park?PROX_PARK:0):0)+(e===railF?PROX_F:0); }
   return s;
 }
 /* the best line: try the line through every mob and keep the one that crosses the most (skip lines within 0.15 rad of `not`, for Twin Rail) */
 function railAim(not){
-  const o=railPivot(), w=railW(), dmg=railDmg(); let best=null, bs=0;
+  const o=railPivot(), w=railW(), dmg=railDmg(); let best=null, bs=0; railF=focusMob();
   for(const e of G.enemies){ if(!railOk(e)) continue; const a=clamp(Math.atan2(e.x-o.x,o.y-e.y),-RAIL_A,RAIL_A); if(not!=null&&Math.abs(a-not)<0.15) continue; const s=railScore(o,a,w,dmg); if(s>bs){ bs=s; best=a; } }
   return best;
 }
@@ -4303,6 +4323,7 @@ function updateRail(dt){
   if(!r.man&&r.ta!=null&&r.t<r.max*RAIL_LOCK) r.a+=clamp(r.ta-r.a,-3*dt,3*dt);
   if(r.t>=r.max){
     railFire(r.a,1); G.rail=null; G.railT=RAIL_CD;
+    { const ec=bst('recho'); if(ec&&Math.random()<RECHO_P[ec]){ const ea=r.a; G.delay.push({t:RECHO_T,fn:()=>{ railFire(ea,RECHO_K); const o=railFrom(ea); float(o.x,o.y-30,'ECHO','#cfe0ff'); }}); } }   /* build 231 Echo Round */
     if(bst('rtwin')){ const a2=railAim(r.a); if(a2!=null) G.railQ={t:0.22,a:a2}; }
   }
 }
@@ -4352,8 +4373,8 @@ function autoMortar(dt){
   const R=mortR(), live=G.enemies.filter(e=>!e.dead&&e.y>50-TOPX&&e.y<GROUND-60&&!clk(e)), sp=spokenSet();
   if(!live.length) return;
   let best=null, bs=0;
-  const sx=T.x, sy=TY()-30, nbOn=live.some(nearBase), lkOn=nbOn||live.some(isLeaker), yCap=lkOn?GROUND-90:OZ_Y-OZ_CAP;
-  const cl=aoeClaimed(), cand=c=>!sp.has(c)&&(nbOn?nearBase(c):(lkOn||c.y<=OZ_Y-OZ_CAP)), free=live.some(c=>cand(c)&&!cl.has(c));   /* build 209: skip mobs a shell or the cryo gun already covers, unless nothing else is a target */
+  const F=focusMob(), sx=T.x, sy=TY()-30, nbOn=live.some(nearBase), lkOn=nbOn||live.some(isLeaker), yCap=(lkOn||(F&&F.y>OZ_Y-OZ_CAP))?GROUND-90:OZ_Y-OZ_CAP;
+  const cl=aoeClaimed(), cand=c=>!sp.has(c)&&(c===F||(nbOn?nearBase(c):(lkOn||c.y<=OZ_Y-OZ_CAP))), free=live.some(c=>cand(c)&&!cl.has(c));   /* build 209: skip mobs a shell or the cryo gun already covers, unless nothing else is a target */
   for(const c of live){
     if(!cand(c)||(free&&cl.has(c))) continue;      /* nothing is leaking: only shell mobs that are still above the line */
     let tx=c.x, ty=c.y;
@@ -4362,7 +4383,7 @@ function autoMortar(dt){
     for(const e of live){
       if(sp.has(e)||(free&&cl.has(e))) continue;
       const t=0.8+0.9*Math.hypot(tx-sx,ty-sy)/700, ex=e.x+(e.vx||0)*t, ey=e.y+(e.vy||0)*t, d=Math.hypot(ex-tx,ey-ty);
-      if(d<R*0.85+e.r*0.4){ const m=(e.res&&e.res.b)||1; sc+=(e.type==='boss'?8:1+Math.min(4,(e.maxhp||e.hp)/8))*Math.min(1.5,m)*(1-0.4*d/(R+e.r)); if(isLeaker(e)) sc+=1.5; if(nearBase(e)) sc+=3; }
+      if(d<R*0.85+e.r*0.4){ const m=(e.res&&e.res.b)||1; sc+=(e.type==='boss'?8:1+Math.min(4,(e.maxhp||e.hp)/8))*Math.min(1.5,m)*(1-0.4*d/(R+e.r)); if(isLeaker(e)) sc+=1.5; if(nearBase(e)) sc+=PROX_W*0.7+(e.park?PROX_PARK:0); if(e===F) sc+=PROX_F; }
     }
     if(sc>bs){ bs=sc; best={x:tx,y:ty}; }
   }
@@ -4387,6 +4408,7 @@ function updateMortar(dt){
         G.delay.push({t:0.18+i*0.06,fn:()=>{ G.rings.push({x:sh.tx+ox,y:sh.ty+oy,r:4,max:R*0.6,life:0.3,t:0,color:C.amber}); burst(sh.tx+ox,sh.ty+oy,C.amber,10,180); blast(sh.tx+ox,sh.ty+oy,R*0.6,dmg*0.6,0,'mortar'); }}); } }
       if(bst('mortnap')){ molten(sh.tx,sh.ty,22,300); }
       if(bst('mortnap')) G.fires.push({x:sh.tx,y:sh.ty,r:R*0.85,t:0,dur:5,dps:dmg*0.3*bst('mortnap')});
+      if(bst('mburn')){ G.fires.push({x:sh.tx,y:sh.ty,r:R*0.7,t:0,dur:MBURN_DUR,dps:dmg*MBURN_X*bst('mburn')}); molten(sh.tx,sh.ty,10,200); }   /* build 231 Firebed */
     }
   }
   G.shells=G.shells.filter(sh=>!sh.done);
@@ -4653,17 +4675,17 @@ function updateBullets(dt){
   for(const b of G.bullets){
     b.x+=b.vx*dt; b.y+=b.vy*dt;
     if(b.frag){ b.life-=dt; if(b.life<=0){ b.dead=true; continue; } if(!b.rb&&(b.x<0||b.x>W)){ b.rb=1; b.vx=-b.vx; b.x=b.x<0?0:W; } }
-    else if(b.rico){ b.life-=dt; if(b.life<=0){ b.dead=true; continue; } }
+    else if(b.rico){ b.life-=dt; if(b.life<=0){ b.dead=true; continue; } if(!b.rb&&(b.x<0||b.x>W)){ b.rb=1; b.vx=-b.vx; b.x=b.x<0?0:W; } }   /* build 231: one bounce off a side of the screen */
     if(b.y<-TOPX-20||b.x<-20||b.x>W+20){ b.dead=true; continue; }
     for(const e of G.enemies){
       if(e.dead||b.hits.indexOf(e)>=0||clk(e)) continue;   /* bullets pass through a cloaked mob */
       const dx=e.x-b.x, dy=e.y-b.y, rr=e.r+4;
       if(dx*dx+dy*dy<rr*rr){
-        b.hits.push(e); if(b.frag){ hurt(e,b.dmg,'k',false,0,'turret'); boltSplash(b.x,b.y,b); b.dead=true; break; }
+        const d0=b.dmg; b.hits.push(e); if(b.frag){ hurt(e,b.dmg,'k',false,0,'turret'); boltSplash(b.x,b.y,b); b.dead=true; break; }
         if(bst('shard')&&!b.rico&&G.bullets.length<150) shardOff(b,e);
         hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1)*(b.pc&&b.np>0?PC_THRU:1),'k',false,0,'turret'); b.np=(b.np||0)+1; b.pierce--; boltSplash(b.x,b.y,b);   /* build 206: with Piercing Rounds, every mob after the first takes half */
         if(b.crit&&G.floats.length<24) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1});
-        if(e.dead&&(b.rico||0)<RICO_HOPS&&bst('rico')) ricochet(b,e);
+        if(bst('rico')&&!b.rico&&b.np===1) ricochet(b,e,d0);   /* build 231: every round glances off the first mob it hits */
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
         if(bst('frag')){ const fx=e.x, fy=e.y, fr=54+16*(bst('frag')-1); for(const o of G.enemies){ if(o.dead||o===e) continue; if(Math.hypot(o.x-fx,o.y-fy)<fr+o.r*0.4) hurt(o,b.dmg*0.3*bst('frag'),'b',true,0,'turret'); } fireball(fx,fy,fr,C.orange,bst('frag')); }
         if(b.pierce<0){ b.dead=true; break; }
@@ -6940,12 +6962,20 @@ const CARDS=[
  {id:'ovc',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Overcharge',txt:l=>'Your next 30 turret volleys deal 2.5x damage'},
  {id:'cold',w:'base',t:1,max:1,tag:'TACTIC',wt:4,name:'Cold Snap',txt:l=>'Every 15 to 30 seconds (random) a cold snap hits for 5 seconds and every mob moves 45% slower'},
  {id:'surge',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Power Surge',cond:()=>wcount()>0,txt:l=>'Every base defense reloads instantly, right now'},
- {id:'rico',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Ricochet',txt:l=>'A killing shot bounces its leftover damage on to the nearest mob, up to '+RICO_HOPS+' hops'},
+ {id:'rico',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Ricochet',txt:l=>'Every round glances off the first mob it hits at the mirrored angle with '+Math.round(RICO_X*100)+'% of its damage, and can bounce off a side of the screen once'},
  {id:'hbar',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Hot Barrel',txt:l=>'At random, every '+HBC[l].a+' to '+HBC[l].b+' seconds, the barrel overheats and fires '+HB_X+'x as fast for '+HBC[l].t+' seconds'},
  {id:'abub',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
  {id:'ajet',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
  {id:'apush',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
- {id:'ozsh',w:'base',t:1,max:OZS_MAX,tag:'TACTIC',wt:4,name:'Ozone Shield',cond:()=>G.n>=OZS_FROM,txt:l=>'An energy shield on the ozone line takes hits for the base: '+ST.shield(OZS_LV*l)+' shield, recharges '+ST.shreg(OZS_LV*l).toFixed(2)+'/s after '+SH_DELAY+' s without a hit'},
+ {id:'ozsh',w:'base',t:1,max:OZS_MAX,tag:'TACTIC',wt:OZS_WT,name:'Ozone Shield',cond:()=>G.n>=OZS_FROM,txt:l=>'An energy shield on the ozone line takes hits for the base: '+ST.shield(OZS_LV*l)+' shield, recharges '+ST.shreg(OZS_LV*l).toFixed(2)+'/s after '+SH_DELAY+' s without a hit'},
+ {id:'apr',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Armor Piercing',cond:tmodOk,txt:l=>'Turret rounds punch through plating: armored mobs take at least '+Math.round(APR_F[l]*100)+'% of turret damage'},
+ {id:'gsl',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Giant Slayer',cond:tmodOk,txt:l=>'+'+Math.round(GSL_X*l*100)+'% turret damage to big mobs: Splitters, Shield drones, Brutes, Carriers, Brood sacs and the Mothership'},
+ {id:'exe',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Executioner',cond:tmodOk,txt:l=>'+'+Math.round(EXE_X*l*100)+'% turret damage to mobs below '+Math.round(EXE_HP*100)+'% health'},
+ {id:'hull',w:'base',t:1,max:HULL_MAX,tag:'TACTIC',wt:HULL_WT,name:'Reinforced Base',txt:l=>'+'+Math.round(ST.armor(0)*HULL_X)+' base health (+'+Math.round(HULL_X*100)+'%), healed right away. Now +'+Math.round(ST.armor(0)*HULL_X*l)+' in all'},
+ {id:'mburn',w:'mortar',t:1,max:3,tag:'MORTAR',wt:TMOD_WT,name:'Firebed',cond:tmodOk,txt:l=>'Every shell leaves a burning patch for '+MBURN_DUR+' s that burns '+Math.round(MBURN_X*l*100)+'% of the shell damage each second'},
+ {id:'recho',w:'rail',t:1,max:3,tag:'RAILGUN',wt:TMOD_WT,name:'Echo Round',cond:tmodOk,txt:l=>Math.round(RECHO_P[l]*100)+'% chance each shot fires an echo slug down the same line '+RECHO_T+' s later at '+Math.round(RECHO_K*100)+'% power'},
+ {id:'larc',w:'laser',t:1,max:3,tag:'LASER',wt:TMOD_WT,name:'Overflow Arc',cond:tmodOk,txt:l=>'When the laser kills a mob, an arc jumps to the nearest mob and hits it for '+LARC_S[l]+' s of beam damage'},
+ {id:'cyperm',w:'cryo',t:1,max:3,tag:'CRYO',wt:TMOD_WT,name:'Permafrost',cond:tmodOk,txt:l=>'Freezes last '+Math.round(CYP_X*l*100)+'% longer'},
  {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
 ];
@@ -6953,7 +6983,7 @@ const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
 /* build 201 (Keith, Dec 15 2026: "take away the turret in-run cards to make space"): every turret card is off except Ricochet and Hot Barrel (both new as cards). */
-const CARD_HIDE=['focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge','ajet','hbar'];   /* build 215 (Keith: "pull hotbarrell in run"): the Hot Barrel card is never offered */   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either. build 213 (Keith: "pull the strike wing card"): Strike Wing is never offered; its jet now flies the cryo gun's cloud */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+const CARD_HIDE=['rwide','focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge','ajet','hbar'];   /* build 215 (Keith: "pull hotbarrell in run"): the Hot Barrel card is never offered */   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either. build 213 (Keith: "pull the strike wing card"): Strike Wing is never offered; its jet now flies the cryo gun's cloud */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
@@ -6997,6 +7027,7 @@ function applyCard(c){
   if(c.id==='ozsh'){ const l=bst('ozsh'), m=ST.shield(OZS_LV*l), add=m-(G.ozsM||0); G.ozsM=m; G.shMax+=add; G.sh=Math.min(G.shMax,G.sh+add); G.shRg=ST.shreg(OZS_LV*l); G.shBreak=0; float(W/2,OZ_Y-26,'OZONE SHIELD UP',C.cyan); }
   if(c.id==='fort'){ const add=ST.shield(L('armor'))*0.25*cmw('fort'); G.shMax+=add; G.sh+=add; G.shRg*=1+0.1*cmw('fort'); }
   if(c.id==='mend') G.mend=(G.mend||0)+(8/60)*cmw('mend');
+  if(c.id==='hull'){ const add=Math.round(ST.armor(0)*HULL_X); G.maxHp+=add; G.hp=Math.min(G.maxHp,G.hp+add); float(W/2,GROUND-120,'+'+add+' BASE HEALTH',C.lime); }
   if(c.id==='repair'){ G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.3); float(W/2,GROUND-120,'REPAIRED',C.lime); }
   if(c.id==='ovc'){ G.ovc=30; float(W/2,GROUND-120,'OVERCHARGED',C.yellow); }
   if(c.id==='cold'){ G.snapT=5; G.snapC=rnd(15,30); float(W/2,GROUND-120,'COLD SNAP',C.cyan); G.rings.push({x:W/2,y:GROUND-200,r:20,max:260,life:0.6,t:0,color:'#aee8ff'}); }
@@ -7295,7 +7326,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
