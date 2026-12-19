@@ -268,6 +268,10 @@ async function runDevice(d, url, expectBuild) {
     const sw = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1); chk(name + ': no sideways scrolling', sw); await shot(page, name); };
   if (!cur.err) {
     await scr('06-shop', () => { __rr.UI.nav = 'shop'; __rr.renderArmory(); });
+    // build 238: in-run card previews play on the Shop's card list
+    await scr('06b-shop-cards', () => { for (const id of ['gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); } __rr.UI.nav = 'shop'; __rr.renderArmory(); const c = document.querySelector('canvas[data-cd]'); if (c) c.scrollIntoView({ block: 'start' }); });
+    const cdOk = await page.evaluate(async () => { const c = document.querySelector('canvas[data-cd]'); if (!c) return 'no preview'; await new Promise(r => setTimeout(r, 300)); const d = c.getContext('2d').getImageData(150, 75, 300, 150).data; let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 120) lit++; return lit > 50 ? '' : 'preview looks empty (' + lit + ' lit px)'; });
+    chk('Shop card previews draw', !cdOk, cdOk);
     await scr('07-arsenal', () => { __rr.UI.nav = 'arsenal'; __rr.UI.uc = __rr.UPS.find(x => x.tab === 'turret' && x.ty === 'pow').id; __rr.renderArmory(); const b = document.querySelector('.wpn[data-tab="turret"]'); if (b) b.click(); const u = document.querySelector('.uh[data-uc]'); if (u && u.getAttribute('aria-expanded') !== 'true') u.click(); });
     // menu ad: pinned above the top bar, outside the scrolling content, so scrolling the menu never moves it (Keith, Dec 9 2026)
     const ad = await page.evaluate(() => { const a = document.getElementById('adban'), arm = document.getElementById('armory'), c = document.getElementById('content'), tb = arm && arm.querySelector('.topbar');
