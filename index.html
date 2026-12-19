@@ -734,6 +734,10 @@ body.menu{background:
 .sprow>b{text-align:center; font-size:13px; color:var(--dim)}
 .sprow.on>b{color:#9d4dff}
 .sprow.sphd{font-size:11px; color:var(--dim); letter-spacing:.06em; text-transform:uppercase}
+.bstrow{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; font-size:13px; color:var(--dim)}
+.bstrow>span{flex:1}
+.bstrow b{color:var(--fg)}
+.bstrow.on{color:#ff9bf0}
 .spbtn{display:flex; align-items:center; gap:5px; min-width:0; min-height:36px; padding:5px 8px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); color:var(--dim); font:inherit; font-size:12px; text-align:left}
 .spbtn span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .spbtn.open{color:var(--fg); border-color:#9d4dff; box-shadow:0 0 8px color-mix(in srgb,#9d4dff 60%,transparent); cursor:pointer}
@@ -2799,10 +2803,14 @@ const KID_HP=0.1, KID_ADD=2;   /* build 203: halved from a fifth; build 207: +2 
 function splitKids(e){
   for(let k=-1;k<=1;k++){ const c=spawn('small',e.x+k*14,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*55+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0,color:e.color,kid:1}); c.hp=c.maxhp=Math.max(2,Math.round(e.maxhp*KID_HP))+KID_ADD; }
 }
+/* build 239 Chain Reaction: a kill blows up for 15% of the mob's max health within 60 px. Kills made by the blast do not blow up again. */
+function chainBoom(e){ const d=e.maxhp*ECH_X; G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:ECH_R,life:0.35,t:0,color:'#ff9a3c'});
+  for(const o of G.enemies.slice()) if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=ECH_R+o.r) hurt(o,d,'b',false,0,'echain'); }
 function killEnemy(e,reward,src){
   if(e.dead) return; e.dead=true; explode(e);
   if(reward){
     G.kills++; stResolve(e,true,src);
+    if(src!=='echain'&&bst('echain')) chainBoom(e);
     /* a Splitter blocked by the shield is simply gone; otherwise its pieces start above the line unless it had already crossed, so they can never skip the shield */
     if(G.elite&&e.type==='rock'&&src!=='shield') for(let k=-1;k<=1;k+=2) spawn('small',e.x+k*12,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*50+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0});   /* elite Magma meteor: breaks into two fragments */
     if(e.type==='chunk'&&src!=='shield') splitKids(e);
@@ -2885,6 +2893,7 @@ function hurt(e,amt,kind,dot,floor,src){
       if(gd.bub<=0) bubPop(gd); return; } }
   e.lh=G.time;
   if(src==='turret'){ const ap=bst('apr'); if(ap&&kind==='k') floor=Math.max(floor||0,APR_F[ap]); const gs=bst('gsl'); if(gs&&GSL_T[e.type]) amt*=1+GSL_X*gs; const ex=bst('exe'); if(ex&&e.hp<e.maxhp*EXE_HP) amt*=1+EXE_X*ex; }   /* build 231 turret damage mods */
+  amt*=boostMul(e); if(G.state==='playing'&&bst('eovd')&&G.waveT<OVD_T) amt*=1+OVD_X;   /* build 239: season boosts (real-time timers) and Overdrive */
   if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(e.lmT>G.time) amt*=1.3;   /* Laser Meltdown */
   if(e.rsT>G.time) amt*=1.25;   /* Railgun Armor Shred */
@@ -3324,6 +3333,9 @@ function drawCmdFx(){
   for(const e of G.enemies){ if(e.dead||!(e.mk>0)) continue; const r=e.r+10+Math.sin(t*8)*2, a=Math.min(1,e.mk/0.6); ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(t*1.5); ctx.strokeStyle='rgba(255,70,70,'+(0.85*a)+')'; ctx.shadowColor='#ff3030'; ctx.shadowBlur=10; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(0,0,r,0,6.2832); ctx.stroke(); for(let i=0;i<4;i++){ ctx.rotate(1.5708); ctx.beginPath(); ctx.moveTo(r-5,0); ctx.lineTo(r+5,0); ctx.stroke(); } ctx.restore(); }
   ctx.restore();
   for(const j of G.jets) drawJet(j.x,j.y,j.dir>0?0:Math.PI,j.col,j.k==='c'?1.4:1,'#ffd27a');
+  for(const l of (G.lances||[])){ const u=l.t/l.dur, a=1-u, w=14*(1-u)+2; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowColor='#ff5cf0'; ctx.shadowBlur=24;
+    ctx.fillStyle='rgba(255,92,240,'+(0.45*a)+')'; ctx.fillRect(l.x-w,-TOPX,w*2,l.y+TOPX); ctx.fillStyle='rgba(255,255,255,'+(0.9*a)+')'; ctx.fillRect(l.x-w*0.3,-TOPX,w*0.6,l.y+TOPX);
+    ctx.beginPath(); ctx.arc(l.x,l.y,20+40*u,0,6.2832); ctx.strokeStyle='rgba(255,180,250,'+a+')'; ctx.lineWidth=3; ctx.stroke(); ctx.restore(); }
 }
 /* the Strike Wing fighter, nose along +x, turned to angle a. Since build 213 the cryo gun flies it too (flame colour fl, null for no flame) */
 function drawJet(x,y,a,col,big,fl,al){
@@ -3359,6 +3371,9 @@ function abilTick(dt){
   if(G.state!=='playing'||G.cm) return; const k=G.ab||(G.ab={});
   const T0=(key,first,gap)=>{ if(k[key]===undefined) k[key]=first; k[key]-=dt; if(k[key]>0) return false; k[key]=gap; return true; };
   const nj=bst('ajet'), nb=bst('abub'), np=bst('apush');
+  /* build 239 Orbital Lance: every 25 s a beam from orbit hits the toughest mob for 5x turret damage */
+  if(bst('elance')&&T0('ol',6,OL_GAP)){ const t=cmdTough(1)[0]; if(t){ G.lances.push({x:t.x,y:t.y,t:0,dur:0.5}); G.shake=Math.max(G.shake,0.25); float(t.x,t.y-t.r-14,'ORBITAL LANCE','#ff5cf0'); hurt(t,ST.dmg(L('dmg'))*OL_X,'e',false,0,'elance'); } else k.ol=2; }
+  if(G.lances){ for(const l of G.lances) l.t+=dt; G.lances=G.lances.filter(l=>l.t<l.dur); }
   /* Strike Wing: every 14 s, one jet per level bombs the toughest mobs */
   if(nj>0&&T0('jw',4,14)){ const t=cmdTough(nj); t.forEach((e,i)=>G.delay.push({t:i*0.35,fn:()=>{ if(!e.dead) sendJet(e,C.amber); }})); if(t.length) float(W/2,90-TOPX*0.3,'STRIKE WING',C.amber); else k.jw=3; }
   /* Slow Bubble: every 18 s, a bubble forms under the thickest group closing on the ozone and slows it 55% for 3 s + 1.5 s a level */
@@ -4701,7 +4716,8 @@ const SKT=[
   {id:'phantom',name:'Phantom',color:'#9d6bff',r:2,price:250,look:{hull:'spire',brl:'rail',side:'fins',fx:'runes'}},
   {id:'bastion',name:'Bastion',color:'#c9d6df',r:2,price:250,look:{hull:'slab',brl:'twin',side:'fins',fx:'halo'}},
   {id:'solar',name:'Solar Crown',color:'#ffd84a',r:3,price:400,look:{hull:'crown',brl:'twin',side:'orbs',fx:'pulse'}},
-  {id:'reaper',name:'Reaper',color:'#ff2bd6',r:3,price:400,look:{hull:'spire',brl:'rail',side:'wings',fx:'sparks'}}
+  {id:'reaper',name:'Reaper',color:'#ff2bd6',r:3,price:400,look:{hull:'spire',brl:'rail',side:'wings',fx:'sparks'}},
+  {id:'s1nova',name:'Nova',color:'#38ffd2',r:3,price:0,ss:1,look:{hull:'crown',brl:'rail',side:'fins',fx:'halo'}}   /* build 239: Season 1 premium tier 30 only, never sold */
 ];
 const SKR=[
   {id:'std',name:'Standard bolt',color:'#00f0ff',st:'bolt',price:0},
@@ -4720,7 +4736,7 @@ const skinOwned=(kind,id)=>id==='std'||!!skinP().own[kind][id];
 function skinAct(a){
   const [op,kind,id]=a.split(':'), L0=kind==='t'?SKT:SKR, sk=L0.find(x=>x.id===id); if(!sk||(kind!=='t'&&kind!=='r')) return;
   const k=skinP();
-  if(op==='buy'&&!skinOwned(kind,id)){
+  if(op==='buy'&&!skinOwned(kind,id)){ if(sk.ss) return;
     if((P.gems||0)<sk.price){ toast('You need '+sk.price+' gems for '+sk.name+'. Play levels and claim daily rewards to earn more.'); return; }
     P.gems-=sk.price; k.own[kind][id]=1; k[kind]=id; logEv('skin',kind+':'+id); save(); Music.up(); toast(sk.name+' is yours and equipped.'); return;
   }
@@ -4732,6 +4748,7 @@ function skinsHtml(){
       +'<div class="skn">'+x.name+'</div>'
       +(on?'<button class="btn sm" type="button" disabled>Equipped</button>'
         :own?'<button class="btn sm" type="button" data-skin="eq:'+kind+':'+x.id+'" style="--c:'+x.color+'">Equip</button>'
+        :x.ss?'<button class="btn sm" type="button" disabled>Season pass</button>'
         :'<button class="btn sm" type="button" data-skin="buy:'+kind+':'+x.id+'" style="--c:'+x.color+'"'+((P.gems||0)<x.price?' title="You have '+(P.gems||0)+' gems"':'')+'>'+ico('gem',11)+' '+x.price+'</button>')
       +'</div>'; };
   return '<div class="wrap skv"><div class="note"><b>Skins change how your turret and its rounds look.</b> They never change damage or fire rate. Buy them with gems; you have <b style="color:var(--fg)">'+(P.gems||0)+'</b>.</div>'
@@ -6049,6 +6066,7 @@ function viewFx(el){
 }
 function startWave(w){
   G.wave=w; G.vamp=0; G.waveT=0; G.nextT=null; G.wFac=1+WAVEHP*(w-1); save();
+  if(bst('eovd')) float(W/2,OZ_Y-70,'OVERDRIVE','#ff5cf0');
   if(pickWave(w)) G.pickQ++;
   const o=buildWave(G.n,w); G.events=o.ev; G.span=o.span; G.wHpK=o.hpk||1;
   const fin=w===G.NW;
@@ -6064,7 +6082,7 @@ function startLevel(n,world,elite){
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
   G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart();
-  G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={};
+  G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?1.3:pf.mut==='dense'?0.8:pf.mut==='swift'?0.85:1)*(pf.mut2==='swift'?0.85:1); G.mutSp=(pf.mut==='swift'?1.25:1)*(pf.mut2==='swift'?1.25:1); if(pf.mut||n>1) setTimeout(()=>{ if(G.state==='playing'&&G.n===n&&G.wave<=1) say(pf.name,pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'')); },1400); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
@@ -6178,6 +6196,7 @@ function lossProgHtml(done,nw,prevB,newB,ffs,ffHave,el){
 /* end loss progress */
 function gameOver(){
   if(G.state!=='playing') return;
+  if(bst('ewind')&&!G.swUsed){ G.swUsed=1; G.hp=Math.max(G.hp,G.maxHp*SW_HP); G.shake=0.5; G.rings.push({x:W/2,y:OZ_Y,r:20,max:260,life:0.6,t:0,color:'#7dffb0'}); float(W/2,OZ_Y-50,'SECOND WIND','#7dffb0'); return; }   /* build 239 elite card */
   Ads.gameplayStop(); G.state='over'; G.armed=null; achCheck(true); Music.lose();
   const pr=pw(P), done=Math.max(0,G.wave-1), rep=G.elite?!!pr.eclr[G.n]:G.n<=pr.best, full=dropCount(G.n,1,rep,G.elite);
   const cnt=Math.max(done>=3?1:0,Math.round(full*0.5*done/G.NW));
@@ -6188,7 +6207,7 @@ function gameOver(){
   overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 fell on wave '+G.wave+' of '+G.NW+'</p>'
     +lossProgHtml(done,G.NW,prevB,newB,ffs,(pr.ff||{})[bk]|0,G.elite)+dropsHtml(got)+closerHtml(got,gem+ffg)
     +enLine()
-    +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow"><button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
+    +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow">'+((+P.rev||0)>0?'<button class="btn dbl" data-o="revtok" type="button">'+ico('heart',16)+' Use revive token <small>('+P.rev+' left)</small></button>':'')+'<button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
   overlay.hidden=false; focusFirst();
 }
 function focusFirst(){ const b=overlay.querySelector('button.big')||overlay.querySelector('button'); if(b) b.focus({preventScroll:true}); }
@@ -6208,6 +6227,7 @@ overlay.addEventListener('click',e=>{
   else if(o==='retry') tryStart(G.n,G.elite);
   else if(o==='double') doubleRewards();
   else if(o==='revive') reviveRun();
+  else if(o==='revtok') reviveTok();
   else if(o==='upgrade'){ toArmory(); UI.nav='arsenal'; tab=b.dataset.tab||'turret'; UI.uc=b.dataset.uc||''; UI.tn=''; renderArmory(); }
   else if(o==='welcome'){ toArmory(); claimWelcome(); }
 });
@@ -6389,14 +6409,18 @@ function doubleRewards(){
 }
 function reviveRun(){
   if(G.state!=='over'||G.revived) return;
-  rewardFlow('revive',()=>{
-    if(G.state!=='over'||G.revived) return; G.revived=true;
+  rewardFlow('revive',()=>{ if(G.state!=='over'||G.revived) return; doRevive(); });
+}
+/* build 239: a season pass revive token does the same revive with no ad */
+function reviveTok(){ if(G.state!=='over'||G.revived||!((+P.rev||0)>0)) return; P.rev=(+P.rev||0)-1; logEv('revtok',''); doRevive(); }
+function doRevive(){
+  { G.revived=true;
     for(const t in (G.lastGot||{})) crySpend(t,G.lastGot[t]); P.gems=Math.max(0,P.gems-(G.lastGems||0)); save();
     G.enemies.forEach(e=>{ if(!e.dead&&e.y>GROUND-330){ e.dead=true; explode(e); } });
     G.hp=Math.max(G.hp,G.maxHp*0.6); G.sh=G.shMax; G.shieldUntil=G.time+2.5; G.shake=0.6;
     G.state='playing'; overlay.hidden=true; Ads.gameplayStart(); Music.resume(); hudKey=''; toolKey='';
     say('Base revived','Hold the line.');
-  });
+  }
 }
 function adReroll(){ if(G.state!=='cards') return; rewardFlow('card_reroll',()=>{ if(G.state==='cards'){ G.offer=offerCards(); renderCards(); } }); }
 
@@ -6407,22 +6431,69 @@ function ssCur(){ const n=seasonNo(); if(!P.ss||P.ss.n!==n) P.ss={n:n,pts:0,cf:0
 const spMax=()=>SEASON.tiers*SEASON.per;
 function spAdd(n){ n=Math.max(0,Math.floor(n||0)); if(!n) return 0; const s=ssCur(), was=s.pts; s.pts=Math.min(spMax(),s.pts+n); return s.pts-was; }
 const tierOf=s=>Math.min(SEASON.tiers,Math.floor(s.pts/SEASON.per));
-/* tier rewards. Free: small gems and crystals, a Small crate every 10 tiers. Premium: crystals only (no gems, so the 600-gem price never pays back in gems), Supply crates at 10 and 20, a Heavy crate at 30. */
+/* build 239 (Keith, Dec 19 2026: "add in run elite cards and some other options to the season pass so that it's not just crystals and gems. Also take gems out since it costs gems to get it",
+   "Add some time limited boosts like extra damage or dmg vs mob types or free revives etc to the season pass", "Timers in real time"). No tier pays gems any more.
+   Free: 3 crystals, a Small crate at 5/15/25, a 1 h +15% damage boost at 4/14/24, a revive token at 6/16/26, 2 h +30% vs ships (10) and vs rock mobs (20), the Second Wind elite card at 30.
+   Premium: 5 crystals, a Supply crate at 5/15/25, a 2 h +25% damage boost at 3/13/23, 2 revive tokens at 7/17/27, 4 h +40% vs ships/living/rock mobs at 8/18/28,
+   Overdrive (10) and Chain Reaction (20) elite cards, and at 30 a Heavy crate, the Nova turret skin and the Orbital Lance elite card. */
 function tierRw(t,prem){
-  if(!prem){ if(t%10===0) return {pack:'s'}; if(t%5===0) return {gems:15}; return t%2?{gems:5}:{cry:2}; }
-  if(t===SEASON.tiers) return {pack:'l'}; if(t%10===0) return {pack:'m'}; if(t%5===0) return {cry:12}; return t%2?{cry:4}:{cry:3};
+  if(!prem){ if(t===SEASON.tiers) return {card:'ewind'}; if(t===10) return {boost:'vmech2'}; if(t===20) return {boost:'vmin2'};
+    const u=t%10; if(u===5) return {pack:'s'}; if(u===4) return {boost:'dmg15'}; if(u===6) return {rev:1}; return {cry:3}; }
+  if(t===SEASON.tiers) return {pack:'l',card:'elance',skin:'s1nova'}; if(t===10) return {card:'eovd'}; if(t===20) return {card:'echain'};
+  const u=t%10; if(u===5) return {pack:'m'}; if(u===3) return {boost:'dmg25'}; if(u===7) return {rev:2}; if(u===8) return {boost:['vmech4','vbio4','vmin4'][(t-8)/10]}; return {cry:5};
 }
-const rwText=r=>r.pack?PACKS.find(x=>x.id===r.pack).name:r.gems?r.gems+' gems':r.cry+' crystals';
-const rwIco=r=>ico(r.pack?'crate':r.gems?'gem':'crystal',14);
+const rwText=r=>[r.pack?PACKS.find(x=>x.id===r.pack).name:'',r.gems?r.gems+' gems':'',r.cry?r.cry+' crystals':'',r.boost?BOOSTS[r.boost].name+' '+BOOSTS[r.boost].h+' h':'',
+  r.rev?r.rev+' revive'+(r.rev>1?'s':''):'',r.card?CARDBY[r.card].name+' card':'',r.skin?(SKT.find(x=>x.id===r.skin)||{}).name+' skin':''].filter(Boolean).join(' + ');
+const rwIco=r=>ico(r.pack?'crate':r.card?'cards':r.boost?'bolt':r.rev?'heart':r.gems?'gem':'crystal',14);
 /* a crate from a reward: its crystals spread across the four types, favouring the ones levels drop least */
 function spreadCry(n){ const w=CTYPES.map(t=>PACK_TW[t]), q=splitN(n,w), m={}; CTYPES.forEach((t,i)=>{ if(q[i]) m[t]=q[i]; }); return m; }
-/* grants one reward; returns what it paid so the caller can show it */
+/* grants one reward (it can hold several parts); returns what a crate paid so the caller can show it */
 function grantRw(r){
-  if(r.gems){ P.gems=(P.gems||0)+r.gems; return null; }
-  if(r.cry){ const t=rollType(); cryAdd(t,r.cry); toast('+'+r.cry+' '+CT[t].name+' crystals'); return null; }
+  if(r.gems){ P.gems=(P.gems||0)+r.gems; }
+  if(r.cry){ const t=rollType(); cryAdd(t,r.cry); toast('+'+r.cry+' '+CT[t].name+' crystals'); }
+  if(r.boost&&BOOSTS[r.boost]){ const inv=bInv(); inv[r.boost]=(inv[r.boost]||0)+1; toast(BOOSTS[r.boost].name+' boost saved. Turn it on in the Shop.'); }
+  if(r.rev){ P.rev=(+P.rev||0)+r.rev; toast('+'+r.rev+' revive token'+(r.rev>1?'s':'')); }
+  if(r.card&&ELITE_C[r.card]){ P.cu=P.cu||{}; P.cu[r.card]=1; toast(CARDBY[r.card].name+' elite card added to your draws'); }
+  if(r.skin){ const k=skinP(); k.own.t[r.skin]=1; toast((SKT.find(x=>x.id===r.skin)||{}).name+' turret skin unlocked'); }
   if(r.pack){ const pk=PACKS.find(x=>x.id===r.pack), m=spreadCry(pk.cry); cryAddMap(m); return {title:pk.name,got:m}; }
   return null;
 }
+/* ---- timed boosts. Kept in P.binv {id:count} until turned on in the Shop. An active boost ends at a real clock time (P.bact {id:end ms}), so it counts down
+   between runs and while the game is closed. Turning one on while it runs adds its time on. Boosts of different kinds add together. */
+const BOOSTS={
+  dmg15:{name:'+15% damage',x:0.15,h:1},
+  dmg25:{name:'+25% damage',x:0.25,h:2},
+  vmech2:{name:'+30% vs ships',x:0.30,c:'mech',h:2},
+  vmin2:{name:'+30% vs rock mobs',x:0.30,c:'mineral',h:2},
+  vmech4:{name:'+40% vs ships',x:0.40,c:'mech',h:4},
+  vbio4:{name:'+40% vs living mobs',x:0.40,c:'bio',h:4},
+  vmin4:{name:'+40% vs rock mobs',x:0.40,c:'mineral',h:4}
+};
+const bInv=()=>P.binv&&typeof P.binv==='object'?P.binv:(P.binv={});
+const bAct=()=>P.bact&&typeof P.bact==='object'?P.bact:(P.bact={});
+const bLeft=id=>Math.max(0,(+bAct()[id]||0)-Date.now());
+const fmtLeft=ms=>{ const m=Math.max(1,Math.ceil(ms/60000)), h=Math.floor(m/60), r=m%60; return h?h+' h'+(r?' '+r+' min':''):m+' min'; };
+let bmC={t:0,a:0,c:{}};
+function bmRefresh(){ const now=Date.now(), a=bAct(), c={}; let g=0; for(const id in a){ const b=BOOSTS[id]; if(!b||!(+a[id]>now)) continue; if(b.c) c[b.c]=(c[b.c]||0)+b.x; else g+=b.x; } bmC={t:now,a:g,c:c}; }
+function boostMul(e){ if(Date.now()-bmC.t>1000) bmRefresh(); return 1+bmC.a+(bmC.c[CLSOF[e.type]]||0); }
+function bActivate(id){
+  const b=BOOSTS[id], inv=bInv(); if(!b||!(inv[id]>0)) return false;
+  inv[id]--; if(!inv[id]) delete inv[id];
+  const a=bAct(), now=Date.now(); a[id]=Math.max(now,+a[id]||0)+b.h*3600e3; for(const k in a) if(!(+a[k]>now)) delete a[k];
+  bmC.t=0; logEv('boost',id); save(); Music.up(); toast(b.name+' is on for '+fmtLeft(bLeft(id))+'.'); return true;
+}
+function boostHtml(){
+  const inv=bInv(), a=bAct(), now=Date.now(), ids=Object.keys(BOOSTS), on=ids.filter(id=>+a[id]>now), have=ids.filter(id=>inv[id]>0), rev=+P.rev||0, el=Object.keys(ELITE_C).filter(id=>P.cu&&P.cu[id]);
+  if(!on.length&&!have.length&&!rev&&!el.length) return '';
+  let h='<div class="card" style="--c:#ff5cf0"><div class="ct"><span class="cn">Boosts and rewards</span><span class="chip" style="--c:#ff5cf0">Season pass</span></div>'
+    +'<div class="cv">Boosts wait here until you turn them on. Once on, the timer runs in real time, in and out of runs.</div>';
+  for(const id of on) h+='<div class="bstrow on">'+ico('bolt',13)+'<span><b>'+BOOSTS[id].name+'</b> is on · <span data-bend="'+id+'">'+fmtLeft(bLeft(id))+'</span> left</span></div>';
+  for(const id of have) h+='<div class="bstrow"><span>'+ico('bolt',13)+' '+BOOSTS[id].name+' for '+BOOSTS[id].h+' h'+(inv[id]>1?' · '+inv[id]+' saved':'')+'</span><button class="btn sm" type="button" data-boost="'+id+'" style="--c:#ff5cf0">'+(+a[id]>now?'Add time':'Turn on')+'</button></div>';
+  if(rev) h+='<div class="bstrow">'+ico('heart',13)+'<span>'+rev+' revive token'+(rev>1?'s':'')+'. Use one on the loss screen to keep fighting with no ad.</span></div>';
+  if(el.length) h+='<div class="bstrow">'+ico('cards',13)+'<span>Elite cards in your draws: '+el.map(id=>CARDBY[id].name).join(', ')+'.</span></div>';
+  return h+'</div>';
+}
+setInterval(()=>{ const els=document.querySelectorAll('[data-bend]'); if(!els.length) return; let gone=false; els.forEach(el=>{ const ms=bLeft(el.dataset.bend); if(ms<=0) gone=true; else el.textContent=fmtLeft(ms); }); if(gone&&!armoryEl.hidden) renderArmory(); },10000);
 function spClaim(t,prem){
   const s=ssCur(), bit=1<<(t-1), key=prem?'cp':'cf';
   if(!(t>=1&&t<=SEASON.tiers)||t>tierOf(s)||(s[key]&bit)) return false;
@@ -6492,6 +6563,7 @@ function seasonHtml(){
     +'<div class="cv">You earn season XP by playing: '+SP.first+' per new clear, '+SP.replay+' per replay, '+SP.star+' per new star, '+SP.chest+' for the daily chest. Every '+SEASON.per+' XP opens a tier.</div>'
     +'<div class="note"><b style="color:var(--fg)">Tier '+tier+'/'+SEASON.tiers+'</b> · '+(tier>=SEASON.tiers?'season complete':into+'/'+SEASON.per+' to the next tier')+'</div>'
     +'<div class="spbar" role="progressbar" aria-label="Season progress" aria-valuemin="0" aria-valuemax="'+spMax()+'" aria-valuenow="'+s.pts+'"><i style="width:'+Math.round(100*s.pts/spMax())+'%"></i></div>'
+    +'<div class="cv">Tiers pay crystals, crates, timed damage boosts, revive tokens and elite in-run cards. Boosts wait in the Shop until you turn them on.</div>'
     +'<div class="cv"><b>Premium</b> is the only way to remove ads. It also grants every reward ad instantly, gives you 15 gems every day, doubles the crystals in your daily chest, and unlocks the premium tier rewards.</div>';
   if(pa||old) h+='<button class="btn" data-claim="pass" type="button" style="--c:var(--gemc)" '+(P.passDay===today()?'disabled':'')+'>'+(P.passDay===today()?'Daily 15 gems claimed':'Claim 15 gems')+'</button>';
   if(!pa) h+=payBtns('pass',false);
@@ -6574,6 +6646,7 @@ function shopHtml(){
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
+  h+=boostHtml();
   h+=crateHtml();
   h+=cuHtml();
   h+=seasonHtml();
@@ -6962,9 +7035,10 @@ armoryEl.addEventListener('click',e=>{
   if((UI.uc||UI.tn)&&!e.target.closest('.tpanel,[data-uc],[data-tn],[data-nav],[data-orb]')){ UI.uc=''; UI.tn=''; renderArmory(); return; }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug]'); if(!t) return;
+  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
+  if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
   if(t.dataset.sug){ sugAct(t.dataset.sug); return; }
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
@@ -7037,6 +7111,8 @@ const barrelN=()=>Math.min(MAXBARRELS,1+L('barrels')+bst('barrel'));
 const pickWave=w=>{ const pe=G.n<=5?99:6; return w>=2&&(w<=1+pe||(w-1-pe)%PICKM===0); };
 const wcount=()=>['mine','field','chain','laser','cryo','saw','rail','mortar'].filter(hasTool).length;
 const WEAPN={turret:{name:'Turret',color:C.cyan},base:{name:'Base',color:C.lime},mine:{name:'Mine layer',color:'#aeb8bf'},field:{name:'Dimensional field',color:C.violet},chain:{name:'Chain lightning',color:C.yellow},laser:{name:'Laser',color:C.magenta},cryo:{name:'Cryo gun',color:C.ice},saw:{name:'Buzz saw',color:C.lime},rail:{name:'Railgun',color:C.blue},mortar:{name:'Mortar',color:C.amber}};
+/* build 239 elite card numbers */
+const OVD_X=0.3, OVD_T=15, ECH_X=0.15, ECH_R=60, SW_HP=0.3, OL_GAP=25, OL_X=5;
 const CARDS=[
  {id:'rate',w:'turret',t:1,max:1,name:'Rapid Fire',txt:l=>'+'+Math.round((CARD_SPD-1)*100)+'% fire rate'},
  {id:'dmg',w:'turret',t:1,max:1,name:'Heavy Rounds',txt:l=>'+'+Math.round((CARD_PWR-1)*100)+'% damage'},
@@ -7131,6 +7207,10 @@ const CARDS=[
  {id:'recho',w:'rail',t:1,max:3,tag:'RAILGUN',wt:TMOD_WT,name:'Echo Round',cond:tmodOk,txt:l=>Math.round(RECHO_P[l]*100)+'% chance each shot fires an echo slug down the same line '+RECHO_T+' s later at '+Math.round(RECHO_K*100)+'% power'},
  {id:'larc',w:'laser',t:1,max:3,tag:'LASER',wt:TMOD_WT,name:'Overflow Arc',cond:tmodOk,txt:l=>'When the laser kills a mob, an arc jumps to the nearest mob and hits it for '+LARC_S[l]+' s of beam damage'},
  {id:'cyperm',w:'cryo',t:1,max:3,tag:'CRYO',wt:TMOD_WT,name:'Permafrost',cond:tmodOk,txt:l=>'Freezes last '+Math.round(CYP_X*l*100)+'% longer'},
+ {id:'eovd',w:'base',t:1,max:1,tag:'ELITE',wt:4,name:'Overdrive',txt:l=>'For the first '+OVD_T+' seconds of every wave, all your weapons deal +'+Math.round(OVD_X*100)+'% damage'},
+ {id:'echain',w:'base',t:1,max:1,tag:'ELITE',wt:4,name:'Chain Reaction',txt:l=>'Every mob you kill blows up, hitting mobs within '+ECH_R+' px for '+Math.round(ECH_X*100)+'% of its max health'},
+ {id:'ewind',w:'base',t:1,max:1,tag:'ELITE',wt:4,name:'Second Wind',txt:l=>'Once this run, when the base would fall, it holds at '+Math.round(SW_HP*100)+'% health instead'},
+ {id:'elance',w:'base',t:1,max:1,tag:'ELITE',wt:4,name:'Orbital Lance',txt:l=>'Every '+OL_GAP+' seconds a beam from orbit hits the toughest mob for '+OL_X+'x turret damage'},
  {id:'repair',w:'base',t:1,max:1,tag:'TACTIC',wt:3,name:'Field Repair',cond:()=>G.hp<G.maxHp*0.85,txt:l=>'Restore 30% of the base\'s health now'},
  {id:'mortnap',w:'mortar',t:3,max:4,name:'Napalm Shell',txt:l=>'Ultimate: leaves a burning zone for 5 seconds'+(l>1?' that burns '+l+' times as hard':''),ult:1,lv:ULT_LV,mst:ULT_MST,any:['mortclu','mortbust']}
 ];
@@ -7142,10 +7222,11 @@ const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:
    Unlocking never hands out the effect, and each card's own level and wave locks still apply. After unlocking, a card's odds can be raised +50% (30 gems)
    and then to double (60 more). Saved as P.cu (unlocked keys) and P.cb (boost level 0 to 2), kept in the ownership vault and the cloud merge. */
 const CU_PRICE={ajet:40,apush:40,rico:40,hull:40,ozsh:80,apr:80,gsl:80,exe:80,mburn:80,recho:80,larc:80,cyperm:80,'evo:laser':120,'evo:cryo':120,'evo:rail':120,'evo:mortar':120,lprism:200,cyblizz:200,rult:200,mortnap:200};
+const ELITE_C={eovd:1,echain:1,ewind:1,elance:1};   /* build 239: elite in-run cards come only from the season pass (never sold); once earned they stay in P.cu after the season */
 const CU_PAIR={laser:['lsplit','lmelt'],cryo:['cybrit','cyspread'],rail:['rtwin','rshred'],mortar:['mortclu','mortbust']};
 const CB_COST=[30,60], CB_X=0.5;
 const cuKey=id=>{ for(const w in CU_PAIR) if(CU_PAIR[w].indexOf(id)>=0) return 'evo:'+w; return id; };
-const cuNeeds=id=>CU_PRICE[cuKey(id)]!==undefined;
+const cuNeeds=id=>!!ELITE_C[id]||CU_PRICE[cuKey(id)]!==undefined;
 const cuHas=id=>!cuNeeds(id)||!!(P.cu&&P.cu[cuKey(id)]);
 const cbLv=id=>Math.max(0,Math.min(CB_COST.length,(P.cb&&+P.cb[cuKey(id)])||0));
 const CARD_HIDE=['rwide','focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge','ajet','hbar'];   /* build 215 (Keith: "pull hotbarrell in run"): the Hot Barrel card is never offered */   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either. build 213 (Keith: "pull the strike wing card"): Strike Wing is never offered; its jet now flies the cryo gun's cloud */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
@@ -7492,7 +7573,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 

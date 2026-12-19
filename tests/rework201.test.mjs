@@ -28,7 +28,7 @@ await t('the Arsenal shows a Skins tab in place of Command, and skins cost gems'
   assert(w.document.querySelector('[data-tab="skins"]')&&!w.document.querySelector('[data-tab="command"]'));
   w.document.querySelector('[data-tab="skins"]').click();
   assert.strictEqual(w.document.querySelectorAll('.sktile').length,R.SKT.length+R.SKR.length);
-  assert(R.SKT.every(s=>s.id==='std'?s.price===0:s.price>0)&&R.SKR.every(s=>s.id==='std'?s.price===0:s.price>0));
+  assert(R.SKT.every(s=>s.id==='std'||s.ss?s.price===0:s.price>0)&&R.SKR.every(s=>s.id==='std'?s.price===0:s.price>0));
 });
 await t('buying spends gems, equips the skin, refuses when short, and equip needs ownership',async()=>{
   const w=await boot({'rave-rampart-v5':save({gems:300})}), R=w.__rr, P=()=>R.P;
