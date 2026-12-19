@@ -6612,13 +6612,8 @@ function welcomeHtml(){
 function seasonHtml(){
   const s=ssCur(), n=s.n, tier=tierOf(s), pa=premActive(), old=!pa&&passActive(), left=Math.max(1,Math.ceil((seasonEnd(n)-Date.now())/864e5)), into=tier>=SEASON.tiers?SEASON.per:s.pts-tier*SEASON.per;
   let h='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Season '+n+' pass</span><span class="chip" style="--c:var(--gemc)">'+left+' day'+(left===1?'':'s')+' left</span></div>'
-    +'<div class="cv">You earn season XP by playing: '+SP.first+' per new clear, '+SP.replay+' per replay, '+SP.star+' per new star, '+SP.chest+' for the daily chest. Every '+SEASON.per+' XP opens a tier.</div>'
     +'<div class="note"><b style="color:var(--fg)">Tier '+tier+'/'+SEASON.tiers+'</b> · '+(tier>=SEASON.tiers?'season complete':into+'/'+SEASON.per+' to the next tier')+'</div>'
-    +'<div class="spbar" role="progressbar" aria-label="Season progress" aria-valuemin="0" aria-valuemax="'+spMax()+'" aria-valuenow="'+s.pts+'"><i style="width:'+Math.round(100*s.pts/spMax())+'%"></i></div>'
-    +'<div class="cv">Tiers pay crystals, crates, timed damage boosts, revive tokens and elite in-run cards. Boosts wait in the Shop until you turn them on.</div>'
-    +'<div class="cv"><b>Premium</b> is the only way to remove ads. It also grants every reward ad instantly, gives you 15 gems every day, doubles the crystals in your daily chest, and unlocks the premium tier rewards.</div>';
-  if(pa||old) h+='<button class="btn" data-claim="pass" type="button" style="--c:var(--gemc)" '+(P.passDay===today()?'disabled':'')+'>'+(P.passDay===today()?'Daily 15 gems claimed':'Claim 15 gems')+'</button>';
-  if(!pa) h+=payBtns('pass',false);
+    +'<div class="spbar" role="progressbar" aria-label="Season progress" aria-valuemin="0" aria-valuemax="'+spMax()+'" aria-valuenow="'+s.pts+'"><i style="width:'+Math.round(100*s.pts/spMax())+'%"></i></div>';
   h+='<div class="spwrap"><div class="splab"><span>Free</span><span>Premium'+(pa?'':' '+ico('lock',11))+'</span></div><div class="sptrack" id="sptrack" role="list" aria-label="Season tiers, scroll sideways">';
   for(let t=1;t<=SEASON.tiers;t++){
     const tile=prem=>{ const r=tierRw(t,prem), got=s[prem?'cp':'cf']&(1<<(t-1)), open=t<=tier&&!got&&(!prem||pa), lock=prem&&!pa;
@@ -6627,6 +6622,9 @@ function seasonHtml(){
     h+='<div class="spcol'+(t<=tier?' on':'')+(t===tier+1?' next':'')+'" role="listitem"><div class="spn">'+t+'</div>'+tile(false)+tile(true)+'</div>';
   }
   h+='</div></div>';
+  h+='<div class="sptrack-end"></div>'+'<div class="cv">You earn season XP by playing: '+SP.first+' per new clear, '+SP.replay+' per replay, '+SP.star+' per new star, '+SP.chest+' for the daily chest. Every '+SEASON.per+' XP opens a tier.</div>'+'<div class="cv">Tiers pay crystals, crates, timed damage boosts, revive tokens and elite in-run cards. Boosts wait in the Shop until you turn them on.</div>'+'<div class="cv"><b>Premium</b> is the only way to remove ads. It also grants every reward ad instantly, gives you 15 gems every day, doubles the crystals in your daily chest, and unlocks the premium tier rewards.</div>';
+  if(pa||old) h+='<button class="btn" data-claim="pass" type="button" style="--c:var(--gemc)" '+(P.passDay===today()?'disabled':'')+'>'+(P.passDay===today()?'Daily 15 gems claimed':'Claim 15 gems')+'</button>';
+  if(!pa) h+=payBtns('pass',false);
   return h+'</div></div>';
 }
 
