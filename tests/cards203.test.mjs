@@ -18,7 +18,7 @@ async function boot(store){
   assert(dom.window.__rr,'game loaded: '+errs.join(' | '));
   return dom.window;
 }
-const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},gems:0,intro:1},o));
+const save=o=>JSON.stringify(Object.assign({lv:{},cu:Object.fromEntries(["ajet","apush","rico","hull","ozsh","apr","gsl","exe","mburn","recho","larc","cyperm","evo:laser","evo:cryo","evo:rail","evo:mortar","lprism","cyblizz","rult","mortnap"].map(k=>[k,1])),prog:{belt:{best:21,sel:21}},gems:0,intro:1},o));   /* build 234: every gem-locked card unlocked for these tests */
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const ONE=['pierce','abub','apush'];   /* build 213 pulled Strike Wing (ajet), build 215 pulled Hot Barrel (hbar) */

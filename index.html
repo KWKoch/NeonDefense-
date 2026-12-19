@@ -1438,6 +1438,7 @@ function vaultOf(p){
   const c=p.cmd; if(c&&c.own) for(const k in c.own) add('cmd:'+k,(+c.own[k]||0)+1);
   add('pass',p.pass); add('starter',p.starter); add('tester',p.tester); add('welcome',p.tw); for(const k in (p.rdm||{})) if(p.rdm[k]) add('rdm:'+k,1); for(const k in (p.tn||{})) if(p.tn[k]) add('tn:'+k,1);
   for(const k in (p.prem||{})) if(p.prem[k]) add('prem:'+k,1);
+  for(const k in (p.cu||{})) if(p.cu[k]) add('cu:'+k,1); for(const k in (p.cb||{})) add('cb:'+k,p.cb[k]);
   for(const k in ((p.st||{}).ach||{})) add('ach:'+k,1);
   for(const k in (p.prog||{})) add('best:'+k,(p.prog[k]||{}).best);
   return v;
@@ -1457,6 +1458,8 @@ function vaultHeal(){
     else if(t==='rdm'){ P.rdm=P.rdm||{}; P.rdm[id]=1; }
     else if(t==='tn'){ P.tn=P.tn||{}; P.tn[id]=1; }
     else if(t==='prem'){ P.prem=P.prem||{}; P.prem[id]=1; }
+    else if(t==='cu'){ P.cu=P.cu||{}; P.cu[id]=1; }
+    else if(t==='cb'){ P.cb=P.cb||{}; P.cb[id]=Math.max(+P.cb[id]||0,Math.min(CB_COST.length,n)); }
     else if(t==='ach'){ P.st.ach=P.st.ach||{}; if(!P.st.ach[id]) P.st.ach[id]=Date.now(); }
     else if(t==='best'){ const q=P.prog[id]||(P.prog[id]=newPW()); q.best=Math.min(LEVELS,Math.max(+q.best||0,n)); }
   }
@@ -6421,6 +6424,24 @@ function claim(k){
       const got={}; for(let i=0;i<3*m;i++){ const t=rollType(); got[t]=(got[t]||0)+(Math.random()<0.7?1:4); } cryAddMap(got); save(); Music.up(); toast('Daily chest: +'+g+' gems, +'+Object.values(got).reduce((a,b)=>a+b,0)+' crystals, +'+SP.chest+' Season XP'); renderArmory(); }); }
   else if(k==='pass'){ if(!passActive()||P.passDay===today()) return; P.passDay=today(); P.gems+=15; logEv('passday',''); save(); Music.up(); toast('Pass bonus: +15 gems'); renderArmory(); }
 }
+function cuName(k){ if(k.indexOf('evo:')===0) return CU_PAIR[k.slice(4)].map(id=>(CARDBY[id]||{}).name||id).join(' + '); return (CARDBY[k]||{}).name||k; }
+function cuHtml(){
+  const g=P.gems||0, keys=Object.keys(CU_PRICE).filter(k=>{ if(k.indexOf('evo:')===0) return !shelved(k.slice(4)); const c=CARDBY[k]; return c&&!shelved(c.w)&&CARD_HIDE.indexOf(k)<0; });
+  let h='<div class="note" style="margin:10px 0 4px"><b>In-run cards.</b> Unlock a card to add it to the cards you can draw in a run. Boost it to see it more often.</div>';
+  for(const k of keys){ const on=!!(P.cu&&P.cu[k]), pr=CU_PRICE[k], b=(P.cb&&+P.cb[k])||0, bc=CB_COST[b];
+    const st=!on?pr+' gems':b>=CB_COST.length?'Odds doubled':b?'Odds +50%':'Unlocked';
+    const btn=!on?'<button class="btn" type="button" data-cu="buy:'+k+'" style="--c:var(--gemc)" '+(g>=pr?'':'disabled')+'>Unlock <small>'+pr+' gems</small></button>'
+      :bc!==undefined?'<button class="btn" type="button" data-cu="boost:'+k+'" style="--c:var(--gemc)" '+(g>=bc?'':'disabled')+'>'+(b?'Double odds':'Odds +50%')+' <small>'+bc+' gems</small></button>':'';
+    h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">'+cuName(k)+'</span><span class="chip" style="--c:var(--gemc)">'+st+'</span></div>'+btn+'</div>'; }
+  return h;
+}
+function cuAct(a){
+  const i=a.indexOf(':'), op=a.slice(0,i), k=a.slice(i+1), pr=CU_PRICE[k]; if(pr===undefined) return false;
+  P.cu=P.cu||{}; P.cb=P.cb||{};
+  if(op==='buy'&&!P.cu[k]){ if((P.gems||0)<pr){ toast('You need '+pr+' gems to unlock '+cuName(k)+'.'); return false; } P.gems-=pr; P.cu[k]=1; logEv('card',k); save(); Music.up(); toast(cuName(k)+' can now show up in runs.'); return true; }
+  if(op==='boost'&&P.cu[k]){ const b=+P.cb[k]||0, c=CB_COST[b]; if(c===undefined) return false; if((P.gems||0)<c){ toast('You need '+c+' gems for that boost.'); return false; } P.gems-=c; P.cb[k]=b+1; logEv('cardodds',k+':'+(b+1)); save(); Music.up(); toast(cuName(k)+' shows up '+(b?'twice as often':'50% more often')+'.'); return true; }
+  return false;
+}
 function shopHtml(){
   const g=P.gems||0, can=P.chestDay!==today(), pa=passActive();
   let h='<div class="wrap shop"><div class="ahead"><h1>Shop</h1><div class="cr"><span class="lbl">Gems</span><b style="color:var(--gemc)">'+g+'</b></div></div>'+cryStrip()+welcomeHtml();
@@ -6430,6 +6451,7 @@ function shopHtml(){
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
   h+=crateHtml();
+  h+=cuHtml();
   h+=seasonHtml();
   const payLive=!PAID_SOON||isTestAcct();
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
@@ -6450,13 +6472,12 @@ const bandOf=(lv,max)=>Math.min(3,Math.floor(4*lv/max));
 const upStage=()=>{ let b=0; const pr=P.prog||{}; for(const k in pr) b=Math.max(b,(pr[k]&&pr[k].best)|0); return Math.min(LEVELS,b+1); };
 const niceN=c=>c<20?Math.ceil(c):c<100?Math.round(c/5)*5:c<1000?Math.round(c/10)*10:Math.round(c/50)*50;
 const typeClear=(t,n)=>dropCount(n,1,false,false)*dropVal(n,false)*CW[t]/100;   /* crystals of type t from one first clear of level n */
-/* build 233 (Keith, Dec 19 2026: "The increase cost per purchase should scale so that purchases match the appx level and crystal income at the range of levels
-   needed for that weapon to be that powerful"): each upgrade level is mapped to the game level where a player needs that much power, and priced at the
-   crystal income of that game level. Prices no longer move when you clear levels or buy anything else. The turret's lines run from level 1 to 25, the
-   base defenses' from level UP_G0 to 25. (Was: priced at your best level cleared, x3.5 from first to last step; build 232 briefly priced base defenses by levels since purchase.) */
-const UP_G0=4;
-const upNeedLv=(u,lv)=>{ const g0=(u.tab==='turret'||u.tab==='base')?1:UP_G0; return Math.max(1,Math.min(LEVELS,Math.round(g0+(LEVELS-g0)*lv/Math.max(1,u.max-1)))); };
-const upCost=(u,lv,n)=>{ n=n||upNeedLv(u,lv); const c=(UPC0+(UPC1-UPC0)*(DL(n)-1)/(DL(LEVELS)-1))*Math.min(3,Math.sqrt(25/u.max))*typeClear(u.ty,n)/DS(n); return Math.max(3,niceN(c)); };   /* crystals of the upgrade's type for the next level */
+/* build 234 (Keith, Dec 19 2026: "I like the percentage on the weapons ... give me numbers", then "Build both"): each upgrade line has its own price that
+   climbs a fixed percent per step bought in that line. Clearing levels and buying in other lines never move it. Ember (power) lines: turret starts at 15
+   and climbs 16% a step, base defenses start at 20 and climb 12%. Ion (speed) lines: turret 15 and 25%, base defenses 15 and 22%. Verdant and Aurum
+   (size and capacity) lines: 15 and 35%. (Build 233 priced each step at the income of the game level it was mapped to.) */
+const UPP={pow:{t:[15,1.16],d:[20,1.12]},tmp:{t:[15,1.25],d:[15,1.22]},rch:{t:[15,1.35],d:[15,1.35]},cap:{t:[15,1.35],d:[15,1.35]},frt:{t:[15,1.35],d:[15,1.35]}};
+const upCost=(u,lv)=>{ const q=UPP[u.ty]||UPP.cap, k=(u.tab==='turret'||u.tab==='base')?q.t:q.d; return Math.max(3,Math.round(k[0]*Math.pow(k[1],lv))); };   /* crystals of the upgrade's type for the next level */
 const upCostOld=(u,lv,n)=>{ n=n||upStage(); const c=(UPC0+(UPC1-UPC0)*(DL(n)-1)/(DL(LEVELS)-1))*Math.min(3,Math.sqrt(25/u.max))*Math.pow(UPG,lv/u.max)*typeClear(u.ty,n)/DS(n); return Math.max(3,niceN(c)); };   /* pre-233 price, kept for comparison in tests */
 function canBuy(id){ const u=UPS.find(x=>x.id===id); if(!u) return false; if(EQW.indexOf(u.tab)>=0&&!wOwned(u.tab)) return false; const lv=L(id); return lv<u.max&&cry(u.ty)>=upCost(u,lv); }
 function buyUp(id){
@@ -6816,8 +6837,9 @@ armoryEl.addEventListener('click',e=>{
   if((UI.uc||UI.tn)&&!e.target.closest('.tpanel,[data-uc],[data-tn],[data-nav],[data-orb]')){ UI.uc=''; UI.tn=''; renderArmory(); return; }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin]'); if(!t) return;
+  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
+  if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.ac){ UI.ac=t.dataset.ac; renderArmory(); const c1=$('content'); if(c1) c1.scrollTop=0; return; }
@@ -6990,9 +7012,20 @@ const CARDBY={}; CARDS.forEach(c=>CARDBY[c.id]=c);
 const reqOk=c=>!c.req||Object.keys(c.req).every(k=>bst(k)>=c.req[k]);
 const reqText=r=>Object.keys(r).map(k=>CARDBY[k].name+(CARDBY[k].max>1?' '+r[k]:'')).join(' + ');
 /* build 201 (Keith, Dec 15 2026: "take away the turret in-run cards to make space"): every turret card is off except Ricochet and Hot Barrel (both new as cards). */
+/* build 234 (Keith: "the card unlock concept", "Build both"): stronger in-run cards start locked and are unlocked into the draw pool with gems in the Shop.
+   Unlocking never hands out the effect, and each card's own level and wave locks still apply. After unlocking, a card's odds can be raised +50% (30 gems)
+   and then to double (60 more). Saved as P.cu (unlocked keys) and P.cb (boost level 0 to 2), kept in the ownership vault and the cloud merge. */
+const CU_PRICE={ajet:40,apush:40,rico:40,hull:40,ozsh:80,apr:80,gsl:80,exe:80,mburn:80,recho:80,larc:80,cyperm:80,'evo:laser':120,'evo:cryo':120,'evo:rail':120,'evo:mortar':120,lprism:200,cyblizz:200,rult:200,mortnap:200};
+const CU_PAIR={laser:['lsplit','lmelt'],cryo:['cybrit','cyspread'],rail:['rtwin','rshred'],mortar:['mortclu','mortbust']};
+const CB_COST=[30,60], CB_X=0.5;
+const cuKey=id=>{ for(const w in CU_PAIR) if(CU_PAIR[w].indexOf(id)>=0) return 'evo:'+w; return id; };
+const cuNeeds=id=>CU_PRICE[cuKey(id)]!==undefined;
+const cuHas=id=>!cuNeeds(id)||!!(P.cu&&P.cu[cuKey(id)]);
+const cbLv=id=>Math.max(0,Math.min(CB_COST.length,(P.cb&&+P.cb[cuKey(id)])||0));
 const CARD_HIDE=['rwide','focus','barrel','mortcap','cjump','deep','fwidb','mcount','fcount','scount','rate','dmg','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge','ajet','hbar'];   /* build 215 (Keith: "pull hotbarrell in run"): the Hot Barrel card is never offered */   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either. build 213 (Keith: "pull the strike wing card"): Strike Wing is never offered; its jet now flies the cryo gun's cloud */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
+  if(!cuHas(c.id)) return false;   /* build 234: locked until bought in the Shop */
   if(c.id==='barrel'&&barrelN()>=MAXBARRELS) return false;
   if(bst(c.id)>=c.max||!reqOk(c)) return false;
   if(c.cond&&!c.cond()) return false;
@@ -7011,7 +7044,7 @@ function offerCards(){
   const pool=CARDS.filter(eligible).map(c=>{
     const rare=!c.unlock&&(c.t>=2||c.evo||c.ult), cp=copiesLeft(c);
     const base=c.wt?c.wt:(c.evo||c.ult)?W_BIG:c.unlock?(wcount()<2?14:7):cp*(c.t===1?U_COMMON:c.t===2?U_RARE:U_EPIC);
-    return {c:c,w:base*(bias[c.w]||1)*(early?(c.w==='turret'?2.0:c.unlock?1.1:1):1)*(rare?rareDecay(c.w):1)*(c.unlock?(1+0.3*(G.sinceW||0))*(ownedW().length===1?1+0.2*Math.max(0,spec('turret')-3):1):specPen(c))*(c.t===1&&!c.unlock?1+0.25*cmRank(c.id):1)};
+    return {c:c,w:base*(bias[c.w]||1)*(early?(c.w==='turret'?2.0:c.unlock?1.1:1):1)*(rare?rareDecay(c.w):1)*(c.unlock?(1+0.3*(G.sinceW||0))*(ownedW().length===1?1+0.2*Math.max(0,spec('turret')-3):1):specPen(c))*(c.t===1&&!c.unlock?1+0.25*cmRank(c.id):1)*(1+CB_X*cbLv(c.id))};
   });
   /* after the opening levels every weapon starts with an equal share of the deck; from then on it only shrinks as you take that weapon's cards */
   if(!early){ const ow=ownedW(); if(ow.length>1){ const avg=ow.reduce((t,w)=>t+deckSize(w),0)/ow.length; for(const q of pool){ if(q.c.unlock||q.c.evo||q.c.ult||q.c.cond||q.c.w==='base') continue; const n=deckSize(q.c.w); if(n) q.w*=Math.max(0.35,Math.min(2.5,avg/n)); } } }
@@ -7333,7 +7366,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={cyR:cyR,upNeedLv:upNeedLv,upCostOld:upCostOld,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
