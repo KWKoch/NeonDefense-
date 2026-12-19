@@ -26,7 +26,6 @@ await t('level 1 pays for the mortar and level 2 waits for it; level 2 pays for 
   P.ce = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.cs = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; assert.strictEqual(R.guideNeed(), null, 'nothing required before level 1');
   let G = play(w, 1); G.hp = G.maxHp; R.win(); assert.strictEqual(R.guideNeed(), 'mortar');
   const all = () => ['pow', 'tmp', 'rch', 'cap'].reduce((a, k) => a + R.cry(k), 0); assert(all() >= 15, 'level 1 paid at least 15 crystals: ' + all());
-  assert(R.guideHtml().includes('data-wbuy="mortar"'), 'shows the required step');
   assert(!R.canBuy('dmg') && !R.canBuy('barrels'), 'other upgrades wait'); assert(!R.tryStart(2, false), 'level 2 waits for the mortar'); assert(R.tryStart(1, false), 'level 1 can be replayed');
   assert(R.buyWeapon('mortar'), 'mortar bought'); assert.strictEqual(R.guideNeed(), null);
   G = play(w, 2); G.hp = G.maxHp; P.ce = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.cs = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; R.win(); assert.strictEqual(R.guideNeed(), 'barrel');
@@ -46,5 +45,28 @@ await t('suggestions: a second base defense when affordable, a first card unlock
   R.sugAct('no:sugW2'); assert(!R.sugList().some(q => q.id === 'sugW2'), 'Not now hides it');
   P.cu = { rico: 1 }; assert(!R.sugList().some(q => q.id === 'sugCU'), 'gone after the first unlock');
   P.wown.laser = 1; P.tut.sugW2 = 0; assert(!R.sugList().some(q => q.id === 'sugW2'), 'gone once a second defense is owned');
+});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function walk(w, R, id) {
+  const doc = w.document; { const gt = doc.getElementById('gate'); if (gt) gt.hidden = true; } R.toArmory(); await sleep(700);
+  assert(R.coachSt && R.coachSt.id === id, 'guide ' + id + ' started: ' + (R.coachSt && R.coachSt.id));
+  assert(!doc.querySelector('#coach [data-c="skip"]'), 'no Skip on a required step');
+  const steps = R.COACH[id];
+  for (let i = 0; i < steps.length; i++) {
+    await sleep(120); assert(R.coachSt && R.coachSt.i === i, id + ' at step ' + (i + 1));
+    /* a tap elsewhere is blocked */
+    const other = doc.querySelector('.nav [data-nav="shop"]'); if (other && i > 0) { other.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(50); assert(R.coachSt && R.coachSt.i === i, 'stray tap ignored'); }
+    const el = doc.querySelector(steps[i].sel); assert(el, 'step ' + (i + 1) + ' target ' + steps[i].sel);
+    el.dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true, cancelable: true })); el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+  await sleep(200); assert(!R.coachSt, id + ' finished');
+}
+await t('guided clicks: level 1 walks to the mortar unlock, level 2 walks to the second barrel', async () => {
+  const w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 0, sel: 1 } }, intro: 1, tut: { tour: 1, v2: 1, run: 1 } }) }), R = w.__rr, P = R.P;
+  P.ce = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.cs = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 };
+  let G = play(w, 1); G.hp = G.maxHp; R.win(); assert.strictEqual(R.guideNeed(), 'mortar');
+  await walk(w, R, 'gmortar'); assert(R.wOwned('mortar'), 'mortar bought through the guide'); assert.strictEqual(R.guideNeed(), null);
+  G = play(w, 2); G.hp = G.maxHp; R.win(); assert.strictEqual(R.guideNeed(), 'barrel');
+  await walk(w, R, 'gbarrel'); assert.strictEqual(R.P.lv.barrels, 1, 'barrel bought through the guide'); assert.strictEqual(R.guideNeed(), null);
 });
 process.exit(0);
