@@ -1,5 +1,5 @@
-/* Build 232: menu upgrade prices follow each base defense's own progress since it was bought (Keith: "By weapon progress").
-   Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/wprice232.test.mjs */
+/* Build 233: each upgrade level is priced at the crystal income of the game level where that much power is needed (Keith, Dec 19 2026).
+   Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/price233.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
 const REPO=process.argv[2]||new URL('..',import.meta.url).pathname.replace(/\/$/,'');
@@ -22,17 +22,16 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; G.tools.cryo=true; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const U = (R, id) => R.UPS.find(u => u.id === id);
-await t('base defense prices follow levels cleared since the weapon was bought; turret follows overall progress', async () => {
-  const w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 18, sel: 18 } } }) }), R = w.__rr, P = R.P; P.ce = { pow: 1e6, tmp: 1e6, rch: 1e6, cap: 1e6, frt: 0 };
-  const st = R.upStage(); assert.strictEqual(st, 19);
-  const old = id => R.upCost(U(R, id), 0, st);
-  const turret0 = R.upCost(U(R, 'dmg'), 0); assert.strictEqual(turret0, old('dmg'), 'turret unchanged');
-  const lasBefore = R.upCost(U(R, 'ldps'), 0); assert.strictEqual(R.wStage('laser'), 1, 'unbought laser sits at stage 1');
-  assert(R.buyWeapon('laser'), 'bought laser'); assert.strictEqual(P.wst.laser, 19, 'stamped at purchase');
-  const lasNow = R.upCost(U(R, 'ldps'), 0); assert.strictEqual(lasNow, R.upCost(U(R, 'ldps'), 0, 1), 'laser priced at stage 1 right after buying');
-  P.prog.belt.best = 23; assert.strictEqual(R.wStage('laser'), 6, '5 new levels cleared later'); assert.strictEqual(R.upCost(U(R, 'ldps'), 0), R.upCost(U(R, 'ldps'), 0, 6));
-  P.lv.dmg = 12; assert.strictEqual(R.upCost(U(R, 'ldps'), 0), R.upCost(U(R, 'ldps'), 0, 6), 'turret buys never move laser prices');
-  console.log('INFO stage19 turret Hard Hitter lv0', turret0, '| laser Focus Lens lv0 old', old('ldps'), 'new at purchase', lasNow, 'new 5 levels later', R.upCost(U(R, 'ldps'), 0, 6), 'old 5 levels later', R.upCost(U(R, 'ldps'), 0, 24), '| lv10 old', R.upCost(U(R, 'ldps'), 10, 19), 'new', R.upCost(U(R, 'ldps'), 10, 1));
-  delete P.wst; P.prog.belt.best = 23; assert.strictEqual(R.wStage('laser'), 1, 'a weapon owned before 232 starts its clock now'); assert.strictEqual(P.wst.laser, 24);
+await t('prices follow each upgrade level, not progress or other purchases', async () => {
+  const w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 18, sel: 18 } } }) }), R = w.__rr, P = R.P;
+  for (const id of ['dmg', 'ldps', 'mortdmg', 'rchg']) { const u = U(R, id); let prev = 0; for (let lv = 0; lv < u.max; lv++) { const c = R.upCost(u, lv); assert(c >= prev, id + ' never gets cheaper ' + lv); prev = c; } }
+  const a = R.upCost(U(R, 'ldps'), 5); P.prog.belt.best = 24; assert.strictEqual(R.upCost(U(R, 'ldps'), 5), a, 'clearing levels does not move prices');
+  P.lv.dmg = 20; assert.strictEqual(R.upCost(U(R, 'ldps'), 5), a, 'turret buys do not move laser prices');
+  assert.strictEqual(R.upNeedLv(U(R, 'dmg'), 0), 1); assert.strictEqual(R.upNeedLv(U(R, 'dmg'), 24), 25); assert.strictEqual(R.upNeedLv(U(R, 'ldps'), 0), 4); assert.strictEqual(R.upNeedLv(U(R, 'ldps'), 24), 25);
+  P.prog.belt.best = 18; const rows = [];
+  for (const [id, lvs] of [['dmg', [0, 6, 12, 18, 24]], ['rate', [0, 3, 6, 9, 11]], ['ldps', [0, 6, 12, 18, 24]], ['lret', [0, 2, 4, 7]], ['mortdmg', [0, 12, 24]]]) {
+    const u = U(R, id); rows.push(u.name + ' (' + u.tab + ', max ' + u.max + '): ' + lvs.map(lv => 'lv' + (lv + 1) + '@L' + R.upNeedLv(u, lv) + ' ' + R.upCostOld(u, lv, 19) + '->' + R.upCost(u, lv)).join(', '));
+  }
+  console.log('INFO\n' + rows.join('\n'));
 });
 process.exit(0);
