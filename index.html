@@ -2972,7 +2972,7 @@ const OZ_SHIELD=false;
 const SH_DELAY=4, SH_COST=1, SH_CARD_P=0.22;
 /* build 230 (Keith, Dec 18 2026: "add an in run card giving ozone shield ... it only becomes available starting at 16"): the Ozone Shield card brings the shield back for
    one run. It is offered from level 16 up (normal and elite). Each of its OZS_MAX picks sets the shield to the old menu upgrade's level OZS_LV x picks. */
-const OZS_FROM=16, OZS_MAX=1, OZS_LV=3, OZS_WT=1.5;   /* build 231 (Keith: "one time card ... on the rarer side since it recharges"): one pick, weight 1.5 (was up to 3 picks, weight 4) */
+const OZS_FROM=1, OZS_MAX=1, OZS_LV=3, OZS_WT=1.5;   /* build 231 (Keith: "one time card ... on the rarer side since it recharges"): one pick, weight 1.5 (was up to 3 picks, weight 4). Build 247 (Keith, Dec 20 2026: "Drop the level 16 lock"): no level lock; the 80-gem unlock still applies. */
 /* build 231 (Keith): rare turret damage mods with capped levels, offered only from level 16 and only after wave 5 */
 const TMOD_FROM=16, TMOD_WAVE=5, TMOD_WT=1.5, APR_F=[0,0.65,0.8,1], GSL_X=0.15, EXE_HP=0.3, EXE_X=0.25;
 const GSL_T={chunk:1,shield:1,brute:1,drop:1,egg:1,boss:1};
@@ -7306,7 +7306,7 @@ const CARDS=[
  {id:'abub',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Slow Bubble',txt:l=>'Every 18 seconds a bubble forms over the mobs closing on the ozone and slows them 55% for '+(3+1.5*l)+' seconds'},
  {id:'ajet',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Strike Wing',txt:l=>'Every 14 seconds '+l+(l>1?' fighter jets scream':' fighter jet screams')+' across the field and bomb the toughest mobs'},
  {id:'apush',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
- {id:'ozsh',w:'base',t:1,max:OZS_MAX,tag:'TACTIC',wt:OZS_WT,name:'Ozone Shield',cond:()=>G.n>=OZS_FROM,txt:l=>'An energy shield on the ozone line takes hits for the base: '+ST.shield(OZS_LV*l)+' shield, recharges '+ST.shreg(OZS_LV*l).toFixed(2)+'/s after '+SH_DELAY+' s without a hit'},
+ {id:'ozsh',w:'base',t:1,max:OZS_MAX,tag:'TACTIC',wt:OZS_WT,name:'Ozone Shield',txt:l=>'An energy shield on the ozone line takes hits for the base: '+ST.shield(OZS_LV*l)+' shield, recharges '+ST.shreg(OZS_LV*l).toFixed(2)+'/s after '+SH_DELAY+' s without a hit'},
  {id:'apr',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Armor Piercing',cond:tmodOk,txt:l=>'Turret rounds punch through plating: armored mobs take at least '+Math.round(APR_F[l]*100)+'% of turret damage'},
  {id:'gsl',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Giant Slayer',cond:tmodOk,txt:l=>'+'+Math.round(GSL_X*l*100)+'% turret damage to big mobs: Splitters, Shield drones, Brutes, Carriers, Brood sacs and the Mothership'},
  {id:'exe',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Executioner',cond:tmodOk,txt:l=>'+'+Math.round(EXE_X*l*100)+'% turret damage to mobs below '+Math.round(EXE_HP*100)+'% health'},

@@ -53,9 +53,9 @@ await t('invader formations stop at the ozone and the bottom row fires', async (
   const h0 = G.hp; step(R, 25);
   assert(f.park, 'formation parked'); assert(ms.every(e => !e.dead && e.y < R.ozY(e.x)), 'no invader crossed'); assert(G.hp < h0, 'bottom row fired');
 });
-await t('Ozone Shield card: offered from level 16, one pick raises the shield', async () => {
+await t('Ozone Shield card: offered on any level once unlocked (build 247), one pick raises the shield', async () => {
   const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr; let G = play(w, 15); const c = R.CARDBY.ozsh;
-  assert(!R.eligible(c), 'not on level 15'); G = play(w, 16); assert(R.eligible(c), 'on level 16');
+  assert(R.eligible(c), 'on level 15 too (build 247 dropped the level 16 lock)'); G = play(w, 2); assert(R.eligible(c), 'on level 2'); G = play(w, 16); assert(R.eligible(c), 'on level 16');
   assert.strictEqual(G.shMax, 0); R.applyCard(c); assert.strictEqual(G.shMax, R.ST.shield(3)); assert.strictEqual(G.sh, G.shMax);
   assert(!R.eligible(c), 'one pick only (build 231)'); assert.strictEqual(c.wt, 1.5, 'rare weight (build 231)');
   G.enemies.length = 0; G.tools = {}; const e = R.spawn('dart', 300, R.ozY(300) - 40, { cr: 0 }); e.hp = e.maxhp = 1e7; const h0 = G.hp, s0 = G.sh; step(R, 4.5);
