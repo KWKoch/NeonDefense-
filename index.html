@@ -1302,7 +1302,8 @@ const WORLDS=[
 const ALL_WORLDS=WORLDS.slice(), SHIP_WORLDS=1, WORLDS_HIDDEN=ALL_WORLDS.length>SHIP_WORLDS;
 WORLDS.length=Math.min(WORLDS.length,SHIP_WORLDS);
 const MUTS={warp:{name:'Warp storm',note:'Enemies warp in without warning.'},swift:{name:'Swift',note:'Enemies move faster but have less health.'},armored:{name:'Armored',note:'There are fewer enemies, but each one has more health.'},dense:{name:'Dense',note:'There are more enemies, but each one has less health.'},ionized:{name:'Ionized',note:'The air is full of static, which weakens energy damage.'},hardened:{name:'Hardened',note:'The plating on these enemies is thicker than it looks.'},bunkered:{name:'Bunkered',note:'These hulls were built to survive a lot of hits.'}};
-const MUTRES={ionized:{k:1,b:1,e:0.4},hardened:{k:0.45,b:1,e:1},bunkered:{k:1,b:0.45,e:1}};
+/* build 243 (Keith, Dec 20 2026: "Soften Ionized"): energy damage on Ionized levels goes from 40% to 70%. Level 8 is the only Ionized level on Meteor Belt, and its cut fell mostly on the cryo gun. */
+const MUTRES={ionized:{k:1,b:1,e:0.7},hardened:{k:0.45,b:1,e:1},bunkered:{k:1,b:0.45,e:1}};
 const MUTK=['warp','swift','armored','dense','ionized','hardened','bunkered'];
 /* Elite doctrines: tactics that only Elite runs use, so replaying a level means answering a different problem and not only taking more damage. */
 const DOCS={
