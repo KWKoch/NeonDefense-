@@ -3,7 +3,7 @@
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
 const REPO=process.argv[2]||new URL('..',import.meta.url).pathname.replace(/\/$/,'');
-const html=fs.readFileSync(REPO+'/index.html','utf8').replace('<script type="module" src="cloud.js"></script>','');
+const html=fs.readFileSync(REPO+'/index.html','utf8').replace('<script type="module" src="cloud.js"></script>','').replace('<script src="ads.js"></script>','<script>'+fs.readFileSync(REPO+'/ads.js','utf8')+'</script>');   /* build 249: the real ads file, so the in-run box shows test ads */
 const noop=()=>{}; let errs=[], rects=[];
 async function boot(store){
   const vc=new VirtualConsole(); errs=[]; vc.on('jsdomError',e=>{ const m=String(e.message||e); if(!/Not implemented|ads\.js|serviceWorker|Could not load/.test(m)) errs.push(m); });

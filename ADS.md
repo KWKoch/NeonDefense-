@@ -1,5 +1,13 @@
 # Ads setup (H5 Games Ads via AdSense)
 
+## The test-ad switch (build 249)
+`ADS_SIMULATED` at the top of `ads.js` is the one switch. While it is `true`, the testing website and the testing APK show **simulated ads** with real-ad timing:
+- Banners (the box above the battle field and the menu banner) rotate to a new test ad every `SIM_BANNER_S` = 60 s while on screen, and the in-run box gets a fresh one at each level start. Tapping one pauses the run, as a real tap would when it opens the advertiser's page.
+- Rewarded ads (revive, pre-run boost, card reroll, double rewards, daily chest, energy) "load" for `SIM_LOAD_MS` = 1.2 s, then play a `SIM_REWARD_S` = 15 s full-screen ad. Close shows after `SIM_SKIP_S` = 5 s; closing early asks first and gives no reward. Season pass holders skip ads, as before.
+- Nothing is loaded from any ad network and nothing is earned.
+
+Going live: set `ADS_SIMULATED=false` (the real AdSense path below takes over), and set `BANNER_SLOT` in `index.html` to the real banner unit. Simulated ads only run on `neon.squatchsquad.games` and localhost even if the switch is left on, and the store builds never include `ads.js` (build.mjs swaps in `portal/<target>.js` and refuses to build if simulated ads would get in).
+
 Ads are **off** until `ADS_CLIENT_ID` in `ads.js` is set. With it empty, nothing is loaded and the game is unchanged
 (the "Watch ad" button grants energy directly, as before).
 

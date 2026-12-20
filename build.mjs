@@ -22,6 +22,7 @@ function portalHtml(target){
   if(a<0||b<0) throw new Error('build: accountHtml not found');
   s=s.slice(0,a)+"function accountHtml(){ return ''; }"+s.slice(b+2);
   const ads=(rd('portal/ads-core.js')+'\n'+rd('portal/'+target+'.js')).replace(/\/\*[\s\S]*?\*\//g,'');
+  if(/ADS_SIMULATED/.test(ads)) throw new Error('build: simulated test ads must never reach a '+target+' bundle');   /* build 249 */
   s=must(s,'<script src="ads.js"></script>\n<script>\n','<script>\n'+ads+'\n</script>\n<script>\nAds.boot(function(){\n');
   s=must(s,/<\/script>\n\s*<script type="module" src="cloud.js"><\/script>\n/,'\n});\n</script>\n');
   s=must(s,/<script>if\('serviceWorker' in navigator\)[^\n]*<\/script>\n?/,'');

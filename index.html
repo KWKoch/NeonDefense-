@@ -432,6 +432,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
    It takes its height out of #stage, so the field scales down to fit (fit() measures the stage). Placeholder only for now; season pass holders never see it. */
 #playad{flex:none; margin:0 auto 4px; height:66px; overflow:hidden; width:min(100%,320px); text-align:center; opacity:.92}
 #playad .adl{font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:2px}
+#playad .adb:has(.simad), #adban .adb:has(.simad){border:0}
 #playad .adb{height:50px; overflow:hidden; contain:strict; display:flex; align-items:center; justify-content:center; border:1px dashed rgba(255,255,255,.12); border-radius:8px; color:var(--dim); font-size:11px}
 #adban{flex:none; margin:0 auto 6px; width:min(100%,320px); text-align:center; opacity:.92}   /* pinned above the top bar, outside the scrolling .content, so it never scrolls away or covers menu items */
 #adban .adl{font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:3px}
@@ -6145,7 +6146,7 @@ function startWave(w){
   hudKey='';
 }
 function startLevel(n,world,elite){
-  { const pa=$('playad'); if(pa) pa.hidden=passActive()||!(BANNER_SLOT||BANNER_PLACEHOLDER||/[?&]adban=demo/.test(location.search)); }
+  playAdStart();
   const boosted=!!UI.boost; UI.boost=0;
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):1)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
@@ -6317,6 +6318,7 @@ function grantAdEnergy(){ enTick(); if(P.en<EN_MAX){ P.en=Math.min(EN_MAX,P.en+E
 Ads.onPause=()=>{ Music.pause(); };
 Ads.onResume=()=>{ Music.resume(); last=performance.now(); };
 Ads.onChange=()=>{ if(!armoryEl.hidden) renderArmory(); };
+Ads.onSimTap=()=>{ if(G.state==='playing') togglePause(); toast('Test ad tapped. A real ad would open the advertiser\u2019s page here.'); };
 function wantReward(){ if(P.en<EN_MAX) Ads.prepareReward(); }
 function enTick(){
   const now=Date.now();
@@ -6392,15 +6394,23 @@ const passActive=()=>(P.pass||0)>Date.now()||premActive();   /* premium perks: t
    keeps fast tab flipping from counting as inflated impressions). Re-renders on the same tab keep the ad on screen without a new request. It stays off until BANNER_SLOT
    holds the ad unit id from AdSense, and season pass holders never see it. ?adban=demo shows a plain placeholder for layout checks. ---- */
 const BANNER_SLOT='';
-const BANNER_PLACEHOLDER=true;   /* until AdSense approves the site, show a plain 320x50 box so the layout can be checked; set false to hide it */
+/* build 249: the old placeholder box is gone. With ADS_SIMULATED on in ads.js (testing site and APK) both banners show rotating test ads with real-ad timing;
+   otherwise a banner shows only once BANNER_SLOT holds a real ad unit, and ?adban=demo shows a plain box for layout checks. */
+const simAds=()=>!!(window.Ads&&Ads.sim===true);
 const BANNER_NAVS=['arsenal','codex','shop','worlds'];
 const BANNER_GAP=30000;
 let adBan=null, adNav='', adAt=0;
-function bannerOn(){ return !passActive()&&!!(BANNER_SLOT||BANNER_PLACEHOLDER||/[?&]adban=demo/.test(location.search))&&BANNER_NAVS.includes(UI.nav); }
+const bannerAny=()=>!!(simAds()||BANNER_SLOT||/[?&]adban=demo/.test(location.search));
+function bannerOn(){ return !passActive()&&bannerAny()&&BANNER_NAVS.includes(UI.nav); }
+/* in-run banner (build 245 box above the field): a fresh test ad at each level start, then one every Ads.SIM_BANNER_S seconds while it is on screen */
+let playAdStop=null;
+function playAdStart(){ const pa=$('playad'); if(!pa) return; pa.hidden=passActive()||!bannerAny(); if(playAdStop){ playAdStop(); playAdStop=null; }
+  if(!pa.hidden&&simAds()) playAdStop=Ads.simRotate(pa.querySelector('.adb')); }
 function bannerBuild(){
   const el=document.createElement('div'); el.id='adban'; el.setAttribute('role','complementary'); el.setAttribute('aria-label','Advertisement');
   el.innerHTML='<div class="adl">Advertisement</div><div class="adb"></div>';
   const box=el.querySelector('.adb');
+  if(simAds()){ el.stop=Ads.simRotate(box); return el; }
   if(BANNER_SLOT){
     const ins=document.createElement('ins'); ins.className='adsbygoogle'; ins.style.cssText='display:inline-block;width:320px;height:50px';
     ins.setAttribute('data-ad-client','ca-pub-4954431316761739'); ins.setAttribute('data-ad-slot',BANNER_SLOT); box.appendChild(ins);
@@ -6413,7 +6423,7 @@ function bannerPlace(){
   const c=$('content');
   if(!bannerOn()||!c){ if(adBan&&adBan.parentNode) adBan.remove(); return; }
   const now=Date.now();
-  if(!adBan||(UI.nav!==adNav&&now-adAt>=BANNER_GAP)){ if(adBan&&adBan.parentNode) adBan.remove(); adBan=bannerBuild(); adAt=now; }
+  if(!adBan||(UI.nav!==adNav&&now-adAt>=BANNER_GAP)){ if(adBan){ if(adBan.stop) adBan.stop(); if(adBan.parentNode) adBan.remove(); } adBan=bannerBuild(); adAt=now; }
   adNav=UI.nav;
   armoryEl.insertBefore(adBan,armoryEl.firstChild);
 }
