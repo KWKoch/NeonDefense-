@@ -236,6 +236,17 @@ async function runDevice(d, url, expectBuild) {
     await shot(page, '04j-focus-lowest');
     await page.evaluate(() => { const f = window.__fc; if (f) { f.top.dead = true; f.top2.dead = true; f.mid.dead = true; } const G = __rr.G; G.enemies = G.enemies.filter(e => !e.dead); G.las = null; });
     chk('laser leaves a ship near the top for the mob closest to the ozone', !fcErr && fcOn.startsWith('true'), fcErr || fcOn);
+    // build 245: ad space above the battle HUD, current/max inside the base health bar, and a level intro that keeps the level number on screen
+    await page.evaluate(() => { const R = __rr; R.startLevel(8, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
+    await page.waitForTimeout(1900);
+    const ui245 = await page.evaluate(() => { const ad = document.getElementById('playad'), hud = document.getElementById('hud'), b = document.getElementById('banner'), t = document.getElementById('hpTxt'), play = document.getElementById('play');
+      if (!ad || ad.hidden) return 'no ad space'; const ar = ad.getBoundingClientRect(), hr = hud.getBoundingClientRect(), pr = play.getBoundingClientRect();
+      if (ar.height < 40) return 'ad space too short ' + ar.height; if (ar.bottom > hr.top + 1) return 'ad space overlaps the top bar'; if (ar.bottom > pr.top + 1) return 'ad space overlaps the field';
+      if (!/^\d+\/\d+$/.test(t.textContent)) return 'health text "' + t.textContent + '"';
+      if (!/Level 8/.test(b.textContent)) return 'level number gone from the intro at 1.9 s: ' + b.textContent.slice(0, 60);
+      if (!b.querySelector('.bnm')) return 'no level name under the number'; return ''; });
+    await shot(page, '04k-level-intro');
+    chk('ad space above the top bar, health number in the bar, level number stays in the intro', !ui245, ui245);
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');

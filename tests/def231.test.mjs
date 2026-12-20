@@ -62,9 +62,11 @@ await t('focus: every base defense goes for the mob closest to the ozone, even m
   const mid = tank(R, 'brute', 280, 260);   /* well above the 130 px zone: the ozone is at about 430 here */
   assert(!R.nearBase(mid), 'mid is outside the near zone'); assert.strictEqual(R.focusMob(), mid, 'focus is the lowest mob');
   G.las = { e: top1, t: 2 }; G.lasT = 0; run(w, 0.1); assert.strictEqual(G.las && G.las.e, mid, 'laser leaves the top ship for the lowest');
-  const a = R.railAim(), o = R.defPos('rail'), want = Math.atan2(mid.x - o.x, (o.y - 18) - mid.y); assert(Math.abs(a - want) < 0.25, 'rail aims at the lowest ' + a + ' ' + want);
+  const rf = R.typeFocus('k'), a = R.railAim(), o = R.defPos('rail'), want = Math.atan2(rf.x - o.x, (o.y - 18) - rf.y); assert(Math.abs(a - want) < 0.25, 'rail aims at its focus ' + a + ' ' + want);   /* build 245: within 60 px of the lowest mob the railgun takes the one weakest to kinetic damage (the brute resists it) */
+  assert(rf === mid || (R.ozY(mid.x) - mid.y) + 60 >= (R.ozY(rf.x) - rf.y), 'rail focus stays within the proximity window');
   /* a shot already in flight at it counts as covered, so clear those to see where the next shot goes */ mid.cy = null; G.cyb = []; G.cyj = []; G.cyc = []; G.shells = []; const p = R.cryoAim(); assert(p && Math.hypot(p.x - mid.x, p.y - mid.y) <= R.cyR(), 'cryo cloud covers the lowest (radius ' + R.cyR() + ') ' + JSON.stringify(p));
-  G.mort = 2; G.amT = 0; const n0 = (G.shells || []).length; R.autoMortar(0.3); const sh = (G.shells || [])[n0]; assert(sh && Math.hypot(sh.tx - mid.x, sh.ty - mid.y) < 80, 'mortar shells the lowest ' + JSON.stringify(sh && { x: sh.tx, y: sh.ty }));
+  G.mort = 2; G.amT = 0; const n0 = (G.shells || []).length; R.autoMortar(0.3); const sh = (G.shells || [])[n0]; assert(sh, 'mortar fires');   /* build 245 (Keith: "aoe weapons do their best to focus on groups"): with nothing near the base, a group of six beats one brute mid-field */
+  G.shells = []; G.mort = 2; G.amT = 0; mid.y = R.ozY(mid.x) - 60; R.autoMortar(0.3); const sh2 = G.shells[0]; assert(sh2 && Math.hypot(sh2.tx - mid.x, sh2.ty - mid.y) < 80, 'once the brute is near the base the mortar shells it ' + JSON.stringify(sh2 && { x: sh2.tx, y: sh2.ty }));
   const ship = tank(R, 'dart', 100, 200); ship.park = 1; assert.strictEqual(R.focusMob(), ship, 'a ship firing from the line comes first');
   run(w, 0.05); assert.strictEqual(G.las.e, ship, 'laser switches to the firing ship');
   const low = tank(R, 'rock', 400, 300); run(w, 0.05); assert.strictEqual(G.las.e, ship, 'stays on the firing ship');
