@@ -1657,8 +1657,8 @@ function tryAdopt(){
 window.NDAdopt=j=>{ pendAdopt=j; tryAdopt(); };
 setInterval(tryAdopt,1500);
 function flushNow(){ try{ if(window.RRcloud&&RRcloud.flush) RRcloud.flush(); }catch(e){} }
-addEventListener('pagehide',()=>{ try{ save(); }catch(e){} flushNow(); });
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ try{ save(); }catch(e){} flushNow(); } });
+addEventListener('pagehide',()=>{ try{ if(RL_LIVE[G.state]) rlEnd('quit'); save(); }catch(e){} flushNow(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ try{ if(RL_LIVE[G.state]) rlEnd('quit'); save(); }catch(e){} flushNow(); } });
 const L=id=>P.lv[id]||0;
 
 /* ================= talent tree =================
@@ -2956,7 +2956,7 @@ function hurt(e,amt,kind,dot,floor,src){
   if(e.cy&&e.cy.t>0&&bst('cybrit')) amt*=1.4;   /* Cryo Brittle */
   if(src==='turret'){ if(tnHas('turret_pt')&&e.y>=LL_Y()) amt*=LL_X; if(tnHas('turret_tx')&&isEliteMob(e)) amt*=EH_X; }   /* Last Line, Elite Hunter */
   if(ROCKY[e.type]&&amt>0&&(!dot||Math.random()<0.05)) chip(e,dot?1:1+(Math.random()<0.6?1:0)+(amt>e.maxhp*0.25?2:0));
-  const m=src==='laser'&&e.type==='shield'?1:floor?Math.max(e.res[kind],floor):e.res[kind], hp0=e.hp; e.hp-=amt*m; if(src) stHit(e,src,kind,m);
+  const m=src==='laser'&&e.type==='shield'?1:floor?Math.max(e.res[kind],floor):e.res[kind], hp0=e.hp; e.hp-=amt*m; if(src){ stHit(e,src,kind,m); rlDmg(src,Math.min(amt*m,hp0)); }
   if(e.hp<=0&&src==='turret'&&hp0>0) vampHeal(Math.min(amt*m,hp0));   /* Vampire Shot */
   if(!dot){
     e.flash=0.08; burst(e.x,e.y,KIND[kind].color,3,120);
@@ -3002,7 +3002,7 @@ function cityHit(x,dmg){
   for(let i=0;i<n&&G.peeps.length<26;i++) G.peeps.push(newPeep(x+rnd(-26,26),(Math.random()<0.5?-1:1)*rnd(45,85)));
 }
 function leak(e){
-  e.dead=true; stResolve(e,false); explode(e); const dmgIn=shieldAbsorb(e.dmg); G.hp=Math.max(0,G.hp-dmgIn); G.shake=Math.min(1,G.shake+dmgIn/25);
+  e.dead=true; stResolve(e,false); explode(e); const dmgIn=shieldAbsorb(e.dmg); G.hp=Math.max(0,G.hp-dmgIn); rlMob(e.type,dmgIn); G.shake=Math.min(1,G.shake+dmgIn/25);
   if(dmgIn>0){ cityHit(e.x,dmgIn); float(e.x,GROUND-24,'-'+Math.round(dmgIn),C.red); } else float(e.x,GROUND-24,'BLOCKED',C.cyan);
   Music.boom(true);
   if(G.hp<=0) gameOver();
@@ -4015,7 +4015,7 @@ const shipGap=type=>SHIP_GAP0+SHIP_GAPK*((MOB[type]&&MOB[type].dmg)||5);
 const shipY=e=>ozY(e.x)-e.r-4;
 function shipShoot(e){
   G.eshots=G.eshots||[]; const sh=G.sh>0, tx=clamp(e.x+rnd(-16,16),8,W-8);
-  G.eshots.push({x:e.x,y:e.y+e.r*0.6,tx:tx,ty:sh?ozY(tx)+2:GROUND-8,t:0,dur:sh?0.12:SHIP_SHOT,dmg:e.dmg,c:e.color});
+  G.eshots.push({x:e.x,y:e.y+e.r*0.6,tx:tx,ty:sh?ozY(tx)+2:GROUND-8,t:0,dur:sh?0.12:SHIP_SHOT,dmg:e.dmg,c:e.color,k:e.type});
   G.rings.push({x:e.x,y:e.y+e.r*0.6,r:3,max:e.r*1.1,life:0.2,t:0,color:e.color});
 }
 function shipArm(e,d){
@@ -4024,7 +4024,7 @@ function shipArm(e,d){
 }
 function updateEShots(dt){
   if(!G.eshots||!G.eshots.length) return;
-  for(const s of G.eshots){ s.t+=dt; if(s.t>=s.dur&&!s.done){ s.done=1; const di=shieldAbsorb(s.dmg); G.hp=Math.max(0,G.hp-di);
+  for(const s of G.eshots){ s.t+=dt; if(s.t>=s.dur&&!s.done){ s.done=1; const di=shieldAbsorb(s.dmg); G.hp=Math.max(0,G.hp-di); rlMob(s.k,di);
     if(di>0){ cityHit(s.tx,di); float(s.tx,GROUND-24,'-'+Math.round(di),C.red); G.shake=Math.min(1,G.shake+di/40); } else G.rings.push({x:s.tx,y:s.ty,r:3,max:26,life:0.3,t:0,color:C.cyan});
     if(G.hp<=0) gameOver(); } }
   G.eshots=G.eshots.filter(s=>!s.done||s.t<s.dur+0.15);
@@ -4702,7 +4702,7 @@ function updateEnemies(dt){
       /* build 215 (Keith, Dec 16 2026: "Make latchers engage at ozone", "And give them vampire ... they regain life from what they drain"): a latcher stops
          just above the ozone line and drains the base from there along its tether, and it heals by what it drains (LCH_VAMP x, up to its full health) */
       if(!e.latched){ e.vx=Math.sin(e.t*3+e.ph)*30; e.x=clamp(e.x+e.vx*d,e.r,W-e.r); e.y+=e.vy*d; const ly=ozY(e.x)-LCH_UP; if(e.y>=ly){ e.latched=true; e.y=ly; float(e.x,e.y-22,'LATCHED',C.red); } }
-      else { e.vx=0; const di=shieldAbsorb(e.dmg*LCH_DRAIN*d); G.hp=Math.max(0,G.hp-di); if(di>0&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+di*LCH_VAMP); if(di>0){ G.shake=Math.max(G.shake,0.08); if(Math.random()<0.04) cityHit(e.x,di*8); } if(G.hp<=0) gameOver(); }
+      else { e.vx=0; const di=shieldAbsorb(e.dmg*LCH_DRAIN*d); G.hp=Math.max(0,G.hp-di); rlMob(e.type,di); if(di>0&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+di*LCH_VAMP); if(di>0){ G.shake=Math.max(G.shake,0.08); if(Math.random()<0.04) cityHit(e.x,di*8); } if(G.hp<=0) gameOver(); }
     }
     else if(e.type==='egg'){
       if(e.y<170) e.y+=70*d;
@@ -4879,6 +4879,7 @@ function update(dt){
   G.time+=dt;
   if(G.state!=='playing') return;
   if(G.pickQ>0){ openCards(); return; }
+  if(G.rl) G.rl.s+=dt;
   G.waveT+=dt/(TUNE.stretch*(DL(G.n)>=11||G.n<=3?1:0.85)); if(G.tag) G.tag.t+=dt;   /* levels 4-10 release their waves a little faster; 1-3 keep the full spacing */
   while(G.events.length&&G.events[0].t<=G.waveT) G.events.shift().fn();
   if(!G.events.length){
@@ -6153,7 +6154,7 @@ function startLevel(n,world,elite){
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):(LVBAL[n]||1))*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
   G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
-  cmdStart();
+  cmdStart(); rlStart();
   G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?MUTX.armHp:pf.mut==='dense'?MUTX.denseHp:pf.mut==='swift'?MUTX.swiftHp:1)*(pf.mut2==='swift'?MUTX.swiftHp:1)*(!G.elite&&pf.mut?(MUTX.lvHp[n]||1):1); G.mutSp=(pf.mut==='swift'?MUTX.swiftSp:1)*(pf.mut2==='swift'?MUTX.swiftSp:1); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
@@ -6185,7 +6186,7 @@ function win(){
   const got=awardCards(winDrops(G.n,frac,replay,el),G.n,Math.round(((isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0))*earlyX(G.n,el)),el);
   const gem=replay?1:Math.max(2,Math.ceil((2+Math.floor(DL(G.n)/6)+(perfect?1:0))*(el?2:1)*DS(G.n))); P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
   let sInfo=null; if(!el){ const q=pr.stars||(pr.stars={}), had=q[G.n]|0, sb=starBitsFor(G.run||{rz:{},hold:{}},starHold(G.n),(G.prof||{}).feat,(G.prof||{}).s3,frac); q[G.n]=had|sb; sInfo=starPay(sb&~had,had|sb,had); }
-  logEv(el?'elite':'clear',G.n+(perfect?' perfect':'')+' '+G.wd.id);
+  logEv(el?'elite':'clear',G.n+(perfect?' perfect':'')+' '+G.wd.id); rlEnd('win');
   const sp=spAdd((replay?SP.replay:SP.first)+SP.star*popc(sInfo?sInfo.nb:0));
   let starter='';   /* weapons are bought in the Arsenal now; nothing is handed out on level 1 */
   if(el) pr.eclr[G.n]=true;
@@ -6279,7 +6280,7 @@ function gameOver(){
   const got=awardCards(cnt,G.n,0,G.elite); const gem=done>=5?1:0; P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
   const bk=(G.elite?'e':'')+G.n, bw=pr.bw||(pr.bw={}), prevB=+bw[bk]||0, newB=done>prevB; if(newB) bw[bk]=done;   /* most waves cleared on this level in a lost run (cloud merge keeps the max) */
   const ffs=ffClaim(pr,bk,done,G.NW,G.elite), ffg=ffs.reduce((a,m)=>a+m.gems,0); if(ffg){ P.gems+=ffg; logEv('ff',bk+' '+ffs.map(m=>m.pct).join(',')+' '+G.wd.id); }
-  save();
+  rlEnd('loss'); save();
   overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 fell on wave '+G.wave+' of '+G.NW+'</p>'
     +lossProgHtml(done,G.NW,prevB,newB,ffs,(pr.ff||{})[bk]|0,G.elite)+dropsHtml(got)+closerHtml(got,gem+ffg)
     +enLine()
@@ -6297,7 +6298,7 @@ function togglePause(){
 overlay.addEventListener('click',e=>{
   const b=e.target.closest('[data-o]'); if(!b) return; const o=b.dataset.o;
   if(o==='resume') togglePause();
-  else if(o==='quit'){ Music.resume(); save(); toArmory(); }
+  else if(o==='quit'){ Music.resume(); rlEnd('quit'); save(); toArmory(); }
   else if(o==='armory') toArmory();
   else if(o==='next') tryStart(Math.min(G.n+1,LEVELS),G.elite);
   else if(o==='retry') tryStart(G.n,G.elite);
@@ -6387,6 +6388,28 @@ const winDrops=(n,frac,rep,el)=>Math.round(dropCount(n,frac,rep,el)*earlyX(n,el)
 const dropCount=(n,frac,rep,el)=>Math.max(1,Math.round((CDROP0+CDROPG*DL(n))*(rep?0.5:DS(n))*(el?1.6:1)*Math.max(0.4,frac)));
 /* ================= gems, shop, rewarded ads, season pass ================= */
 /* account ledger: a short history of purchases, claims and clears, synced with the save and mirrored into the cloud profile */
+/* build 251 (Keith, Dec 21 2026: "Build it"): run log. One small summary per run, saved when the run ends (win, loss, quit, or the game being closed or put
+   away mid-run). Nothing is saved during play: the tallies live in G.rl and reach the save only at the end. The newest RL_MAX runs are kept in P.rl,
+   the cloud merge unions them by id, and a reset keeps them. A revive continues the same run, so its record is overwritten with the final result.
+   Fields: id, t start, end, b build, w world, n level, e elite, r win/loss/quit, q quit flag, wv wave reached, nw waves, s battle seconds, hp base health % left,
+   md base damage by mob type, wd damage dealt by weapon, lo loadout, lv upgrade levels of the loadout, tn its talent nodes, c cards in pick order, rv revives, tw level twists. */
+const RL_MAX=50;
+function rlStart(){ G.rl={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),s:0,md:{},wd:{},c:[],rv:0}; }
+function rlMob(k,d){ const r=G.rl; if(r&&d>0) r.md[k||'?']=(r.md[k||'?']||0)+d; }
+function rlDmg(k,d){ const r=G.rl; if(r&&d>0&&k) r.wd[k]=(r.wd[k]||0)+d; }
+const RL_LIVE={playing:1,paused:1,cards:1,shop:1};
+function rlEnd(res){
+  try{ const r=G.rl; if(!r) return null;
+    const lo=loadout(), tab={turret:1,base:1}; lo.forEach(w=>{ tab[w]=1; });
+    const lv={}; for(const u of UPS){ const v=+P.lv[u.id]||0; if(tab[u.tab]&&v>0) lv[u.id]=v; }
+    const tn=Object.keys(P.tn||{}).filter(k=>P.tn[k]&&tab[k.split('_')[0]]);
+    const rd=o=>{ const x={}; for(const k in o){ const v=Math.round(o[k]); if(v>0) x[k]=v; } return x; };
+    const pf=G.prof||{}, tw=[pf.mut,pf.mut2].concat(Array.isArray(pf.doc)?pf.doc:[]).filter(Boolean);
+    const rec={id:r.id,t:r.t,end:Date.now(),b:+window.__BUILD||0,w:(G.wd&&G.wd.id)||'',n:G.n,e:G.elite?1:0,r:res,q:res==='quit'?1:0,wv:G.wave,nw:G.NW,s:Math.round(r.s),
+      hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw};
+    P.rl=(Array.isArray(P.rl)?P.rl:[]).filter(x=>x&&x.id!==rec.id); P.rl.push(rec); if(P.rl.length>RL_MAX) P.rl.splice(0,P.rl.length-RL_MAX);
+    return rec; }catch(e){ return null; }
+}
 function logEv(k,d){ try{ (P.ledger=P.ledger||[]).push({t:Date.now(),k:k,d:String(d||'')}); if(P.ledger.length>100) P.ledger.splice(0,P.ledger.length-100); }catch(e){} }
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 const passActive=()=>(P.pass||0)>Date.now()||premActive();   /* premium perks: the current season's premium track, or an old 30-day Neon Pass still running */
@@ -6503,7 +6526,7 @@ function reviveRun(){
 /* build 239: a season pass revive token does the same revive with no ad */
 function reviveTok(){ if(G.state!=='over'||G.revived||!((+P.rev||0)>0)) return; P.rev=(+P.rev||0)-1; logEv('revtok',''); doRevive(); }
 function doRevive(){
-  { G.revived=true;
+  { G.revived=true; if(G.rl) G.rl.rv++;
     for(const t in (G.lastGot||{})) crySpend(t,G.lastGot[t]); P.gems=Math.max(0,P.gems-(G.lastGems||0)); save();
     G.enemies.forEach(e=>{ if(!e.dead&&e.y>GROUND-330){ e.dead=true; explode(e); } });
     G.hp=Math.max(G.hp,G.maxHp*0.6); G.sh=G.shMax; G.shieldUntil=G.time+2.5; G.shake=0.6;
@@ -7196,7 +7219,7 @@ armoryEl.addEventListener('click',e=>{
   else if(a==='reset'){ if(TEST_BUILD||isTestAcct()){ confirmReset=true; renderArmory(); } }
   else if(a==='cancel'){ confirmReset=false; renderArmory(); }
   else if(a==='reset2'&&isTestAcct()&&window.RRcloud&&RRcloud.reset){ confirmReset=false; Promise.resolve(RRcloud.reset()).then(ok=>{ if(!ok){ toast('Could not reset right now. Try again.'); renderArmory(); } }); }
-  else if(a==='reset2'&&TEST_BUILD){ P=newP(); P.epoch=Date.now(); UI.elite=false; confirmReset=false; save(); renderArmory(); }
+  else if(a==='reset2'&&TEST_BUILD){ const rl=P.rl; P=newP(); if(Array.isArray(rl)) P.rl=rl; P.epoch=Date.now(); UI.elite=false; confirmReset=false; save(); renderArmory(); }
   else if(a==='ad'){ if(TEST_BUILD||t.dataset.real) rewardFlow('energy_refill',grantAdEnergy); }
 });
 
@@ -7477,7 +7500,7 @@ function closeCards(){ G.state='playing'; shopEl.hidden=true; shopEl.classList.r
 function pickCard(i){
   if(G.state!=='cards') return;
   const c=G.offer[i]; if(!c) return;
-  applyCard(c); Music.up(); if(c.unlock){ P.seenW=P.seenW||{}; if(!P.seenW[c.w]){ P.seenW[c.w]=1; persistSeen(); try{ save(); }catch(e){} queueTeach({kind:'weapon',w:c.w}); } }
+  applyCard(c); if(G.rl) G.rl.c.push(c.id); Music.up(); if(c.unlock){ P.seenW=P.seenW||{}; if(!P.seenW[c.w]){ P.seenW[c.w]=1; persistSeen(); try{ save(); }catch(e){} queueTeach({kind:'weapon',w:c.w}); } }
   if(G.pickQ>0){ G.pickQ--; nextOffer(); } else closeCards();
 }
 function rerollCards(){ if(G.state!=='cards'||G.rerolls<=0) return; G.rerolls--; G.offer=offerCards(); renderCards(); }
@@ -7693,15 +7716,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 250</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 251</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=250; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=251; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
