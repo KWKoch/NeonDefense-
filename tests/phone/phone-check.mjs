@@ -312,6 +312,10 @@ async function runDevice(d, url, expectBuild) {
       const r = { shown: !ov.hidden, closer: !!c, levelProgress: !!ov.querySelector('.lprog .clbar'), head: c ? c.querySelector('.clh').textContent : '', bar: !!(c && c.querySelector('.clbar .b1')) };
       if (b) { b.click(); r.arsenal = __rr.UI.nav === 'arsenal' && __rr.G.state === 'armory'; } return r; });
     chk('loss screen shows level progress and progress toward an upgrade', loss.shown && loss.closer && loss.levelProgress && loss.bar && loss.arsenal !== false, JSON.stringify(loss));
+    // build 251: the loss just played saved one run summary into the save, read back from storage
+    const rl = await page.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('rave-rampart-v5') || '{}'), r = (s.rl || [])[(s.rl || []).length - 1]; return r || null; } catch (e) { return { err: e.message }; } });
+    if (rl) console.log('  RUNLOG ' + JSON.stringify(rl));
+    chk('run summary saved at the end of a run and read back', !!rl && rl.r === 'loss' && rl.n === 3 && rl.wv === 5 && rl.b === build && Array.isArray(rl.lo) && typeof rl.wd === 'object' && typeof rl.md === 'object', JSON.stringify(rl));
     // build 236: after the first level 1 clear, a required walkthrough points at Arsenal > Mortar > Unlock (screenshot of the first step)
     const gd = await page.evaluate(async () => { const R = __rr, P = R.P; P.prog.belt.best = 1; P.gd = 'mortar'; if (P.wown) delete P.wown.mortar; for (const u of R.UPS) if (u.tab === 'mortar') delete P.lv[u.id];
       R.cryAdd('pow', 20); R.toArmory(); await new Promise(r => setTimeout(r, 900)); return { need: R.guideNeed(), coach: R.coachSt && R.coachSt.id, step: R.coachSt && R.coachSt.i }; });
