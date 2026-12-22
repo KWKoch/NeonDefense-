@@ -2,6 +2,8 @@
 # Keyless: GitHub's sign-in token is swapped for a short-lived Google token through Workload Identity Federation
 # (pool "github", provider "kwkoch-github", only repositories owned by KWKoch; only this repository may act as runlog-reader,
 # which has Firestore viewer access and nothing else). No keys or secrets are stored. Manual runs only.
+# Then replays each real level setup in the human-style sim: same loadout and upgrades, cards picked by the player's own
+# preferences, at several aim levels, and reports which aim matches the player's real waves.
 name: Run log pull
 on:
   workflow_dispatch:
@@ -10,6 +12,13 @@ on:
         description: Only runs from this build on (blank for all)
         required: false
         default: ''
+      replay:
+        description: Replay each real setup in the human-style sim (tests/sim/human-sim.mjs)
+        type: boolean
+        default: true
+      seeds:
+        description: Sim runs per setup and aim
+        default: '10'
 permissions:
   contents: read
   id-token: write
@@ -17,7 +26,7 @@ concurrency: { group: runlog-pull, cancel-in-progress: false }
 jobs:
   pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - id: auth
@@ -33,4 +42,9 @@ jobs:
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
           SINCE_BUILD: ${{ inputs.since_build }}
-        run: node .github/scripts/runlog-pull.mjs
+        run: node .github/scripts/runlog-pull.mjs | tee runs.txt
+      - name: Replay real setups the way the player plays
+        if: ${{ inputs.replay }}
+        run: |
+          npm i --no-save jsdom >/dev/null 2>&1
+          node tests/sim/human-sim.mjs runs.txt "${{ inputs.seeds || '10' }}"
