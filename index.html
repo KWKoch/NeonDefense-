@@ -1067,6 +1067,9 @@ const TY=()=>TURRET_Y+arc(T.x);
 const BARREL_SPREAD=0.0595, TUR_RANGE=640;   /* angle between barrels (was 0.085, 30% tighter so volleys leave fewer gaps); the auto turret only engages things this close to its muzzle */
 /* build 222 (Keith, Dec 17 2026: "the main barrel isn't centered and is aimed to the right"): extra barrels sat on the same pivot and the right-hand one was drawn last, on top,
    so the gun read as one barrel leaning right. Barrels now sit side by side, the outer ones behind, and the centre barrel (or the centre pair) is drawn last and points straight up the field, where the volley goes. */
+/* build 253 (Keith, Dec 22 2026: "we can just visualize a single barrel and the rounds can come from that"): the turret is drawn with ONE barrel at every Extra Barrels level.
+   drawTurret passes n:1 to every painter; the extra rounds still fan out by BARREL_SPREAD from the turret's pivot, so the volley leaves that one muzzle in a small fan. Gameplay is unchanged. */
+const BRL_SHOW=1;
 const BRL_OFF=6, brlOrder=n=>{ const a=[]; for(let i=0;i<n;i++) a.push(i); return a.sort((x,y)=>Math.abs(y-(n-1)/2)-Math.abs(x-(n-1)/2)); };
 /* A very gentle planetary curve: the ozone line, the ground, the city skyline and the turret's glide path all follow the same arc, a little higher in the middle than at the edges. */
 const CURV=14, arc=x=>{ const u=(x-W/2)/(W/2); return -CURV*(1-u*u); }, ozY=x=>OZ_Y+arc(x);
@@ -1244,11 +1247,15 @@ const AI_RECH=0.825;   /* build 171: half of the build 168 bonus (0.65), halfway
 ['mrad','fwid','ssz','mortrad','cyrad','rwid'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l)*MAN.r; });
 
 /* Universal card types: every weapon has one upgrade line per type (ty). Rarity gates how deep a line can go. */
+/* build 253 (Keith, Dec 22 2026: "Keep the second barrel and max world one at three for now"): three barrels in all while the Meteor Belt is the only world.
+   The Extra Barrels line stops at level 2 (1 + 2 = 3 barrels; it was 5), and in-run Extra Barrel cards can't go past three either (MAXBARRELS).
+   Saved levels above 2 stay in the save untouched; L() reads them as 2 and barrelN() caps at three, so raising these two numbers later gives them back. */
+const BRL_LV_MAX=2;
 const UPS=[
   {id:'dmg',    tab:'turret',ty:'pow',name:'Hard Hitter',  max:25,kind:'k',txt:l=>n1(ST.dmg(l))+' per shot'},
   {id:'rate',   tab:'turret',ty:'tmp',name:'Rapid Fire',   max:12,kind:'k',txt:l=>(1/ST.rate(l)).toFixed(1)+' shots a second'},
   {id:'pierce', tab:'turret',ty:'rch',name:'Pierce',      max:4, kind:'k',txt:l=>l?'passes through '+l:'stops on hit'},
-  {id:'barrels',tab:'turret',ty:'cap',name:'Extra Barrels',max:5, kind:'k',txt:l=>(1+l)+(l?' barrels':' barrel')},
+  {id:'barrels',tab:'turret',ty:'cap',name:'Extra Barrels',max:BRL_LV_MAX,tn:BRL_LV_MAX,kind:'k',txt:l=>(1+l)+(l?' barrels':' barrel')},
   {id:'armor',  tab:'base',  ty:'frt',name:'Ozone shield',max:10,txt:l=>ST.shield(l)+' shield, '+ST.shreg(l).toFixed(1)+'/s recharge'},
   {id:'mdmg',   tab:'mine',  ty:'pow',name:'Big Bang',    max:25,kind:'b',txt:l=>n1(ST.mdmg(l))+' damage'},
   {id:'mrech',  tab:'mine',  ty:'tmp',name:'Quick Layer',  max:8, kind:'b',txt:l=>'a new mine every '+ST.mrech(l).toFixed(1)+' s'},
@@ -1659,7 +1666,7 @@ setInterval(tryAdopt,1500);
 function flushNow(){ try{ if(window.RRcloud&&RRcloud.flush) RRcloud.flush(); }catch(e){} }
 addEventListener('pagehide',()=>{ try{ if(RL_LIVE[G.state]) rlEnd('quit'); save(); }catch(e){} flushNow(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ try{ if(RL_LIVE[G.state]) rlEnd('quit'); save(); }catch(e){} flushNow(); } });
-const L=id=>P.lv[id]||0;
+const L=id=>{ const v=P.lv[id]||0; return id==='barrels'?Math.min(v,BRL_LV_MAX):v; };
 
 /* ================= talent tree =================
    Each weapon is a tree. The trunks are its three upgrade lines (Ember = power, Ion = speed, and the third line), shown as milestone nodes that light up as the line levels.
@@ -1780,7 +1787,7 @@ const tnThr=u=>{ const k=Math.min(4,u.max); return Array.from({length:k},(_,i)=>
    level TN_LV is reached in any world, which means level TN_LV-1 has been cleared. Skills already owned keep working. */
 const TN_LV=23;
 const tnLvOk=()=>Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=TN_LV-1);
-const tnNeed=u=>{ const t=tnThr(u); return t[Math.ceil(t.length/2)-1]; };   /* the middle milestone, needed to open a hybrid */
+const tnNeed=u=>{ if(u.tn) return u.tn; const t=tnThr(u); return t[Math.ceil(t.length/2)-1]; };   /* build 253: u.tn overrides it (Extra Barrels: its full line, 3 barrels; it was level 3 of 5) */   /* the middle milestone, needed to open a hybrid */
 const tnTypes=(w,n)=>n.cap?['pow','tmp',UPS.find(u=>u.id===TREE[w].lines[2]).ty]:[UPS.find(u=>u.id===TREE[w].lines[n.a]).ty,UPS.find(u=>u.id===TREE[w].lines[n.b]).ty];
 const tnPrice=(t,cap,w)=>{ const n=cap?LEVELS:TN_LV, c=(UPC0+(UPC1-UPC0)*(DL(n)-1)/(DL(LEVELS)-1))*(cap?10:6)*typeClear(t,n)/DS(n); return Math.max(8,niceN(c)); };   /* crystals of one type for one hybrid (about six trunk levels' worth; the capstone about ten) */
 function tnState(n){
@@ -5797,14 +5804,14 @@ function drawTurret(){
   const q=G.cm;
   if(q){
     ctx.save(); ctx.translate(T.x,TY());
-    paintTurret(ctx,{id:q.c.id,rgb:hexRgb(q.c.color),look:q.c.look,r:q.r,t:G.time,hot:T.recoil,recoil:T.recoil,over:(q.over>0||q.dmgT>0)?1:0,n:barrelN(),
+    paintTurret(ctx,{id:q.c.id,rgb:hexRgb(q.c.color),look:q.c.look,r:q.r,t:G.time,hot:T.recoil,recoil:T.recoil,over:(q.over>0||q.dmgT>0)?1:0,n:BRL_SHOW,
       sh:G.shMax?Math.max(0,G.sh)/G.shMax:0,flash:G.shFlash,a1:q.t1<=0,a2:q.M.unlock2&&q.t2<=0,c1:1-q.t1/Math.max(1,q.c.ab[0].cd*q.M.cd1)});
     ctx.restore(); return;
   }
   { const sk=skinT(); if(sk.look){ ctx.save(); ctx.translate(T.x,TY());
-    paintTurret(ctx,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:G.time,hot:T.recoil,recoil:T.recoil,over:0,n:barrelN(),sh:G.shMax?Math.max(0,G.sh)/G.shMax:0,flash:G.shFlash,a1:false,a2:false,c1:0});
+    paintTurret(ctx,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:G.time,hot:T.recoil,recoil:T.recoil,over:0,n:BRL_SHOW,sh:G.shMax?Math.max(0,G.sh)/G.shMax:0,flash:G.shFlash,a1:false,a2:false,c1:0});
     ctx.restore(); return; } }
-  ctx.save(); ctx.translate(T.x,TY()); paintStock(ctx,{t:G.time,hot:Math.min(1,T.recoil),recoil:T.recoil,n:barrelN()}); ctx.restore();
+  ctx.save(); ctx.translate(T.x,TY()); paintStock(ctx,{t:G.time,hot:Math.min(1,T.recoil),recoil:T.recoil,n:BRL_SHOW}); ctx.restore();
 }
 /* build 216: the stock turret drawn on any canvas, so the menus and loading screens show the same turret as a run */
 function paintStock(g,o){
@@ -7258,8 +7265,8 @@ const deckSize=w=>CARDS.reduce((a,c)=>a+(c.w===w&&c.t===1&&!c.unlock&&!c.cond&&!
 const rareDecay=w=>{ const n=deckSize(w); return n?Math.max(RARE_FLOOR,Math.pow(Math.max(0,1-wlv(w)/n),1.5)):1; };
 /* Card level-ups: see pickWave. */
 const PICKEARLY=4; let PICKM=2;
-/* Turret cards: damage, fire rate and turret speed are one pick each at +75%; extra barrels are +1 each, six barrels in total (armory barrels count toward it). */
-const CARD_PWR=1.25, CARD_SPD=1.25, CARD_SLIDE=1.3, MAXBARRELS=6;
+/* Turret cards: damage, fire rate and turret speed are one pick each at +75%; extra barrels are +1 each, MAXBARRELS in total (armory barrels count toward it; three in world 1 since build 253). */
+const CARD_PWR=1.25, CARD_SPD=1.25, CARD_SLIDE=1.3, MAXBARRELS=1+BRL_LV_MAX;   /* build 253: three barrels in all in world 1 (was six) */
 const barrelN=()=>Math.min(MAXBARRELS,1+L('barrels')+bst('barrel'));
 /* Levels are shorter now, so picks come sooner: levels 1-5 offer a card on every wave from wave 2, later levels on waves 2-7 and then every other wave. */
 const pickWave=w=>{ const pe=G.n<=5?99:6; return w>=2&&(w<=1+pe||(w-1-pe)%PICKM===0); };
@@ -7730,10 +7737,10 @@ window.__rr={rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:t
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 252</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 253</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=252; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=253; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
