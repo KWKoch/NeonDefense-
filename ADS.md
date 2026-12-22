@@ -2,7 +2,8 @@
 
 ## The test-ad switch (build 249)
 `ADS_SIMULATED` at the top of `ads.js` is the one switch. While it is `true`, the testing website and the testing APK show **simulated ads** with real-ad timing:
-- Banners (the box above the battle field and the menu banner) rotate to a new test ad every `SIM_BANNER_S` = 60 s while on screen, and the in-run box gets a fresh one at each level start. Tapping one pauses the run, as a real tap would when it opens the advertiser's page.
+- Banners (the box above the battle field and the menu banner) keep each test ad up at least `SIM_BANNER_S` = 60 s; a level start or a menu tab change never replaces an ad younger than that (build 252). The real menu banner also waits 60 s (`BANNER_GAP` in index.html).
+- Interstitials (build 252): one full-screen test ad after every fifth win (`IST_EVERY` in index.html, count saved as `adw`), shown when the player leaves the win screen, never after a loss, never for pass holders. Close shows after `SIM_INTER_S` = 5 s. The real path asks Google's `next` ad break at the same moment. Tapping one pauses the run, as a real tap would when it opens the advertiser's page.
 - Rewarded ads (revive, pre-run boost, card reroll, double rewards, daily chest, energy) "load" for `SIM_LOAD_MS` = 1.2 s, then play a `SIM_REWARD_S` = 15 s full-screen ad. Close shows after `SIM_SKIP_S` = 5 s; closing early asks first and gives no reward. Season pass holders skip ads, as before.
 - Nothing is loaded from any ad network and nothing is earned.
 

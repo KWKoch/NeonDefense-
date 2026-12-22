@@ -11,11 +11,13 @@
    ADS_SIMULATED=false -> the real AdSense path below.
    Simulated ads only ever run on the testing website and the testing APK (host neon.squatchsquad.games) or a local dev server. Anywhere else this file takes the real path
    even if the switch is left on. The store (production) builds do not use this file at all: build.mjs swaps in portal/<target>.js, which has no simulated ads.
-   SIM_BANNER_S: seconds between banner rotations (AdMob's recommended banner refresh is 30 to 120 s; 60 s is its common default).
+   SIM_BANNER_S: the least time a banner ad stays up before another replaces it (60 s, per Google's banner refresh rules). Applies to every refresh: timer, level start, tab change.
    SIM_REWARD_S: length of the rewarded ad (rewarded videos are usually 15 to 30 s). SIM_SKIP_S: when the close button shows (closing early forfeits the reward).
-   SIM_LOAD_MS: how long a rewarded ad takes to "load" before it can show. */
+   SIM_LOAD_MS: how long a rewarded ad takes to "load" before it can show.
+   Interstitials: the game asks for one after every fifth win (IST_EVERY in index.html); SIM_INTER_S is when its close button shows. */
 const ADS_SIMULATED=true;
 const SIM_BANNER_S=60, SIM_REWARD_S=15, SIM_SKIP_S=5, SIM_LOAD_MS=1200;
+const SIM_INTER_S=5;   /* build 252: a test interstitial (full-screen ad between levels) can be closed after this many seconds */
 (function(){
   const h=location.hostname||'';
   if(!ADS_SIMULATED||!(h==='neon.squatchsquad.games'||h==='localhost'||h==='127.0.0.1')) return;
@@ -54,11 +56,29 @@ const SIM_BANNER_S=60, SIM_REWARD_S=15, SIM_SKIP_S=5, SIM_LOAD_MS=1200;
   const before=()=>{ A.busy=true; try{ A.onPause(); }catch(e){} };
   const after=()=>{ A.busy=false; try{ A.onResume(); }catch(e){} };
   const A=window.Ads={name:'sim',sim:true,enabled:true,test:true,busy:false,homeAds:true,onPause(){},onResume(){},onChange(){},onSimTap(){},
-    SIM_BANNER_S,SIM_REWARD_S,SIM_SKIP_S,SIM_LOAD_MS,
-    interstitial(name,done){ done&&done(); }, gameplayStart(){}, gameplayStop(){}, loadingDone(){}, boot(main){ main(); }};
+    SIM_BANNER_S,SIM_REWARD_S,SIM_SKIP_S,SIM_LOAD_MS,SIM_INTER_S,
+    gameplayStart(){}, gameplayStop(){}, loadingDone(){}, boot(main){ main(); }};
   /* banners: fill a box with a test creative; rotate() swaps it every SIM_BANNER_S seconds while the box is on screen and the page is visible */
   A.simBanner=box=>{ if(!box) return; box.innerHTML=creative(pick()); box.dataset.simAt=Date.now(); const ad=box.firstChild; ad.onclick=ev=>{ ev.stopPropagation(); try{ A.onSimTap(); }catch(e){} }; };
-  A.simRotate=box=>{ A.simBanner(box); const iv=setInterval(()=>{ if(!box.isConnected){ clearInterval(iv); return; } if(document.hidden||box.closest('[hidden]')) return; A.simBanner(box); },SIM_BANNER_S*1000); return ()=>clearInterval(iv); };
+  /* build 252 (Keith, Dec 22 2026: "we need to comply with the rotation frequency"): an ad stays up at least SIM_BANNER_S seconds. A level start or a tab change
+     keeps the ad already showing until it has had its 60 s; only then does a new one load. */
+  A.simAge=box=>Date.now()-(+box.dataset.simAt||0);
+  A.simRotate=box=>{ if(!box) return ()=>{}; if(!box.querySelector('.simad')||A.simAge(box)>=SIM_BANNER_S*1000) A.simBanner(box);
+    const iv=setInterval(()=>{ if(!box.isConnected){ clearInterval(iv); return; } if(document.hidden||box.closest('[hidden]')) return; if(A.simAge(box)>=SIM_BANNER_S*1000) A.simBanner(box); },1000);
+    return ()=>clearInterval(iv); };
+  /* interstitial: one full-screen test ad at a natural break. Close shows after SIM_INTER_S seconds; done() runs when it closes. The game decides when to ask. */
+  A.interstitial=(name,done)=>{ let called=false; const fin=()=>{ if(called) return; called=true; try{ done&&done(); }catch(e){} };
+    if(A.busy) return fin(); before();
+    const a=pick(), el=document.createElement('div'); el.id='simrw'; el.className='inter'; el.style.setProperty('--ac',a.c);
+    el.innerHTML='<div class="rw-top"><span class="rw-tag">Test ad</span><span class="rw-cd"></span><button class="rw-x" type="button" aria-label="Close ad" hidden>\u00d7</button></div>'
+      +'<div class="rw-art">'+esc(a.n.charAt(0))+'</div><h2>'+esc(a.n)+'</h2><p>'+esc(a.t)+'</p><button class="rw-cta" type="button">'+esc(a.b)+'</button>';
+    document.body.appendChild(el);
+    const cd=el.querySelector('.rw-cd'), x=el.querySelector('.rw-x'), t0=Date.now();
+    const tick=()=>{ const l=SIM_INTER_S-(Date.now()-t0)/1000; if(l<=0){ cd.textContent=''; x.hidden=false; clearInterval(iv); } else cd.textContent='Close in '+Math.ceil(l)+' s'; };
+    const iv=setInterval(tick,200); tick();
+    el.querySelector('.rw-cta').onclick=()=>{ try{ A.onSimTap(); }catch(e){} };
+    x.onclick=()=>{ clearInterval(iv); el.remove(); after(); fin(); };
+  };
   /* rewarded: "loads" for SIM_LOAD_MS, then one full-screen ad of SIM_REWARD_S seconds. Close shows after SIM_SKIP_S; closing before the end forfeits the reward. */
   let ready=false, loading=false;
   A.prepareReward=()=>{ if(ready||loading||A.busy) return; loading=true; setTimeout(()=>{ loading=false; ready=true; try{ A.onChange(); }catch(e){} },SIM_LOAD_MS); };
@@ -90,7 +110,7 @@ if(!(window.Ads&&window.Ads.sim))
   const ADS_CLIENT_ID='ca-pub-4954431316761739';
   const ADS_TEST_MODE=false;     // set true to see test ads while developing
   const FREQ_HINT='120s';        // minimum average time between interstitials (data-ad-frequency-hint)
-  const INTERSTITIAL_EVERY=2;    // only offer an interstitial every Nth level end (on top of Google's own frequency capping)
+  const INTERSTITIAL_EVERY=1;    // build 252: the game itself asks only after every fifth win (IST_EVERY in index.html); Google's own frequency cap still applies
   const qs=new URLSearchParams(location.search);
   const client=ADS_CLIENT_ID, test=ADS_TEST_MODE||qs.get('adtest')==='on';
   const A=window.Ads={name:'h5',enabled:false,test,busy:false,homeAds:true,onPause(){},onResume(){},onChange(){},

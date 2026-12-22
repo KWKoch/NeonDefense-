@@ -6181,7 +6181,8 @@ function dropsHtml(got){
 }
 function enLine(){ enTick(); return '<div class="stat1" title="Energy"><span style="color:var(--fg)">'+ico('bolt',16)+P.en+'/'+EN_MAX+'</span></div>'; }
 function win(){
-  Ads.gameplayStop(); G.state='won'; G.armed=null; achCheck(true); Music.win();
+  Ads.gameplayStop(); G.adDue=istCount();   /* build 252: every fifth win queues one full-screen ad for when the player leaves the results */
+  G.state='won'; G.armed=null; achCheck(true); Music.win();
   const pr=pw(P), el=G.elite, replay=el?!!pr.eclr[G.n]:G.n<=pr.best, frac=G.hp/G.maxHp, perfect=frac>=0.999, hadPerf=!!pr.perf[G.n];
   const got=awardCards(winDrops(G.n,frac,replay,el),G.n,Math.round(((isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0))*earlyX(G.n,el)),el);
   const gem=replay?1:Math.max(2,Math.ceil((2+Math.floor(DL(G.n)/6)+(perfect?1:0))*(el?2:1)*DS(G.n))); P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
@@ -6295,8 +6296,16 @@ function togglePause(){
     overlay.hidden=false; focusFirst();
   } else if(G.state==='paused'){ Ads.gameplayStart(); G.state='playing'; Music.resume(); overlay.hidden=true; $('pauseBtn').textContent='Pause'; }
 }
+/* build 252 (Keith, Dec 22 2026: "Add it that way"): an interstitial after every fifth win, shown when the player leaves the win screen, never after a loss,
+   never for season pass holders. The count lives in the save (P.adw). */
+const IST_EVERY=5, IST_LEAVE={armory:1,next:1,retry:1,upgrade:1,welcome:1};
+function istCount(){ if(passActive()) return false; P.adw=(P.adw|0)+1; return P.adw%IST_EVERY===0; }
 overlay.addEventListener('click',e=>{
   const b=e.target.closest('[data-o]'); if(!b) return; const o=b.dataset.o;
+  if(G.state==='won'&&G.adDue&&IST_LEAVE[o]&&!passActive()){ G.adDue=false; Ads.interstitial('level_end',()=>ovAct(b,o)); return; }
+  ovAct(b,o);
+});
+function ovAct(b,o){
   if(o==='resume') togglePause();
   else if(o==='quit'){ Music.resume(); rlEnd('quit'); save(); toArmory(); }
   else if(o==='armory') toArmory();
@@ -6307,7 +6316,7 @@ overlay.addEventListener('click',e=>{
   else if(o==='revtok') reviveTok();
   else if(o==='upgrade'){ toArmory(); UI.nav='arsenal'; tab=b.dataset.tab||'turret'; UI.uc=b.dataset.uc||''; UI.tn=''; renderArmory(); }
   else if(o==='welcome'){ toArmory(); claimWelcome(); }
-});
+}
 function toArmory(){ setTimeout(wantReward,0); achCheck(true);
   UI.nav='battle'; G.state='armory'; overlay.hidden=true; $('shop').hidden=true; Music.setIntensity(0); Music.menu();
   P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS)); renderArmory(); showView('armory');
@@ -6423,7 +6432,7 @@ const BANNER_SLOT='';
    otherwise a banner shows only once BANNER_SLOT holds a real ad unit, and ?adban=demo shows a plain box for layout checks. */
 const simAds=()=>!!(window.Ads&&Ads.sim===true);
 const BANNER_NAVS=['arsenal','codex','shop','worlds'];
-const BANNER_GAP=30000;
+const BANNER_GAP=60000;   /* build 252: every banner ad stays up at least 60 s before a tab change can replace it */
 let adBan=null, adNav='', adAt=0;
 const bannerAny=()=>!!(simAds()||BANNER_SLOT||/[?&]adban=demo/.test(location.search));
 function bannerOn(){ return !passActive()&&bannerAny()&&BANNER_NAVS.includes(UI.nav); }
@@ -6448,7 +6457,7 @@ function bannerPlace(){
   const c=$('content');
   if(!bannerOn()||!c){ if(adBan&&adBan.parentNode) adBan.remove(); return; }
   const now=Date.now();
-  if(!adBan||(UI.nav!==adNav&&now-adAt>=BANNER_GAP)){ if(adBan){ if(adBan.stop) adBan.stop(); if(adBan.parentNode) adBan.remove(); } adBan=bannerBuild(); adAt=now; }
+  if(!adBan||(!simAds()&&UI.nav!==adNav&&now-adAt>=BANNER_GAP)){   /* test ads keep one element and swap on their own 60 s clock */ if(adBan){ if(adBan.stop) adBan.stop(); if(adBan.parentNode) adBan.remove(); } adBan=bannerBuild(); adAt=now; }
   adNav=UI.nav;
   armoryEl.insertBefore(adBan,armoryEl.firstChild);
 }

@@ -27,11 +27,21 @@ const ivs=[];
 const w=await boot({'neon-defense-v1':save({prog:{belt:{best:21,sel:5}}})}); const R=w.__rr, d=w.document;
 const si=w.setInterval; w.setInterval=(f,ms)=>{ ivs.push(ms); return si(f,ms); };
 await t('test ads are on for the testing build', async()=>{ assert.equal(w.Ads.sim,true); assert.equal(w.Ads.name,'sim'); assert.equal(w.Ads.SIM_BANNER_S,60); assert.equal(w.Ads.SIM_REWARD_S,15); assert.equal(w.Ads.SIM_SKIP_S,5); });
-await t('the in-run box shows a test ad and rotates every 60 s', async()=>{
+const realNow0=w.Date.now.bind(w.Date); let off0=0; w.Date.now=()=>realNow0()+off0;
+await t('the in-run box shows a test ad that stays up at least 60 s (build 252)', async()=>{
   ivs.length=0; play(w,5); const pa=d.getElementById('playad'); assert(!pa.hidden,'shown'); const ad=pa.querySelector('.simad'); assert(ad,'creative'); assert(/Test ad/.test(ad.textContent));
-  assert(ivs.includes(60000),'rotation interval '+ivs.join(','));
-  const name=ad.querySelector('b').textContent; play(w,6); assert.notEqual(pa.querySelector('.simad b').textContent,name,'a new ad at the next level');
+  assert(ivs.includes(1000),'60 s clock checked every second '+ivs.join(','));
+  const name=ad.querySelector('b').textContent; off0+=30000; play(w,6); assert.equal(pa.querySelector('.simad b').textContent,name,'same ad at the next level when it has had under 60 s');
+  off0+=31000; play(w,7); assert.notEqual(pa.querySelector('.simad b').textContent,name,'a new ad once it has had 60 s');
+  const n2=pa.querySelector('.simad b').textContent; off0+=57000; await sleep(1200); assert.equal(pa.querySelector('.simad b').textContent,n2,'no swap before 60 s');
+  off0+=4000; await sleep(1200); assert.notEqual(pa.querySelector('.simad b').textContent,n2,'swaps on its own after 60 s');
 });
+await t('the menu banner keeps its ad through tab changes until it has had 60 s', async()=>{
+  play(w,5); R.toArmory(); R.UI.nav='arsenal'; R.renderArmory(); const box=()=>d.querySelector('#adban .adb'); assert(box(),'menu ad'); const name=box().querySelector('.simad b').textContent;
+  off0+=20000; R.UI.nav='shop'; R.renderArmory(); assert.equal(box().querySelector('.simad b').textContent,name,'same ad after a quick tab change');
+  off0+=41000; await sleep(1200); assert.notEqual(box().querySelector('.simad b').textContent,name,'new ad after 60 s');
+});
+w.Date.now=realNow0;
 await t('tapping a test banner pauses the run', async()=>{ const G=play(w,5); d.querySelector('#playad .simad').click(); assert.equal(G.state,'paused'); });
 await t('season pass holders see no banner', async()=>{ R.P.pass=Date.now()+86400000; play(w,5); assert(d.getElementById('playad').hidden); R.P.pass=0; });
 const realNow=w.Date.now.bind(w.Date); let off=0; w.Date.now=()=>realNow()+off;
