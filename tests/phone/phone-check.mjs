@@ -256,6 +256,7 @@ async function runDevice(d, url, expectBuild) {
     await page.waitForTimeout(700); const in07 = await intro(); await page.waitForTimeout(1300); const in20 = await intro();
     await shot(page, '04l-level18-intro');
     chk('level 18 intro readable: own panel over shots, no WAVE line under it (0.7 s and 2 s)', !in07 && !in20, in07 || in20);
+    await page.evaluate(() => { const G = __rr.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });   // level 18 meets new mobs; close their tips so the Pause tap below is a clean check
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');
