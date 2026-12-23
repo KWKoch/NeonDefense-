@@ -26,7 +26,7 @@ const tank = (R, type, x, y) => { const e = R.spawn(type, x, y, { cr: 0 }); e.hp
 await t('defense upgrade cards: level 16 up, after wave 5, rare, 3 levels; Wide Slug gone', async () => {
   const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr; let G = play(w, 16); G.tools = { mortar: true, rail: true, laser: true, cryo: true };
   for (const id of ['mburn', 'recho', 'larc', 'cyperm']) { const c = R.CARDBY[id]; assert(c, id); assert.strictEqual(c.max, 3); assert.strictEqual(c.wt, 1.5); G.wave = 5; assert(!R.eligible(c), id + ' not on wave 5'); G.wave = 6; assert(R.eligible(c), id + ' on wave 6'); }
-  assert(!R.eligible(R.CARDBY.rwide), 'Wide Slug is out');
+  assert(!R.CARDBY.rwide, 'Wide Slug is gone (build 256)');
   G = play(w, 15); G.tools = { mortar: true }; G.wave = 9; assert(!R.eligible(R.CARDBY.mburn), 'not on level 15');
 });
 await t('Permafrost lengthens freezes; Overflow Arc jumps on a laser kill', async () => {
