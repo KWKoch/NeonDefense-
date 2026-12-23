@@ -30,7 +30,7 @@ await t('each twist has half its old effect',()=>{
 await t('Swift (level 6) and Dense (level 7) use the softer numbers in a run',()=>{
   let G=play(w,6); assert.equal(G.prof.mut,'swift'); assert.equal(G.mutSp,1.125); assert.equal(G.mutHp,0.925);
   G=play(w,7); assert.equal(G.prof.mut,'dense');
-  G=play(w,13); assert.equal(G.prof.mut,'armored'); assert(Math.abs(G.mutHp-1.15*2.6)<1e-9,'level 13 has the twist and its x2.6 compensation (build 248)');
+  G=play(w,13); assert.equal(G.prof.mut,'armored'); assert(Math.abs(G.mutHp-1.15)<1e-9,'level 13 has only the softened twist (build 254)');
   G=play(w,7); assert(Math.abs(G.mutHp-0.9*0.7)<1e-9,'level 7 eases');
   G=play(w,9); assert.equal(G.mutHp,1,'non-twist level untouched');
 });

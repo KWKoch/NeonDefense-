@@ -1340,8 +1340,13 @@ MUTRES.hardened.k=0.72; MUTRES.bunkered.b=0.72;
 /* build 248 (Keith, Dec 20 2026: "toke down the splitters on 13 by 25 pct"): a level's own health factor for one mob type, normal levels only. Split kids follow the parent's health. */
 const LVMOB={13:{chunk:0.75}};
 /* build 250 (Keith, Dec 21 2026, picked "Target band"): each normal level's mob health scaled so a first-clear player with weaker aim usually wins with about 35-55% base left. Elite levels unchanged. */
-const LVBAL={3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.1,19:3,20:3,21:3.5,22:2.5,23:2.5,24:3.5,25:3.5};   /* 1, 2, 11 and 12 were already in the band */
-const MUTX={swiftSp:1.125,swiftHp:0.925,armHp:1.15,armCnt:0.925,denseCnt:1.1,denseHp:0.9,warpP:0.25,lvHp:{7:0.7,11:1.5,12:1.3,13:2.6,18:2.2,21:3}};   /* build 248: 11, 12, 13 and 18 trimmed so the twist stays a challenge for a first-clear player with weaker aim, not a wall */
+const LVBAL={3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:3,20:3,21:3.5,22:2.5,23:2.5,24:3.5,25:3.5};   /* 1, 2, 11 and 12 were already in the band */
+/* build 254: level 18 1.1 -> 1.45 when its twist lost the extra x2.2 health (twist now x1.15 only). Tuned on the average player with Keith's real level 18 gear (tests/sim/players.json):
+   20 seeds, 18/20 wins with 79% base left on wins (1.5 gave 13/20, 1.55 3/10: brute levels fall off a cliff in small steps). */
+const MUTX={swiftSp:1.125,swiftHp:0.925,armHp:1.15,armCnt:0.925,denseCnt:1.1,denseHp:0.9,warpP:0.25,lvHp:{7:0.7}};
+/* build 254 (Keith, Dec 23 2026: "Build both"): a twist is only its softened effect (Keith, Dec 20: "soften all the twists"). The extra health builds 244 and 248 put on
+   twist levels 11, 12, 13, 18 and 21 (x1.5 to x3) undid the softening and is gone. A twist level's challenge comes from its own LVBAL band value, checked against the
+   average player (tests/sim/players.json). lvHp may only ease a twist (7 stays at x0.7). tests/rules.test.mjs fails any build that breaks this; see GAME-RULES.md. */
 const MUTK=['warp','swift','armored','dense','ionized','hardened','bunkered'];
 /* Elite doctrines: tactics that only Elite runs use, so replaying a level means answering a different problem and not only taking more damage. */
 const DOCS={
@@ -7737,10 +7742,10 @@ window.__rr={rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:t
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 253</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 254</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=253; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=254; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

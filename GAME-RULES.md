@@ -1,0 +1,39 @@
+# Neon Defense: Keith's standing rules
+
+Every session reads this before changing gameplay, balance, ads or the release flow. Quotes are Keith's own words; lines without quotes
+are a short summary of what he decided, with the date. Add each new standing rule here, dated and in his words, in the same commit as the
+change it governs. If a new request seems to conflict with a rule here, ask Keith which one wins before building.
+
+## Balance
+- **Twists are softened, never stacked (Dec 20 2026).** "soften all the twists", then "Compensate to make sure they are still challenging".
+  On Dec 23 2026 Keith approved how that works ("Build both"): a twist is only its softened effect, and any extra challenge on a twist level
+  comes from that level's own band value (LVBAL), never from extra twist health (MUTX.lvHp may only ease, at 1 or below).
+  Softened limits: Armored health x1.15 and count x0.925, Swift speed x1.125, Dense count x1.1, Warp 25% of mobs, Ionized energy damage 70%,
+  Hardened bullet damage 72%, Bunkered blast damage 72%.
+- **Twists and specials stay within the average player's power (Dec 20 2026).** The average player is defined in tests/sim/players.json,
+  tuned from real runs (Run log pull workflow). Retune it when more real runs come in; never from a sim player alone.
+- **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.
+- **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
+- **One world (Dec 15 2026).** Meteor Belt only for now.
+
+## How to work with Keith
+- **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
+  describe them in words. Don't sim-test or build an idea he hasn't approved. Diagnosis sims of what's already shipped are fine.
+- **Honest pushback (Dec 10 2026).** Don't just agree with him.
+- **Saves (Dec 15 2026).** "I'm the only player it's not an issue yet. Stop asking this type of question." Leave saves as they are; don't ask about migration.
+
+## Release flow
+- **Both targets (Dec 10 2026).** "all changes for now should be apk and site". Pushing testing reaches both (the APK is a shell over the site).
+- **Branches (Nov 5 2026).** testing builds the website; production only goes to the app stores, through a pull request.
+- **Sign-in (Nov 4 2026).** No play without sign-in.
+
+## Ads
+- **Rewarded ads (Dec 10 2026).** Only for a revive after a loss or an optional one-time boost before a level; never required to beat a level.
+- **Simulated ads on testing (Dec 20 2026).** "Make sure it gets changed for the prod versions when we are ready."
+- **Timing (Dec 21 2026).** Each banner stays up at least 60 s. Interstitial every fifth win, after the win screen only, never after a loss,
+  never for pass holders. The in-run banner shows from level 1 (Dec 20).
+
+## Checks that enforce this
+- `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
+- `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win
+  at least 8 of 10 runs on every level it has real gear for. The Rules check workflow runs it on every push to testing.

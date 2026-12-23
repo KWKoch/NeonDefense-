@@ -35,9 +35,9 @@ await t('elite level 13 is untouched', async()=>{
   R.startLevel(13,'belt',true); R.G.enemies.length=0; const a=R.spawn('chunk',200,100).maxhp; const keep=R.LVMOB[13]; delete R.LVMOB[13];
   R.startLevel(13,'belt',true); R.G.enemies.length=0; const b=R.spawn('chunk',200,100).maxhp; R.LVMOB[13]=keep; assert.equal(a,b);
 });
-await t('twist health trimmed on 11, 12, 13 and 18', async()=>{
-  assert.deepEqual(JSON.parse(JSON.stringify(R.MUTX.lvHp)),{7:0.7,11:1.5,12:1.3,13:2.6,18:2.2,21:3});
-  const G=play(w,13); assert(Math.abs(G.mutHp-R.MUTX.armHp*2.6)<1e-9,'mutHp '+G.mutHp);
+await t('twist levels carry no extra health (build 254; was trimmed on 11, 12, 13 and 18 in 248)', async()=>{
+  assert.deepEqual(JSON.parse(JSON.stringify(R.MUTX.lvHp)),{7:0.7});
+  const G=play(w,13); assert(Math.abs(G.mutHp-R.MUTX.armHp)<1e-9,'mutHp '+G.mutHp);
 });
 await t('in-run ad box has a fixed size', async()=>{
   const css=w.document.querySelector('style').textContent;
