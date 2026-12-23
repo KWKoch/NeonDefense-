@@ -13,6 +13,8 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Twists and specials stay within the average player's power (Dec 20 2026).** The average player is defined in tests/sim/players.json,
   tuned from real runs (Run log pull workflow). Retune it when more real runs come in; never from a sim player alone.
 - **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.
+- **Level 19 is tuned to his real gear (Dec 23 2026).** "We are pretty maxed out on most weapons and still failing on 19", then he picked "Retune 19".
+  Level 19's band value comes from the average player with his real level 19 gear (laser + rail), the same way level 18 was set (build 260). Levels 20 to 25 were left as they were.
 - **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
 - **One world (Dec 15 2026).** Meteor Belt only for now.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the

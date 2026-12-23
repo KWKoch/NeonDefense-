@@ -35,6 +35,24 @@
           "mortrad": 5
         },
         "from": "Keith's level 18 runs, build 253 (Dec 22 2026)"
+      },
+      "19": {
+        "lo": [
+          "laser",
+          "rail"
+        ],
+        "lv": {
+          "dmg": 17,
+          "rate": 9,
+          "barrels": 5,
+          "ldps": 11,
+          "lret": 5,
+          "lramp": 6,
+          "rdmg": 6,
+          "rchg": 4,
+          "rwid": 6
+        },
+        "from": "Keith's level 19 runs, build 259 (Dec 23 2026)"
       }
     }
   }
