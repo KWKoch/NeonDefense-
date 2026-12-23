@@ -33,6 +33,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Timing (Dec 21 2026).** Each banner stays up at least 60 s. Interstitial every fifth win, after the win screen only, never after a loss,
   never for pass holders. The in-run banner shows from level 1 (Dec 20).
 
+## Screens
+- **Level intro stays readable (Dec 18 and Dec 23 2026).** "make sure that the level info doesn't cover up the lvl number when introducing the level",
+  then "Still covering up the level name". The intro sits on its own dark panel above shots and beams, and the canvas WAVE line is not drawn under it
+  (build 255; checked on the Pixel 7 phone check at level 18).
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win

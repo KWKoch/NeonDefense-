@@ -247,6 +247,15 @@ async function runDevice(d, url, expectBuild) {
       if (!b.querySelector('.bnm')) return 'no level name under the number'; return ''; });
     await shot(page, '04k-level-intro');
     chk('ad space above the top bar, health number in the bar, level number stays in the intro', !ui245, ui245);
+    // build 255 (Keith, Dec 23 2026: "Still covering up the level name"): the intro sits on its own dark panel above shots and beams, with no WAVE line under it
+    await page.evaluate(() => { const R = __rr; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
+    const intro = async () => page.evaluate(() => { const b = document.getElementById('banner'), cs = getComputedStyle(b), bg = cs.backgroundColor.match(/[\d.]+/g) || [];
+      if (!b.classList.contains('intro')) return 'no intro panel'; if (!(+cs.zIndex >= 6)) return 'intro under the field, z ' + cs.zIndex;
+      if (!(bg.length === 4 && +bg[3] >= 0.8)) return 'panel see-through ' + cs.backgroundColor; if (__rr.tagShown()) return 'WAVE line drawn under the intro';
+      if (!/Level 18/.test(b.textContent)) return 'level number gone: ' + b.textContent.slice(0, 50); return ''; });
+    await page.waitForTimeout(700); const in07 = await intro(); await page.waitForTimeout(1300); const in20 = await intro();
+    await shot(page, '04l-level18-intro');
+    chk('level 18 intro readable: own panel over shots, no WAVE line under it (0.7 s and 2 s)', !in07 && !in20, in07 || in20);
     const pause = page.locator('#pauseBtn');
     if (await pause.isVisible().catch(() => false)) {
       const err = await pause.tap({ timeout: 5000 }).then(() => '', e => e.message.split('\n').find(l => /intercepts|not visible|outside/.test(l)) || 'tap timed out');
