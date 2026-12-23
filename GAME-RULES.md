@@ -15,6 +15,8 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.
 - **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
 - **One world (Dec 15 2026).** Meteor Belt only for now.
+- **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the
+  duration of a few damage tics if the laser moves" (build 257). The lock time between targets is fixed; the Snap Lock card still shortens it.
 - **Railgun is the armor breaker (Dec 17 and Dec 23 2026).** "Rail gun should be an armor breaker this is the heavy hitter". On Dec 23 he called Wide Bore
   "a bad upgrade for the rail gun" and picked Armor Piercer: its upgrade line raises the bonus vs armored, elite and boss mobs (build 256).
 - **No width for the railgun (Dec 23 2026).** "Get rid of all wide for rail". The slug is always its normal width; no upgrade, talent, card or ultimate widens it.
