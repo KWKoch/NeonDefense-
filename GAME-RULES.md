@@ -15,6 +15,9 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.
 - **Level 19 is tuned to his real gear (Dec 23 2026).** "We are pretty maxed out on most weapons and still failing on 19", then he picked "Retune 19".
   Level 19's band value comes from the average player with his real level 19 gear (laser + rail), the same way level 18 was set (build 260). Levels 20 to 25 were left as they were.
+- **Every level beatable on his real gear (Dec 23 2026).** "can we actually look at all levels to make sure they are beatable?", then he picked "Levels only".
+  Levels 20 to 25 are tuned to his current gear (build 261) and get tightened from his real runs as he reaches them. Healers stay directly behind brutes (his pick).
+  The Rules check plays levels 18 to 25 with his gear on every push.
 - **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
 - **One world (Dec 15 2026).** Meteor Belt only for now.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the

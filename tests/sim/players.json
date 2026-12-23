@@ -53,6 +53,114 @@
           "rwid": 6
         },
         "from": "Keith's level 19 runs, build 259 (Dec 23 2026)"
+      },
+      "20": {
+        "lo": [
+          "rail",
+          "mortar"
+        ],
+        "lv": {
+          "dmg": 18,
+          "rate": 9,
+          "barrels": 5,
+          "rdmg": 6,
+          "rchg": 4,
+          "rwid": 6,
+          "mortdmg": 5,
+          "mortrech": 7,
+          "mortrad": 6
+        },
+        "from": "Keith's level 20 run, build 260 (Dec 23 2026); also used for 21 to 25 until he has runs there"
+      },
+      "21": {
+        "lo": [
+          "rail",
+          "mortar"
+        ],
+        "lv": {
+          "dmg": 18,
+          "rate": 9,
+          "barrels": 5,
+          "rdmg": 6,
+          "rchg": 4,
+          "rwid": 6,
+          "mortdmg": 5,
+          "mortrech": 7,
+          "mortrad": 6
+        },
+        "from": "Keith's level 20 gear (build 260, Dec 23 2026) until he has runs on level 21"
+      },
+      "22": {
+        "lo": [
+          "rail",
+          "mortar"
+        ],
+        "lv": {
+          "dmg": 18,
+          "rate": 9,
+          "barrels": 5,
+          "rdmg": 6,
+          "rchg": 4,
+          "rwid": 6,
+          "mortdmg": 5,
+          "mortrech": 7,
+          "mortrad": 6
+        },
+        "from": "Keith's level 20 gear (build 260, Dec 23 2026) until he has runs on level 22"
+      },
+      "23": {
+        "lo": [
+          "rail",
+          "mortar"
+        ],
+        "lv": {
+          "dmg": 18,
+          "rate": 9,
+          "barrels": 5,
+          "rdmg": 6,
+          "rchg": 4,
+          "rwid": 6,
+          "mortdmg": 5,
+          "mortrech": 7,
+          "mortrad": 6
+        },
+        "from": "Keith's level 20 gear (build 260, Dec 23 2026) until he has runs on level 23"
+      },
+      "24": {
+        "lo": [
+          "rail",
+          "mortar"
+        ],
+        "lv": {
+          "dmg": 18,
+          "rate": 9,
+          "barrels": 5,
+          "rdmg": 6,
+          "rchg": 4,
+          "rwid": 6,
+          "mortdmg": 5,
+          "mortrech": 7,
+          "mortrad": 6
+        },
+        "from": "Keith's level 20 gear (build 260, Dec 23 2026) until he has runs on level 24"
+      },
+      "25": {
+        "lo": [
+          "rail",
+          "mortar"
+        ],
+        "lv": {
+          "dmg": 18,
+          "rate": 9,
+          "barrels": 5,
+          "rdmg": 6,
+          "rchg": 4,
+          "rwid": 6,
+          "mortdmg": 5,
+          "mortrech": 7,
+          "mortrad": 6
+        },
+        "from": "Keith's level 20 gear (build 260, Dec 23 2026) until he has runs on level 25"
       }
     }
   }
