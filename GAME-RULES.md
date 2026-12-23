@@ -16,8 +16,10 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Level 19 is tuned to his real gear (Dec 23 2026).** "We are pretty maxed out on most weapons and still failing on 19", then he picked "Retune 19".
   Level 19's band value comes from the average player with his real level 19 gear (laser + rail), the same way level 18 was set (build 260). Levels 20 to 25 were left as they were.
 - **Every level beatable on his real gear (Dec 23 2026).** "can we actually look at all levels to make sure they are beatable?", then he picked "Levels only".
-  Levels 20 to 25 are tuned to his current gear (build 261) and get tightened from his real runs as he reaches them. Healers stay directly behind brutes (his pick).
-  The Rules check plays levels 18 to 25 with his gear on every push.
+  Healers stay directly behind brutes (his pick).
+- **Levels 20 to 25 curve (Dec 23 2026).** "8 feels like a huge over correction. Let's go to 1.4 adjust the rest to match that curve". Level 20's band value is 1.4,
+  and 21 to 25 keep the same shape scaled to it (build 262: 21 3.5, 22 2.8, 23 2.8, 24 1.4, 25 1.05). The Rules check plays a level only once his real gear for it is in
+  tests/sim/players.json (18 and 19 for now).
 - **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
 - **One world (Dec 15 2026).** Meteor Belt only for now.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the
