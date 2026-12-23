@@ -20,6 +20,15 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Levels 20 to 25 curve (Dec 23 2026).** "8 feels like a huge over correction. Let's go to 1.4 adjust the rest to match that curve". Level 20's band value is 1.4,
   and 21 to 25 keep the same shape scaled to it (build 262: 21 3.5, 22 2.8, 23 2.8, 24 1.4, 25 1.05). The Rules check plays a level only once his real gear for it is in
   tests/sim/players.json (18 and 19 for now).
+- **Twist effect and squad design come first (Dec 23 2026).** "Please make twist effect and squad design primary design considerations". Before a level's
+  toughness is tuned, read its settings and measure what its twist and squads do in play (tests/sim/level-report.mjs). Fix a twist or squad that dominates;
+  never lower toughness to hide it. Healing and self-repair may give back at most a fifth of the damage dealt (the Rules check fails above that).
+- **Healers come in planned squads (Dec 23 2026).** "No keep 9pct, and keep the stacking. But test out planned squads with dedicated healers, and occasional
+  solo healers that drift. We just need to be more intentional with how the waves are designed (still by percentage chance) but not so random and overpowering".
+  Build 263: a healer is never a free pick. Each wave rolls an escort (a Brute with its healer behind) or a medic team (a healer leading two mobs), maybe a
+  second squad, and maybe a solo healer that drifts across the field (HEAL_PLAN chances); at most three a wave. Mothership II keeps at most two dropped healers alive.
+- **Test against real runs (Dec 23 2026).** "Sim or not your testing sucks and you miss the obvious." The sim's AI steers the turret, which Keith steers by
+  hand, so compare a level's sim result with his real runs on it (Run log pull) before tuning from it. The run log records healing (hl), self-repair (rg) and healers (hn).
 - **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
 - **One world (Dec 15 2026).** Meteor Belt only for now.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the

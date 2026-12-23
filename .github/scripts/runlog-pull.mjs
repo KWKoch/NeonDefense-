@@ -10,7 +10,7 @@ do { const r=await fetch(B+'?pageSize=300&mask.fieldPaths=data'+(pt?'&pageToken=
 const players=[];
 for(const d of docs){ let rl=[]; try{ const s=JSON.parse(((d.fields||{}).data||{}).stringValue||'{}'); rl=Array.isArray(s.rl)?s.rl:[]; }catch(e){} if(rl.length) players.push(rl); }
 players.sort((a,b)=>b.length-a.length);
-const keep=r=>{ const o={}; for(const k of ['b','w','n','e','r','wv','nw','s','hp','md','wd','lo','lv','tn','c','rv','tw']) if(k in r) o[k]=r[k]; return o; };
+const keep=r=>{ const o={}; for(const k of ['b','w','n','e','r','wv','nw','s','hp','md','wd','lo','lv','tn','c','rv','tw','hl','rg','hn']) if(k in r) o[k]=r[k]; return o; };
 const since=+(process.env.SINCE_BUILD||0);
 let runs=0; const lvl={};
 players.forEach((rl,i)=>{ for(const r of rl){ if((+r.b||0)<since) continue; runs++; const k=(r.w||'?')+' '+(r.e?'elite ':'')+r.n, L=lvl[k]||(lvl[k]={runs:0,win:0,loss:0,quit:0,wave:[],hpWin:[]}); L.runs++; L[r.r]=(L[r.r]||0)+1; L.wave.push(r.wv+'/'+r.nw); if(r.r==='win') L.hpWin.push(r.hp);

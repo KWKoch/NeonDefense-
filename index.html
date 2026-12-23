@@ -2335,6 +2335,10 @@ const SQ_FAST={dart:1,swarm:1};
 const featFast=p=>(p.feat==='dart'||p.feat==='swarm')&&p.debut.indexOf(p.feat)<0;
 /* The old builder's wave health, as a yardstick: same budget and draw weights, no caps or squads. Fast movers were cheap in health per point,
    so capping them moves points into tougher mobs; squads scale health so a wave keeps about the same total health it had before (times SQ.hp). */
+/* build 263: healer waves by plan. Per wave: chance of a first healer squad (sq1), then of a second one (sq2), and of a solo healer that drifts (drift).
+   feat is for levels whose featured mob is the healer (19 and 20). escort: share of squads that are a Brute with a healer behind it (the rest are medic teams).
+   At most three healers per wave, plus whatever a boss drops (HEAL_BOSS_LIVE alive at once). */
+const HEAL_PLAN={base:{sq1:0.45,sq2:0.15,drift:0.2},feat:{sq1:0.7,sq2:0.35,drift:0.35},escort:0.4}, HEAL_DRIFT=[34,48], HEAL_BOSS_LIVE=2;
 const SQ_COST={rock:2,dart:3,chunk:6,swarm:5,shield:5,brute:12,phantom:5,leech:5,tender:7,egg:10,regen:7};
 const sqUnit=(k,n)=>k==='invader'?MOB.invader.hp:MOB[k].hp*HPK/mobnG(n)*earlyHp(n);   /* health of one body before the level's scaling */
 function oldWaveHp(n,w,pool,budget,elite,feat,UWc,sigs){
@@ -2427,15 +2431,37 @@ function buildWave(n,w){
   };
   const pick=(ks,w0)=>{ const tot=w0.reduce((a,b)=>a+b,0); let r=rng()*tot; for(let i=0;i<ks.length;i++){ r-=w0[i]; if(r<=0) return ks[i]; } return ks[ks.length-1]; };
   /* when every mob is at its cap, the one with the smallest share so far fills in (never a fast mob over its cap) */
-  const filler=()=>{ const tb=Math.max(1,totB()); const ks=pool.filter(k=>k!=='invader'&&k!=='shield'&&(k!=='brute'||bOk())&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>capFast*tb)); ks.sort((a,b)=>((nb[a]||0)-(nb[b]||0))||((cost[a]||9)-(cost[b]||9))); return ks[0]||pool.filter(k=>k!=='invader'&&k!=='shield'&&(k!=='brute'||bOk())&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>0.5*tb))[0]||null; };   /* build 194: past half the wave, fast movers stop filling; the wave's health goes into the mobs already in it (hpk) */
+  const filler=()=>{ const tb=Math.max(1,totB()); const ks=pool.filter(k=>k!=='invader'&&k!=='shield'&&k!=='tender'&&(k!=='brute'||bOk())&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>capFast*tb)); ks.sort((a,b)=>((nb[a]||0)-(nb[b]||0))||((cost[a]||9)-(cost[b]||9))); return ks[0]||pool.filter(k=>k!=='invader'&&k!=='shield'&&k!=='tender'&&(k!=='brute'||bOk())&&(cost[k]||9)<=budget&&!(SQ_FAST[k]&&fastB()>0.5*tb))[0]||null; };   /* build 194: past half the wave, fast movers stop filling; the wave's health goes into the mobs already in it (hpk) */
   let planHp=0; const pay=(k,c,b)=>{ b=b===undefined?1:b; budget-=c; nb[k]=(nb[k]||0)+b; planHp+=b*sqUnit(k,n)*(k==='shield'?1+BUB_HP*(SQ.dome?1:0):1); };   /* a drone's dome counts as part of its health */
   const refHp=oldWaveHp(n,w,pool0,budget/(crowdOf(n)*waveShape(n,w,elite)),elite,prof.feat,UWc,sigs)*waveShape(n,w,elite);
   /* followers that fit this level's roster and the budget left */
   const mates=(ks)=>ks.filter(k=>has(k)&&(cost[k]||9)<=budget&&(k!=='brute'||bOk()));
+  /* build 263 (Keith, Dec 23 2026: "test out planned squads with dedicated healers, and occasional solo healers that drift ... more intentional with how the waves
+     are designed (still by percentage chance) but not so random and overpowering"). Healers are never a free pick, a filler or a tag-along any more. Each wave rolls
+     its healers from HEAL_PLAN: a first healer squad, a second one, and a solo healer that drifts across the field. A squad is an escort (a Brute in front, the
+     healer right behind it) or a medic team (the healer leads, two mobs ride just ahead of it). The heal itself is unchanged: 9% a second, stacking. */
+  if(has('tender')){
+    const hpl=prof.feat==='tender'?HEAL_PLAN.feat:HEAL_PLAN.base, kinds=[];
+    if(rng()<hpl.sq1){ kinds.push('sq'); if(rng()<hpl.sq2) kinds.push('sq'); }
+    if(rng()<hpl.drift) kinds.push('drift');
+    for(const kd of kinds){
+      const t=0.5+(span*0.8)*Math.pow(rng(),0.9);
+      if(kd==='drift'){ if(budget<cost.tender) continue; pay('tender',cost.tender); const x=R(60,W-60), dv=(rng()<0.5?-1:1)*R(HEAL_DRIFT[0],HEAL_DRIFT[1]); add(t,()=>spawn('tender',x,-30,{vx:0,drift:dv})); continue; }
+      const front=mates(['chunk','regen','rock']), canB=has('brute')&&bOk()&&budget>=cost.brute+cost.tender;
+      if(canB&&(!front.length||rng()<HEAL_PLAN.escort)){
+        pay('brute',cost.brute); pay('tender',cost.tender); const x=R(80,W-80);
+        paceNext={d:false,b:1}; add(t,()=>{ const L0=spawn('brute',x,-30,{vx:0}); spawn('tender',x,L0.y-52,{vx:0,lead:L0,ax:0,ay:-52}); }); paceNext=false;
+      } else {
+        if(budget<cost.tender) continue; pay('tender',cost.tender); const mem=[];
+        for(let i=0;i<2;i++){ const ms=mates(['chunk','regen','rock']); if(!ms.length) break; const k=pick(ms,ms.map(q=>q==='rock'?1:2)); pay(k,cost[k]); mem.push({t:k,ax:i?36:-36,ay:34}); }
+        const x=R(70,W-70); add(t,()=>{ const L0=spawn('tender',x,-30,{vx:0}); for(const m of mem) spawn(m.t,clamp(x+m.ax,20,W-20),L0.y+m.ay,{vx:0,lead:L0,ax:m.ax,ay:m.ay}); });
+      }
+    }
+  }
   let forms=0; const maxForms=Math.ceil((1+Math.floor(dl/25))*mobnG(n)/1.2);
   let guard=0;
   while(budget>0&&guard++<300){
-    const cand=pool.filter(k=>k==='invader'?forms<maxForms&&okType(k):okType(k));
+    const cand=pool.filter(k=>k!=='tender'&&(k==='invader'?forms<maxForms&&okType(k):okType(k)));   /* build 263: healers only come from the healer plan above */
     let type;
     if(cand.length) type=pick(cand,cand.map(k=>1+(gpOf(n,w)-UWc[k]<8?3:0)+(elite&&(cost[k]||9)>=5?2:0)+(sigs.indexOf(k)>=0?3:0)+(k===prof.feat?5:0)));
     else { type=filler(); if(!type) break; }
@@ -2459,11 +2485,11 @@ function buildWave(n,w){
     paceNext=false;
     if(type==='shield'){
       /* screen: the drone leads, heavier mobs ride behind it under the dome */
-      const ms=mates(['brute','chunk','regen','tender','rock']); const nf=ms.length?(rng()<0.55?2:1):0;
+      const ms=mates(['brute','chunk','regen','rock']); const nf=ms.length?(rng()<0.55?2:1):0;
       for(let i=0;i<nf;i++){ const m=mates(ms)[0]?pick(mates(ms),mates(ms).map(k=>k==='rock'?1:2)):null; if(!m) break; take(m); mem.push({t:m,ax:nf===1?0:(i?32:-32),ay:-46}); }
     } else if(type==='brute'){
       /* escort: drones in front of the brute, a tender behind it; otherwise a siege line of splitters or meteors at its side */
-      if(dOk()&&budget>=10&&rng()<0.35){ const nd=1; for(let i=0;i<nd;i++){ take('shield'); mem.push({t:'shield',ax:nd===1?0:(i?30:-30),ay:42}); } if(has('tender')&&budget>=7&&rng()<0.5){ take('tender'); mem.push({t:'tender',ax:0,ay:-52}); } }
+      if(dOk()&&budget>=10&&rng()<0.35){ const nd=1; for(let i=0;i<nd;i++){ take('shield'); mem.push({t:'shield',ax:nd===1?0:(i?30:-30),ay:42}); } }
       else { const ms=mates(['chunk','rock']); if(ms.length){ const m=ms[0]; take(m); mem.push({t:m,ax:-52,ay:-8}); if(budget>=cost[m]&&rng()<0.5){ take(m); mem.push({t:m,ax:52,ay:-8}); } } }
     } else if(type==='chunk'){
       if(dOk()&&budget>=10&&rng()<0.25){ take('shield'); mem.push({t:'shield',ax:0,ay:40}); }
@@ -2472,8 +2498,7 @@ function buildWave(n,w){
       /* hive: the tender hangs back while two mobs it keeps healing ride in front */
       const ms=mates(['regen','chunk','brute','rock']); for(let i=0;i<2&&ms.length;i++){ const m=mates(ms)[0]; if(!m) break; take(m); mem.push({t:m,ax:i?36:-36,ay:34}); }
     } else if(type==='regen'){
-      if(has('tender')&&budget>=7&&rng()<0.4){ take('tender'); mem.push({t:'tender',ax:0,ay:-48}); }
-      else if(budget>=7&&rng()<0.35){ take('regen'); mem.push({t:'regen',ax:44,ay:-14}); }
+      if(budget>=7&&rng()<0.35){ take('regen'); mem.push({t:'regen',ax:44,ay:-14}); }
     } else if(type==='egg'){
       /* nest: a drone hangs in front of the brood sac */
       if(dOk()&&budget>=10&&rng()<0.35){ take('shield'); mem.push({t:'shield',ax:0,ay:46}); }
@@ -2785,6 +2810,7 @@ function spawn(type,x,y,o,at){
   if(G.elite&&!(o&&o.drop)){ const q=Math.random(); if(type==='dart'){ if(n>=5&&q<0.2){ e.clk=1; e.ct=2; } else if(n>=3&&q<0.32) e.jam=1; } else if(type==='phantom'&&n>=5){ e.clk=1; e.ct=2; } }   /* build 222: a cloaker shows for its first second (it used to start cloaked two times in three, so a warp-in faded out as it landed) */
   if(e.vet){ e.hp=e.maxhp=Math.round(e.hp*1.9); const kk=['k','b','e'][e.vr||0]; e.res=Object.assign({},e.res); e.res[kk]=Math.max(0.12,e.res[kk]*0.5); e.vk=kk; if(e.bub) e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK()); }
   G.pot+=e.cr; stSpawn(e);
+  if(type==='tender'&&G.rl) G.rl.hn=(G.rl.hn||0)+1;   /* build 263: healers counted in the run log */
   if(type==='swarm'||type==='dart'||type==='invader'||type==='orb'||type==='boss') e.spin=0;
   G.enemies.push(e); return e;
 }
@@ -4780,8 +4806,10 @@ function updateEnemies(dt){
       e.x=clamp(e.x+e.vx*d,e.r+8,W-e.r-8); e.y+=e.vy*d*(e.hold==null?1:e.hold);
     }
     else if(e.type==='tender'){
-      e.x+=Math.sin(e.t*1.1+e.ph)*14*d; e.x=clamp(e.x,e.r,W-e.r); e.y+=e.vy*d; e.ht=(e.ht===undefined?0.6:e.ht)-d;
-      if(e.ht<=0){ e.ht=1; let any=false; for(const o of G.enemies){ if(o.dead||o===e||o.type==='boss'||o.hp>=o.maxhp) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<125){ o.hp=Math.min(o.maxhp,o.hp+o.maxhp*0.09); any=true; } } if(any) G.rings.push({x:e.x,y:e.y,r:10,max:125,life:0.45,t:0,color:e.color}); }
+      if(e.drift){ e.x+=e.drift*d; if(e.x<e.r+10||e.x>W-e.r-10){ e.drift=-e.drift; } }   /* build 263: a solo healer drifts across the field, bouncing off the sides */
+      else e.x+=Math.sin(e.t*1.1+e.ph)*14*d;
+      e.x=clamp(e.x,e.r,W-e.r); e.y+=e.vy*d; e.ht=(e.ht===undefined?0.6:e.ht)-d;
+      if(e.ht<=0){ e.ht=1; let any=false; for(const o of G.enemies){ if(o.dead||o===e||o.type==='boss'||o.hp>=o.maxhp) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<125){ const h=Math.min(o.maxhp-o.hp,o.maxhp*0.09); o.hp+=h; rlHeal(h); any=true; } } if(any) G.rings.push({x:e.x,y:e.y,r:10,max:125,life:0.45,t:0,color:e.color}); }
     }
     else if(e.type==='boss'){
       const amp=W/2-e.r-30; e.x=W/2+Math.sin(e.t*0.6)*amp; e.vx=Math.cos(e.t*0.6)*0.6*amp;
@@ -4798,7 +4826,7 @@ function updateEnemies(dt){
           e.bs=(e.bs===undefined?5:e.bs)-d;
           if(e.bs<=0){ e.bs=8; if(!ph2){ spawn('chunk',e.x,e.y+70,{cr:0}); spawn('dart',e.x-60,e.y+50,{cr:0}); spawn('dart',e.x+60,e.y+50,{cr:0}); } else { spawn('egg',e.x,e.y+70,{cr:0}); spawn('shield',e.x-70,e.y+55,{cr:0}); spawn('shield',e.x+70,e.y+55,{cr:0}); } }
         }
-        else if(G.n===20){ e.bs=(e.bs===undefined?6:e.bs)-d; if(e.bs<=0){ e.bs=9; spawn('tender',e.x,e.y+60,{cr:0}); } }   /* Mothership II drops tenders that heal its escorts */
+        else if(G.n===20){ e.bs=(e.bs===undefined?6:e.bs)-d; if(e.bs<=0){ e.bs=9; if(G.enemies.filter(o=>!o.dead&&o.bossDrop).length<HEAL_BOSS_LIVE) spawn('tender',e.x,e.y+60,{cr:0,bossDrop:1}); } }   /* Mothership II drops tenders that heal its escorts; build 263: at most HEAL_BOSS_LIVE of them alive at once */
         if(e.bd<=0){ e.bd=Math.max(1.2,3.4-e.bt*0.4)*(G.elite?0.7:1); spawn('dart',e.x,e.y+30,{cr:0}); }
         if(e.bo<=0){ e.bo=Math.max(2.2,4.8-e.bt*0.45)*(G.elite?0.75:1); const cnt=e.mega?7:e.bt>=3?5:3; for(let k=0;k<cnt;k++) spawn('orb',e.x+(k-(cnt-1)/2)*34,e.y+50,{vx:(k-(cnt-1)/2)*30,cr:0,mo:1});
           /* a muzzle flash so the volley reads as fired, not dropped */
@@ -4816,7 +4844,7 @@ function updateEnemies(dt){
     if(e.carry&&e.y>=250) releaseCarry(e,true);
     if(SHIP_PARK[e.type]&&!e.oz&&e.y>=shipY(e)){ e.y=shipY(e); shipArm(e,d); }   /* build 230: ships stop at the ozone and fire */
     else if(e.type==='invader'&&e.form&&e.form.park&&e.row===e.form.br) shipArm(e,d);
-    if(e.regen&&e.hp<e.maxhp&&G.time-e.lh>1.2) e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.regen*d);
+    if(e.regen&&e.hp<e.maxhp&&G.time-e.lh>1.2){ const h=Math.min(e.maxhp-e.hp,e.maxhp*e.regen*d); e.hp+=h; if(G.rl&&h>0) G.rl.rg=(G.rl.rg||0)+h; }   /* build 263: self-repair counted in the run log (rg) */
     if(!e.oz&&!e.ozx&&e.y>=ozY(e.x)&&G.sh>0&&e.type!=='boss'&&G.time>=(G.shieldUntil||0)){
       const cost=Math.max(1,e.dmg*SH_COST);
       if(G.sh>=cost){ G.sh-=cost; G.shT=0; G.shFlash=0.6; G.rings.push({x:e.x,y:ozY(e.x),r:e.r*0.6,max:e.r*2.4,life:0.35,t:0,color:C.cyan}); float(e.x,ozY(e.x)-18,'BLOCKED',C.cyan); killEnemy(e,true,'shield'); if(G.sh<=0.001){ G.sh=0; shBroke(); } continue; }
@@ -6455,10 +6483,11 @@ const dropCount=(n,frac,rep,el)=>Math.max(1,Math.round((CDROP0+CDROPG*DL(n))*(re
    away mid-run). Nothing is saved during play: the tallies live in G.rl and reach the save only at the end. The newest RL_MAX runs are kept in P.rl,
    the cloud merge unions them by id, and a reset keeps them. A revive continues the same run, so its record is overwritten with the final result.
    Fields: id, t start, end, b build, w world, n level, e elite, r win/loss/quit, q quit flag, wv wave reached, nw waves, s battle seconds, hp base health % left,
-   md base damage by mob type, wd damage dealt by weapon, lo loadout, lv upgrade levels of the loadout, tn its talent nodes, c cards in pick order, rv revives, tw level twists. */
+   md base damage by mob type, wd damage dealt by weapon, hl health healed back by healers (build 263), rg health regrown by self-repairing mobs (build 263), hn healers that came (build 263), lo loadout, lv upgrade levels of the loadout, tn its talent nodes, c cards in pick order, rv revives, tw level twists. */
 const RL_MAX=50;
 function rlStart(){ G.rl={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),s:0,md:{},wd:{},c:[],rv:0}; }
 function rlMob(k,d){ const r=G.rl; if(r&&d>0) r.md[k||'?']=(r.md[k||'?']||0)+d; }
+function rlHeal(h){ const r=G.rl; if(r&&h>0) r.hl=(r.hl||0)+h; }   /* build 263: health healers gave back to mobs */
 function rlDmg(k,d){ const r=G.rl; if(r&&d>0&&k) r.wd[k]=(r.wd[k]||0)+d; }
 const RL_LIVE={playing:1,paused:1,cards:1,shop:1};
 function rlEnd(res){
@@ -6469,7 +6498,7 @@ function rlEnd(res){
     const rd=o=>{ const x={}; for(const k in o){ const v=Math.round(o[k]); if(v>0) x[k]=v; } return x; };
     const pf=G.prof||{}, tw=[pf.mut,pf.mut2].concat(Array.isArray(pf.doc)?pf.doc:[]).filter(Boolean);
     const rec={id:r.id,t:r.t,end:Date.now(),b:+window.__BUILD||0,w:(G.wd&&G.wd.id)||'',n:G.n,e:G.elite?1:0,r:res,q:res==='quit'?1:0,wv:G.wave,nw:G.NW,s:Math.round(r.s),
-      hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw};
+      hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw,hl:Math.round(r.hl||0),rg:Math.round(r.rg||0),hn:r.hn||0};
     P.rl=(Array.isArray(P.rl)?P.rl:[]).filter(x=>x&&x.id!==rec.id); P.rl.push(rec); if(P.rl.length>RL_MAX) P.rl.splice(0,P.rl.length-RL_MAX);
     return rec; }catch(e){ return null; }
 }
@@ -7779,7 +7808,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
