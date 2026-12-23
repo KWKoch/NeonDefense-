@@ -29,6 +29,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   second squad, and maybe a solo healer that drifts across the field (HEAL_PLAN chances); at most three a wave. Mothership II keeps at most two dropped healers alive.
 - **Test against real runs (Dec 23 2026).** "Sim or not your testing sucks and you miss the obvious." The sim's AI steers the turret, which Keith steers by
   hand, so compare a level's sim result with his real runs on it (Run log pull) before tuning from it. The run log records healing (hl), self-repair (rg) and healers (hn).
+- **Power curve first (Dec 23 2026).** "It feels like we are trying to adjust the levels of mobs to the weapons.... That seems backwards", then "Start Phase 0".
+  Balance follows the Neon Defense balance plan: one power curve from the economy, threat-priced squads and level budgets, counters and weapon budgets,
+  then real runs to check it. Per-level toughness multipliers are retired, not added to.
+- **Upgrade lines (Dec 23 2026).** His picks "A, C, A": the short upgrade lines get twice the steps at half the gain each; crystals can't be moved
+  between weapons once spent; upgrade caps rise by world, the way Extra Barrels does.
 - **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
 - **One world (Dec 15 2026).** Meteor Belt only for now.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the
