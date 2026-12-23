@@ -23,6 +23,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **No width for the railgun (Dec 23 2026).** "Get rid of all wide for rail". The slug is always its normal width; no upgrade, talent, card or ultimate widens it.
   The Wide Slug in-run card became Stun Slug: "Replace in run with an occasional stun proc".
 
+## Economy
+- **Three crystals (Dec 23 2026).** "Let's merge aurum and verdant and go with only three crystals", then "rename all crystals to real crystals(or elements)
+  you can find in the milky way". Build 259: Ruby (power), Diamond (speed), Olivine (range, size and capacity; the old Verdant and Aurum). Saved unspent Verdant
+  moved into Olivine once. Internal ids stay pow, tmp, cap ('rch' reads as cap).
+
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
   describe them in words. Don't sim-test or build an idea he hasn't approved. Diagnosis sims of what's already shipped are fine.

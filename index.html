@@ -936,7 +936,7 @@ body.menu{background:
 #banner{text-shadow:0 0 14px color-mix(in srgb,var(--cyan) 40%,transparent)}
 .ch2{text-shadow:none}
 .cr b{color:var(--fg); text-shadow:none}
-.crys{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:6px 0 8px}
+.crys{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:6px 0 8px}
 .cy{display:flex; flex-direction:column; align-items:center; gap:1px; padding:5px 2px 4px; border:1px solid color-mix(in srgb,var(--c) 40%,#000); border-radius:10px; background:color-mix(in srgb,var(--c) 7%,#000); color:var(--c); min-width:0}
 .cy b{font-size:14px; line-height:1.1; color:var(--fg); font-variant-numeric:tabular-nums}
 .cy small{font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -1291,10 +1291,15 @@ const UPS=[
   {id:'mortrad',tab:'mortar',ty:'rch',name:'Wide Blast',   max:6, kind:'b',txt:l=>'blast reaches '+Math.round(ST.mortrad(l))+' px'},
   {id:'mortmax',tab:'mortar',ty:'cap',name:'Charges',     max:3, kind:'b',txt:l=>ST.mortmax(l)+' shells'}
 ];
-/* Crystal elements. Ember feeds damage, Ion feeds speed, Verdant feeds range and size, Aurum feeds capacity. The internal ids (pow, tmp, rch, cap) are unchanged so saves stay compatible.
+/* Crystal elements. Ruby feeds damage, Diamond feeds speed, Olivine feeds range, size and capacity (build 259 merged Verdant and Aurum into Olivine and renamed all three). The internal ids (pow, tmp, rch, cap) are unchanged so saves stay compatible.
    Fortify (frt) is retired: it stays as a dormant, always-zero key so cloud saves still pass the save rules, but it is never dropped, shown or spent. */
-const CT={pow:{name:'Ember',color:'#ff3860'},tmp:{name:'Ion',color:'#00f0ff'},rch:{name:'Verdant',color:'#b6ff00'},cap:{name:'Aurum',color:'#ffc400'},frt:{name:'Fortify',color:'#6dffb0'}};
-const CTYPES=['pow','tmp','rch','cap'], CW={pow:46,tmp:26,rch:14,cap:14};
+/* build 259 (Keith, Dec 23 2026: "rename all crystals to real crystals(or elements) you can find in the milky way"): Ruby (power), Diamond (speed) and Olivine
+   (range, size and capacity). All three are found as stardust grains in meteorites: ruby (corundum) from old red giants, nanodiamonds from supernovae, and olivine,
+   the most common crystal in the galaxy's dust, whose yellow-green also covers the green and gold it replaces. */
+const CT={pow:{name:'Ruby',color:'#ff3860'},tmp:{name:'Diamond',color:'#00f0ff'},rch:{name:'Olivine',color:'#c6e03a'},cap:{name:'Olivine',color:'#c6e03a'},frt:{name:'Fortify',color:'#6dffb0'}};
+/* build 259 (Keith, Dec 23 2026: "Let's merge aurum and verdant and go with only three crystals"): Verdant (rch) is folded into Aurum (cap). Lines and cards still
+   carry ty 'rch' for range and size, but they cost and pay the merged crystal (Olivine): cryT() turns 'rch' into 'cap'. Its drops take both old shares (14 + 14). */
+const CTYPES=['pow','tmp','cap'], CW={pow:46,tmp:26,cap:28};
 const RAR=[{name:'Mk I',ab:'I',color:'#9fb2be'},{name:'Mk II',ab:'II',color:'#4fa3ff'},{name:'Mk III',ab:'III',color:'#ff8a3d'},{name:'Mk IV',ab:'IV',color:'#f5d36b'}];
 /* Shelved weapons: fully coded with the same behaviour, but out of play. They are not offered as cards and have no HUD button, armory tab, control toggle, shard drops or awards.
    To bring one back, delete its id from this list (empty it to restore both); nothing else needs to change. */
@@ -1461,14 +1466,14 @@ const PKEYS=[...new Set(UPS.map(u=>u.k))], PWN={}; TABS.forEach(t=>{ PWN[t.id]=t
 const kW=k=>String(k).split('.')[0], kT=k=>String(k).split('.')[1];
 const kName=k=>(PWN[kW(k)]||'')+' '+((CT[kT(k)]||{}).name||'');
 const kOk=k=>PKEYS.indexOf(k)>=0;
-/* ---- crystals: the one upgrade currency. Four types (Ember, Ion, Verdant, Aurum), shared by every weapon and by commanders.
+/* ---- crystals: the one upgrade currency. Three types (Ruby, Diamond, Olivine; build 259 merged Verdant and Aurum into Olivine), shared by every weapon and by commanders.
    A ledger per type: ce = every crystal ever earned, cs = every crystal ever spent, balance = ce - cs. Both only grow, so a merge with an
    older copy (max of each) can never hand spent crystals back. ---- */
 const CVAL=[1,4,12,40];      /* crystals paid by one level drop of each luck tier (the old Common, Rare, Epic, Legendary) */
 const CVM=[1,4,12.5,40];     /* one-time save conversion: an old crystal of each rarity is worth this many new ones (forge value); 4 shards = 1 */
 const newCry=()=>({pow:0,tmp:0,rch:0,cap:0,frt:0});
-const cryT=k=>{ k=String(k); return k.indexOf('.')>=0?k.split('.')[1]:k; };
-const cry=t=>Math.max(0,Math.floor(((P.ce||{})[t]||0)-((P.cs||{})[t]||0)));
+const cryT=k=>{ k=String(k); k=k.indexOf('.')>=0?k.split('.')[1]:k; return k==='rch'?'cap':k; };
+const cry=t=>{ t=cryT(t); return Math.max(0,Math.floor(((P.ce||{})[t]||0)-((P.cs||{})[t]||0))); };
 const cryAll=()=>CTYPES.reduce((a,t)=>a+cry(t),0);
 function cryAdd(t,n){ t=cryT(t); n=Math.floor(+n||0); if(n<=0||!CT[t]) return 0; P.ce=P.ce||newCry(); P.ce[t]=(P.ce[t]||0)+n; return n; }
 function crySpend(t,n){ t=cryT(t); n=Math.min(cry(t),Math.floor(+n||0)); if(n<=0) return 0; P.cs=P.cs||newCry(); P.cs[t]=(P.cs[t]||0)+n; return n; }
@@ -1489,8 +1494,10 @@ function loadCry(o){
   P.ce=newCry(); P.cs=newCry();
   if(o.ce&&typeof o.ce==='object'){ const cs=o.cs&&typeof o.cs==='object'?o.cs:{}; CTYPES.forEach(t=>{ P.ce[t]=Math.max(0,Math.floor(+o.ce[t]||0)); P.cs[t]=Math.min(P.ce[t],Math.max(0,Math.floor(+cs[t]||0))); });
     /* Fortify is retired: whatever was left unspent turns into Ember, and the old pile is marked fully spent so it cannot convert twice. */
-    const fe=Math.max(0,Math.floor(+o.ce.frt||0)), fs=Math.min(fe,Math.max(0,Math.floor(+cs.frt||0))); P.ce.frt=fe; P.cs.frt=fe; P.ce.pow+=fe-fs; }
-  else { const r=cryLegacy(o); CTYPES.forEach(t=>{ P.ce[t]=r[t]; }); }
+    const fe=Math.max(0,Math.floor(+o.ce.frt||0)), fs=Math.min(fe,Math.max(0,Math.floor(+cs.frt||0))); P.ce.frt=fe; P.cs.frt=fe; P.ce.pow+=fe-fs;
+    /* build 259: Verdant is retired the same way: whatever was left unspent turns into Aurum, and the old pile is marked fully spent so it cannot convert twice. */
+    const ve=Math.max(0,Math.floor(+o.ce.rch||0)), vs=Math.min(ve,Math.max(0,Math.floor(+cs.rch||0))); P.ce.rch=ve; P.cs.rch=ve; P.ce.cap+=ve-vs; }
+  else { const r=cryLegacy(o); CTYPES.forEach(t=>{ P.ce[t]=r[t]; }); P.ce.cap+=Math.ceil((r.rch||0)-1e-9); }
 }
 const newPW=()=>({best:0,sel:1,perf:{},eclr:{},stars:{}});
 /* Combat record + achievements. enc/kill/leak are per mob type; w[weapon][mob]=[engaged,defeated,killingBlows,resistedEngaged,resistedDefeated,resistedKillingBlows]; world[id][mob]=1 once met there; ach[id]=unlock time. */
@@ -6394,7 +6401,7 @@ function guideGo(g){ toArmory(); UI.nav='battle'; renderArmory(); if(!coachSt) s
 function guideHtml(){ const g=guideNeed(); if(!g) return ''; const ok=g==='mortar'?cryAll()>=WPRICE.mortar:cry('cap')>=upCost(UPS.find(u=>u.id==='barrels'),L('barrels'));
   return '<div class="card" style="--c:var(--red)"><div class="ct"><span class="cn">Next step</span><span class="chip" style="--c:var(--red)">Required</span></div><div class="cv">'+GUIDE_TXT[g]+'</div>'
     +(g==='mortar'?'<button class="btn" type="button" data-wbuy="mortar" style="--c:var(--red)" '+(ok?'':'disabled')+'>Unlock Mortar <small>'+WPRICE.mortar+' crystals</small></button>'
-      :'<button class="btn" type="button" data-buy="barrels" style="--c:var(--red)" '+(ok?'':'disabled')+'>Add a barrel <small>'+upCost(UPS.find(u=>u.id==='barrels'),L('barrels'))+' Aurum</small></button>')+'</div>'; }
+      :'<button class="btn" type="button" data-buy="barrels" style="--c:var(--red)" '+(ok?'':'disabled')+'>Add a barrel <small>'+upCost(UPS.find(u=>u.id==='barrels'),L('barrels'))+' '+CT.cap.name+'</small></button>')+'</div>'; }
 function guidePay(got){ const g=guideNeed(); if(g==='mortar'){ const d=WPRICE.mortar-cryAll(); if(d>0){ cryAdd('pow',d); got.pow=(got.pow||0)+d; } }
   else if(g==='barrel'){ const d=upCost(UPS.find(u=>u.id==='barrels'),L('barrels'))-cry('cap'); if(d>0){ cryAdd('cap',d); got.cap=(got.cap||0)+d; } } }
 /* build 235 (Keith: "give suggestions when enough is earned for a second base defense weapon, and again when they have enough for their first in run card"):
@@ -6768,7 +6775,7 @@ const PACKS=[
   {id:'m',name:'Supply crate',cost:150,cry:38},
   {id:'l',name:'Heavy crate',cost:450,cry:125}
 ];
-const PACK_TW={pow:36,tmp:25,rch:19.5,cap:19.5};   /* crates from rewards spread like this: flatter than level drops (CW), so they fill the gaps levels leave */
+const PACK_TW={pow:36,tmp:25,cap:39};   /* build 259: Olivine takes the old Verdant and Aurum shares */   /* crates from rewards spread like this: flatter than level drops (CW), so they fill the gaps levels leave */
 function openPack(id){
   const pk=PACKS.find(x=>x.id===id); if(!pk) return; P.pk=P.pk||{s:0,m:0,l:0,f:0};
   const free=id==='s'&&!P.pk.f, cost=free?0:pk.cost;
