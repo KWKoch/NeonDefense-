@@ -248,7 +248,7 @@ async function runDevice(d, url, expectBuild) {
     await shot(page, '04k-level-intro');
     chk('ad space above the top bar, health number in the bar, level number stays in the intro', !ui245, ui245);
     // build 255 (Keith, Dec 23 2026: "Still covering up the level name"): the intro sits on its own dark panel above shots and beams, with no WAVE line under it
-    await page.evaluate(() => { const R = __rr; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
+    await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
     const intro = async () => page.evaluate(() => { const b = document.getElementById('banner'), cs = getComputedStyle(b), bg = cs.backgroundColor.match(/[\d.]+/g) || [];
       if (!b.classList.contains('intro')) return 'no intro panel'; if (!(+cs.zIndex >= 6)) return 'intro under the field, z ' + cs.zIndex;
       if (!(bg.length === 4 && +bg[3] >= 0.8)) return 'panel see-through ' + cs.backgroundColor; if (__rr.tagShown()) return 'WAVE line drawn under the intro';
