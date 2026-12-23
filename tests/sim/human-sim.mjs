@@ -29,7 +29,7 @@ const pref={}; for(const {p,r} of runs){ const q=pref[p]||(pref[p]={}); (r.c||[]
 function play(r,seed,aim,pw){
   R.MAN.ai=true; let s=seed*9301+r.n*49297+7; w.Math.random=()=>{ s=(s*9301+49297)%233280; return s/233280; };
   R.P=R.newP(); const P=R.P; P.intro=true; P.tut={tour:1,run:1,grab:1,cmdrun:1,command:1}; P.gd='done';
-  P.prog={belt:{best:60,sel:r.n,perf:{},eclr:{},stars:{}}}; P.world=r.w||'belt'; P.lv=Object.assign({},r.lv||{}); P.wown={}; for(const x of r.lo||[]) P.wown[x]=1;
+  P.prog={belt:{best:60,sel:r.n,perf:{},eclr:{},stars:{}}}; P.world=r.w||'belt'; P.lv=Object.assign({},r.lv||{}); if((+r.b||0)<264) for(const k of ['rate','lret','lramp','cyrech','cyrad','cyfrz','rchg','rwid','mortrech','mortrad']) if(P.lv[k]) P.lv[k]*=2;   /* build 264 doubled the long lines; older runs logged the old levels */ P.wown={}; for(const x of r.lo||[]) P.wown[x]=1;
   if(pw){ P.cu=Object.assign({},P.cu||{}); for(const c in pw) P.cu[c]=1; }
   for(const x of R.loadout().slice()) R.toggleEquip(x); for(const x of r.lo||[]) R.toggleEquip(x);
   const d0=R.ST.dmg; R.ST.dmg=l=>d0(l)*aim;

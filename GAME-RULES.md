@@ -33,7 +33,8 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   Balance follows the Neon Defense balance plan: one power curve from the economy, threat-priced squads and level budgets, counters and weapon budgets,
   then real runs to check it. Per-level toughness multipliers are retired, not added to.
 - **Upgrade lines (Dec 23 2026).** His picks "A, C, A": the short upgrade lines get twice the steps at half the gain each; crystals can't be moved
-  between weapons once spent; upgrade caps rise by world, the way Extra Barrels does.
+  between weapons once spent; upgrade caps rise by world, the way Extra Barrels does. Built as build 264 (Phase 1): Rapid Fire, Ignite, Heat Build,
+  Quick Chill, Cold Front, Long Freeze, Fast Capacitor, Armor Piercer, Fast Reload and the mortar's Wide Blast doubled; saved levels carried over at double, same power.
 - **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
 - **One world (Dec 15 2026).** Meteor Belt only for now.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the

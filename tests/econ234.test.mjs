@@ -26,9 +26,9 @@ await t('each line climbs its own percent per step; levels and other buys never 
   const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr, P = R.P;
   const want = { dmg: [15, 27, 57, 120, 252, 529], ldps: [20, 31, 55, 98, 172, 304] };
   for (const id in want) want[id].forEach((v, i) => { const lv = [0, 4, 9, 14, 19, 24][i]; assert.strictEqual(R.upCost(U(R, id), lv), v, id + ' step ' + (lv + 1)); });
-  assert.strictEqual(R.upCost(U(R, 'rate'), 3), 29); assert.strictEqual(R.upCost(U(R, 'rate'), 7), 72); assert.strictEqual(R.upCost(U(R, 'rate'), 11), 175);
-  assert.strictEqual(R.upCost(U(R, 'lret'), 3), 27); assert.strictEqual(R.upCost(U(R, 'lret'), 7), 60);
-  assert.strictEqual(R.upCost(U(R, 'cyrad'), 5), 67);
+  assert.strictEqual(R.upCost(U(R, 'rate'), 6), 29); assert.strictEqual(R.upCost(U(R, 'rate'), 14), 72); assert.strictEqual(R.upCost(U(R, 'rate'), 22), 175);   /* build 264: long lines climb per two steps */
+  assert.strictEqual(R.upCost(U(R, 'lret'), 6), 27); assert.strictEqual(R.upCost(U(R, 'lret'), 14), 60);
+  assert.strictEqual(R.upCost(U(R, 'cyrad'), 10), 67);
   const a = R.upCost(U(R, 'ldps'), 5); P.prog.belt.best = 24; P.lv.dmg = 20; assert.strictEqual(R.upCost(U(R, 'ldps'), 5), a, 'nothing else moves the price');
 });
 await t('locked cards stay out of the draw until bought; boosts raise their odds up to double', async () => {

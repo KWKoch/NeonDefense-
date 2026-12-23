@@ -25,16 +25,16 @@
         ],
         "lv": {
           "dmg": 16,
-          "rate": 9,
+          "rate": 18,
           "barrels": 5,
           "ldps": 8,
-          "lret": 5,
-          "lramp": 6,
+          "lret": 10,
+          "lramp": 12,
           "mortdmg": 5,
-          "mortrech": 6,
-          "mortrad": 5
+          "mortrech": 12,
+          "mortrad": 10
         },
-        "from": "Keith's level 18 runs, build 253 (Dec 22 2026)"
+        "from": "Keith's level 18 runs, build 253 (Dec 22 2026; long lines doubled for build 264)"
       },
       "19": {
         "lo": [
@@ -43,16 +43,16 @@
         ],
         "lv": {
           "dmg": 17,
-          "rate": 9,
+          "rate": 18,
           "barrels": 5,
           "ldps": 11,
-          "lret": 5,
-          "lramp": 6,
+          "lret": 10,
+          "lramp": 12,
           "rdmg": 6,
-          "rchg": 4,
-          "rwid": 6
+          "rchg": 8,
+          "rwid": 12
         },
-        "from": "Keith's level 19 runs, build 259 (Dec 23 2026)"
+        "from": "Keith's level 19 runs, build 259 (Dec 23 2026; long lines doubled for build 264)"
       }
     }
   }
