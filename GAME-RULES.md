@@ -97,6 +97,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   mixed in to target the retro feel and nostalgia", then "the crystal visual in the shop and season pass suck. Keep the retro feel but make it feel modern retro".
   Crystals and crates are glowing vector line art (bright outline, faint glass fill, white facet lines, dashed vector ground), in the three crystal colors.
 
+- **One vector switch (Dec 24 2026, build 269).** "Do all, but be able to revert the vector if I don't like it", then "Update all menu items to have the
+  same vector style artwork feel". Every menu screen uses the vector skin (dark glass, neon outlines, glow, corner brackets, outlined titles, glowing icons) and the
+  vector crystal and reward art. It all hangs on one switch, VEC.on (body class 'vec'), with a Vector art On/Off button in Settings. The old art stays in the code
+  and comes back when it is off. Any new vector art, the battle's included, goes behind the same switch.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win
