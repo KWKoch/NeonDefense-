@@ -26,7 +26,8 @@ const show=tab=>{ R.toArmory(); R.UI.nav='shop'; R.UI.stab=tab; R.renderArmory()
 await t('every category has its own tab',()=>{ const h=show('daily'); for(const k of ['daily','season','cards','boosts','crates','gems']) assert(h.includes('data-stab="'+k+'"'),k); assert(/Daily chest/.test(h)); assert(!/sptrack|data-pack=|data-cu=/.test(h),'daily shows only daily'); });
 await t('each tab shows its own section',()=>{
   assert(/id="sptrack"/.test(show('season')));
-  assert(/data-cu=/.test(show('cards'))&&!/sptrack/.test(show('cards')));
+  assert(/data-gs="c:/.test(show('cards'))&&!/sptrack/.test(show('cards')));   /* build 271: card tiles; the Unlock button sits in the tile's sheet */
+  d.querySelector('[data-gs^="c:"]').click(); assert(d.querySelector('.gsheet [data-cu]'),'tile opens its card'); R.UI.gs='';
   assert(/data-pack=/.test(show('crates')));
   assert(/Boosts and rewards/.test(show('boosts')));
   assert(/Gem bundles/.test(show('gems')));

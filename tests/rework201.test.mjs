@@ -27,7 +27,7 @@ await t('skins sit in the Shop (build 271, Keith: "Move skins to the shop"), not
   R.toArmory(); R.UI.nav='arsenal'; R.renderArmory();
   assert(!w.document.querySelector('[data-tab="skins"]')&&!w.document.querySelector('[data-tab="command"]'),'no Skins or Command tab in the Arsenal');
   R.UI.nav='shop'; R.renderArmory(); w.document.querySelector('[data-stab="skins"]').click();
-  assert.strictEqual(w.document.querySelectorAll('.sktile').length,R.SKT.length+R.SKR.length);
+  assert.strictEqual(w.document.querySelectorAll('.sktile2').length,R.SKT.length+R.SKR.length);   /* build 271: skin tiles in the Shop */
   assert(R.SKT.every(s=>s.id==='std'||s.ss?s.price===0:s.price>0)&&R.SKR.every(s=>s.id==='std'?s.price===0:s.price>0));
 });
 await t('buying spends gems, equips the skin, refuses when short, and equip needs ownership',async()=>{
