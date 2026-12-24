@@ -33,22 +33,22 @@ await t('each line climbs its own percent per step; levels and other buys never 
 });
 await t('locked cards stay out of the draw until bought; boosts raise their odds up to double', async () => {
   const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr, P = R.P; let G = play(w, 18); G.wave = 8; G.tools = { laser: true, cryo: true, rail: true, mortar: true };
-  for (const id of ['rico', 'apush', 'hull', 'ozsh', 'apr', 'larc', 'lsplit', 'lmelt', 'lprism']) assert(!R.cuHas(id), id + ' starts locked');
+  for (const id of ['apush', 'hull', 'ozsh', 'apr', 'larc', 'lsplit', 'lmelt', 'lprism']) assert(!R.cuHas(id), id + ' starts locked');
   for (const id of ['pierce', 'repair', 'abub', 'lpow', 'cypow']) assert(R.cuHas(id), id + ' starts free');
-  assert(!R.eligible(R.CARDBY.rico), 'locked Ricochet not offered');
-  P.gems = 39; assert(!R.cuAct('buy:rico'), 'not enough gems'); assert.strictEqual(P.gems, 39);
-  P.gems = 500; assert(R.cuAct('buy:rico')); assert.strictEqual(P.gems, 460); assert(R.eligible(R.CARDBY.rico), 'Ricochet now in the pool');
+  assert(!R.eligible(R.CARDBY.hull), 'locked Reinforced Base not offered');   /* build 269: Ricochet is retired, Reinforced Base (40 gems) stands in */
+  P.gems = 39; assert(!R.cuAct('buy:hull'), 'not enough gems'); assert.strictEqual(P.gems, 39);
+  P.gems = 500; assert(R.cuAct('buy:hull')); assert.strictEqual(P.gems, 460); assert(R.eligible(R.CARDBY.hull), 'Reinforced Base now in the pool');
   assert(R.cuAct('buy:evo:laser')); assert.strictEqual(P.gems, 340); assert(R.cuHas('lsplit') && R.cuHas('lmelt'), 'evolve pair unlocks together');
-  assert(R.cuAct('boost:rico')); assert.strictEqual(P.gems, 310); assert.strictEqual(R.cbLv('rico'), 1);
-  assert(R.cuAct('boost:rico')); assert.strictEqual(P.gems, 250); assert.strictEqual(R.cbLv('rico'), 2); assert(!R.cuAct('boost:rico'), 'capped at double'); assert.strictEqual(P.gems, 250);
+  assert(R.cuAct('boost:hull')); assert.strictEqual(P.gems, 310); assert.strictEqual(R.cbLv('hull'), 1);
+  assert(R.cuAct('boost:hull')); assert.strictEqual(P.gems, 250); assert.strictEqual(R.cbLv('hull'), 2); assert(!R.cuAct('boost:hull'), 'capped at double'); assert.strictEqual(P.gems, 250);
   assert(!R.cuAct('boost:ozsh'), 'cannot boost a locked card');
   const h = R.cuHtml(); assert(h.includes('data-cu="buy:ozsh"') && h.includes('Odds doubled'), 'shop lists cards');
   /* the ownership vault restores unlocks */
-  const v = JSON.parse(JSON.stringify(P)); assert(R.cuHas('rico'));
+  const v = JSON.parse(JSON.stringify(P)); assert(R.cuHas('hull'));
 });
 await t('a boosted card is offered more often', async () => {
   const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr, P = R.P; const G = play(w, 18); G.wave = 8; G.tools = { laser: true, cryo: true, rail: true, mortar: true };
-  P.cu = { rico: 1 }; const count = () => { let n = 0; for (let i = 0; i < 600; i++) if (R.offerCards().some(c => c.id === 'rico')) n++; return n; };
-  const n0 = count(); P.cb = { rico: 2 }; const n2 = count(); assert(n2 > n0 * 1.3, 'boost raises the offer rate ' + n0 + ' -> ' + n2);
+  P.cu = { apush: 1 }; const count = () => { let n = 0; for (let i = 0; i < 600; i++) if (R.offerCards().some(c => c.id === 'apush')) n++; return n; };
+  const n0 = count(); P.cb = { apush: 2 }; const n2 = count(); assert(n2 > n0 * 1.3, 'boost raises the offer rate ' + n0 + ' -> ' + n2);
 });
 process.exit(0);
