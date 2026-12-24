@@ -1,4 +1,4 @@
-/* Build 202: a Splitter breaks into asteroids (build 268: two medium rocks, each breaking into two small ones) in its own colour, each with a tenth of its health and a health bar that shows from the start.
+/* Build 202: a Splitter breaks into asteroids (build 270: two medium rocks, each breaking into two small ones) in its own colour, each with a tenth of its health and a health bar that shows from the start.
    Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/splitter202.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
@@ -22,7 +22,7 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 
-await t('a Splitter breaks big to medium to small in its own colour (build 268), with the same total health as the old three pieces',async()=>{
+await t('a Splitter breaks big to medium to small in its own colour (build 270), with the same total health as the old three pieces',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);
   const s=R.spawn('chunk',300,200,{}); s.color='#123456';
   R.killEnemy(s,true,'turret');
@@ -44,7 +44,7 @@ await t('the pieces keep the Splitter colour in a real level, and a vet Splitter
   assert.strictEqual(s.color,R.MOB.chunk.color); R.killEnemy(s,true,'turret');
   const a=G.enemies.filter(e=>e.type==='small'); assert(a.every(k=>k.color===s.color));
   R.killEnemy(v,true,'turret'); const b=G.enemies.filter(e=>e.type==='small'&&!a.includes(e));
-  assert.strictEqual(b.length,3); assert(b[0].maxhp>a[0].maxhp,'vet pieces '+b[0].maxhp+' > '+a[0].maxhp);
+  assert.strictEqual(b.length,2); assert(b[0].maxhp>a[0].maxhp,'vet pieces '+b[0].maxhp+' > '+a[0].maxhp);
   assert.strictEqual(R.MOB.small.color,R.MOB.chunk.color,'bestiary fragment colour matches the Splitter');
 });
 await t('a full-health piece draws a health bar, and an ordinary full-health meteor does not',async()=>{
