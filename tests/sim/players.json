@@ -1,8 +1,8 @@
 {
   "average": {
-    "about": "The average player that balance rules are checked against (Keith, Dec 20 2026: twists and specials must not exceed the average player's power rating). Tuned Dec 23 2026 from Keith's 6 real runs (run log, build 251): his weapon damage split matches the sim at aim 1.0; his upgrade power going into level 18 (198) matches first-clear income x1.7; cards are picked by his real preferences; loadout is his: mortar + laser. Retune when more real runs come in (Run log pull workflow). gear: real upgrade levels per level, from real runs; the rules check plays these levels with this gear.",
+    "about": "The average player that balance rules are checked against (Keith, Dec 20 2026: twists and specials must not exceed the average player's power rating). Tuned Dec 23 2026 from Keith's 6 real runs (run log, build 251): his weapon damage split matches the sim at aim 1.0; his upgrade power going into level 18 (198) matches first-clear income x1.7; cards are picked by his real preferences; loadout is his: mortar + laser. Retune when more real runs come in (Run log pull workflow). gear: real upgrade levels per level, from real runs; the rules check plays these levels with this gear. Dec 24 2026 (Phase 3): the economy model now counts the 2.5x crystal pay on levels 1 to 11 (build 240), which it had missed; income retuned 1.7 -> 1.45 so the average player's power on level 18 again matches Keith's real 198.",
     "aim": 1.0,
-    "income": 1.7,
+    "income": 1.45,
     "second": "laser",
     "cards": {
       "lpow": 9.3,
