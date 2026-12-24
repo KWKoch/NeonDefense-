@@ -54,6 +54,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   - Cryo is control: it freezes fast mobs and packs so other weapons can hit them. Heavy mobs (brute, splitter, brood sac, boss, carrier) only chill in it (half speed,
     frozen damage, no shatter). Nothing under a shield dome is chilled or frozen until the dome pops. Frozen damage is 0.6x and the shatter hit 1x. Brittle stays.
   - Rail is the armor breaker: Armor Piercer 2x to 3.2x vs armored, elite and boss mobs, and the rail aims for lines with them first, so it takes the brute and the healer behind it.
+    Second pass (build 266, Keith: "Second pass on rail"): slug 12 -> 18 damage, charge 3.8 -> 2.6 s, rest after a shot 1.2 -> 0.9 s, so rail wins brute level 17.
   - Laser is the priority killer: it goes for healers, shield drones with a dome up and hydra cells first, and Ignite stops a burning mob from being healed or regrowing.
   - Numbers are first pass; check them with tests/sim/spend-meta.mjs (no one pair should win every band).
 

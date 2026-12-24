@@ -56,12 +56,12 @@
    }
   },
   "4": {
-   "average": 13,
-   "careful": 13,
+   "average": 15,
+   "careful": 15,
    "byWeapon": {
     "rail": [
-     13,
-     13
+     19,
+     19
     ],
     "laser": [
      14,
@@ -74,12 +74,12 @@
    }
   },
   "5": {
-   "average": 14,
-   "careful": 15,
+   "average": 16,
+   "careful": 16,
    "byWeapon": {
     "rail": [
-     14,
-     15
+     19,
+     20
     ],
     "laser": [
      15,
@@ -92,12 +92,12 @@
    }
   },
   "6": {
-   "average": 15,
-   "careful": 16,
+   "average": 16,
+   "careful": 17,
    "byWeapon": {
     "rail": [
-     15,
-     16
+     20,
+     21
     ],
     "laser": [
      15,
@@ -110,12 +110,12 @@
    }
   },
   "7": {
-   "average": 18,
-   "careful": 21,
+   "average": 20,
+   "careful": 24,
    "byWeapon": {
     "rail": [
-     18,
-     22
+     25,
+     30
     ],
     "laser": [
      19,
@@ -128,12 +128,12 @@
    }
   },
   "8": {
-   "average": 24,
-   "careful": 27,
+   "average": 27,
+   "careful": 30,
    "byWeapon": {
     "rail": [
-     24,
-     26
+     33,
+     36
     ],
     "laser": [
      26,
@@ -146,12 +146,12 @@
    }
   },
   "9": {
-   "average": 33,
-   "careful": 38,
+   "average": 37,
+   "careful": 42,
    "byWeapon": {
     "rail": [
-     32,
-     37
+     44,
+     51
     ],
     "laser": [
      34,
@@ -164,12 +164,12 @@
    }
   },
   "10": {
-   "average": 43,
-   "careful": 51,
+   "average": 48,
+   "careful": 57,
    "byWeapon": {
     "rail": [
-     42,
-     49
+     57,
+     68
     ],
     "laser": [
      44,
@@ -182,12 +182,12 @@
    }
   },
   "11": {
-   "average": 58,
-   "careful": 72,
+   "average": 65,
+   "careful": 81,
    "byWeapon": {
     "rail": [
-     56,
-     69
+     77,
+     95
     ],
     "laser": [
      60,
@@ -200,12 +200,12 @@
    }
   },
   "12": {
-   "average": 78,
-   "careful": 97,
+   "average": 87,
+   "careful": 108,
    "byWeapon": {
     "rail": [
-     75,
-     93
+     101,
+     125
     ],
     "laser": [
      79,
@@ -218,12 +218,12 @@
    }
   },
   "13": {
-   "average": 89,
-   "careful": 112,
+   "average": 100,
+   "careful": 125,
    "byWeapon": {
     "rail": [
-     84,
-     106
+     116,
+     145
     ],
     "laser": [
      90,
@@ -236,12 +236,12 @@
    }
   },
   "14": {
-   "average": 103,
-   "careful": 129,
+   "average": 116,
+   "careful": 144,
    "byWeapon": {
     "rail": [
-     98,
-     121
+     135,
+     167
     ],
     "laser": [
      104,
@@ -254,12 +254,12 @@
    }
   },
   "15": {
-   "average": 120,
-   "careful": 161,
+   "average": 133,
+   "careful": 180,
    "byWeapon": {
     "rail": [
-     113,
-     149
+     152,
+     206
     ],
     "laser": [
      120,
@@ -272,12 +272,12 @@
    }
   },
   "16": {
-   "average": 148,
-   "careful": 185,
+   "average": 164,
+   "careful": 205,
    "byWeapon": {
     "rail": [
-     140,
-     173
+     188,
+     232
     ],
     "laser": [
      145,
@@ -290,12 +290,12 @@
    }
   },
   "17": {
-   "average": 173,
-   "careful": 235,
+   "average": 193,
+   "careful": 263,
    "byWeapon": {
     "rail": [
-     162,
-     216
+     221,
+     301
     ],
     "laser": [
      170,
@@ -308,12 +308,12 @@
    }
   },
   "18": {
-   "average": 217,
-   "careful": 271,
+   "average": 241,
+   "careful": 301,
    "byWeapon": {
     "rail": [
-     203,
-     251
+     275,
+     339
     ],
     "laser": [
      207,
@@ -326,12 +326,12 @@
    }
   },
   "19": {
-   "average": 255,
-   "careful": 335,
+   "average": 284,
+   "careful": 371,
    "byWeapon": {
     "rail": [
-     236,
-     311
+     324,
+     418
     ],
     "laser": [
      244,
@@ -344,12 +344,12 @@
    }
   },
   "20": {
-   "average": 316,
-   "careful": 402,
+   "average": 352,
+   "careful": 446,
    "byWeapon": {
     "rail": [
-     292,
-     370
+     399,
+     502
     ],
     "laser": [
      298,
@@ -362,12 +362,12 @@
    }
   },
   "21": {
-   "average": 367,
-   "careful": 497,
+   "average": 410,
+   "careful": 551,
    "byWeapon": {
     "rail": [
-     335,
-     458
+     466,
+     619
     ],
     "laser": [
      338,
@@ -380,12 +380,12 @@
    }
   },
   "22": {
-   "average": 447,
-   "careful": 600,
+   "average": 499,
+   "careful": 663,
    "byWeapon": {
     "rail": [
-     409,
-     554
+     565,
+     744
     ],
     "laser": [
      414,
@@ -398,12 +398,12 @@
    }
   },
   "23": {
-   "average": 532,
-   "careful": 699,
+   "average": 595,
+   "careful": 774,
    "byWeapon": {
     "rail": [
-     488,
-     645
+     678,
+     869
     ],
     "laser": [
      482,
@@ -416,12 +416,12 @@
    }
   },
   "24": {
-   "average": 607,
-   "careful": 787,
+   "average": 670,
+   "careful": 875,
    "byWeapon": {
     "rail": [
-     561,
-     723
+     751,
+     987
     ],
     "laser": [
      560,
@@ -434,12 +434,12 @@
    }
   },
   "25": {
-   "average": 699,
-   "careful": 889,
+   "average": 774,
+   "careful": 977,
    "byWeapon": {
     "rail": [
-     645,
-     825
+     869,
+     1090
     ],
     "laser": [
      644,
