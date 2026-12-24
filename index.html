@@ -776,6 +776,55 @@ body.menu{background:
 svg.ra{overflow:visible}
 @media (prefers-reduced-motion:no-preference){ .cart,.sprw.open svg.ra{animation:cglow 2.6s ease-in-out infinite} }
 @keyframes cglow{50%{filter:drop-shadow(0 0 9px rgba(0,240,255,.7)) brightness(1.15)}}
+/* build 269: the vector menu skin (body.vec, the VEC switch). Panels and buttons become dark glass with a bright neon outline, a soft outer glow and
+   HUD corner brackets, like vector arcade screens; icons glow in their own color; titles are outlined. Without .vec the build 267 bevel skin shows. */
+body.vec.menu{background:
+  linear-gradient(180deg,transparent 62%,rgba(0,240,255,.05) 100%),
+  repeating-linear-gradient(90deg,transparent 0 47px,rgba(0,240,255,.045) 47px 48px),
+  repeating-linear-gradient(0deg,transparent 0 47px,rgba(0,240,255,.045) 47px 48px),
+  radial-gradient(60% 38% at 82% 6%,rgba(157,77,255,.22),transparent 70%),radial-gradient(70% 42% at 12% 0%,rgba(255,43,214,.16),transparent 72%),
+  radial-gradient(1.2px 1.2px at 12% 22%,rgba(255,255,255,.75),transparent 60%),radial-gradient(1px 1px at 78% 14%,rgba(255,255,255,.6),transparent 60%),
+  radial-gradient(1.4px 1.4px at 38% 64%,rgba(180,220,255,.65),transparent 60%),radial-gradient(1px 1px at 90% 72%,rgba(255,255,255,.55),transparent 60%),
+  linear-gradient(180deg,#05030c 0%,#03050b 55%,#010204 100%); background-attachment:fixed}
+body.vec #armory .ic{filter:drop-shadow(0 0 3px currentColor)}
+body.vec #armory .card,body.vec #armory .inv,body.vec #armory .wcard,body.vec #armory .ucat,body.vec #armory .atile{border-radius:8px; border:1px solid color-mix(in srgb,var(--c,var(--wc,#6fd8ff)) 85%,#fff);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--wc,#6fd8ff)) 7%,rgba(3,5,10,.9)),rgba(2,3,7,.92));
+  box-shadow:0 0 14px -4px var(--c,var(--wc,#6fd8ff)),inset 0 0 22px -12px var(--c,var(--wc,#6fd8ff))}
+body.vec #armory .card::before,body.vec #armory .inv::before,body.vec #armory .ucat::before,body.vec #armory .atile::before,body.vec #armory .wcard::before{content:''; position:absolute; inset:-4px; height:auto; left:-4px; right:-4px; top:-4px; opacity:.95; pointer-events:none;
+  --b:color-mix(in srgb,var(--c,var(--wc,#9fe8ff)) 70%,#fff);
+  background:linear-gradient(var(--b),var(--b)) top left/12px 2px no-repeat,linear-gradient(var(--b),var(--b)) top left/2px 12px no-repeat,
+    linear-gradient(var(--b),var(--b)) top right/12px 2px no-repeat,linear-gradient(var(--b),var(--b)) top right/2px 12px no-repeat,
+    linear-gradient(var(--b),var(--b)) bottom left/12px 2px no-repeat,linear-gradient(var(--b),var(--b)) bottom left/2px 12px no-repeat,
+    linear-gradient(var(--b),var(--b)) bottom right/12px 2px no-repeat,linear-gradient(var(--b),var(--b)) bottom right/2px 12px no-repeat;
+  filter:drop-shadow(0 0 3px var(--b))}
+body.vec #armory .wcard{position:relative}
+body.vec #armory .btn,body.vec #armory .mini{border-radius:8px; border:1.5px solid color-mix(in srgb,var(--c,#7ee8ff) 90%,#fff); color:color-mix(in srgb,var(--c,#7ee8ff) 30%,#fff);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c,#7ee8ff) 16%,rgba(0,0,0,.7)),rgba(0,0,0,.72)); text-shadow:0 0 8px var(--c,#7ee8ff);
+  box-shadow:0 0 12px -3px var(--c,#7ee8ff),inset 0 0 14px -7px var(--c,#7ee8ff)}
+body.vec #armory .btn::after,body.vec #armory .mini::after{display:none}
+body.vec #armory .btn:active:not(:disabled),body.vec #armory .mini:active{transform:translateY(1px); box-shadow:0 0 18px -2px var(--c,#7ee8ff),inset 0 0 18px -6px var(--c,#7ee8ff)}
+body.vec #armory .btn:disabled{box-shadow:none; border-color:#26323b; color:#6b7b86; text-shadow:none; background:rgba(0,0,0,.6); filter:none}
+body.vec #armory .btn.big,body.vec #armory .btn.go{--c:#ff2bd6; border-color:#ff8cf0; background:linear-gradient(180deg,rgba(255,43,214,.22),rgba(40,0,50,.75)); color:#fff;
+  box-shadow:0 0 22px -2px rgba(255,43,214,.75),inset 0 0 18px -6px rgba(255,43,214,.9)}
+body.vec #armory .mini{border-radius:999px}
+body.vec #armory .pill,body.vec #armory .wchip,body.vec #armory .gear{background:rgba(2,4,9,.8); box-shadow:0 0 10px -3px currentColor,inset 0 0 10px -6px currentColor; border-color:color-mix(in srgb,currentColor 70%,#000)}
+body.vec #armory .wchip{color:var(--wc); border:1px solid var(--wc)}
+body.vec #armory .wchip .nm{color:#fff}
+body.vec #armory .chip{background:rgba(0,0,0,.5); box-shadow:0 0 8px -2px var(--c)}
+body.vec #armory .tab,body.vec #armory .mseg button,body.vec #armory .wpn,body.vec .shop .stab,body.vec .shop .cy{background:rgba(2,4,9,.78); box-shadow:none; border-radius:8px}
+body.vec #armory .tab[aria-selected="true"],body.vec #armory .mseg button[aria-pressed="true"],body.vec #armory .wpn[aria-selected="true"],body.vec .shop .stab[aria-selected="true"]{background:color-mix(in srgb,var(--c,var(--gemc)) 14%,rgba(2,4,9,.8)); border-color:var(--c,var(--gemc)); box-shadow:0 0 12px -2px var(--c,var(--gemc)),inset 0 0 10px -5px var(--c,var(--gemc))}
+body.vec .shop .cy{border-radius:999px}
+body.vec #armory .nav button[aria-current="page"]{border-radius:10px; background:rgba(0,240,255,.07)}
+body.vec #armory .ahead h1{background:none; color:transparent; -webkit-text-stroke:1.2px #8ff6ff; filter:drop-shadow(0 0 6px rgba(0,240,255,.85))}
+body.vec #armory .ahead::after{height:1px; background:repeating-linear-gradient(90deg,var(--cyan) 0 8px,transparent 8px 12px)}
+body.vec #armory .ttl h1{background:none; color:transparent; -webkit-text-stroke:1.4px color-mix(in srgb,var(--wc) 60%,#fff); filter:drop-shadow(0 0 8px var(--wc))}
+body.vec #armory .gem{background:rgba(2,4,9,.85); border:1.5px solid var(--g,#b8c4cc); box-shadow:0 0 10px -2px var(--g,#b8c4cc),inset 0 0 10px -4px var(--g,#b8c4cc)}
+body.vec #armory .pbtn{background:rgba(2,4,9,.82); border:1.5px solid var(--g); box-shadow:0 0 12px -3px var(--g),inset 0 0 10px -5px var(--g)}
+body.vec #armory .mb,body.vec #armory .wi{background:rgba(2,4,9,.85); box-shadow:0 0 10px -2px var(--c,var(--wc)),inset 0 0 8px -3px var(--c,var(--wc)); border:1px solid var(--c,var(--wc))}
+body.vec #armory .facts span{background:rgba(2,4,9,.8); box-shadow:none; border-color:rgba(0,240,255,.4)}
+body.vec #armory .pvwrap{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--wc) 80%,#fff),0 0 22px -2px var(--wc),inset 0 0 30px rgba(0,0,0,.6)}
+body.vec .crate{background:rgba(2,4,9,.85); border-radius:10px}
+body.vec .sprw{background:rgba(2,4,9,.8)}
 .crate .crv b{font-size:24px}
 .crate .crp{margin-top:5px; align-self:stretch; display:flex; justify-content:center; align-items:center; gap:3px; padding:8px 2px; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--gemc) 45%,#14202c),color-mix(in srgb,var(--gemc) 15%,#03070b)); border:1px solid color-mix(in srgb,var(--gemc) 70%,#000); color:#fff; font-size:15px; text-shadow:0 1px 2px #000}
 .crate.free .crp{background:linear-gradient(180deg,#7dff9e,#1fbf55); border-color:#c6ffd5; color:#032a10; text-shadow:none}
@@ -1889,6 +1938,11 @@ const bloomCv=$('bloom'), bctx=bloomCv&&bloomCv.getContext('2d');
 const GLOW={on:(()=>{ try{ return localStorage.getItem('nd-glow')!=='0'; }catch(e){ return true; } })(),k:1,n:0,sum:0,checked:false};
 function glowSet(on,keep){ GLOW.on=!!on&&!!bctx; GLOW.k=GLOW.on?0.7:1; if(bloomCv) bloomCv.classList.toggle('off',!GLOW.on); if(keep) try{ localStorage.setItem('nd-glow',on?'1':'0'); }catch(e){} }
 glowSet(GLOW.on);
+/* build 269 (Keith, Dec 24 2026: "Do all, but be able to revert the vector if I don't like it", then "Update all menu items to have the same vector style artwork feel"):
+   one switch for the vector look. VEC.on adds the body class 'vec' (menu skin, icon glow) and picks the vector reward and crystal art; off brings back the
+   build 267 art, which stays in the code. Settings has a Vector art On/Off button (saved on this device). The battle's vector look reads VEC.on too. */
+const VEC={on:(()=>{ try{ return localStorage.getItem('nd-vec')!=='0'; }catch(e){ return true; } })()};
+function vecSet(on,keep){ VEC.on=!!on; document.body.classList.toggle('vec',VEC.on); try{ IC.crystal=VEC.on?IC.crystalV:IC.crystal0; }catch(e){} if(keep){ try{ localStorage.setItem('nd-vec',VEC.on?'1':'0'); }catch(e){} } }
 let sx=1, sy=1;
 /* Tall phones: the field grows upward. TOPX is how many extra world units sit above y=0 (0 on screens that are not taller than the 3:4 field). */
 const TOPMAX=420; let TOPX=0;
@@ -2200,13 +2254,14 @@ function openOrb(){
   orbOpen=true; g.setAttribute('aria-expanded','true');
   const sc=document.createElement('div'); sc.id='orbScrim'; sc.addEventListener('pointerdown',closeOrb); document.body.appendChild(sc);
   const o=document.createElement('div'); o.id='orb'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Sound settings');
-  o.innerHTML='<h2>Sound</h2>'+orbRow('m','Music','note','#ff2bd6')+orbRow('s','Sound FX','spk','#00f0ff')+'<button type="button" class="oreplay" data-glow="1">Glow: '+(GLOW.on?'On':'Off')+'</button><button type="button" class="oreplay ocine">Replay opening story</button>'+(isTestAcct()?'<button type="button" class="oreplay otreset">Reset this test account</button>':'')+'<button type="button" class="oreplay">Replay tutorials</button><button type="button" class="odone">Done</button>';
+  o.innerHTML='<h2>Sound</h2>'+orbRow('m','Music','note','#ff2bd6')+orbRow('s','Sound FX','spk','#00f0ff')+'<button type="button" class="oreplay" data-glow="1">Glow: '+(GLOW.on?'On':'Off')+'</button><button type="button" class="oreplay" data-vec="1">Vector art: '+(VEC.on?'On':'Off')+'</button><button type="button" class="oreplay ocine">Replay opening story</button>'+(isTestAcct()?'<button type="button" class="oreplay otreset">Reset this test account</button>':'')+'<button type="button" class="oreplay">Replay tutorials</button><button type="button" class="odone">Done</button>';
   document.body.appendChild(o);
   const r=g.getBoundingClientRect(), w=o.offsetWidth, left=Math.max(10,Math.min(innerWidth-w-10,r.right-w));
   o.style.left=left+'px'; o.style.top=(r.bottom+10)+'px'; o.style.setProperty('--ox',(r.left+r.width/2-left)+'px');
   o.addEventListener('click',e=>{
     if(e.target.closest('.odone')){ closeOrb(); return; }
     const gb=e.target.closest('[data-glow]'); if(gb){ glowSet(!GLOW.on,true); gb.textContent='Glow: '+(GLOW.on?'On':'Off'); return; }
+    const vb=e.target.closest('[data-vec]'); if(vb){ vecSet(!VEC.on,true); vb.textContent='Vector art: '+(VEC.on?'On':'Off'); if(!armoryEl.hidden) renderArmory(); return; }
     if(e.target.closest('.ocine')){ closeOrb(); playCinematic(()=>{}); return; }
     const rb=e.target.closest('.otreset'); if(rb){ if(!rb.dataset.sure){ rb.dataset.sure='1'; rb.textContent='Tap again to wipe everything'; setTimeout(()=>{ if(rb.isConnected){ delete rb.dataset.sure; rb.textContent='Reset this test account'; } },5000); return; } rb.textContent='Wiping...'; Promise.resolve(window.RRcloud&&RRcloud.reset&&RRcloud.reset()).then(ok=>{ if(!ok) toast('Could not reset right now. Try again.'); }); return; }
     if(e.target.closest('.oreplay')){ coachReplay(); return; }
@@ -6179,7 +6234,9 @@ const IC={
   frt:'<path d="M8 1.5l5.5 2v4.2c0 3.2-2.4 5.3-5.5 6.8-3.100-1.500-5.500-3.600-5.500-6.800V3.500z"/>',
   bolt:'<path d="M9.5 1.5 4 9h4l-1.2 5.5L12.5 7H8.6z"/>',
   wave:'<path d="M1.500 8c2-4.500 3.500-4.500 5 0s3 4.500 5 0 2-3.500 3-3.500"/>',
-  crystal:'<path fill="currentColor" fill-opacity=".22" d="M4.300 14.300V6.200L8 1.400l3.700 4.800v8.100z"/><path d="M4.300 6.200 8 8.100l3.700-1.900M8 8.100v6.200" stroke-width="1"/>',
+  crystalV:'<path fill="currentColor" fill-opacity=".22" d="M4.300 14.300V6.200L8 1.400l3.700 4.800v8.100z"/><path d="M4.300 6.200 8 8.100l3.700-1.900M8 8.100v6.200" stroke-width="1"/>',
+  crystal0:'<path fill="currentColor" fill-opacity=".14" d="M8 1.400 13.700 4.700v6.600L8 14.600 2.300 11.300V4.700z"/><circle cx="8" cy="8" r="2.300" fill="currentColor" fill-opacity=".9" stroke="none"/><path d="M8 1.400v2.400M8 12.200v2.400"/>',
+  crystal:'',
   crate:'<path d="M2 5 8 2l6 3v6l-6 3-6-3z"/><path d="M2 5l6 3 6-3M8 8v6"/>',
   cards:'<rect x="5" y="2.500" width="8.500" height="11" rx="1.600"/><path d="M2.500 5v8"/>',
   lock:'<rect x="3.500" y="7" width="9" height="7" rx="1.500"/><path d="M5.500 7V5a2.500 2.500 0 0 1 5 0v2"/>',
@@ -6196,6 +6253,7 @@ const IC={
   heart:'<path d="M8 14 2.500 8.500a3.200 3.200 0 0 1 5.500-3.200 3.200 3.200 0 0 1 5.500 3.200z"/>'
 };
 const rarPips=r=>'<i class="pips" aria-hidden="true">'+'<u></u>'.repeat(r+1)+'</i>';
+vecSet(VEC.on);
 const ico=(n,sz)=>'<svg class="ic" viewBox="0 0 16 16" width="'+(sz||14)+'" height="'+(sz||14)+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 [['toolMine','mine'],['toolMortar','mortar'],['toolField','field'],['toolChain','chain'],['toolLaser','laser'],['toolCryo','cryo'],['toolSaw','saw'],['toolRail','rail']].forEach(a=>$(a[0]).insertAdjacentHTML('afterbegin',ico(a[1])));
 const toolMine=$('toolMine'), toolField=$('toolField'), toolMortar=$('toolMortar'), toolChain=$('toolChain'), toolSaw=$('toolSaw'), toolLaser=$('toolLaser'), toolCryo=$('toolCryo'), toolRail=$('toolRail');
@@ -6741,10 +6799,32 @@ function crateArt(sz,cls){ const c={s:'#00f0ff',m:'#b07bff',l:'#ffc400'}[sz]||'#
     +'<path d="M12 34 32 25 52 34" fill="none" stroke="'+c+'" stroke-width="1.2" stroke-dasharray="2 2" stroke-opacity=".7"/>'
     +'<path d="M16 40 28 45.500 M36 45.500 48 40 M17 46 27 50.500" stroke="'+c+'" stroke-opacity=".55" stroke-width="1"/>'
     +spark(50,14,2.8)+'</svg>'; }
-function raOne(k,v){
-  const sv=(body,c)=>'<svg class="ra" viewBox="0 0 56 56" aria-hidden="true" style="--rc:'+c+'"><defs><radialGradient id="rg'+k+'" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="'+c+'" stop-opacity=".45"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs><circle cx="28" cy="28" r="27" fill="url(#rg'+k+')"/>'+body+'</svg>';
+/* vector line art for the other season rewards (build 269), same recipe as the crystals: halo, faint fill, bright outline, white detail lines */
+const vSh=(el,c,fo)=>'<'+el+' fill="none" stroke="'+c+'" stroke-width="5" stroke-opacity=".18" stroke-linejoin="round" stroke-linecap="round"/><'+el+' fill="'+c+'" fill-opacity="'+(fo==null?.14:fo)+'" stroke="'+c+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
+const vLn=(d,o,w)=>'<path d="'+d+'" stroke="#fff" stroke-opacity="'+(o||.55)+'" stroke-width="'+(w||.8)+'" fill="none" stroke-linecap="round"/>';
+const vSv=(body,c)=>'<svg class="ra vra" viewBox="0 0 56 56" aria-hidden="true" style="--rc:'+c+'"><ellipse cx="28" cy="50" rx="19" ry="3.600" fill="none" stroke="'+c+'" stroke-opacity=".45" stroke-dasharray="2 2.500"/>'+body+'</svg>';
+function raVec(k,v){
   if(k==='cry') return cryArt(v>=5?5:3,'ra');
   if(k==='pack') return crateArt(v,'ra');
+  if(k==='boost'){ const b=BOOSTS[v]||{}, c=b.c?RA_BC[b.c]:'#ff7a2b';
+    return vSv('<circle cx="27" cy="26" r="18" fill="none" stroke="'+c+'" stroke-opacity=".6" stroke-width="1.2" stroke-dasharray="3 3"/>'+vSh('path d="M30 8 L18 28 L26 28 L23 43 L37 21 L29 21 Z"',c,.18)+vLn('M29 12 L22 25',.6)
+      +vSh('circle cx="43" cy="41" r="7"','#ffffff',.06)+vLn('M43 37.500V41l2.600 1.800',.9,1.2),c); }
+  if(k==='rev') return vSv(vSh('path d="M28 44 C14 34 9 27 9 20 C9 13 15 9 20 9 C24 9 27 12 28 14 C29 12 32 9 36 9 C41 9 47 13 47 20 C47 27 42 34 28 44 Z"','#ff3860',.16)
+      +'<path d="M28 18V32M21 25H35" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".9"/>'+vLn('M14 18 Q15 13 20 12',.6)+(v>1?'<text x="47" y="49" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">x'+v+'</text>':''),'#ff3860');
+  if(k==='card') return vSv(vSh('rect x="15" y="5" width="26" height="40" rx="3"','#ff5cf0',.1)+'<rect x="18" y="8" width="20" height="34" rx="2" fill="none" stroke="#ff5cf0" stroke-width=".8" stroke-dasharray="2 2" opacity=".7"/>'
+      +vSh('polygon points="28,14 30.600,21 38,21 32,25.500 34.300,33 28,28.500 21.700,33 24,25.500 18,21 25.400,21"','#ffd84a',.2)+'<text x="28" y="41" font-size="6" fill="#ff9bf0" text-anchor="middle" font-weight="700" letter-spacing=".5">ELITE</text>','#ff5cf0');
+  if(k==='skin'){ const c=(SKT.find(x=>x.id===v)||{}).color||'#38ffd2';
+    return vSv(vSh('rect x="25" y="5" width="6" height="20" rx="1.500"',c,.2)+vSh('path d="M12 39 Q12 23 28 23 Q44 23 44 39 Z"',c,.14)+vSh('rect x="9" y="39" width="38" height="6" rx="2"',c,.1)
+      +'<circle cx="28" cy="32" r="3.200" fill="none" stroke="#fff" stroke-width="1.300"/>'+vLn('M16 36 Q17 27 25 25.500',.55),c); }
+  if(k==='gems') return vSv(vSh('polygon points="28,8 43,21 28,45 13,21"','#b07bff',.16)+vLn('M13 21H43M28 8 23 21 28 45 33 21 28 8',.55)+spark(44,11,2.8),'#b07bff');
+  return '';
+}
+function raOne(k,v){
+  const sv=(body,c)=>'<svg class="ra" viewBox="0 0 56 56" aria-hidden="true" style="--rc:'+c+'"><defs><radialGradient id="rg'+k+'" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="'+c+'" stop-opacity=".45"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs><circle cx="28" cy="28" r="27" fill="url(#rg'+k+')"/>'+body+'</svg>';
+  if(VEC.on){ const va=raVec(k,v); if(va) return va; }
+  if(k==='cry') return sv('<polygon points="16,40 20,22 25,40" fill="#ff3860" stroke="#fff" stroke-width=".8"/><polygon points="23,42 28,12 34,42" fill="#00f0ff" stroke="#fff" stroke-width=".8"/><polygon points="32,40 37,24 41,40" fill="#b6ff00" stroke="#fff" stroke-width=".8"/><polygon points="26,30 28,16 30,30" fill="#fff" opacity=".55"/>','#00f0ff');
+  if(k==='pack'){ const c={s:'#00f0ff',m:'#b07bff',l:'#ffc400'}[v]||'#00f0ff', w={s:0,m:2,l:4}[v]||0;
+    return sv('<polygon points="'+(14-w)+',22 28,'+(15-w)+' '+(42+w)+',22 28,29" fill="'+c+'" opacity=".9"/><polygon points="'+(14-w)+',22 28,29 28,'+(45+w)+' '+(14-w)+',38" fill="'+c+'" opacity=".55"/><polygon points="'+(42+w)+',22 28,29 28,'+(45+w)+' '+(42+w)+',38" fill="'+c+'" opacity=".35"/><path d="M21 18.5 L35 25.5 M28 29 L28 '+(45+w)+'" stroke="#fff" stroke-width="1.4" opacity=".7"/><polygon points="26,8 28,3 30,8" fill="#fff" opacity=".8"/>',c); }
   if(k==='boost'){ const b=BOOSTS[v]||{}, c=b.c?RA_BC[b.c]:'#ff7a2b';
     return sv('<circle cx="28" cy="28" r="17" fill="none" stroke="'+c+'" stroke-width="2.4"/><path d="M31 11 L19 31 L27 31 L24 45 L37 24 L29 24 Z" fill="'+c+'" stroke="#fff" stroke-width=".8"/><circle cx="43" cy="43" r="8" fill="#111" stroke="#fff" stroke-width="1"/><path d="M43 38.5 V43 L46 45" stroke="#fff" stroke-width="1.4" fill="none"/>',c); }
   if(k==='rev') return sv('<path d="M28 45 C14 35 9 28 9 21 C9 14 15 10 20 10 C24 10 27 13 28 15 C29 13 32 10 36 10 C41 10 47 14 47 21 C47 28 42 35 28 45 Z" fill="#ff3860" stroke="#fff" stroke-width="1"/><path d="M28 19 V33 M21 26 H35" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+(v>1?'<text x="46" y="50" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">x'+v+'</text>':''),'#ff3860');
@@ -6928,7 +7008,7 @@ function crateHtml(){
   PACKS.forEach((pk,i)=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost, short=Math.max(0,cost-g), tg=free?'Free':tags[i];
     h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(short?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' crystals for '+(free?'free':cost+' gems')+(tg&&!free?', '+tg:'')+'">'
       +(tg?'<i class="vtag'+(free?' free':tg==='Best value'?' best':'')+'">'+tg+'</i>':'')
-      +'<span class="crart">'+cryArt([1,3,5][i]||3)+'</span>'
+      +'<span class="crart">'+(VEC.on?cryArt([1,3,5][i]||3):Array.from({length:i+1},()=>ico('crystal',22+i*4)).join(''))+'</span>'
       +'<span class="crv"><b>'+pk.cry+'</b></span><span class="crn">'+pk.name+'</span>'
       +'<span class="crp">'+(free?'Claim':short?'Need '+short+' '+ico('gem',12):ico('gem',13)+cost)+'</span></button>'; });
   return h+'</div></div>';
