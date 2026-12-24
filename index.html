@@ -594,6 +594,8 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .ggrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ggrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ggrid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ggrid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.skv .g6 .gtile .gn{font-size:9px; letter-spacing:0}
 .gtile{font:inherit; position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 3px 5px; min-width:0; border-radius:10px; border:1px solid color-mix(in srgb,var(--c) 55%,#000); background:rgba(2,4,9,.82); color:var(--fg); cursor:pointer; box-shadow:0 0 10px -6px var(--c)}
 .gtile.sel{border-color:var(--c); box-shadow:0 0 14px -2px var(--c)}
 .gtile.dim{opacity:.55}
@@ -4058,7 +4060,7 @@ function dCursor(g,x,y,press){ g.save(); g.shadowBlur=0; g.translate(x,y); if(pr
   g.beginPath(); g.moveTo(0,0); g.lineTo(0,15); g.lineTo(4,11.5); g.lineTo(7,18); g.lineTo(9.5,17); g.lineTo(6.5,10.5); g.lineTo(11.5,10.5); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 /* phones and the Android app aim by touch (drag, or tap a spot); a mouse aims by clicking a spot (a click moves the turret and it stays there, so nothing has to be held) */
 const AIM={touch:(()=>{ try{ return /NeonAPK\//.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } })()};
-const aimTip=()=>AIM.touch?'Drag, or tap a spot. The turret slides there.':'Click a spot. The turret slides there.';
+const aimTip=()=>AIM.touch?'Drag, or tap a spot.':'Click where to slide.';   /* tips stay a few words (build 267 rule) */
 const aimHint=()=>AIM.touch?'Drag or tap to slide the turret. Your base defenses fire on their own.':'Click to slide the turret. Your base defenses fire on their own.';
 function dGround(g){ dGlow(g,'rgba(0,240,255,.35)',1,0); g.beginPath(); g.moveTo(0,134); g.lineTo(300,134); g.stroke(); }
 function dBurst(g,x,y,k,c){ if(k<=0||k>=1) return; g.save(); dGlow(g,c||DC.yel,1.6,10); g.globalAlpha=1-k; g.beginPath(); g.arc(x,y,4+k*26,0,6.2832); g.stroke(); g.beginPath(); g.arc(x,y,2+k*12,0,6.2832); g.stroke(); g.restore(); }
@@ -5250,7 +5252,12 @@ const SKT=[
   {id:'s1nova',name:'Nova',color:'#38ffd2',r:3,price:0,ss:1,look:{hull:'crown',brl:'rail',side:'fins',fx:'halo'}},   /* build 239: Season 1 premium tier 30 only, never sold */
   /* build 279 (Keith, Dec 24 2026, picked season skins on the pass): each season has its own pass-only turret skin (premium tier 24) and round skin (premium tier 12). Never sold. */
   {id:'s2aurora',name:'Aurora',color:'#7affc8',r:3,price:0,ss:2,look:{hull:'dome',brl:'twin',side:'wings',fx:'pulse'}},
-  {id:'s3pulsar',name:'Pulsar',color:'#ff9df5',r:3,price:0,ss:3,look:{hull:'spire',brl:'coil',side:'pods',fx:'rings'}}
+  {id:'s3pulsar',name:'Pulsar',color:'#ff9df5',r:3,price:0,ss:3,look:{hull:'spire',brl:'coil',side:'pods',fx:'rings'}},
+  /* build 283 (Keith, Dec 24 2026: "Classic for now, and make their ammo themed too"): the classic monsters, drawn from the books and folklore
+     (Stoker's Dracula, Shelley's creature, the Egyptian mummy), not from any film's designs. Each has a matching round skin. */
+  {id:'dracula',name:'Dracula',color:'#ff2b4a',r:2,price:250,mon:'bat',look:{hull:'spire',brl:'rail',side:'wings',fx:'sparks'}},
+  {id:'frank',name:'Frankenstein',color:'#7dff6a',r:2,price:250,mon:'galv',look:{hull:'slab',brl:'coil',side:'pods',fx:'rings'}},
+  {id:'mummy',name:'Mummy',color:'#ffd27a',r:2,price:250,mon:'scarab',look:{hull:'wedge',brl:'twin',side:'fins',fx:'runes'}}
 ];
 const SKR=[
   {id:'std',name:'Standard bolt',color:'#00f0ff',st:'bolt',price:0},
@@ -5262,7 +5269,10 @@ const SKR=[
   {id:'star',name:'Starlight',color:'#e8f4ff',st:'star',price:200},
   {id:'prism',name:'Prism',color:'#ff5cf0',st:'prism',price:200},
   {id:'s2frost',name:'Frost Shard',color:'#bff4ff',st:'star',price:0,ss:2},   /* build 279: season 2 premium tier 12 only */
-  {id:'s3spark',name:'Ion Spark',color:'#ffe14a',st:'bolt',price:0,ss:3}    /* build 279: season 3 premium tier 12 only */
+  {id:'s3spark',name:'Ion Spark',color:'#ffe14a',st:'bolt',price:0,ss:3},    /* build 279: season 3 premium tier 12 only */
+  {id:'bat',name:'Vampire Bat',color:'#ff2b4a',st:'star',price:120},       /* build 283: Dracula's round */
+  {id:'galv',name:'Galvanic Arc',color:'#7dff6a',st:'bolt',price:120},     /* build 283: Frankenstein's round */
+  {id:'scarab',name:'Scarab',color:'#ffd27a',st:'ball',price:120}          /* build 283: the Mummy's round */
 ];
 const SEASON_SK={2:{t:'s2aurora',r:'s2frost'},3:{t:'s3pulsar',r:'s3spark'}};   /* build 279: each season's pass skins; add the next season's pair (with its art) before it starts */
 const skSeen=x=>!(x.ss>seasonNo());   /* a season's skins show in the Shop once that season has started */
@@ -5286,14 +5296,16 @@ function skinsHtml(){
     const st=on?'Equipped':own?'Owned':x.ss?'Season pass':ico('gem',11)+x.price;
     if(sel) sheet=gSheet('<div class="sktile'+(on?' eq':'')+'" style="--c:'+x.color+'"><canvas class="'+(kind==='t'?'tprev':'rprev')+'" width="150" height="105" data-sk="'+x.id+'"></canvas>'
       +'<div class="skn">'+x.name+'</div>'
+      +(()=>{ const m=kind==='t'?x.mon&&SKR.find(q=>q.id===x.mon):SKT.find(q=>q.mon===x.id); return m?'<div class="note" style="margin:-2px 0 6px;text-align:center">Pairs with '+m.name+(kind==='t'?' rounds':'')+'</div>':''; })()
       +(on?'<button class="btn sm" type="button" disabled>Equipped</button>'
         :own?'<button class="btn sm" type="button" data-skin="eq:'+kind+':'+x.id+'" style="--c:'+x.color+'">Equip</button>'
         :x.ss?'<button class="btn sm" type="button" disabled>Season pass</button>'
         :'<button class="btn sm" type="button" data-skin="buy:'+kind+':'+x.id+'" style="--c:'+x.color+'"'+((P.gems||0)<x.price?' title="You have '+(P.gems||0)+' gems"':'')+'>'+ico('gem',11)+' '+x.price+'</button>')
       +'</div>');
     return '<button type="button" class="gtile sktile2'+(on?' eq':'')+(sel?' sel':'')+'" data-gs="'+key+'" style="--c:'+x.color+'"><canvas class="'+(kind==='t'?'tprev':'rprev')+' skmini" width="150" height="105" data-sk="'+x.id+'"></canvas><span class="gn">'+x.name+'</span><span class="gs">'+st+'</span></button>'; };
-  return '<div class="wrap skv"><h3 class="skh">Turret skins</h3><div class="ggrid g5">'+SKT.filter(skSeen).map(x=>tile('t',x)).join('')+'</div>'
-    +'<h3 class="skh">Round skins</h3><div class="ggrid g5">'+SKR.filter(skSeen).map(x=>tile('r',x)).join('')+'</div></div>'+sheet;
+  /* build 283: six to a row so the classic monsters fit on the one screen */
+  return '<div class="wrap skv"><h3 class="skh">Turret skins</h3><div class="ggrid g6">'+SKT.filter(skSeen).map(x=>tile('t',x)).join('')+'</div>'
+    +'<h3 class="skh">Round skins</h3><div class="ggrid g6">'+SKR.filter(skSeen).map(x=>tile('r',x)).join('')+'</div></div>'+sheet;
 }
 /* build 274: vector round shapes, one per round skin, all inside the old bolt's size so mobs stay easy to see. Drawing only: hits are unchanged. */
 function rvLine(g,col,pf,w,a){ a=a==null?1:a; g.strokeStyle=col; g.globalAlpha=.28*a; g.lineWidth=w*3.2; pf(g); g.stroke(); g.globalAlpha=a; g.lineWidth=w; pf(g); g.stroke(); g.strokeStyle='#fff'; g.globalAlpha=.75*a; g.lineWidth=w*.42; pf(g); g.stroke(); g.strokeStyle=col; g.globalAlpha=1; }
@@ -5318,6 +5330,24 @@ const RV={
   s3spark(g,c,t){ const j=Math.sin(t*30)*1.2; rvTail(g,c,9,22); rvLine(g,c,g2=>{ g2.beginPath(); g2.moveTo(-1,-8); g2.lineTo(3+j,-3); g2.lineTo(-2,-1); g2.lineTo(3,4); g2.lineTo(-1-j,9); },1.5); g.fillStyle='#fff'; g.beginPath(); g.arc(-1,-8,1.2,0,6.2832); g.fill(); },
   prism(g,c,t){ for(let k=2;k>=0;k--){ const h=((t*240+k*50)%360).toFixed(0); g.save(); g.translate(0,k*7); g.rotate(t*6-k*.5); rvLine(g,'hsl('+h+',100%,62%)',tsPoly([0,-7.5,6.5,3.8,-6.5,3.8]),k?1:1.6,k?.45-.12*k:1); g.restore(); } }
 };
+/* build 283: the classic monsters' rounds, the same size as the other shapes */
+Object.assign(RV,{
+  /* a bat flapping up the screen */
+  bat(g,c,t){ rvTail(g,c,6,20); const f=Math.cos(t*34), wy=-1-3*f;
+    rvLine(g,c,g2=>{ g2.beginPath(); g2.moveTo(0,-5); g2.lineTo(-2.5,-2); g2.lineTo(-8.5,wy-2); g2.lineTo(-7,wy+1.5); g2.lineTo(-5,wy+0.5); g2.lineTo(-3.5,wy+3); g2.lineTo(-1.5,2); g2.lineTo(0,5);
+      g2.lineTo(1.5,2); g2.lineTo(3.5,wy+3); g2.lineTo(5,wy+0.5); g2.lineTo(7,wy+1.5); g2.lineTo(8.5,wy-2); g2.lineTo(2.5,-2); g2.closePath(); },1.3);
+    rvLine(g,c,g2=>{ g2.beginPath(); g2.moveTo(-1.6,-4.5); g2.lineTo(-1.2,-7.5); g2.moveTo(1.6,-4.5); g2.lineTo(1.2,-7.5); },.8,.8);
+    g.fillStyle='#fff'; for(const sx of [-0.9,0.9]){ g.beginPath(); g.arc(sx,-3.2,0.6,0,6.2832); g.fill(); } },
+  /* a spark arcing between two electrodes in a glass capsule */
+  galv(g,c,t){ rvTail(g,c,9,22); rvLine(g,c,g2=>{ g2.beginPath(); g2.moveTo(-4,-6); g2.arc(0,-6,4,3.1416,0); g2.lineTo(4,5); g2.arc(0,5,4,0,3.1416); g2.closePath(); },.9,.55);
+    for(const y of [-7,6]){ g.fillStyle='#fff'; g.beginPath(); g.arc(0,y,1.6,0,6.2832); g.fill(); }
+    const s=Math.floor(t*40); rvLine(g,c,g2=>{ g2.beginPath(); g2.moveTo(0,-6); for(let k=1;k<5;k++) g2.lineTo((tsFr(s+k*1.7)-.5)*6,-6+k*2.4); g2.lineTo(0,5); },1.2); },
+  /* a scarab beetle, wings ticking open */
+  scarab(g,c,t){ rvTail(g,c,8,20); const o=.2+.25*(.5+.5*Math.sin(t*16));
+    for(const sg of [-1,1]){ for(const y of [-1,2.5,6]) rvLine(g,c,vSeg(3.4*sg,y,7*sg,y+(y<2?-2:2)),.7,.7);
+      g.save(); g.translate(0,-1); g.rotate(o*sg); rvLine(g,c,g2=>{ g2.beginPath(); g2.ellipse(2.1*sg,3.5,2.4,5.2,0,0,6.2832); },1.1); g.restore(); }
+    rvLine(g,c,g2=>{ g2.beginPath(); g2.ellipse(0,-5,2.6,2,0,0,6.2832); },1.1); rvLine(g,c,g2=>{ g2.beginPath(); g2.moveTo(-1.5,-7); g2.lineTo(-2.4,-9.5); g2.moveTo(1.5,-7); g2.lineTo(2.4,-9.5); },.7,.8); }
+});
 /* one round in the chosen style, drawn pointing up at the origin (also used by the Skins previews). id: the round skin, for its vector shape */
 function drawRound(g,st,col,t,id){
   if(id&&VEC.on&&RV[id]){ g.lineCap='round'; g.lineJoin='round'; RV[id](g,col,t); g.globalAlpha=1; return; }
@@ -6234,6 +6264,40 @@ const SKV={
     vLine(g,'255,255,255',vArc(0,5,3),1); tsGlow(g,0,5,12+hot*4,rgb,.85);
   }
 };
+/* build 283: the classic monsters as turrets. Book and folklore versions only: a cloaked count with bat wings, a stitched creature woken by
+   galvanic coils, and a bandaged mummy between two obelisks. */
+Object.assign(SKV,{
+  dracula(g,o,rgb,t,r,rr,hot){
+    for(let k=0;k<3;k++){ const a=t*.9+k*2.094, x=Math.cos(a)*34, y=-24+Math.sin(a*1.3)*8, f=Math.cos(t*22+k)*2.4; g.save(); g.translate(x,y);
+      vLine(g,rgb,g2=>{ g2.beginPath(); g2.moveTo(-6,-1-f); g2.lineTo(-2,1); g2.lineTo(0,-1); g2.lineTo(2,1); g2.lineTo(6,-1-f); g2.lineTo(3,2); g2.lineTo(0,3); g2.lineTo(-3,2); g2.closePath(); },.8,.85); g.restore(); }
+    const fl=Math.sin(t*1.6)*2;
+    for(const sg of [-1,1]) vShape(g,rgb,tsPoly(tsMir([6,-2,14,-12+fl,30,-18+fl,41,-8+fl,35,-6+fl,31,2+fl*.5,25,-1+fl*.5,21,8,15,4,10,15],sg)),1.4);
+    vShape(g,rgb,tsPoly([-16,0,-21,-22,-9,-9,9,-9,21,-22,16,0]),1.2);
+    vBarrels(g,o,rgb,'rail',t,hot);
+    vShape(g,rgb,tsPoly([-13,17,-15,2,-8,-10,0,-4,8,-10,15,2,13,17]),1.7);
+    for(const sg of [-1,1]) vLine(g,'255,80,90',vSeg(2.5*sg,2,7*sg,0),1.3);
+    for(const sg of [-1,1]) vLine(g,'255,255,255',tsPoly([2.4*sg,9,4.2*sg,9,3.3*sg,13]),.8);
+    tsGlow(g,0,5,10+hot*4,rgb,.65); },
+  frank(g,o,rgb,t,r,rr,hot){
+    const st=Math.floor(t*10), zz=(x0,y0,x1,y1,seed)=>g2=>{ g2.beginPath(); g2.moveTo(x0,y0); for(let k=1;k<5;k++){ const q=k/5; g2.lineTo(x0+(x1-x0)*q+(tsFr(seed+k)-.5)*8,y0+(y1-y0)*q+(tsFr(seed+k*2.3)-.5)*6); } g2.lineTo(x1,y1); };
+    for(const sg of [-1,1]){ vShape(g,rgb,tsPoly(tsMir([23,16,25,-14,29,-14,31,16],sg)),1.1); for(const y of [-8,-1,6]) vLine(g,rgb,g2=>{ g2.beginPath(); g2.ellipse(27*sg,y,5.5,1.6,0,0,6.2832); },.9,.75);
+      vLine(g,rgb,vArc(27*sg,-17,3),1.1); tsGlow(g,27*sg,-17,8,rgb,.5+.3*Math.sin(t*8+sg));
+      if(tsFr(st*1.3+sg)>.4) vLine(g,'255,255,255',zz(27*sg,-17,12*sg,-2,st*5+sg*7),.9,.9); }
+    vBarrels(g,o,rgb,'twin',t,hot);
+    vShape(g,rgb,tsPoly([-17,17,-17,-3,-6,-8,7,-6,17,-2,17,17]),1.7);
+    const seam=(pts)=>{ vLine(g,rgb,g2=>{ g2.beginPath(); g2.moveTo(pts[0],pts[1]); for(let i=2;i<pts.length;i+=2) g2.lineTo(pts[i],pts[i+1]); },.8,.7);
+      for(let i=0;i<pts.length-2;i+=2){ const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3], d=Math.hypot(x1-x0,y1-y0), nx=-(y1-y0)/d, ny=(x1-x0)/d; for(let q=.25;q<1;q+=.25){ const x=x0+(x1-x0)*q, y=y0+(y1-y0)*q; vLine(g,rgb,vSeg(x-nx*2,y-ny*2,x+nx*2,y+ny*2),.6,.65); } } };
+    seam([-17,4,-6,1,3,7,17,5]); seam([-6,-8,-4,1]);
+    vLine(g,'255,255,255',tsPoly([1,8,-3,12,0,12,-2,16,3,11,0,11]),.9); tsGlow(g,0,12,11+hot*4,rgb,.75); },
+  mummy(g,o,rgb,t,r,rr,hot){
+    for(let k=0;k<6;k++){ const ph=(t*.35+k/6)%1, x=(tsFr(k*4.7)-.5)*70, y=14-ph*14; g.fillStyle='rgba('+rgb+','+(.5*(1-ph)).toFixed(2)+')'; g.fillRect(x+ph*8,y,1.6,1.6); }
+    for(const sg of [-1,1]){ vShape(g,rgb,tsPoly(tsMir([22,17,23,-10,26,-16,29,-10,30,17],sg)),1.1); for(let k=0;k<3;k++) vLine(g,rgb,vSeg(24.5*sg,-6+k*6,27.5*sg,-6+k*6),.8,.7); }
+    const sw=Math.sin(t*2.2); vLine(g,rgb,g2=>{ g2.beginPath(); g2.moveTo(10,4); g2.bezierCurveTo(16,10+sw*3,13,16,19+sw*4,22); },1.2,.85);
+    vBarrels(g,o,rgb,'twin',t,hot);
+    const hull=tsPoly([-12,17,-15,-2,-9,-14,9,-14,15,-2,12,17]); vShape(g,rgb,hull,1.7);
+    g.save(); hull(g); g.clip(); for(let k=0;k<7;k++){ const y=-16+k*5.6; vLine(g,rgb,vSeg(-18,y+3,18,y-3+(k%2?2:0)),.8,.55); } g.restore();
+    g.fillStyle='rgba(6,8,20,.9)'; g.fillRect(-9,-3,18,4.4); for(const sx of [-4,4]){ tsGlow(g,sx,-0.8,5,rgb,.9); g.fillStyle='#fff'; g.beginPath(); g.arc(sx,-0.8,0.9,0,6.2832); g.fill(); } }
+});
 function skVecPaint(g,o,rgb,t,r,rr,hot){ g.save(); g.lineJoin='round'; g.lineCap='round'; SKV[o.id.slice(3)](g,o,rgb,t,r,rr,hot); vRarity(g,r,rr,t); g.restore(); }
 function paintTurret(g,o){
   const rgb=o.rgb||TSKIN[o.id], t=o.t, r=o.r|0, rr=hexRgb(RAR[r].color), hot=Math.min(1,o.hot||0);
@@ -8585,10 +8649,10 @@ window.__rr={SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 282</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 283</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=282; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=283; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

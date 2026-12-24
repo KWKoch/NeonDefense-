@@ -21,7 +21,7 @@ const frame=(R,t)=>{ const r=recCtx(); R.DEMO.steer(r.ctx,t); const tr=r.calls.f
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const ph=await boot(true), web=await boot(false);
 await t('phone: the tip names both ways to aim, and the field hint matches',()=>{ assert.equal(ph.__rr.AIM.touch,true); assert(/Drag, or tap a spot/.test(ph.__rr.aimTip())); });
-await t('web: a mouse is told to click a spot',()=>{ assert.equal(web.__rr.AIM.touch,false); assert(/^Click a spot/.test(web.__rr.aimTip())); });
+await t('web: a mouse is told to click a spot',()=>{ assert.equal(web.__rr.AIM.touch,false); assert(/^Click where to slide/.test(web.__rr.aimTip())); });
 await t('the turret slides: it moves sideways over the loop and stays on the ground line',()=>{
   for(const w of [ph,web]){ const xs=[]; for(let k=0;k<40;k++){ const f=frame(w.__rr,k*0.2); assert(typeof f.x==='number','turret drawn at '+k); xs.push(f.x); }
     assert(Math.max(...xs)-Math.min(...xs)>120,'slides across the field: '+Math.min(...xs)+'..'+Math.max(...xs)); } });

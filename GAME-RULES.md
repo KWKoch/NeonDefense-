@@ -172,8 +172,8 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   (build 255; checked on the Pixel 7 phone check at level 18).
 - **Aiming tip matches the game (Dec 24 2026, build 278).** "turret shouldn't turn, the turret should slide ... please make it resemble the actual gameplay", and
   label "touch and drag or simply a touch to the spot" on phones, "mouse drag or mouse click" on the web. The trainer shows the turret sliding sideways to the
-  press and firing straight up, never turning. Phones and the Android app: DRAG, then TAP ("Drag, or tap a spot. The turret slides there."). Mouse: CLICK
-  ("Click a spot. The turret slides there."), since one click moves the turret and it stays put with nothing to hold; dragging still works. Test: tests/aim278.test.mjs.
+  press and firing straight up, never turning. Phones and the Android app: DRAG, then TAP ("Drag, or tap a spot."). Mouse: CLICK
+  ("Click where to slide.", kept to a few words by the tips rule), since one click moves the turret and it stays put with nothing to hold; dragging still works. Test: tests/aim278.test.mjs.
 
 - **Shop layout (Dec 24 2026, build 267).** "The crystals purchase is off the screen and needs scrolled to. Please evaluate standard shop designs and make sure
   that we utilize click psychology to make it useable". Every Shop tab fits on one row with nothing scrolling sideways, Crystals is the second tab (after the free
@@ -207,6 +207,11 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   Comet streaks, Starlight star, Prism triangles). Rounds stay inside the old bolt's size so mobs stay easy to see, and the shape is drawing only: hits,
   prices, names and owned skins don't change. Crit, heat and Steady Aim show in the round's color, not by swapping its shape. All of it is on the Vector art
   switch; with it off the old skin art draws.
+
+- **Classic monster skins (Dec 24 2026, build 283).** "Classic for now, and make their ammo themed too." Dracula (bat wings, high collar, fangs; Vampire Bat
+  rounds), Frankenstein (stitched hull between galvanic coils; Galvanic Arc rounds) and Mummy (bandaged hull between obelisks; Scarab rounds), drawn from the
+  books and folklore, never from a film's designs. 250 gems a turret and 120 a round, like the other Epic turrets and mid rounds. Same size and hits as every
+  skin, on the Vector art switch. The Skins tab shows six to a row so it still fits one screen.
 
 - **Settings is a centred panel that fits the screen (Dec 24 2026, build 275).** "The settings opens up too big and the phones bottom controls interfere with its
   function. Make sure it's centered and fits the screen". Settings opens centred in the visible screen, inside the safe areas, with room for the Android app's

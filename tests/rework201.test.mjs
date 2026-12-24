@@ -27,8 +27,8 @@ await t('skins sit in the Shop (build 271, Keith: "Move skins to the shop"), not
   R.toArmory(); R.UI.nav='arsenal'; R.renderArmory();
   assert(!w.document.querySelector('[data-tab="skins"]')&&!w.document.querySelector('[data-tab="command"]'),'no Skins or Command tab in the Arsenal');
   R.UI.nav='shop'; R.renderArmory(); w.document.querySelector('[data-stab="skins"]').click();
-  assert.strictEqual(w.document.querySelectorAll('.sktile2').length,R.SKT.length+R.SKR.length);   /* build 271: skin tiles in the Shop */
-  assert(R.SKT.every(s=>s.id==='std'||s.ss?s.price===0:s.price>0)&&R.SKR.every(s=>s.id==='std'?s.price===0:s.price>0));
+  const seen=x=>!(x.ss>R.seasonNo()); assert.strictEqual(w.document.querySelectorAll('.sktile2').length,R.SKT.filter(seen).length+R.SKR.filter(seen).length);   /* build 279: a season's skins show once it starts */   /* build 271: skin tiles in the Shop */
+  assert(R.SKT.every(s=>s.id==='std'||s.ss?s.price===0:s.price>0)&&R.SKR.every(s=>s.id==='std'||s.ss?s.price===0:s.price>0));
 });
 await t('buying spends gems, equips the skin, refuses when short, and equip needs ownership',async()=>{
   const w=await boot({'rave-rampart-v5':save({gems:300})}), R=w.__rr, P=()=>R.P;
