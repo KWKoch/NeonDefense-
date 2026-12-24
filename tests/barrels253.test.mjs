@@ -20,7 +20,7 @@ async function boot(store){
 }
 const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:5}},gems:0,intro:1,wown:{mortar:1}},o));
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-/* build 269 (Keith, Dec 24 2026: card lines): barrels come only from the Spread Shot card, still three in all in world 1. The Extra Barrels line left the menu. */
+/* build 270 (Keith, Dec 24 2026: card lines): barrels come only from the Spread Shot card, still three in all in world 1. The Extra Barrels line left the menu. */
 await t('Extra Barrels is off the menu and a saved level stays in the save unread', async()=>{
   const w=await boot({'rave-rampart-v5':save({lv:{barrels:5}})}), R=w.__rr, u=R.UPS.find(x=>x.id==='barrels');
   assert(R.upHidden(u),'hidden from the menu'); assert.equal(R.P.lv.barrels,5,'save untouched');
@@ -41,7 +41,7 @@ await t('the turret is drawn with one barrel at three barrels', async()=>{
   assert(tr.every(([x])=>x===0),'no side-by-side barrel offsets');
   assert(/n:BRL_SHOW/.test(html)&&!/paintStock\(ctx,\{[^}]*n:barrelN\(\)/.test(html)&&!/paintTurret\(ctx,\{[^}]*n:barrelN\(\)/.test(html),'drawTurret draws one barrel');
 });
-await t('turret bonus skills need Pierce level 2 (build 269: Pierce is the third trunk)', async()=>{
+await t('turret bonus skills need Pierce level 2 (build 270: Pierce is the third trunk)', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, n=R.TREE.turret.nodes.find(x=>x.id==='px');
   const st=R.tnState(Object.assign({w:'turret',key:'turret_px'},n)); assert(st.req.some(r=>r.txt==='Pierce level 2'),JSON.stringify(st.req));
 });
