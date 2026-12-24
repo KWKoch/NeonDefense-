@@ -313,6 +313,10 @@ async function runDevice(d, url, expectBuild) {
       const c = document.getElementById('content'); c.scrollTop = 400; const h = document.querySelector('.shead').getBoundingClientRect(), top = c.getBoundingClientRect().top; c.scrollTop = 0;
       return Math.abs(h.top - top) < 2 ? '' : 'tabs not pinned'; });
     chk('Shop: all tabs and crystal crates on screen without scrolling', !crOk, crOk);
+    // build 268 (Keith: "the crystal visual in the shop and season pass suck ... make it feel modern retro"): vector crystal and crate art on the season track
+    await scr('06f-season-crates', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'season'; __rr.UI.spx = null; __rr.renderArmory(); const t = document.getElementById('sptrack'), c = t && [...t.querySelectorAll('.sprw')].find(b => /crate/i.test(b.getAttribute('aria-label') || '')); if (c) { t.scrollLeft = Math.max(0, c.closest('.spcol').offsetLeft - t.offsetLeft - 8); } const st = document.querySelector('.stabs'); if (st) st.scrollIntoView({ block: 'start' }); });
+    const artOk = await page.evaluate(() => { const t = document.getElementById('sptrack'); const n = t ? t.querySelectorAll('svg.ra polygon').length : 0; const cr = document.querySelectorAll('.crart svg.cart').length; return n > 100 ? '' : 'season art polygons ' + n + ', crate art ' + cr; });
+    chk('Crystal and crate art draws on the season track', !artOk, artOk);
     await scr('07-arsenal', () => { __rr.UI.nav = 'arsenal'; __rr.UI.uc = __rr.UPS.find(x => x.tab === 'turret' && x.ty === 'pow').id; __rr.renderArmory(); const b = document.querySelector('.wpn[data-tab="turret"]'); if (b) b.click(); const u = document.querySelector('.uh[data-uc]'); if (u && u.getAttribute('aria-expanded') !== 'true') u.click(); });
     // menu ad: pinned above the top bar, outside the scrolling content, so scrolling the menu never moves it (Keith, Dec 9 2026)
     const ad = await page.evaluate(() => { const a = document.getElementById('adban'), arm = document.getElementById('armory'), c = document.getElementById('content'), tb = arm && arm.querySelector('.topbar');

@@ -93,6 +93,10 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   players don't need to know all the numbers". Coach tips, new weapon and enemy cards, mob tips and the level select ad buttons use a few words and no numbers
   (tests/shop267.test.mjs checks the coach tips and Meteor Belt mob notes).
 
+- **Modern retro art (Dec 24 2026, build 268).** "keep our feel, and not look like a Galaxy D knockoff ... we also want to have an "Asteroid" "Space Invaders" vibe
+  mixed in to target the retro feel and nostalgia", then "the crystal visual in the shop and season pass suck. Keep the retro feel but make it feel modern retro".
+  Crystals and crates are glowing vector line art (bright outline, faint glass fill, white facet lines, dashed vector ground), in the three crystal colors.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win

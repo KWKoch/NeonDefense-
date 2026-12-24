@@ -771,8 +771,11 @@ body.menu{background:
 .crate:active:not(:disabled){transform:translateY(2px)}
 .crate.best{border-color:#ffc400; box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #5a4200,0 0 16px -2px rgba(255,196,0,.5)}
 .crate.free{border-color:#46e27a; box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #0d4a22,0 0 16px -2px rgba(70,226,122,.5)}
-.crate .crart{display:flex; align-items:flex-end; justify-content:center; height:40px; color:var(--c)}
-.crate .crart .ic{margin:0 -6px; filter:drop-shadow(0 0 6px currentColor)}
+.crate .crart{display:flex; align-items:flex-end; justify-content:center; height:58px}
+.cart{width:60px; height:60px; overflow:visible; filter:drop-shadow(0 0 5px rgba(0,240,255,.45))}
+svg.ra{overflow:visible}
+@media (prefers-reduced-motion:no-preference){ .cart,.sprw.open svg.ra{animation:cglow 2.6s ease-in-out infinite} }
+@keyframes cglow{50%{filter:drop-shadow(0 0 9px rgba(0,240,255,.7)) brightness(1.15)}}
 .crate .crv b{font-size:24px}
 .crate .crp{margin-top:5px; align-self:stretch; display:flex; justify-content:center; align-items:center; gap:3px; padding:8px 2px; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--gemc) 45%,#14202c),color-mix(in srgb,var(--gemc) 15%,#03070b)); border:1px solid color-mix(in srgb,var(--gemc) 70%,#000); color:#fff; font-size:15px; text-shadow:0 1px 2px #000}
 .crate.free .crp{background:linear-gradient(180deg,#7dff9e,#1fbf55); border-color:#c6ffd5; color:#032a10; text-shadow:none}
@@ -6176,7 +6179,7 @@ const IC={
   frt:'<path d="M8 1.5l5.5 2v4.2c0 3.2-2.4 5.3-5.5 6.8-3.100-1.500-5.500-3.600-5.500-6.800V3.500z"/>',
   bolt:'<path d="M9.5 1.5 4 9h4l-1.2 5.5L12.5 7H8.6z"/>',
   wave:'<path d="M1.500 8c2-4.500 3.500-4.500 5 0s3 4.500 5 0 2-3.500 3-3.500"/>',
-  crystal:'<path fill="currentColor" fill-opacity=".14" d="M8 1.400 13.700 4.700v6.600L8 14.600 2.300 11.300V4.700z"/><circle cx="8" cy="8" r="2.300" fill="currentColor" fill-opacity=".9" stroke="none"/><path d="M8 1.400v2.400M8 12.200v2.400"/>',
+  crystal:'<path fill="currentColor" fill-opacity=".22" d="M4.300 14.300V6.200L8 1.400l3.700 4.800v8.100z"/><path d="M4.300 6.200 8 8.100l3.700-1.900M8 8.100v6.200" stroke-width="1"/>',
   crate:'<path d="M2 5 8 2l6 3v6l-6 3-6-3z"/><path d="M2 5l6 3 6-3M8 8v6"/>',
   cards:'<rect x="5" y="2.500" width="8.500" height="11" rx="1.600"/><path d="M2.500 5v8"/>',
   lock:'<rect x="3.500" y="7" width="9" height="7" rx="1.500"/><path d="M5.500 7V5a2.500 2.500 0 0 1 5 0v2"/>',
@@ -6711,11 +6714,37 @@ const rwText=r=>[r.pack?PACKS.find(x=>x.id===r.pack).name:'',r.gems?r.gems+' gem
 const rwShort=r=>{ const p=[]; if(r.pack) p.push(PACKS.find(x=>x.id===r.pack).name); if(r.cry) p.push(r.cry+' crystals'); if(r.gems) p.push(r.gems+' gems');
   if(r.boost){ const b=BOOSTS[r.boost]; p.push(b.name+' \u00b7 '+b.h+'h'); } if(r.rev) p.push(r.rev+' revive'+(r.rev>1?'s':'')); if(r.card) p.push(CARDBY[r.card].name); if(r.skin) p.push((SKT.find(x=>x.id===r.skin)||{}).name+' skin'); return p.join(' + '); };
 const RA_BC={mech:'#00f0ff',mineral:'#ffb020',bio:'#6dff8a'};
+/* build 268 (Keith, Dec 24 2026: "the crystal visual in the shop and season pass suck. Keep the retro feel but make it feel modern retro"):
+   crystals drawn as glowing vector shards, the way Asteroids drew its rocks: bright outlines, faint glass fill, two facet tones and white facet lines,
+   on a dashed vector ground ring. Shards use the three crystal colors. cryArt(n): 1, 3 or 5 shards. crateArt(size): a wireframe crate with shards in it. */
+const CRYC=()=>[CT.pow.color,CT.tmp.color,CT.cap.color];
+function shardSvg(x,b,w,h,c,a){ const l=x-w/2, r=x+w/2, bl=x-w*.36, br=x+w*.36, sh=b-h*.58, t=b-h, m=b-h*.44, P=bl+','+b+' '+l+','+sh+' '+x+','+t+' '+r+','+sh+' '+br+','+b;
+  return '<g'+(a?' transform="rotate('+a+' '+x+' '+b+')"':'')+'><polygon points="'+P+'" fill="none" stroke="'+c+'" stroke-width="5" stroke-opacity=".18" stroke-linejoin="round"/>'
+    +'<polygon points="'+bl+','+b+' '+l+','+sh+' '+x+','+t+' '+x+','+m+' '+x+','+b+'" fill="'+c+'" fill-opacity=".34"/>'
+    +'<polygon points="'+x+','+t+' '+r+','+sh+' '+br+','+b+' '+x+','+b+' '+x+','+m+'" fill="'+c+'" fill-opacity=".12"/>'
+    +'<polygon points="'+P+'" fill="none" stroke="'+c+'" stroke-width="1.6" stroke-linejoin="round"/>'
+    +'<path d="M'+l+' '+sh+' L'+x+' '+m+' L'+r+' '+sh+' M'+x+' '+m+' V'+b+' M'+x+' '+t+' V'+m+'" stroke="#fff" stroke-opacity=".55" stroke-width=".8" fill="none"/>'
+    +'<path d="M'+(l+w*.16)+' '+(sh+2)+' L'+(bl+w*.12)+' '+(b-3)+'" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/></g>'; }
+const spark=(x,y,r,o)=>'<path d="M'+x+' '+(y-r)+' L'+(x+r*.25)+' '+(y-r*.25)+' L'+(x+r)+' '+y+' L'+(x+r*.25)+' '+(y+r*.25)+' L'+x+' '+(y+r)+' L'+(x-r*.25)+' '+(y+r*.25)+' L'+(x-r)+' '+y+' L'+(x-r*.25)+' '+(y-r*.25)+'Z" fill="#fff" opacity="'+(o||.85)+'"/>';
+const CRYL={1:[[32,17,42,1,0]],3:[[23,12,27,0,-17],[41,12,30,2,15],[32,16,42,1,0]],5:[[15,9,18,2,-32],[49,9,19,0,30],[23,12,28,0,-15],[41,12,31,2,14],[32,16,43,1,0]]};
+function cryShards(n,b,k){ const cs=CRYC(); return (CRYL[n]||CRYL[3]).map(q=>shardSvg(32+(q[0]-32)*k,b,q[1]*k,q[2]*k,cs[q[3]],q[4])).join(''); }
+function cryArt(n,cls){ const cs=CRYC(), c=cs[1];
+  return '<svg class="'+(cls||'cart')+'" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="54" rx="'+(n>=5?27:n>=3?22:14)+'" ry="4.500" fill="none" stroke="'+c+'" stroke-opacity=".5" stroke-dasharray="2 2.500"/>'
+    +'<ellipse cx="32" cy="54" rx="'+(n>=5?20:n>=3?16:10)+'" ry="2.600" fill="'+c+'" fill-opacity=".12"/>'+cryShards(n,53,1)
+    +spark(n>=3?50:44,n>=3?16:14,3.2)+(n>=5?spark(12,26,2.2,.6):'')+'</svg>'; }
+function crateArt(sz,cls){ const c={s:'#00f0ff',m:'#b07bff',l:'#ffc400'}[sz]||'#00f0ff', n={s:1,m:3,l:5}[sz]||3;
+  const top='12,34 32,25 52,34 32,43', L='12,34 32,43 32,58 12,49', R='52,34 32,43 32,58 52,49';
+  return '<svg class="'+(cls||'cart')+'" viewBox="0 0 64 64" aria-hidden="true">'+cryShards(n,38,.62)
+    +'<polygon points="'+L+'" fill="#05080d" fill-opacity=".9"/><polygon points="'+R+'" fill="#05080d" fill-opacity=".9"/>'
+    +'<path d="M12 34 32 43 52 34 M32 43 V58 M12 34 V49 L32 58 L52 49 V34" fill="none" stroke="'+c+'" stroke-width="5" stroke-opacity=".18" stroke-linejoin="round"/>'
+    +'<polygon points="'+L+'" fill="'+c+'" fill-opacity=".16" stroke="'+c+'" stroke-width="1.6" stroke-linejoin="round"/><polygon points="'+R+'" fill="'+c+'" fill-opacity=".07" stroke="'+c+'" stroke-width="1.6" stroke-linejoin="round"/>'
+    +'<path d="M12 34 32 25 52 34" fill="none" stroke="'+c+'" stroke-width="1.2" stroke-dasharray="2 2" stroke-opacity=".7"/>'
+    +'<path d="M16 40 28 45.500 M36 45.500 48 40 M17 46 27 50.500" stroke="'+c+'" stroke-opacity=".55" stroke-width="1"/>'
+    +spark(50,14,2.8)+'</svg>'; }
 function raOne(k,v){
   const sv=(body,c)=>'<svg class="ra" viewBox="0 0 56 56" aria-hidden="true" style="--rc:'+c+'"><defs><radialGradient id="rg'+k+'" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="'+c+'" stop-opacity=".45"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs><circle cx="28" cy="28" r="27" fill="url(#rg'+k+')"/>'+body+'</svg>';
-  if(k==='cry') return sv('<polygon points="16,40 20,22 25,40" fill="#ff3860" stroke="#fff" stroke-width=".8"/><polygon points="23,42 28,12 34,42" fill="#00f0ff" stroke="#fff" stroke-width=".8"/><polygon points="32,40 37,24 41,40" fill="#b6ff00" stroke="#fff" stroke-width=".8"/><polygon points="26,30 28,16 30,30" fill="#fff" opacity=".55"/>','#00f0ff');
-  if(k==='pack'){ const c={s:'#00f0ff',m:'#b07bff',l:'#ffc400'}[v]||'#00f0ff', w={s:0,m:2,l:4}[v]||0;
-    return sv('<polygon points="'+(14-w)+',22 28,'+(15-w)+' '+(42+w)+',22 28,29" fill="'+c+'" opacity=".9"/><polygon points="'+(14-w)+',22 28,29 28,'+(45+w)+' '+(14-w)+',38" fill="'+c+'" opacity=".55"/><polygon points="'+(42+w)+',22 28,29 28,'+(45+w)+' '+(42+w)+',38" fill="'+c+'" opacity=".35"/><path d="M21 18.5 L35 25.5 M28 29 L28 '+(45+w)+'" stroke="#fff" stroke-width="1.4" opacity=".7"/><polygon points="26,8 28,3 30,8" fill="#fff" opacity=".8"/>',c); }
+  if(k==='cry') return cryArt(v>=5?5:3,'ra');
+  if(k==='pack') return crateArt(v,'ra');
   if(k==='boost'){ const b=BOOSTS[v]||{}, c=b.c?RA_BC[b.c]:'#ff7a2b';
     return sv('<circle cx="28" cy="28" r="17" fill="none" stroke="'+c+'" stroke-width="2.4"/><path d="M31 11 L19 31 L27 31 L24 45 L37 24 L29 24 Z" fill="'+c+'" stroke="#fff" stroke-width=".8"/><circle cx="43" cy="43" r="8" fill="#111" stroke="#fff" stroke-width="1"/><path d="M43 38.5 V43 L46 45" stroke="#fff" stroke-width="1.4" fill="none"/>',c); }
   if(k==='rev') return sv('<path d="M28 45 C14 35 9 28 9 21 C9 14 15 10 20 10 C24 10 27 13 28 15 C29 13 32 10 36 10 C41 10 47 14 47 21 C47 28 42 35 28 45 Z" fill="#ff3860" stroke="#fff" stroke-width="1"/><path d="M28 19 V33 M21 26 H35" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+(v>1?'<text x="46" y="50" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">x'+v+'</text>':''),'#ff3860');
@@ -6899,7 +6928,7 @@ function crateHtml(){
   PACKS.forEach((pk,i)=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost, short=Math.max(0,cost-g), tg=free?'Free':tags[i];
     h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(short?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' crystals for '+(free?'free':cost+' gems')+(tg&&!free?', '+tg:'')+'">'
       +(tg?'<i class="vtag'+(free?' free':tg==='Best value'?' best':'')+'">'+tg+'</i>':'')
-      +'<span class="crart n'+(i+1)+'">'+Array.from({length:i+1},()=>ico('crystal',22+i*4)).join('')+'</span>'
+      +'<span class="crart">'+cryArt([1,3,5][i]||3)+'</span>'
       +'<span class="crv"><b>'+pk.cry+'</b></span><span class="crn">'+pk.name+'</span>'
       +'<span class="crp">'+(free?'Claim':short?'Need '+short+' '+ico('gem',12):ico('gem',13)+cost)+'</span></button>'; });
   return h+'</div></div>';
@@ -7887,10 +7916,10 @@ window.__rr={CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 267</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 268</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=267; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=268; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
