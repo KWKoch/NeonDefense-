@@ -139,6 +139,14 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   is one row of weapons, a one-line loadout, crystal pills and the upgrade tree filling the rest. Skins live in the Shop's Skins tab. Long lists (Bestiary, Record by
   mob, Shop cards, Skins) are tile grids; a tile opens its full card in a sheet. The Battle preview shrinks to fit. New menu content must keep this.
 
+- **Skins are their own vector art (Dec 24 2026, build 274).** "Let's find a way to improve the visuals of the skins. Make each unique and entailed in the style
+  we are working with, and the round skins can be more than just colors. Think fun shapes that still pass as rounds." Each turret skin has its own neon line-art
+  turret with its own theme and motion (Ember forge, Glacier ice gem, Volt Tesla dome, Phantom ghost spire, Bastion fortress, Solar Crown sunburst, Reaper
+  scythes, Nova star crown). Each round skin but Standard has its own shape (Crimson twin chevrons, Toxic wriggling drop, Violet spinning diamond, Plasma ring,
+  Comet streaks, Starlight star, Prism triangles). Rounds stay inside the old bolt's size so mobs stay easy to see, and the shape is drawing only: hits,
+  prices, names and owned skins don't change. Crit, heat and Steady Aim show in the round's color, not by swapping its shape. All of it is on the Vector art
+  switch; with it off the old skin art draws.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs` and `node tests/retro271.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
