@@ -19,5 +19,8 @@ jobs:
       - run: npm i --no-save jsdom >/dev/null 2>&1
       - run: node tests/rules.test.mjs
       # build 271: the retro arcade rules (rock break, formation rush, bonus courier, battle look on the Vector art switch)
+      # they run even when the level 18 check above flips (it sits on the 80% line, see GAME-RULES.md)
       - run: node tests/splitter202.test.mjs
+        if: success() || failure()
       - run: node tests/retro271.test.mjs
+        if: success() || failure()
