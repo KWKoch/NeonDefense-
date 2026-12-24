@@ -15,6 +15,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.
 - **Level 19 is tuned to his real gear (Dec 23 2026).** "We are pretty maxed out on most weapons and still failing on 19", then he picked "Retune 19".
   Level 19's band value comes from the average player with his real level 19 gear (laser + rail), the same way level 18 was set (build 260). Levels 20 to 25 were left as they were.
+  Build 269 scaled every level with the power curve (see "Levels follow the power curve"); level 18 was retuned to his real gear again (1.0).
 - **Every level beatable on his real gear (Dec 23 2026).** "can we actually look at all levels to make sure they are beatable?", then he picked "Levels only".
   Healers stay directly behind brutes (his pick).
 - **Levels 20 to 25 curve (Dec 23 2026).** "8 feels like a huge over correction. Let's go to 1.4 adjust the rest to match that curve". Level 20's band value is 1.4,
@@ -38,7 +39,17 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Upgrade lines (Dec 23 2026).** His picks "A, C, A": the short upgrade lines get twice the steps at half the gain each; crystals can't be moved
   between weapons once spent; upgrade caps rise by world, the way Extra Barrels does. Built as build 264 (Phase 1): Rapid Fire, Ignite, Heat Build,
   Quick Chill, Cold Front, Long Freeze, Fast Capacitor, Armor Piercer, Fast Reload and the mortar's Wide Blast doubled; saved levels carried over at double, same power.
-- **Barrels (Dec 22 2026).** "Keep the second barrel and max world one at three for now".
+- **Barrels are cards (Dec 24 2026, build 269).** "Do the proposed card lines and weapon purchase and upgrade lines" (this replaces the Dec 22 "Keep the second barrel").
+  Barrels come only from the Spread Shot card (+1 barrel, every round 15% weaker; Spread Shot+ removes the cost). World 1 still tops out at three barrels in all
+  (his Dec 22 cap). The Extra Barrels upgrade left the menu; saved levels stay in the save, unread.
+- **Card lines (Dec 24 2026, build 269).** Same request. Every weapon has power and speed cards, a more-shots card, two three-card lines (an opener, a bigger
+  version, a payoff) that can both be taken (no more either/or evolves), and linked cards that need a partner weapon (turret ammo types: Cryo, Ignite, Shred,
+  Spotter Rounds). Ricochet is retired; the turret's explosive line is Blast Rounds, Mega Blast, Chain Blast. Bunker Buster is out (the rail is the armor
+  breaker). Hot Barrel stays out (his build 215 pick). Permanent lines are damage, speed and one role stat per weapon: Long Freeze left the menu (freeze length
+  grows with Permafrost cards) and Pierce is the turret's role line again, its third talent trunk and the level 2 guided purchase (was the second barrel).
+- **Levels follow the power curve (Dec 24 2026, build 269).** "Redo the power curve of all levels so that it matches the power rating of the average player".
+  With barrels in cards the average player's bought power fell, so each level's band (LVBAL) is its build 262 value times new power / old power at that
+  level (tests/sim/power-curve.json, about 0.8 to 0.87). Level 18 stays tuned to his real gear (1.0, where it wins 9 of 10).
 - **One world (Dec 15 2026).** Meteor Belt only for now.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the
   duration of a few damage tics if the laser moves" (build 257). The lock time between targets is fixed.

@@ -9,7 +9,7 @@ let n=0; const t=(name,fn)=>{ fn(); n++; console.log('PASS',name); };
 const T=TREE.turret, by=id=>T.nodes.find(x=>x.id===id);
 t('turret node ids are unchanged, so saves keep owned skills',()=>{
   assert.deepStrictEqual(T.nodes.map(x=>x.id),['pt','px','tx','ap']);
-  assert.deepStrictEqual(T.lines,['dmg','rate','barrels']);
+  assert.deepStrictEqual(T.lines,['dmg','rate','pierce']);   /* build 269: Pierce is the third trunk */
 });
 t('the three bonus skills are Last Line, Vampire Shot and Elite Hunter and scale no stats',()=>{
   assert.strictEqual(by('pt').name,'Last Line'); assert.strictEqual(by('px').name,'Vampire Shot'); assert.strictEqual(by('tx').name,'Elite Hunter');

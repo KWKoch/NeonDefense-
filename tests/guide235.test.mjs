@@ -26,19 +26,19 @@ await t('level 1 pays for the mortar and level 2 waits for it; level 2 pays for 
   P.ce = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.cs = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; assert.strictEqual(R.guideNeed(), null, 'nothing required before level 1');
   let G = play(w, 1); G.hp = G.maxHp; R.win(); assert.strictEqual(R.guideNeed(), 'mortar');
   const all = () => ['pow', 'tmp', 'rch', 'cap'].reduce((a, k) => a + R.cry(k), 0); assert(all() >= 15, 'level 1 paid at least 15 crystals: ' + all());
-  assert(!R.canBuy('dmg') && !R.canBuy('barrels'), 'other upgrades wait'); assert(!R.tryStart(2, false), 'level 2 waits for the mortar'); assert(R.tryStart(1, false), 'level 1 can be replayed');
+  assert(!R.canBuy('dmg') && !R.canBuy('pierce'), 'other upgrades wait'); assert(!R.tryStart(2, false), 'level 2 waits for the mortar'); assert(R.tryStart(1, false), 'level 1 can be replayed');
   assert(R.buyWeapon('mortar'), 'mortar bought'); assert.strictEqual(R.guideNeed(), null);
   G = play(w, 2); G.hp = G.maxHp; P.ce = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.cs = { pow: 0, tmp: 0, rch: 0, cap: 0, frt: 0 }; R.win(); assert.strictEqual(R.guideNeed(), 'barrel');
-  assert(R.cry('cap') >= R.upCost(R.UPS.find(u => u.id === 'barrels'), 0), 'level 2 paid a barrel in Aurum: ' + R.cry('cap'));
-  assert(!R.tryStart(3, false), 'level 3 waits for the barrel'); R.cryAdd('pow', 500); assert(!R.canBuy('dmg'), 'other upgrades wait');
-  assert(R.buyUp('barrels'), 'barrel bought'); assert.strictEqual(R.guideNeed(), null); assert(R.canBuy('dmg'), 'free again'); assert(R.tryStart(3, false), 'level 3 starts');
+  assert(R.cry('cap') >= R.upCost(R.UPS.find(u => u.id === 'pierce'), 0), 'level 2 paid a barrel in Aurum: ' + R.cry('cap'));
+  assert(!R.tryStart(3, false), 'level 3 waits for Pierce'); R.cryAdd('pow', 500); assert(!R.canBuy('dmg'), 'other upgrades wait');
+  assert(R.buyUp('pierce'), 'Pierce bought'); assert.strictEqual(R.guideNeed(), null); assert(R.canBuy('dmg'), 'free again'); assert(R.tryStart(3, false), 'level 3 starts');
 });
 await t('a returning player past level 2 is never stopped', async () => {
-  const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr; R.P.lv.barrels = 1; R.P.wown = { mortar: 1 }; assert.strictEqual(R.guideNeed(), null);
+  const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr; R.P.lv.pierce = 1; R.P.wown = { mortar: 1 }; assert.strictEqual(R.guideNeed(), null);
 });
 await t('suggestions: a second base defense when affordable, a first card unlock when gems allow; Not now hides them', async () => {
   const w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 3, sel: 4 } } }) }), R = w.__rr, P = R.P;
-  P.wown = { mortar: 1 }; P.lv.barrels = 1; P.ce = { pow: 10, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.gems = 10; P.tut = Object.assign({}, P.tut || {});
+  P.wown = { mortar: 1 }; P.lv.pierce = 1; P.ce = { pow: 10, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.gems = 10; P.tut = Object.assign({}, P.tut || {});
   assert.strictEqual(R.sugList().length, 0, 'nothing affordable yet');
   P.ce.pow = 40; let s = R.sugList(); assert(s.some(q => q.id === 'sugW2'), 'second defense suggested'); assert(R.sugHtml().includes('data-sug="go:sugW2"'));
   P.gems = 45; s = R.sugList(); assert(s.some(q => q.id === 'sugCU'), 'card unlock suggested at 40+ gems');
@@ -67,7 +67,7 @@ await t('guided clicks: level 1 walks to the mortar unlock, level 2 walks to the
   let G = play(w, 1); G.hp = G.maxHp; R.win(); assert.strictEqual(R.guideNeed(), 'mortar');
   await walk(w, R, 'gmortar'); assert(R.wOwned('mortar'), 'mortar bought through the guide'); assert.strictEqual(R.guideNeed(), null);
   G = play(w, 2); G.hp = G.maxHp; R.win(); assert.strictEqual(R.guideNeed(), 'barrel');
-  await walk(w, R, 'gbarrel'); assert.strictEqual(R.P.lv.barrels, 1, 'barrel bought through the guide'); assert.strictEqual(R.guideNeed(), null);
+  await walk(w, R, 'gbarrel'); assert.strictEqual(R.P.lv.pierce, 1, 'Pierce bought through the guide'); assert.strictEqual(R.guideNeed(), null);
 });
 await t('build 237: no soft lock. Accounts already past level 2 are left alone; a due step tops up spent crystals; Settings stays reachable', async () => {
   let w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 2, sel: 3 } } }) }), R = w.__rr;

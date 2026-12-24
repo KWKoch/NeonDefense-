@@ -23,9 +23,9 @@ const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({'neon-defense-v1':save({prog:{belt:{best:21,sel:5}}})}); const R=w.__rr;
 const hpS=(lvl,el)=>{ R.startLevel(lvl,'belt',!!el); return R.G.hpS; };
-await t('band table as tuned', async()=>{ assert.deepEqual(JSON.parse(JSON.stringify(R.LVBAL)),{3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:1.2,20:1.4,21:3.5,22:2.8,23:2.8,24:1.4,25:1.05}); });
+await t('band table as tuned', async()=>{ assert.deepEqual(JSON.parse(JSON.stringify(R.LVBAL)),{3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.89,10:0.61,11:0.85,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:1,19:0.99,20:1.13,21:2.92,22:2.24,23:2.28,24:1.12,25:0.86}); });
 await t('a level scales by its band factor, others do not', async()=>{
-  for(const [n,f] of [[14,3.25],[7,0.65],[11,1]]){ const a=hpS(n); const keep=R.LVBAL[n]; delete R.LVBAL[n]; const b=hpS(n); if(keep!==undefined) R.LVBAL[n]=keep; assert(Math.abs(a/b-f)<1e-9,n+': '+a/b); }
+  for(const [n,f] of [[14,2.77],[7,0.59],[1,1]]){ const a=hpS(n); const keep=R.LVBAL[n]; delete R.LVBAL[n]; const b=hpS(n); if(keep!==undefined) R.LVBAL[n]=keep; assert(Math.abs(a/b-f)<1e-9,n+': '+a/b); }
 });
 await t('elite levels are untouched', async()=>{ const a=hpS(14,true); const keep=R.LVBAL[14]; delete R.LVBAL[14]; const b=hpS(14,true); R.LVBAL[14]=keep; assert.equal(a,b); });
 await t('twist share stays on top of the band', async()=>{ R.startLevel(13,'belt',false); assert(Math.abs(R.G.mutHp-R.MUTX.armHp)<1e-9); });   /* build 254: the twist is its softened effect only */

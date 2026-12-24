@@ -1516,7 +1516,10 @@ MUTRES.hardened.k=0.72; MUTRES.bunkered.b=0.72;
 /* build 248 (Keith, Dec 20 2026: "toke down the splitters on 13 by 25 pct"): a level's own health factor for one mob type, normal levels only. Split kids follow the parent's health. */
 const LVMOB={13:{chunk:0.75}};
 /* build 250 (Keith, Dec 21 2026, picked "Target band"): each normal level's mob health scaled so a first-clear player with weaker aim usually wins with about 35-55% base left. Elite levels unchanged. */
-const LVBAL={3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:1.2,20:1.4,21:3.5,22:2.8,23:2.8,24:1.4,25:1.05};   /* 1, 2, 11 and 12 were already in the band */
+/* build 269 (Keith, Dec 24 2026: "Redo the power curve of all levels so that it matches the power rating of the average player"): barrels moved to cards, so the
+   average player's bought power dropped (tests/sim/power-curve.json). Each level's band is its build 262 value times new power / old power at that level
+   (about 0.8 to 0.87; level 3 uses level 4's ratio). Level 18 stays tuned to Keith's real gear (GAME-RULES.md): 1.0, where his gear wins 9 of 10 (1.16 won 3). Was {3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:1.2,20:1.4,21:3.5,22:2.8,23:2.8,24:1.4,25:1.05}. */
+const LVBAL={3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.89,10:0.61,11:0.85,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:1,19:0.99,20:1.13,21:2.92,22:2.24,23:2.28,24:1.12,25:0.86};   /* 1, 2, 11 and 12 were already in the band */
 /* build 254: level 18 1.1 -> 1.45 when its twist lost the extra x2.2 health (twist now x1.15 only). Tuned on the average player with Keith's real level 18 gear (tests/sim/players.json):
    20 seeds, 18/20 wins with 79% base left on wins (1.5 gave 13/20, 1.55 3/10: brute levels fall off a cliff in small steps).
    build 260 (Keith, Dec 23 2026: "Retune 19"): level 19 3 -> 1.2. At 3 the average player with Keith's real level 19 gear (laser + rail, build 259 run) lost every run at
@@ -4134,10 +4137,10 @@ const COACH={
     {nav:'arsenal',sel:'.wpns [data-tab="mortar"]',act:'tap',noskip:1,t:'Pick the Mortar',x:'Tap the Mortar.'},
     {nav:'arsenal',tab:'mortar',sel:'[data-wbuy="mortar"]',act:'tap',noskip:1,t:'Unlock it',x:'Tap Unlock.'}],
   gbarrel:[
-    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Add a second barrel',x:'Tap Arsenal.'},
+    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Add Pierce to your turret',x:'Tap Arsenal.'},   /* build 269: barrels are in-run cards now, so the level 2 step buys Pierce (same crystals, same price) */
     {nav:'arsenal',sel:'.wpns [data-tab="turret"]',act:'tap',noskip:1,t:'Open the turret',x:'Tap the Turret.'},
-    {nav:'arsenal',tab:'turret',sel:'[data-uc="barrels"]',act:'tap',noskip:1,t:'Extra Barrels',x:'Tap Extra Barrels.'},
-    {nav:'arsenal',tab:'turret',sel:'.tpanel [data-buy="barrels"]',act:'tap',noskip:1,t:'Upgrade it',x:'Tap Upgrade.'}],
+    {nav:'arsenal',tab:'turret',sel:'[data-uc="pierce"]',act:'tap',noskip:1,t:'Pierce',x:'Tap Pierce.'},
+    {nav:'arsenal',tab:'turret',sel:'.tpanel [data-buy="pierce"]',act:'tap',noskip:1,t:'Upgrade it',x:'Tap Upgrade.'}],
   /* first launch: one step, done by doing it */
   tour:[
     {sel:'.pvgo',ok:'.pvwrap [data-act="deploy"]',act:'tap',t:'Deploy',x:'Tap Battle to start.'}
@@ -6769,16 +6772,16 @@ function useEnergy(c){ c=c||EN_COST; enTick(); if(P.en<c) return false; if(P.en>
 /* build 237 (Keith, Dec 19 2026: stuck in the guided purchase on a tester account that had already spent its crystals): a step is only due when the
    first clear of level 1 or 2 set it (P.gd), so accounts already past those levels are never pulled in; the guide tops up the price if the crystals
    are gone; and Settings and the account reset stay reachable while it runs. */
-function guideNeed(){ const g=P.gd; if(g==='mortar'&&!wOwned('mortar')) return 'mortar'; if(g==='barrel'&&L('barrels')<1) return 'barrel'; return null; }
-function guideMark(n){ if(n===1&&!wOwned('mortar')) P.gd='mortar'; else if(n===2&&L('barrels')<1) P.gd='barrel'; }
-const GUIDE_TXT={mortar:'Unlock the Mortar to play level 2. Your level 1 clear paid enough for it.',barrel:'Add a second turret barrel to play level 3. Your level 2 clear paid enough for it.'};
+function guideNeed(){ const g=P.gd; if(g==='mortar'&&!wOwned('mortar')) return 'mortar'; if(g==='barrel'&&L('pierce')<1) return 'barrel'; return null; }   /* build 269: the 'barrel' step now buys Pierce (key kept for saves) */
+function guideMark(n){ if(n===1&&!wOwned('mortar')) P.gd='mortar'; else if(n===2&&L('pierce')<1) P.gd='barrel'; }
+const GUIDE_TXT={mortar:'Unlock the Mortar to play level 2. Your level 1 clear paid enough for it.',barrel:'Add Pierce to your turret to play level 3. Your level 2 clear paid enough for it.'};
 function guideGo(g){ toArmory(); UI.nav='battle'; renderArmory(); if(!coachSt) setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&guideNeed()===g){ guidePay({}); save(); renderArmory(); coach('g'+g,true); } },300); }
-function guideHtml(){ const g=guideNeed(); if(!g) return ''; const ok=g==='mortar'?cryAll()>=WPRICE.mortar:cry('cap')>=upCost(UPS.find(u=>u.id==='barrels'),L('barrels'));
+function guideHtml(){ const g=guideNeed(); if(!g) return ''; const ok=g==='mortar'?cryAll()>=WPRICE.mortar:cry('cap')>=upCost(UPS.find(u=>u.id==='pierce'),L('pierce'));
   return '<div class="card" style="--c:var(--red)"><div class="ct"><span class="cn">Next step</span><span class="chip" style="--c:var(--red)">Required</span></div><div class="cv">'+GUIDE_TXT[g]+'</div>'
     +(g==='mortar'?'<button class="btn" type="button" data-wbuy="mortar" style="--c:var(--red)" '+(ok?'':'disabled')+'>Unlock Mortar <small>'+WPRICE.mortar+' crystals</small></button>'
-      :'<button class="btn" type="button" data-buy="barrels" style="--c:var(--red)" '+(ok?'':'disabled')+'>Add a barrel <small>'+upCost(UPS.find(u=>u.id==='barrels'),L('barrels'))+' '+CT.cap.name+'</small></button>')+'</div>'; }
+      :'<button class="btn" type="button" data-buy="pierce" style="--c:var(--red)" '+(ok?'':'disabled')+'>Add Pierce <small>'+upCost(UPS.find(u=>u.id==='pierce'),L('pierce'))+' '+CT.cap.name+'</small></button>')+'</div>'; }
 function guidePay(got){ const g=guideNeed(); if(g==='mortar'){ const d=WPRICE.mortar-cryAll(); if(d>0){ cryAdd('pow',d); got.pow=(got.pow||0)+d; } }
-  else if(g==='barrel'){ const d=upCost(UPS.find(u=>u.id==='barrels'),L('barrels'))-cry('cap'); if(d>0){ cryAdd('cap',d); got.cap=(got.cap||0)+d; } } }
+  else if(g==='barrel'){ const d=upCost(UPS.find(u=>u.id==='pierce'),L('pierce'))-cry('cap'); if(d>0){ cryAdd('cap',d); got.cap=(got.cap||0)+d; } } }
 /* build 235 (Keith: "give suggestions when enough is earned for a second base defense weapon, and again when they have enough for their first in run card"):
    suggestions only, never required. Each shows on the Battle and Arsenal screens until it is done or the player taps Not now. */
 function sugList(){ if(guideNeed()) return []; const t=P.tut||{}, out=[];
@@ -7320,7 +7323,7 @@ const typeClear=(t,n)=>dropCount(n,1,false,false)*dropVal(n,false)*CW[t]/100;   
 const UPP={pow:{t:[15,1.16],d:[20,1.12]},tmp:{t:[15,1.25],d:[15,1.22]},rch:{t:[15,1.35],d:[15,1.35]},cap:{t:[15,1.35],d:[15,1.35]},frt:{t:[15,1.35],d:[15,1.35]}};
 const upCost=(u,lv)=>{ const q=UPP[u.ty]||UPP.cap, k=(u.tab==='turret'||u.tab==='base')?q.t:q.d; return Math.max(3,Math.round(k[0]*Math.pow(k[1],u.long?lv/2:lv))); };   /* build 264: a long line's price climbs half as fast per step, so each step costs about what the old step at half its level did */   /* crystals of the upgrade's type for the next level */
 const upCostOld=(u,lv,n)=>{ n=n||upStage(); const c=(UPC0+(UPC1-UPC0)*(DL(n)-1)/(DL(LEVELS)-1))*Math.min(3,Math.sqrt(25/u.max))*Math.pow(UPG,lv/u.max)*typeClear(u.ty,n)/DS(n); return Math.max(3,niceN(c)); };   /* pre-233 price, kept for comparison in tests */
-function canBuy(id){ const u=UPS.find(x=>x.id===id); if(!u) return false; { const g=guideNeed(); if(g==='mortar'||(g==='barrel'&&id!=='barrels')) return false; } if(EQW.indexOf(u.tab)>=0&&!wOwned(u.tab)) return false; const lv=L(id); return lv<u.max&&cry(u.ty)>=upCost(u,lv); }
+function canBuy(id){ const u=UPS.find(x=>x.id===id); if(!u) return false; { const g=guideNeed(); if(g==='mortar'||(g==='barrel'&&id!=='pierce')) return false; } if(EQW.indexOf(u.tab)>=0&&!wOwned(u.tab)) return false; const lv=L(id); return lv<u.max&&cry(u.ty)>=upCost(u,lv); }
 function buyUp(id){
   if(!canBuy(id)) return false;
   const u=UPS.find(x=>x.id===id), lv=L(id); crySpend(u.ty,upCost(u,lv)); P.lv[id]=lv+1; save(); return true;
