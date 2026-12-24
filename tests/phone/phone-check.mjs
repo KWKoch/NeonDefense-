@@ -306,7 +306,7 @@ async function runDevice(d, url, expectBuild) {
   if (!cur.err) {
     await scr('06-shop', () => { __rr.UI.nav = 'shop'; __rr.renderArmory(); });
     // build 238: in-run card previews play on the Shop's card list
-    await scr('06b-shop-cards', () => { for (const id of ['gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); } __rr.UI.nav = 'shop'; __rr.UI.stab = 'cards'; __rr.renderArmory(); const c = document.querySelector('canvas[data-cd]'); if (c) c.scrollIntoView({ block: 'start' }); });
+    await scr('06b-shop-cards', () => { for (const id of ['gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); } __rr.UI.nav = 'shop'; __rr.UI.stab = 'cards'; const t0 = Object.keys(__rr.CU_PRICE).find(k => __rr.CDEMO[k]); __rr.UI.gs = 'c:' + t0; __rr.renderArmory(); const c = document.querySelector('canvas[data-cd]'); if (c) c.scrollIntoView({ block: 'start' }); });
     const cdOk = await page.evaluate(async () => { const c = document.querySelector('canvas[data-cd]'); if (!c) return 'no preview'; await new Promise(r => setTimeout(r, 300)); const d = c.getContext('2d').getImageData(150, 75, 300, 150).data; let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 120) lit++; return lit > 50 ? '' : 'preview looks empty (' + lit + ' lit px)'; });
     chk('Shop card previews draw', !cdOk, cdOk);
     // build 239: season pass boosts wait in the Shop with a Turn on button; an active one counts down in real time
@@ -348,9 +348,24 @@ async function runDevice(d, url, expectBuild) {
       return { first: a === arm.firstElementChild, outside: !a.closest('.content'), still: Math.abs(t1 - t0) < 1, above: a.getBoundingClientRect().bottom <= tb.getBoundingClientRect().top + 1, onScreen: t0 >= 0 }; });
     chk('menu ad sits at the very top and stays put when the menu scrolls', !!ad.skip || (ad.first && ad.outside && ad.still && ad.above && ad.onScreen), ad.skip || ad.err || JSON.stringify(ad));
     // build 270 (Keith: "Move account controls to the settings button"): Reset progress and the account live in Settings; the Arsenal keeps only the test Demo ad
-    chk('test build: Arsenal shows the Demo ad and no account or reset controls', await page.evaluate(() => !!document.querySelector('.foot [data-act="ad"]') && !document.querySelector('#content [data-act="reset"], #content [data-acct]')));
+    chk('test build: Arsenal shows no account, reset or demo controls (they live in Settings)', await page.evaluate(() => !document.querySelector('#content [data-act="reset"], #content [data-acct], #content .foot [data-act="ad"]')));
     await scr('13-settings', () => { const g = document.getElementById('gearBtn'); g.click(); if (!document.getElementById('orb')) g.click(); });
-    chk('Settings holds Reset progress and the account section', await page.evaluate(() => { const o = document.getElementById('orb'); const ok = !!o && !!o.querySelector('[data-act="reset"]') && [...o.querySelectorAll('.osec')].some(e => e.textContent === 'Account'); const sc = document.getElementById('orbScrim'); if (sc) sc.dispatchEvent(new PointerEvent('pointerdown')); return ok; }));
+    chk('Settings holds Reset progress, the Demo ad and the account section', await page.evaluate(() => { const o = document.getElementById('orb'); const ok = !!o && !!o.querySelector('[data-act="reset"]') && !!o.querySelector('[data-act="ad"]') && [...o.querySelectorAll('.osec')].some(e => e.textContent === 'Account'); const sc = document.getElementById('orbScrim'); if (sc) sc.dispatchEvent(new PointerEvent('pointerdown')); return ok; }));
+    // build 271 (Keith: "Redesign arsenal so it fits on screen without a scroll", "Do your best so that all menu screens fit without scroll"): every menu screen and tab
+    const MENUS = [['battle', {}], ['arsenal-turret', { nav: 'arsenal', tab: 'turret' }], ['arsenal-laser', { nav: 'arsenal', tab: 'laser' }], ['arsenal-cryo', { nav: 'arsenal', tab: 'cryo' }], ['arsenal-rail', { nav: 'arsenal', tab: 'rail' }], ['arsenal-mortar', { nav: 'arsenal', tab: 'mortar' }],
+      ['codex-mobs', { nav: 'codex', cx: 'mobs' }], ['codex-awards', { nav: 'codex', cx: 'awards' }], ['codex-record', { nav: 'codex', cx: 'record' }], ['worlds', { nav: 'worlds' }],
+      ['shop-daily', { nav: 'shop', stab: 'daily' }], ['shop-crystals', { nav: 'shop', stab: 'crates' }], ['shop-pass', { nav: 'shop', stab: 'season' }], ['shop-cards', { nav: 'shop', stab: 'cards' }], ['shop-boosts', { nav: 'shop', stab: 'boosts' }], ['shop-skins', { nav: 'shop', stab: 'skins' }], ['shop-gems', { nav: 'shop', stab: 'gems' }]];
+    for (const [label, o] of MENUS) {
+      await page.evaluate((o) => { for (const id of ['gainov', 'packov', 'orb', 'orbScrim', 'teachov']) { const g = document.getElementById(id); if (g) g.remove(); } const U = __rr.UI; U.nav = o.nav || 'battle'; if (o.cx) U.cx = o.cx; if (o.stab) U.stab = o.stab; U.uc = ''; U.tn = ''; U.gs = ''; __rr.renderArmory();
+        if (o.tab) { const b = document.querySelector('.wpn[data-tab="' + o.tab + '"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); } const c = document.getElementById('content'); if (c) c.scrollTop = 0; }, o);
+      await page.waitForTimeout(300);
+      const over = await page.evaluate(() => { const c = document.getElementById('content'); return c ? Math.max(0, c.scrollHeight - c.clientHeight) : -1; });
+      await shot(page, 'fit-' + label);
+      chk('menu fits without scrolling: ' + label, over <= 1, over + ' px past the screen');
+    }
+    await scr('fit-sheet-mob', () => { __rr.UI.nav = 'codex'; __rr.UI.cx = 'mobs'; __rr.UI.gs = 'm:rock'; __rr.renderArmory(); });
+    await scr('fit-sheet-skin', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:ember'; __rr.renderArmory(); });
+    await page.evaluate(() => { __rr.UI.gs = ''; __rr.renderArmory(); });
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });
     await scr('09-commander', () => { Object.assign(__rr.UI, { cmm: 'vex', cmw: 'cmd', cmv: 'info' }); __rr.renderArmory(); });
     await scr('10-reward', () => { Object.assign(__rr.UI, { cmm: '' }); __rr.showGain('Supply crate', { pow: 12, tmp: 8, rch: 7, cap: 6, frt: 5 }); });

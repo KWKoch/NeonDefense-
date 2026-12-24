@@ -28,6 +28,8 @@ await t('every card in the Shop has a preview that draws without errors', async 
     const cv = doc.createElement('canvas'); cv.width = 600; cv.height = 300; const g = cv.getContext('2d');
     for (const tt of [0, 0.3, 0.7, 1.2, 1.7, 2.2, 3.1, 3.9, 4.3]) R.CDEMO[k](g, tt); }
   R.toArmory(); R.UI.nav = 'shop'; R.UI.stab = 'cards'; R.renderArmory();
-  const cvs = [...doc.querySelectorAll('canvas[data-cd]')].map(c => c.dataset.cd); assert(keys.every(k => cvs.includes(k)), 'shop shows a preview on every card: ' + cvs.join(','));
+  /* build 271: cards are tiles; each tile's sheet shows its preview */
+  const cvs = []; for (const k of keys) { R.UI.gs = 'c:' + k; R.renderArmory(); const c = doc.querySelector('.gsheet canvas[data-cd]'); if (c) cvs.push(c.dataset.cd); } R.UI.gs = '';
+  assert(keys.every(k => cvs.includes(k)), 'shop shows a preview on every card: ' + cvs.join(','));
 });
 process.exit(0);

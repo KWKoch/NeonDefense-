@@ -123,6 +123,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Account controls live in Settings (Dec 24 2026, build 270).** "Move account controls to the settings button". The gear holds the signed-in email,
   Sign out, Delete account, the Privacy Policy and (test builds and test accounts only) Reset progress, under Sound, Display and Help. The Arsenal doesn't show them.
 
+- **Every menu fits one screen (Dec 24 2026, build 271).** "Redesign arsenal so it fits on screen without a scroll", "Move skins to the shop", then "Do your best so
+  that all menu screens fit without scroll". On the Pixel 7 no menu screen or tab scrolls (phone check "menu fits without scrolling", one step per screen). The Arsenal
+  is one row of weapons, a one-line loadout, crystal pills and the upgrade tree filling the rest. Skins live in the Shop's Skins tab. Long lists (Bestiary, Record by
+  mob, Shop cards, Skins) are tile grids; a tile opens its full card in a sheet. The Battle preview shrinks to fit. New menu content must keep this.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs` and `node tests/retro271.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

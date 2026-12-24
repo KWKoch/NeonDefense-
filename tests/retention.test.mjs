@@ -83,7 +83,7 @@ t('fail-forward milestones claimed on either device stay claimed (bits OR togeth
     /* Reset progress: the testing site, or the owner's test account (by email) anywhere, like "Reset this test account". Demo ad: testing site only. */
     /* build 270: Reset progress lives in Settings (Keith: "Move account controls to the settings button"), behind the same gate */
     assert(/rs=TEST_BUILD\|\|isTestAcct\(\)/.test(html)&&/if\(rs\) h\+=confirmReset\?/.test(html),'Reset progress in Settings must be behind TEST_BUILD or the test account');
-    assert(/if\(TEST_BUILD\) h\+='<div class="foot"><button class="mini" data-act="ad"/.test(html),'the Demo ad button must be behind TEST_BUILD');
+    assert(/if\(TEST_BUILD\) h\+='<button type="button" class="oreplay oacct" data-act="ad"/.test(html)&&/if\(TEST_BUILD\) rewardFlow\('energy_refill'/.test(html),'the Demo ad button (Settings, build 271) must be behind TEST_BUILD');
     assert(/a==='reset2'&&TEST_BUILD\)/.test(html)&&/a==='reset2'&&isTestAcct\(\)/.test(html),'the erase action must check TEST_BUILD or the test account');
     assert(/a==='reset'\)\{ if\(TEST_BUILD\|\|isTestAcct\(\)\)/.test(html),'the reset prompt must check TEST_BUILD or the test account');
   }); }
