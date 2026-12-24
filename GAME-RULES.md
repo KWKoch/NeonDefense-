@@ -92,6 +92,22 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   you can find in the milky way". Build 259: Ruby (power), Diamond (speed), Olivine (range, size and capacity; the old Verdant and Aurum). Saved unspent Verdant
   moved into Olivine once. Internal ids stay pow, tmp, cap ('rch' reads as cap).
 
+## Economy model (Dec 24 2026, build 277)
+Keith asked to "Evaluate weakness, especially in game loop and monetization", then answered the design review with
+"1 drop the 15 a day, 2 agreed, 3 agree ld, 4 agree, 5agree, 6 tell me more, 7 tell me more". Test: tests/model277.test.mjs.
+- **The pass pays no daily gems.** The season pass's 15 gems a day are gone, so a pass can't pay for the next one by itself. Premium is still
+  no ads, free rewarded extras, double chest crystals and the premium track.
+- **One ad reroll per card pick.** After the run's free reroll is used, each card pick allows one more reroll by ad (pass holders get it free,
+  but still one). A new pick gets its own.
+- **Double once a day per level.** The win screen's Double works once a day on each level (normal and elite count apart), for everyone,
+  pass holders included, so watching ads can't double a player's whole income. Levels are tuned for a player who doesn't watch ads; the
+  average player's income in tests/sim/players.json still comes from Keith's real gear, and the run log marks a doubled win (db) so it can be
+  retuned once real runs show who doubled.
+- **Crates pay the type you pick.** A Shop crate pays all of its crystals as the type the player picks (Ruby, Diamond or Olivine); counts and
+  prices unchanged. Season pass reward crates still pay a mix.
+- **Shop cards can leave the pool.** A card bought in the Shop can be taken out of runs and put back at any time, so unlocks never thin out the
+  cards a player wants. Base cards and the pass's elite cards always stay in.
+
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
   describe them in words. Don't sim-test or build an idea he hasn't approved. Diagnosis sims of what's already shipped are fine.
@@ -105,6 +121,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 
 ## Ads
 - **Rewarded ads (Dec 10 2026).** Only for a revive after a loss or an optional one-time boost before a level; never required to beat a level.
+  Build 277 limits: one ad reroll per card pick, Double once a day per level (see Economy model).
 - **Simulated ads on testing (Dec 20 2026).** "Make sure it gets changed for the prod versions when we are ready."
 - **Timing (Dec 21 2026).** Each banner stays up at least 60 s. Interstitial every fifth win, after the win screen only, never after a loss,
   never for pass holders. The in-run banner shows from level 1 (Dec 20).
