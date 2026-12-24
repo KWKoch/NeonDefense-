@@ -34,8 +34,8 @@ const turret=(id,rec)=>{ const sk=R.SKT.find(x=>x.id===id); rec.reset(); R.paint
 const round=(id,rec)=>{ const sk=R.SKR.find(x=>x.id===id); rec.reset(); R.drawRound(rec.ctx,sk.st,sk.color,1.3,id); return rec.ops.join(''); };
 
 await t('prices, names and the skin lists are unchanged',()=>{
-  assert.deepEqual(R.SKT.map(x=>x.id+':'+x.price),['std:0','ember:120','glacier:120','volt:250','phantom:250','bastion:250','solar:400','reaper:400','s1nova:0']);
-  assert.deepEqual(R.SKR.map(x=>x.id+':'+x.price),['std:0','crimson:60','toxic:60','violet:60','plasma:120','comet:120','star:200','prism:200']); });
+  assert.deepEqual(R.SKT.map(x=>x.id+':'+x.price),['std:0','ember:120','glacier:120','volt:250','phantom:250','bastion:250','solar:400','reaper:400','s1nova:0','s2aurora:0','s3pulsar:0']);   /* build 279: season 2 and 3 pass skins, never sold */
+  assert.deepEqual(R.SKR.map(x=>x.id+':'+x.price),['std:0','crimson:60','toxic:60','violet:60','plasma:120','comet:120','star:200','prism:200','s2frost:0','s3spark:0']   /* build 279: season 2 and 3 pass round skins, never sold */); });
 await t('every turret skin with a look has its own vector painter, and each one draws differently',()=>{
   assert(R.VEC.on,'vector art on by default'); const rec=recCtx(), seen=new Set();
   for(const sk of R.SKT.filter(x=>x.look)){ assert(R.SKV[sk.id],'vector painter for '+sk.id); const o=turret(sk.id,rec); assert(rec.pts.length>40,sk.id+' draws'); assert(!seen.has(o),sk.id+' looks like another skin'); seen.add(o);

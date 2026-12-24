@@ -25,7 +25,7 @@ const w=await boot({}); const R=w.__rr, d=w.document; const g=d.getElementById('
 const show=tab=>{ R.toArmory(); R.UI.nav='shop'; R.UI.stab=tab; R.renderArmory(); return d.getElementById('content').innerHTML; };
 await t('Arsenal: one row of weapons, no Skins tab, fitted screen',()=>{ R.toArmory(); R.UI.nav='arsenal'; R.renderArmory(); const c=d.getElementById('content');
   assert(c.classList.contains('fit')); assert(c.querySelector('.ars .wpns')); assert(!c.querySelector('[data-tab="skins"]')); assert(c.querySelector('.ars .tree svg')); assert(!/The turret is always with you/.test(c.textContent)); });
-await t('Shop has a Skins tab with a tile per skin; a tile opens Buy/Equip; buying still works',()=>{ R.P.gems=500; show('skins'); assert.equal(d.querySelectorAll('.sktile2').length,R.SKT.length+R.SKR.length);
+await t('Shop has a Skins tab with a tile per skin; a tile opens Buy/Equip; buying still works',()=>{ R.P.gems=500; show('skins'); assert.equal(d.querySelectorAll('.sktile2').length,R.SKT.concat(R.SKR).filter(x=>!(x.ss>R.seasonNo())).length);   /* build 279: a season's pass skins show once it has started */
   d.querySelector('[data-gs="s:t:ember"]').click(); const b=d.querySelector('.gsheet [data-skin="buy:t:ember"]'); assert(b,'Buy in the sheet'); b.click(); assert.equal(R.P.skin.t,'ember'); assert.equal(R.P.gems,380);
   d.querySelector('.gsx').click(); assert(!d.querySelector('.gsheet')); });
 await t('Bestiary is a tile grid; a tile opens the mob card',()=>{ R.toArmory(); R.UI.nav='codex'; R.UI.cx='mobs'; R.UI.gs=''; R.renderArmory(); assert(d.querySelectorAll('.ggrid [data-gs^="m:"]').length>=15);

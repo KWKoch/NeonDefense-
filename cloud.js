@@ -112,6 +112,9 @@ else (async()=>{
       /* build 277: Double's once-a-day-per-level marks; the same day's marks from both sides are kept, otherwise the newer day wins */
       { const dn=x=>{ const q=String((x&&x.day)||'').split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }, da=a.dbd, db=b.dbd;
         if(da||db) o.dbd=(da&&db&&dn(da)===dn(db))?{day:da.day,k:Object.assign({},db.k||{},da.k||{})}:(dn(da)>=dn(db)?da:db); }
+      /* build 279: the bought second slot and lifetime XP are kept from either side; the featured level's daily claim from the newer day */
+      o.slot2=(a.slot2||b.slot2)?1:0; if(isFinite(+a.xpl)||isFinite(+b.xpl)) o.xpl=Math.max(+a.xpl||0,+b.xpl||0);
+      { const fa=String(a.ftd||''), fb=String(b.ftd||''), dd=x=>{ const q=x.split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }; if(fa||fb) o.ftd=dd(fa)>=dd(fb)?fa:fb; }
       o.ledger=[].concat(a.ledger||[],(b.ledger||[]).filter(x=>!(a.ledger||[]).some(y=>y.t===x.t&&y.k===x.k))).sort((x,y)=>x.t-y.t).slice(-100);
       /* build 251 run log: runs from both sides by id (the later-ended copy of a run wins), oldest first, newest 50 kept */
       if(Array.isArray(a.rl)||Array.isArray(b.rl)){ const m={}; for(const x of [].concat(Array.isArray(b.rl)?b.rl:[],Array.isArray(a.rl)?a.rl:[])) if(x&&x.id&&(!m[x.id]||(+x.end||0)>=(+m[x.id].end||0))) m[x.id]=x;

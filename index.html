@@ -461,6 +461,15 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .pvlock{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:rgba(0,0,0,.74); color:var(--fg); text-align:center; padding:18px; font-size:13px; line-height:1.4}
 .pvlock .ic{color:var(--yellow)}
 .pvtag{position:absolute; left:12px; top:10px; font-size:10px; font-weight:700; letter-spacing:.2em; color:var(--red); text-shadow:0 0 8px var(--red)}
+.pvtag.ft{color:#ffd84a; text-shadow:0 0 8px #ffd84a}   /* build 279: today's featured level */
+.enrow{display:flex; gap:6px; justify-content:center; flex-wrap:wrap}
+.lslot.lock{opacity:.8; border-style:dashed; cursor:pointer; font:inherit}
+.slotup{display:flex; flex-direction:column; align-items:center; gap:3px; margin:8px auto 0; padding:10px 14px; border:1px solid #ffd84a; border-radius:12px; color:#ffd84a; background:color-mix(in srgb,#ffd84a 12%,#000); box-shadow:0 0 18px color-mix(in srgb,#ffd84a 40%,transparent); text-align:center; animation:slotup .9s ease-out}
+.slotup b{color:#fff}
+.slotup span{font-size:12px; color:var(--dim)}
+@keyframes slotup{0%{transform:scale(.6); opacity:0}60%{transform:scale(1.08); opacity:1}100%{transform:scale(1)}}
+#armory .facts .ftgo{padding:6px 10px; font-size:10px; --c:#ffd84a}
+.ftwin{color:#ffd84a}
 .pvstar{position:absolute; right:12px; top:8px; color:var(--yellow)}
 .facts{display:flex; gap:18px; justify-content:center; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums}
 .facts span{display:inline-flex; align-items:center; gap:6px}
@@ -1393,7 +1402,7 @@ let WAVEHP=0.1, CRK=1, HPK=6.0, MOBN=18, MOBF=3.2, HPG=1.07, HPA=0, POOL0=55, PO
 const n1=v=>v<10?v.toFixed(1):String(Math.round(v));
 const CHAIN_JUMP=0.5;   /* arcs that jump on from the first target hit for half of what they did before */
 const CHAIN_DMG=0.375, CHAIN_SPD=0.75;   /* chain lightning nerfs: damage is 75% x 50% of the original, firing is 25% slower */
-const EN_MAX=50, EN_COST=5, EN_REGEN=96*1000, EN_AD=5;   /* 50 max, 5 per attempt (10 elite), ~8 min per attempt back, rewarded ad = +5 */
+const EN_MAX=50, EN_COST=5, EN_REGEN=96*1000, EN_AD=5, EN_GEM=20;   /* build 279 (Keith, Dec 24 2026, picked "Gems refill energy"): a full bar for EN_GEM gems */   /* 50 max, 5 per attempt (10 elite), ~8 min per attempt back, rewarded ad = +5 */
 const ST={
   rate:l=>0.36*Math.pow(0.9,l), dmg:l=>Math.pow(1.18,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>125, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
   mdmg:l=>8*Math.pow(1.18,l), mrad:l=>2*(48+l*8), mstock:l=>2+l, mrech:l=>5.6*Math.pow(0.88,l),
@@ -1532,7 +1541,14 @@ const LVMOB={13:{chunk:0.75}};
 /* build 273 (Keith, Dec 24 2026: "Redo the power curve of all levels so that it matches the power rating of the average player"): barrels moved to cards, so the
    average player's bought power dropped (tests/sim/power-curve.json). Each level's band is its build 262 value times new power / old power at that level
    (about 0.8 to 0.87; level 3 uses level 4's ratio). Level 18 stays tuned to Keith's real gear (GAME-RULES.md): 0.9, where his gear wins 10 of 10 with the build 271 retro touches (1.0 won 7, 1.16 won 3). Was {3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:1.2,20:1.4,21:3.5,22:2.8,23:2.8,24:1.4,25:1.05}. */
-const LVBAL={3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.89,10:0.61,11:0.85,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:0.9,19:0.99,20:1.13,21:2.92,22:2.24,23:2.28,24:1.12,25:0.86};   /* 1, 2, 11 and 12 were already in the band */
+const LVBAL={3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.76,10:0.61,11:0.5,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:0.9,19:0.99,20:1.13,21:2.34,22:2.24,23:2.28,24:1.12,25:0.86};
+/* build 279 (Keith, Dec 24 2026, picked breather levels): 11 and 21, the levels right after the two Motherships, are breathers, tuned easier on purpose
+   (the one exception to "about half the base left", GAME-RULES.md). Average player at the power curve's gear (rail, laser and cryo loadouts, 18 runs each):
+   11 at 0.85 won 2 in 3; at 0.5 it wins about 17 in 18 with 85-90% base left. 21 at 2.92 won 9 of 12 with 63% left; at 2.34 it wins 16 of 18 with 77% left. */
+const BREATHER={11:1,21:1};
+/* build 279 (second slot after level 10): with one base defense until level 10, the average player at the curve's gear (turret + mortar, 8 runs each) plays levels
+   3 to 8 and 10 about as before (6: 4 of 8 vs 5 of 8 with two weapons, 7: 3 vs 2, 8: 5 vs 4, 10: 8 of 8), so those bands stay. Level 9 fell from 8 of 8 to 5 of 8,
+   so it eases 0.89 -> 0.76 (8 of 8, 78% base left, as before). Levels 6 to 8 were under the half-base target before this change too; the power-curve work owns them. */   /* 1, 2, 11 and 12 were already in the band */
 /* build 254: level 18 1.1 -> 1.45 when its twist lost the extra x2.2 health (twist now x1.15 only). Tuned on the average player with Keith's real level 18 gear (tests/sim/players.json):
    20 seeds, 18/20 wins with 79% base left on wins (1.5 gave 13/20, 1.55 3/10: brute levels fall off a cliff in small steps).
    build 260 (Keith, Dec 23 2026: "Retune 19"): level 19 3 -> 1.2. At 3 the average player with Keith's real level 19 gear (laser + rail, build 259 run) lost every run at
@@ -1713,7 +1729,7 @@ function vaultOf(p){
   for(const k in (p.cm||{})) add('cm:'+k,p.cm[k]);
   for(const k in (p.own||{})) if(p.own[k]) add('world:'+k,1);
   const c=p.cmd; if(c&&c.own) for(const k in c.own) add('cmd:'+k,(+c.own[k]||0)+1);
-  add('pass',p.pass); add('starter',p.starter); add('tester',p.tester); add('welcome',p.tw); for(const k in (p.rdm||{})) if(p.rdm[k]) add('rdm:'+k,1); for(const k in (p.tn||{})) if(p.tn[k]) add('tn:'+k,1);
+  add('pass',p.pass); add('starter',p.starter); add('slot2',p.slot2); add('tester',p.tester); add('welcome',p.tw); for(const k in (p.rdm||{})) if(p.rdm[k]) add('rdm:'+k,1); for(const k in (p.tn||{})) if(p.tn[k]) add('tn:'+k,1);
   for(const k in (p.prem||{})) if(p.prem[k]) add('prem:'+k,1);
   for(const k in (p.cu||{})) if(p.cu[k]) add('cu:'+k,1); for(const k in (p.cb||{})) add('cb:'+k,p.cb[k]);
   for(const k in ((p.st||{}).ach||{})) add('ach:'+k,1);
@@ -1730,6 +1746,7 @@ function vaultHeal(){
     else if(t==='cmd'){ const q=cmdP(); q.own[id]=Math.max(q.own[id]===undefined?-1:+q.own[id],n-1); }
     else if(t==='pass') P.pass=Math.max(+P.pass||0,n);
     else if(t==='starter') P.starter=1;
+    else if(t==='slot2') P.slot2=1;
     else if(t==='tester') P.tester=1;
     else if(t==='welcome') P.tw=1;
     else if(t==='rdm'){ P.rdm=P.rdm||{}; P.rdm[id]=1; }
@@ -1827,7 +1844,7 @@ function crySpendAny(n){ let left=n; for(const t of CTYPES.slice().sort((a,b)=>c
 function buyWeapon(w){
   if(!WPRICE[w]||wOwned(w)||cryAll()<WPRICE[w]) return false;
   crySpendAny(WPRICE[w]); P.wown=P.wown||{}; P.wown[w]=1;
-  if(loadout().length<LOADMAX) toggleEquip(w);
+  if(loadout().length<slotMax()) toggleEquip(w);
   save(); return true;
 }
 let LOAD=[]; try{ const q=JSON.parse(NDStore.get(LOADK)||'[]'); if(Array.isArray(q)) LOAD=q; }catch(e){}
@@ -1838,10 +1855,19 @@ const LOAD_S2R=()=>{ if(shelved('saw')&&LOAD.indexOf('saw')>=0){ const i=LOAD.in
 LOAD_S2R();
 /* build 193: a loadout that had chain lightning equipped gets the laser in the same slot */
 if(shelved('chain')&&LOAD.indexOf('chain')>=0){ const i=LOAD.indexOf('chain'); if(LOAD.indexOf('laser')>=0) LOAD.splice(i,1); else LOAD[i]='laser'; try{ NDStore.set(LOADK,JSON.stringify(LOAD)); }catch(e){} }
-const loadout=()=>LOAD.filter((w,i)=>EQW.indexOf(w)>=0&&!shelved(w)&&LOAD.indexOf(w)===i).slice(0,LOADMAX);
+/* build 279 (Keith, Dec 24 2026: "Earn it at that wall", "earn through XP and achievement at or around the wall", "after level 10", and a direct purchase "like the
+   equivalent of a $7 purchase"): the second base defense slot. It opens with the Beachhead achievement (clear level 10, the first Mothership) plus SLOT2_XP lifetime
+   Rampart XP, or by buying it (COST.slot2 gems or PRICES.slot2). Lifetime XP counts every Season XP point ever earned and never resets; an older save starts it
+   from its first clears and stars. Until then a run takes the turret and one base defense (the mortar from level 2). */
+const SLOT2_LV=10, SLOT2_XP=200;
+function xpl(){ if(!isFinite(+P.xpl)){ let v=0; for(const k in (P.prog||{})){ const q=P.prog[k]||{}; v+=SP.first*((q.best|0)+Object.keys(q.eclr||{}).length); for(const n in (q.stars||{})) v+=SP.star*popc(q.stars[n]|0); } P.xpl=v; } return +P.xpl; }
+const slot2Ach=()=>{ const a=((P.st||{}).ach)||{}; for(const k in a) if(k.indexOf('lv'+SLOT2_LV+'@')===0&&a[k]) return true; return false; };
+const slot2Earned=()=>slot2Ach()&&xpl()>=SLOT2_XP;
+const slotMax=()=>(P.slot2||slot2Earned())?LOADMAX:1;
+const loadout=()=>LOAD.filter((w,i)=>EQW.indexOf(w)>=0&&!shelved(w)&&LOAD.indexOf(w)===i).slice(0,slotMax());
 function toggleEquip(w){
   if(EQW.indexOf(w)<0||shelved(w)) return false; const cur=loadout(), i=cur.indexOf(w);
-  if(i>=0) cur.splice(i,1); else if(cur.length<LOADMAX&&(wOwned(w)||MAN.ai)) cur.push(w); else return false;
+  if(i>=0) cur.splice(i,1); else if(cur.length<slotMax()&&(wOwned(w)||MAN.ai)) cur.push(w); else return false;
   LOAD=cur; try{ NDStore.set(LOADK,JSON.stringify(LOAD)); }catch(e){} return true;
 }
 applySkin(P.world);
@@ -5201,7 +5227,10 @@ const SKT=[
   {id:'bastion',name:'Bastion',color:'#c9d6df',r:2,price:250,look:{hull:'slab',brl:'twin',side:'fins',fx:'halo'}},
   {id:'solar',name:'Solar Crown',color:'#ffd84a',r:3,price:400,look:{hull:'crown',brl:'twin',side:'orbs',fx:'pulse'}},
   {id:'reaper',name:'Reaper',color:'#ff2bd6',r:3,price:400,look:{hull:'spire',brl:'rail',side:'wings',fx:'sparks'}},
-  {id:'s1nova',name:'Nova',color:'#38ffd2',r:3,price:0,ss:1,look:{hull:'crown',brl:'rail',side:'fins',fx:'halo'}}   /* build 239: Season 1 premium tier 30 only, never sold */
+  {id:'s1nova',name:'Nova',color:'#38ffd2',r:3,price:0,ss:1,look:{hull:'crown',brl:'rail',side:'fins',fx:'halo'}},   /* build 239: Season 1 premium tier 30 only, never sold */
+  /* build 279 (Keith, Dec 24 2026, picked season skins on the pass): each season has its own pass-only turret skin (premium tier 24) and round skin (premium tier 12). Never sold. */
+  {id:'s2aurora',name:'Aurora',color:'#7affc8',r:3,price:0,ss:2,look:{hull:'dome',brl:'twin',side:'wings',fx:'pulse'}},
+  {id:'s3pulsar',name:'Pulsar',color:'#ff9df5',r:3,price:0,ss:3,look:{hull:'spire',brl:'coil',side:'pods',fx:'rings'}}
 ];
 const SKR=[
   {id:'std',name:'Standard bolt',color:'#00f0ff',st:'bolt',price:0},
@@ -5211,8 +5240,12 @@ const SKR=[
   {id:'plasma',name:'Plasma ball',color:'#ff4fd8',st:'ball',price:120},
   {id:'comet',name:'Comet',color:'#8fd8ff',st:'comet',price:120},
   {id:'star',name:'Starlight',color:'#e8f4ff',st:'star',price:200},
-  {id:'prism',name:'Prism',color:'#ff5cf0',st:'prism',price:200}
+  {id:'prism',name:'Prism',color:'#ff5cf0',st:'prism',price:200},
+  {id:'s2frost',name:'Frost Shard',color:'#bff4ff',st:'star',price:0,ss:2},   /* build 279: season 2 premium tier 12 only */
+  {id:'s3spark',name:'Ion Spark',color:'#ffe14a',st:'bolt',price:0,ss:3}    /* build 279: season 3 premium tier 12 only */
 ];
+const SEASON_SK={2:{t:'s2aurora',r:'s2frost'},3:{t:'s3pulsar',r:'s3spark'}};   /* build 279: each season's pass skins; add the next season's pair (with its art) before it starts */
+const skSeen=x=>!(x.ss>seasonNo());   /* a season's skins show in the Shop once that season has started */
 function skinP(){ const k=P.skin&&typeof P.skin==='object'?P.skin:(P.skin={}); k.own=k.own||{}; k.own.t=k.own.t||{}; k.own.r=k.own.r||{};
   if(!SKT.some(x=>x.id===k.t)) k.t='std'; if(!SKR.some(x=>x.id===k.r)) k.r='std'; return k; }
 const skinT=()=>SKT.find(x=>x.id===skinP().t)||SKT[0], skinR=()=>SKR.find(x=>x.id===skinP().r)||SKR[0];
@@ -5239,8 +5272,8 @@ function skinsHtml(){
         :'<button class="btn sm" type="button" data-skin="buy:'+kind+':'+x.id+'" style="--c:'+x.color+'"'+((P.gems||0)<x.price?' title="You have '+(P.gems||0)+' gems"':'')+'>'+ico('gem',11)+' '+x.price+'</button>')
       +'</div>');
     return '<button type="button" class="gtile sktile2'+(on?' eq':'')+(sel?' sel':'')+'" data-gs="'+key+'" style="--c:'+x.color+'"><canvas class="'+(kind==='t'?'tprev':'rprev')+' skmini" width="150" height="105" data-sk="'+x.id+'"></canvas><span class="gn">'+x.name+'</span><span class="gs">'+st+'</span></button>'; };
-  return '<div class="wrap skv"><h3 class="skh">Turret skins</h3><div class="ggrid g5">'+SKT.map(x=>tile('t',x)).join('')+'</div>'
-    +'<h3 class="skh">Round skins</h3><div class="ggrid g5">'+SKR.map(x=>tile('r',x)).join('')+'</div></div>'+sheet;
+  return '<div class="wrap skv"><h3 class="skh">Turret skins</h3><div class="ggrid g5">'+SKT.filter(skSeen).map(x=>tile('t',x)).join('')+'</div>'
+    +'<h3 class="skh">Round skins</h3><div class="ggrid g5">'+SKR.filter(skSeen).map(x=>tile('r',x)).join('')+'</div></div>'+sheet;
 }
 /* build 274: vector round shapes, one per round skin, all inside the old bolt's size so mobs stay easy to see. Drawing only: hits are unchanged. */
 function rvLine(g,col,pf,w,a){ a=a==null?1:a; g.strokeStyle=col; g.globalAlpha=.28*a; g.lineWidth=w*3.2; pf(g); g.stroke(); g.globalAlpha=a; g.lineWidth=w; pf(g); g.stroke(); g.strokeStyle='#fff'; g.globalAlpha=.75*a; g.lineWidth=w*.42; pf(g); g.stroke(); g.strokeStyle=col; g.globalAlpha=1; }
@@ -5259,6 +5292,10 @@ const RV={
   /* Starlight: a spinning five-point star */
   star(g,c,t){ rvTail(g,c,7,22); g.save(); g.rotate(t*9); const p=[]; for(let i=0;i<10;i++){ const a=-1.5708+i*.6283, rr=i%2?3:7.6; p.push(Math.cos(a)*rr,Math.sin(a)*rr); } rvLine(g,c,tsPoly(p),1.4); g.restore(); },
   /* Prism: a turning triangle in shifting colours with two fading copies behind it */
+  /* Frost Shard (season 2): a spinning six-armed snowflake */
+  s2frost(g,c,t){ rvTail(g,c,8,22); g.save(); g.rotate(t*5); for(let k=0;k<3;k++){ const a=k*1.0472, x=Math.cos(a)*7, y=Math.sin(a)*7; rvLine(g,c,vSeg(-x,-y,x,y),1.3); for(const sg of [-1,1]){ const bx=x*.6*sg, by=y*.6*sg, n=a+1.5708; rvLine(g,c,vSeg(bx,by,bx+Math.cos(n+sg*.6)*2.6*sg,by+Math.sin(n+sg*.6)*2.6*sg),.8,.8); } } g.restore(); g.fillStyle='#fff'; g.beginPath(); g.arc(0,0,1.4,0,6.2832); g.fill(); },
+  /* Ion Spark (season 3): a flickering lightning bolt */
+  s3spark(g,c,t){ const j=Math.sin(t*30)*1.2; rvTail(g,c,9,22); rvLine(g,c,g2=>{ g2.beginPath(); g2.moveTo(-1,-8); g2.lineTo(3+j,-3); g2.lineTo(-2,-1); g2.lineTo(3,4); g2.lineTo(-1-j,9); },1.5); g.fillStyle='#fff'; g.beginPath(); g.arc(-1,-8,1.2,0,6.2832); g.fill(); },
   prism(g,c,t){ for(let k=2;k>=0;k--){ const h=((t*240+k*50)%360).toFixed(0); g.save(); g.translate(0,k*7); g.rotate(t*6-k*.5); rvLine(g,'hsl('+h+',100%,62%)',tsPoly([0,-7.5,6.5,3.8,-6.5,3.8]),k?1:1.6,k?.45-.12*k:1); g.restore(); } }
 };
 /* one round in the chosen style, drawn pointing up at the origin (also used by the Skins previews). id: the round skin, for its vector shape */
@@ -6158,6 +6195,23 @@ const SKV={
     vBarrels(g,o,rgb,'rail',t,hot);
     vShape(g,rgb,tsPoly([-14,17,-16,2,-6,-6,0,-22,6,-6,16,2,14,17]),1.7);
     vLine(g,rgb,tsPoly([0,-1,2,4,7,6,2,8,0,13,-2,8,-7,6,-2,4]),1); tsGlow(g,0,6,12+hot*4,rgb,.85);
+  },
+  /* Aurora (season 2): three slow light curtains ripple over a dome with swept fins. */
+  s2aurora(g,o,rgb,t,r,rr,hot){
+    for(let k=0;k<3;k++) vLine(g,rgb,g2=>{ g2.beginPath(); for(let i=0;i<=12;i++){ const x=-36+i*6, y=-30+k*7+Math.sin(t*1.6+i*.7+k*1.9)*4; g2[i?'lineTo':'moveTo'](x,y); } },1,.6-.15*k);
+    for(const sg of [-1,1]) vShape(g,rgb,tsPoly(tsMir([16,17,22,4,30,6,25,17],sg)),1.2);
+    vBarrels(g,o,rgb,'twin',t,hot);
+    vShape(g,rgb,g2=>{ g2.beginPath(); g2.moveTo(-17,17); g2.lineTo(-17,6); g2.arc(0,6,17,3.1416,0); g2.lineTo(17,17); g2.closePath(); },1.7);
+    vLine(g,rgb,vSeg(-12,11,12,11),.7,.5); tsGlow(g,0,8,12+hot*4,rgb,.8);
+  },
+  /* Pulsar (season 3): two sweeping beams turn around a ringed core on a pointed hull. */
+  s3pulsar(g,o,rgb,t,r,rr,hot){
+    const a=t*2.2; for(const sg of [-1,1]){ const ca=Math.cos(a)*sg, sa=Math.sin(a)*sg; vLine(g,rgb,vSeg(ca*11,-6+sa*4,ca*40,-6+sa*15),1.2,.6); }
+    vLine(g,rgb,vArc(0,-6,9+Math.sin(t*5)*1.5),1,.7);
+    for(const sg of [-1,1]) vShape(g,rgb,tsPoly(tsMir([14,17,18,2,26,-2,22,17],sg)),1.2);
+    vBarrels(g,o,rgb,'coil',t,hot);
+    vShape(g,rgb,tsPoly([-15,17,-15,0,-7,-8,7,-8,15,0,15,17]),1.7);
+    vLine(g,'255,255,255',vArc(0,5,3),1); tsGlow(g,0,5,12+hot*4,rgb,.85);
   }
 };
 function skVecPaint(g,o,rgb,t,r,rr,hot){ g.save(); g.lineJoin='round'; g.lineCap='round'; SKV[o.id.slice(3)](g,o,rgb,t,r,rr,hot); vRarity(g,r,rr,t); g.restore(); }
@@ -6770,15 +6824,23 @@ function dropsHtml(got){
   return '<div class="drops">'+ks.map(t=>'<span class="dcard" style="--g:'+CT[t].color+'" aria-label="'+got[t]+' '+CT[t].name+' crystals">'+ico('crystal',20)+'<b>+'+got[t]+'</b><i>'+CT[t].name+'</i></span>').join('')+'</div>';
 }
 function enLine(){ enTick(); return '<div class="stat1" title="Energy"><span style="color:var(--fg)">'+ico('bolt',16)+P.en+'/'+EN_MAX+'</span></div>'; }
+/* build 279 (Keith, Dec 24 2026, picked the daily featured level): each day one level the player has already cleared in this world is featured.
+   The first win on it that day pays a first clear's crystals and Season XP instead of a replay's. The pick is fixed for the day once made. */
+function featN(){ const pr=pw(P), best=Math.min(LEVELS,(pr&&pr.best)||0); if(best<1) return 0;
+  const d=today(), f=P.fts; if(f&&f.day===d&&f.w===P.world&&f.n>=1&&f.n<=best) return f.n;
+  const q=d.split('-').map(Number); let h=((q[0]*372+q[1]*31+q[2])*2654435761+(P.world||'').length*97)>>>0; h=(h^(h>>>15))>>>0; h=Math.imul(h,2246822519)>>>0;
+  const n=1+h%best; P.fts={day:d,w:P.world,n:n}; return n; }
 function win(){
+  const had2=slotMax()>=2;   /* build 279: the second slot's milestone shows on the win that opens it */
   Ads.gameplayStop(); G.adDue=istCount();   /* build 252: every fifth win gets one full-screen ad; build 276: it shows before the results, not when leaving them */
   G.state='won'; G.armed=null; achCheck(true); Music.win();
   const pr=pw(P), el=G.elite, replay=el?!!pr.eclr[G.n]:G.n<=pr.best, frac=G.hp/G.maxHp, perfect=frac>=0.999, hadPerf=!!pr.perf[G.n];
-  const got=awardCards(winDrops(G.n,frac,replay,el),G.n,Math.round(((isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0))*earlyX(G.n,el)),el);
+  const feat=!el&&replay&&G.n===featN()&&P.ftd!==today(); if(feat){ P.ftd=today(); logEv('featured',G.n+' '+G.wd.id); }   /* build 279: today's featured level pays a first clear's crystals and season XP once a day */
+  const got=awardCards(winDrops(G.n,frac,replay&&!feat,el),G.n,Math.round(((isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0))*earlyX(G.n,el)),el);
   const gem=replay?1:Math.max(2,Math.ceil((2+Math.floor(DL(G.n)/6)+(perfect?1:0))*(el?2:1)*DS(G.n))); P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
   let sInfo=null; if(!el){ const q=pr.stars||(pr.stars={}), had=q[G.n]|0, sb=starBitsFor(G.run||{rz:{},hold:{}},starHold(G.n),(G.prof||{}).feat,(G.prof||{}).s3,frac); q[G.n]=had|sb; sInfo=starPay(sb&~had,had|sb,had); }
   logEv(el?'elite':'clear',G.n+(perfect?' perfect':'')+' '+G.wd.id); rlEnd('win');
-  const sp=spAdd((replay?SP.replay:SP.first)+SP.star*popc(sInfo?sInfo.nb:0));
+  const sp=spAdd((replay&&!feat?SP.replay:SP.first)+SP.star*popc(sInfo?sInfo.nb:0));
   let starter='';   /* weapons are bought in the Arsenal now; nothing is handed out on level 1 */
   if(el) pr.eclr[G.n]=true;
   else { pr.best=Math.max(pr.best,G.n); pr.sel=Math.min(G.n+1,LEVELS); if(perfect) pr.perf[G.n]=true; }
@@ -6788,10 +6850,11 @@ function win(){
   const last=G.n>=LEVELS, nx=G.n+1, canNext=!last&&(!el||!!pr.perf[nx]);
   const tx=(!el&&G.wd.id==='belt'&&STORY.win[G.n])||'';
   let h='<div class="ovb"><h1>'+(last?'Installment clear':(el?'Elite ':'Level ')+(el?G.n+' ':G.n+' ')+'clear')+'</h1>'
-    +(tx?'<p class="sub">'+tx+'</p>':'')+dropsHtml(got)+gemLine(gem)+starter+(sInfo?starsRow(sInfo):'')
+    +(tx?'<p class="sub">'+tx+'</p>':'')+(feat?'<p class="sub ftwin">Featured level bonus: first-clear crystals and Season XP</p>':'')+dropsHtml(got)+gemLine(gem)+starter+(sInfo?starsRow(sInfo):'')
     +'<div class="stat1"><span style="color:var(--red)" title="Base health left">'+ico('heart',16)+Math.round(frac*100)+'%</span>'
     +(!el&&perfect?'<span style="color:var(--fg)" title="Perfect">'+ico('pow',16)+(hadPerf?' Perfect':' Elite unlocked')+'</span>':'')+'</div>'
     +(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')
+    +(!had2&&slotMax()>=2?'<div class="slotup">'+ico('turret',18)+'<b>Second base defense slot unlocked</b><span>Equip a second weapon in the Arsenal.</span></div>':'')
     +enLine()
     +(welcomeReady()?'<div class="note" style="color:#ffc400;text-align:center;margin-top:6px"><b>Tester welcome package unlocked.</b> '+WELCOME.gems+' gems, '+welcomeCry()+' crystals, full energy'+(SEASON.free.indexOf(seasonNo())>=0?' and Season '+seasonNo()+' premium':'')+'.</div>':'')
     +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(dblUsed()?'<div class="note">Double used on this level today</div>':'<button class="btn dbl" data-o="double" type="button">'+ico('cards',16)+' Double rewards '+(passActive()?'':'<small>(watch ad)</small>')+'</button>')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
@@ -6917,6 +6980,7 @@ function toArmory(){ setTimeout(wantReward,0); achCheck(true);
 
 /* ================= energy + card economy ================= */
 const fmtT=ms=>{ const t=Math.ceil(ms/1000), m=Math.floor(t/60), r=t%60; return m+':'+(r<10?'0':'')+r; };
+function buyEnergy(){ enTick(); if(P.en>=EN_MAX) return false; if((P.gems||0)<EN_GEM){ toast('You need '+EN_GEM+' gems for full energy.'); return false; } P.gems-=EN_GEM; P.en=EN_MAX; P.enT=Date.now(); logEv('engem',''); save(); Music.up(); toast('Energy full'); renderArmory(); return true; }
 function grantAdEnergy(){ enTick(); if(P.en<EN_MAX){ P.en=Math.min(EN_MAX,P.en+EN_AD); if(P.en>=EN_MAX) P.enT=Date.now(); } save(); renderArmory(); }
 /* ads hooks: pause loop + audio during an ad, refresh armory when a rewarded ad becomes available */
 Ads.onPause=()=>{ Music.pause(); };
@@ -6954,7 +7018,7 @@ function guidePay(got){ const g=guideNeed(); if(g==='mortar'){ const d=WPRICE.mo
    suggestions only, never required. Each shows on the Battle and Arsenal screens until it is done or the player taps Not now. */
 function sugList(){ if(guideNeed()) return []; const t=P.tut||{}, out=[];
   const ws=EQW.filter(w=>!shelved(w)&&WPRICE[w]), own=ws.filter(wOwned), rest=ws.filter(w=>!wOwned(w));
-  if(own.length===1&&rest.length&&!t.sugW2){ const cheap=rest.filter(w=>cryAll()>=WPRICE[w]); if(cheap.length) out.push({id:'sugW2',txt:'You have enough crystals for a second base defense: '+cheap.map(w=>WNAME[w]+' ('+WPRICE[w]+')').join(', ')+'. Two defenses cover more of the field.',go:'arsenal',tab:cheap[0],btn:'See base defenses'}); }
+  if(own.length===1&&rest.length&&!t.sugW2&&slotMax()>=2){ const cheap=rest.filter(w=>cryAll()>=WPRICE[w]); if(cheap.length) out.push({id:'sugW2',txt:'You have enough crystals for a second base defense: '+cheap.map(w=>WNAME[w]+' ('+WPRICE[w]+')').join(', ')+'. Two defenses cover more of the field.',go:'arsenal',tab:cheap[0],btn:'See base defenses'}); }
   const cu=P.cu||{}, mn=Math.min.apply(null,Object.keys(CU_PRICE).filter(k=>k.indexOf('evo:')===0?!shelved(k.slice(4)):(CARDBY[k]&&!shelved(CARDBY[k].w)&&CARD_HIDE.indexOf(k)<0)).map(k=>CU_PRICE[k]));
   if(!Object.keys(cu).length&&!t.sugCU&&(P.gems||0)>=mn) out.push({id:'sugCU',txt:'You have enough gems to unlock your first in-run card. Unlocked cards can show up in your runs.',go:'shop',btn:'See cards'});
   return out; }
@@ -7061,8 +7125,8 @@ const gemLine=g=>'<div class="stat1" style="color:var(--gemc)" title="Gems">'+ic
 let toastEl=null, toastT=0;
 function toast(t){ if(!toastEl){ toastEl=document.createElement('div'); toastEl.className='toast'; toastEl.setAttribute('role','status'); document.body.appendChild(toastEl); } toastEl.textContent=t; toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('on'),2600); }
 /* Real-money purchases need the store's billing (Google Play / App Store). On the web build nothing is charged; the Android/iOS builds replace Billing.buy and call grantSku on success. */
-const PRICES={starter:'$2.99',pass:'$4.99',g100:'$0.99',g550:'$4.99',g1200:'$9.99'};   /* kept for the store release; not shown while PAID_SOON is on */
-const COST={pass:600};   /* gem price of the current season's premium track; only the pass can be bought with gems */
+const PRICES={starter:'$2.99',pass:'$4.99',g100:'$0.99',g550:'$4.99',g1200:'$9.99',slot2:'$6.99'};   /* kept for the store release; not shown while PAID_SOON is on */
+const COST={pass:600,slot2:800};   /* build 279: the second slot, about $7 at the gem packs' rate (550 for $4.99, 1200 for $9.99) */   /* gem price of the current season's premium track; only the pass can be bought with gems */
 const ADS_LIVE=false;   /* flip to true once a rewarded-ad provider is approved; until then Free gems is one plain claim a day */
 const AD_GEMS=3, AD_GEMS_DAY=ADS_LIVE?3:1;   /* free gems per watched ad, and how many ads per day pay out */
 const PAID_SOON=true;   /* real-money items show "Coming soon" with no price until store billing is connected */
@@ -7072,7 +7136,7 @@ const payBtns=(sku,done)=>'<div class="paytwo"><button class="btn big" type="but
 function buyGems(sku){
   if(!COST[sku]) return;
   if((P.gems||0)<COST[sku]){ toast('You do not have enough gems. Watch ads or play levels to earn more.'); return; }
-  if(sku==='pass'&&premActive()) return; P.gems-=COST[sku]; grantSku(sku); Music.up(); toast('Season '+seasonNo()+' premium unlocked'); }
+  if(sku==='pass'&&premActive()) return; if(sku==='slot2'&&slotMax()>=2) return; P.gems-=COST[sku]; grantSku(sku); Music.up(); toast(sku==='slot2'?'Second base defense slot unlocked':'Season '+seasonNo()+' premium unlocked'); }
 function adGems(){
   if(adLeft()<=0) return;
   const pay=()=>{ if(adLeft()<=0) return; if(P.adDay!==today()){ P.adDay=today(); P.adN=0; } P.adN++; P.gems=(P.gems||0)+AD_GEMS; logEv('adgems',''); save(); Music.up(); toast('+'+AD_GEMS+' gems'); renderArmory(); };
@@ -7085,6 +7149,7 @@ const Billing={ready:false, buy(sku){ if(isTestAcct()){ grantSku(sku); toast('Te
 function grantSku(sku){
   if(sku==='g100') P.gems+=100; else if(sku==='g550') P.gems+=550; else if(sku==='g1200') P.gems+=1200;
   else if(sku==='pass'){ P.prem=P.prem||{}; P.prem[seasonNo()]=1; }
+  else if(sku==='slot2') P.slot2=1;
   else if(sku==='starter'&&!P.starter){ P.starter=1; P.gems+=150; CTYPES.forEach(t=>cryAdd(t,8)); enTick(); P.en=Math.min(EN_MAX,P.en+25); }
   logEv('sku',sku); save(); renderArmory();
 }
@@ -7152,7 +7217,8 @@ function premActive(){ return !!(P.prem&&P.prem[seasonNo()]); }
 /* this season's progress; a new season starts from zero (unclaimed tiers of an ended season are not carried over) */
 function ssCur(){ const n=seasonNo(); if(!P.ss||P.ss.n!==n) P.ss={n:n,pts:0,cf:0,cp:0}; return P.ss; }
 const spMax=()=>SEASON.tiers*SEASON.per;
-function spAdd(n){ n=Math.max(0,Math.floor(n||0)); if(!n) return 0; const s=ssCur(), was=s.pts; s.pts=Math.min(spMax(),s.pts+n); return s.pts-was; }
+function spAdd(n){ n=Math.max(0,Math.floor(n||0)); if(!n) return 0; { const had=slotMax()>=2; P.xpl=xpl()+n; if(!had&&slotMax()>=2&&G.state!=='won') toast('Second base defense slot unlocked'); }   /* build 279: lifetime Rampart XP */
+  const s=ssCur(), was=s.pts; s.pts=Math.min(spMax(),s.pts+n); return s.pts-was; }
 const tierOf=s=>Math.min(SEASON.tiers,Math.floor(s.pts/SEASON.per));
 /* build 239 (Keith, Dec 19 2026: "add in run elite cards and some other options to the season pass so that it's not just crystals and gems. Also take gems out since it costs gems to get it",
    "Add some time limited boosts like extra damage or dmg vs mob types or free revives etc to the season pass", "Timers in real time"). No tier pays gems any more.
@@ -7163,13 +7229,14 @@ function tierRw(t,prem){
   if(!prem){ if(t===SEASON.tiers) return {card:'ewind'}; if(t===10) return {boost:'vmech2'}; if(t===20) return {boost:'vmin2'};
     const u=t%10; if(u===5) return {pack:'s'}; if(u===4) return {boost:'dmg15'}; if(u===6) return {rev:1}; return {cry:3}; }
   if(t===SEASON.tiers) return {pack:'l',card:'elance',skin:'s1nova'}; if(t===10) return {card:'eovd'}; if(t===20) return {card:'echain'};
+  { const sk=SEASON_SK[seasonNo()]; if(sk&&t===12&&sk.r) return {rskin:sk.r}; if(sk&&t===24&&sk.t) return {skin:sk.t}; }   /* build 279: this season's pass skins */
   const u=t%10; if(u===5) return {pack:'m'}; if(u===3) return {boost:'dmg25'}; if(u===7) return {rev:2}; if(u===8) return {boost:['vmech4','vbio4','vmin4'][(t-8)/10]}; return {cry:5};
 }
 const rwText=r=>[r.pack?PACKS.find(x=>x.id===r.pack).name:'',r.gems?r.gems+' gems':'',r.cry?r.cry+' crystals':'',r.boost?BOOSTS[r.boost].name+' '+BOOSTS[r.boost].h+' h':'',
-  r.rev?r.rev+' revive'+(r.rev>1?'s':''):'',r.card?CARDBY[r.card].name+' card':'',r.skin?(SKT.find(x=>x.id===r.skin)||{}).name+' skin':''].filter(Boolean).join(' + ');
+  r.rev?r.rev+' revive'+(r.rev>1?'s':''):'',r.card?CARDBY[r.card].name+' card':'',r.skin?(SKT.find(x=>x.id===r.skin)||{}).name+' skin':'',r.rskin?(SKR.find(x=>x.id===r.rskin)||{}).name+' round skin':''].filter(Boolean).join(' + ');
 /* build 241 (Keith: "Make the season pass horizontally designed with scroll rather than vertical and have visual representations of each reward") */
 const rwShort=r=>{ const p=[]; if(r.pack) p.push(PACKS.find(x=>x.id===r.pack).name); if(r.cry) p.push(r.cry+' crystals'); if(r.gems) p.push(r.gems+' gems');
-  if(r.boost){ const b=BOOSTS[r.boost]; p.push(b.name+' \u00b7 '+b.h+'h'); } if(r.rev) p.push(r.rev+' revive'+(r.rev>1?'s':'')); if(r.card) p.push(CARDBY[r.card].name); if(r.skin) p.push((SKT.find(x=>x.id===r.skin)||{}).name+' skin'); return p.join(' + '); };
+  if(r.boost){ const b=BOOSTS[r.boost]; p.push(b.name+' \u00b7 '+b.h+'h'); } if(r.rev) p.push(r.rev+' revive'+(r.rev>1?'s':'')); if(r.card) p.push(CARDBY[r.card].name); if(r.skin) p.push((SKT.find(x=>x.id===r.skin)||{}).name+' skin'); if(r.rskin) p.push((SKR.find(x=>x.id===r.rskin)||{}).name); return p.join(' + '); };
 const RA_BC={mech:'#00f0ff',mineral:'#ffb020',bio:'#6dff8a'};
 /* build 268 (Keith, Dec 24 2026: "the crystal visual in the shop and season pass suck. Keep the retro feel but make it feel modern retro"):
    crystals drawn as glowing vector shards, the way Asteroids drew its rocks: bright outlines, faint glass fill, two facet tones and white facet lines,
@@ -7230,10 +7297,12 @@ function raOne(k,v){
   if(k==='card') return sv('<rect x="15" y="7" width="26" height="40" rx="4" fill="#2a0f3a" stroke="#ff5cf0" stroke-width="2"/><rect x="18" y="10" width="20" height="34" rx="2" fill="none" stroke="#ff5cf0" stroke-width=".8" opacity=".6"/><polygon points="28,17 30.6,24 38,24 32,28.5 34.3,36 28,31.5 21.7,36 24,28.5 18,24 25.4,24" fill="#ffd84a" stroke="#fff" stroke-width=".6"/><text x="28" y="44" font-size="6" fill="#ff9bf0" text-anchor="middle" font-weight="700">ELITE</text>','#ff5cf0');
   if(k==='skin'){ const c=(SKT.find(x=>x.id===v)||{}).color||'#38ffd2';
     return sv('<rect x="25" y="6" width="6" height="22" rx="2" fill="'+c+'"/><path d="M12 40 Q12 24 28 24 Q44 24 44 40 Z" fill="'+c+'" opacity=".85" stroke="#fff" stroke-width="1"/><rect x="9" y="40" width="38" height="6" rx="3" fill="'+c+'" opacity=".55"/><circle cx="28" cy="33" r="3.5" fill="#fff"/><path d="M28 22 L33 16 M28 22 L23 16" stroke="'+c+'" stroke-width="1.6"/>',c); }
+  if(k==='rskin'){ const c=(SKR.find(x=>x.id===v)||{}).color||'#bff4ff';
+    return sv('<circle cx="28" cy="28" r="15" fill="none" stroke="'+c+'" stroke-width="1.6" opacity=".6"/><path d="M28 12 L31 25 L44 28 L31 31 L28 44 L25 31 L12 28 L25 25 Z" fill="'+c+'" stroke="#fff" stroke-width=".9"/><circle cx="28" cy="28" r="2.6" fill="#fff"/>',c); }
   if(k==='gems') return sv('<polygon points="28,10 42,22 28,46 14,22" fill="#b07bff" stroke="#fff" stroke-width="1"/><polygon points="28,10 33,22 28,46 23,22" fill="#fff" opacity=".3"/>','#b07bff');
   return '';
 }
-function rwArt(r){ const parts=[]; if(r.skin) parts.push(['skin',r.skin]); if(r.card) parts.push(['card',r.card]); if(r.pack) parts.push(['pack',r.pack]); if(r.boost) parts.push(['boost',r.boost]);
+function rwArt(r){ const parts=[]; if(r.skin) parts.push(['skin',r.skin]); if(r.rskin) parts.push(['rskin',r.rskin]); if(r.card) parts.push(['card',r.card]); if(r.pack) parts.push(['pack',r.pack]); if(r.boost) parts.push(['boost',r.boost]);
   if(r.rev) parts.push(['rev',r.rev]); if(r.cry) parts.push(['cry',r.cry]); if(r.gems) parts.push(['gems',r.gems]);
   return '<span class="rart'+(parts.length>1?' multi':'')+'">'+parts.map(p=>raOne(p[0],p[1])).join('')+'</span>'; }
 function spScroll(){ const el=document.getElementById('sptrack'); if(!el) return;
@@ -7250,6 +7319,7 @@ function grantRw(r){
   if(r.rev){ P.rev=(+P.rev||0)+r.rev; toast('+'+r.rev+' revive token'+(r.rev>1?'s':'')); }
   if(r.card&&ELITE_C[r.card]){ P.cu=P.cu||{}; P.cu[r.card]=1; toast(CARDBY[r.card].name+' elite card added to your draws'); }
   if(r.skin){ const k=skinP(); k.own.t[r.skin]=1; toast((SKT.find(x=>x.id===r.skin)||{}).name+' turret skin unlocked'); }
+  if(r.rskin){ const k=skinP(); k.own.r[r.rskin]=1; toast((SKR.find(x=>x.id===r.rskin)||{}).name+' round skin unlocked'); }
   if(r.pack){ const pk=PACKS.find(x=>x.id===r.pack), m=spreadCry(pk.cry); cryAddMap(m); return {title:pk.name,got:m}; }
   return null;
 }
@@ -7475,6 +7545,8 @@ function shopHtml(){
   return h+'</div>'; }
   const payLive=!PAID_SOON||isTestAcct();
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
+  if(slotMax()<2) h+='<div class="card slotoffer" style="--c:var(--gemc)"><div class="ct"><span class="cn">Second base defense slot</span><span class="chip" style="--c:var(--gemc)">Free at level '+SLOT2_LV+'</span></div><div class="cv">Earned by clearing level '+SLOT2_LV+' with '+SLOT2_XP+' XP ('+Math.min(xpl(),SLOT2_XP)+' now). Or unlock it now.</div>'
+    +'<div class="paytwo"><button class="btn big" type="button" data-gem="slot2">'+ico('gem',15)+' '+COST.slot2+'</button>'+(payLive?'<button class="btn" type="button" data-sku="slot2">'+PRICES.slot2+(PAID_SOON?' <small>test</small>':'')+'</button>':'<button class="btn" type="button" disabled>'+ico('lock',14)+' '+PRICES.slot2+' soon</button>')+'</div></div>';
   const gb=[['g100',100],['g550',550],['g1200',1200]], gt=valTags(gb.map(b=>[b[1],parseFloat(PRICES[b[0]].replace(/[^0-9.]/g,''))]));
   h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
     +gb.map((b,i)=>{ const tg=gt[i]?'<i class="vtag'+(gt[i]==='Best value'?' best':'')+'">'+gt[i]+'</i>':'';
@@ -7534,15 +7606,15 @@ function battleHtml(){
     +'<div class="mseg" role="group" aria-label="Difficulty"><button type="button" data-mode="n" style="--c:'+wd.color+'" aria-pressed="'+(!el)+'">Normal</button>'
     +'<button type="button" data-mode="e" style="--c:'+C.red+'" aria-pressed="'+el+'">'+(eOk?'':ico('lock',13))+'Elite</button></div>'
     +'<div class="pvrow"><button class="chev" data-act="prev" type="button" aria-label="Previous level" '+(n<=1?'disabled':'')+'>'+ico('chev',30)+'</button>'
-    +'<div class="pvwrap"><canvas id="pv" data-act="deploy" aria-label="Preview of this level\'s enemies. Tap to start."></canvas>'+(el?'<span class="pvtag">ELITE</span>':'')+(pr.perf[n]&&!el?'<span class="pvstar" title="Perfected">'+ico('pow',20)+'</span>':'')
+    +'<div class="pvwrap"><canvas id="pv" data-act="deploy" aria-label="Preview of this level\'s enemies. Tap to start."></canvas>'+(el?'<span class="pvtag">ELITE</span>':(n===featN()&&n<=pr.best?'<span class="pvtag ft">'+(P.ftd===today()?'FEATURED \u2713':'FEATURED')+'</span>':''))+(pr.perf[n]&&!el?'<span class="pvstar" title="Perfected">'+ico('pow',20)+'</span>':'')
     +(lockElite?'<div class="pvlock">'+ico('lock',30)+'<span>Clear level '+n+' without taking any base damage to unlock Elite.</span></div>':'<button class="btn big go pvgo" data-act="deploy" type="button" data-lock="0">Battle</button>')+'</div>'
     +'<button class="chev r" data-act="next" type="button" aria-label="Next level" '+(n>=maxSel?'disabled':'')+'>'+ico('chev',30)+'</button></div>'
-    +'<button class="loadrow" type="button" data-nav="arsenal">'+(loadout().length?'<span>Base defense</span>'+loadout().map(w=>'<b>'+ico(w,14)+' '+WNAME[w]+'</b>').join('')+'<span>Change</span>':'<span>No base defense equipped. Tap to equip up to '+LOADMAX+'.</span>')+'</button>'
+    +'<button class="loadrow" type="button" data-nav="arsenal">'+(loadout().length?'<span>Base defense</span>'+loadout().map(w=>'<b>'+ico(w,14)+' '+WNAME[w]+'</b>').join('')+'<span>Change</span>':'<span>No base defense equipped. Tap to equip up to '+slotMax()+'.</span>')+'</button>'
     +(lockElite?'':'<button class="btn sm boost" data-act="boost" type="button"'+(UI.boost?' disabled':'')+'>'+ico('bolt',14)+(UI.boost?' Turret boost ready':' Turret boost '+(passActive()?'':'<small>(ad)</small>'))+'</button>')
     +'<div class="brief">'+briefFor(wd,n,el)+'</div>'
     +(el?'':'<div class="goals">'+goalsFor(wd,n).map((t,k)=>'<span class="gl'+(((pr.stars||{})[n]|0)>>k&1?' on':'')+'">'+ico('pow',13)+t+'</span>').join('')+'</div>')
-    +'<div class="facts"><span title="Waves">'+ico('wave',18)+waveCount(n)+'</span><span title="Crystals per clear">'+ico('crystal',18)+'~'+Math.round(cnt*dropVal(n,el))+'</span>'+(el?'<span style="color:var(--red)" title="Elite costs double energy">'+ico('bolt',18)+'x2</span>':'')+'</div>'
-    +(P.en<(el?EN_COST*2:EN_COST)?'<button class="mini" data-act="ad" data-real="1" type="button">Energy refill <small>(ad)</small></button>':'')+'</div>';
+    +'<div class="facts"><span title="Waves">'+ico('wave',18)+waveCount(n)+'</span><span title="Crystals per clear">'+ico('crystal',18)+'~'+Math.round(cnt*dropVal(n,el))+'</span>'+(el?'<span style="color:var(--red)" title="Elite costs double energy">'+ico('bolt',18)+'x2</span>':'')+(!el&&featN()&&featN()!==n&&P.ftd!==today()?'<button class="mini ftgo" data-act="feat" type="button">Featured: '+featN()+'</button>':'')+'</div>'
+    +(P.en<(el?EN_COST*2:EN_COST)?'<div class="enrow"><button class="mini" data-act="ad" data-real="1" type="button">Energy refill <small>(ad)</small></button><button class="mini" data-act="engem" type="button">Full energy '+ico('gem',12)+EN_GEM+'</button></div>':'')+'</div>';
   return h;
 }
 function loadoutHtml(){
@@ -7550,7 +7622,7 @@ function loadoutHtml(){
   const eq=loadout(), isW=EQW.indexOf(tab)>=0&&!shelved(tab), on=eq.indexOf(tab)>=0, full=eq.length>=LOADMAX;
   let h='<div class="loadout"><div class="lrow"><span class="lbl">Loadout <b>'+eq.length+'/'+LOADMAX+'</b></span>';
   eq.forEach(w=>{ h+='<button class="lslot on" type="button" data-eq="'+w+'" aria-label="Unequip '+WNAME[w]+'">'+ico(w,14)+'<span>'+WNAME[w]+'</span><i aria-hidden="true">\u00d7</i></button>'; });
-  for(let i=eq.length;i<LOADMAX;i++) h+='<span class="lslot empty">Empty</span>';
+  for(let i=eq.length;i<LOADMAX;i++) h+=i<slotMax()?'<span class="lslot empty">Empty</span>':'<button class="lslot lock" type="button" data-slot2="1" aria-label="Second slot: clear level '+SLOT2_LV+' with '+SLOT2_XP+' XP, or unlock it in the Shop">'+ico('lock',12)+'<span>Level '+SLOT2_LV+'</span></button>';
   if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+' aria-label="Unlock '+WNAME[tab]+' for '+pr+' crystals of any type">Unlock <small>'+ico('crystal',11)+pr+'</small></button>'; }
   else if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip':full?'Full':'Equip')+'</button>';
   return h+'</div></div>';
@@ -7869,7 +7941,7 @@ armoryEl.addEventListener('click',e=>{
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
+  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
@@ -7894,6 +7966,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.pt){ UI.pt=t.dataset.pt; renderArmory(); return; }
   if(t.dataset.gem){ buyGems(t.dataset.gem); return; }
   if(t.dataset.adgems){ adGems(); return; }
+  if(t.dataset.slot2){ UI.nav='shop'; UI.stab='gems'; renderArmory(); return; }
   if(t.dataset.ctype){ if(CTYPES.indexOf(t.dataset.ctype)>=0) UI.ct=t.dataset.ctype; renderArmory(); return; }
   if(t.dataset.pack){ openPack(t.dataset.pack); return; }
   if(t.dataset.sku){ Billing.buy(t.dataset.sku); return; }
@@ -7906,6 +7979,8 @@ armoryEl.addEventListener('click',e=>{
   if(a==='prev'){ P.sel=Math.max(1,P.sel-1); renderArmory(); }
   else if(a==='next'){ P.sel=Math.min(Math.min(P.best+1,LEVELS),P.sel+1); renderArmory(); }
   else if(a==='boost'){ if(UI.boost) return; rewardFlow('pre_boost',()=>{ UI.boost=1; logEv('boost',''); renderArmory(); toast('Boost ready for your next run'); }); }
+  else if(a==='engem') buyEnergy();
+  else if(a==='feat'){ const f=featN(); if(f){ UI.elite=false; P.sel=f; save(); renderArmory(); } }
   else if(a==='deploy'){ save(); if(UI.elite&&!pw(P).perf[P.sel]) return; tryStart(P.sel,UI.elite); }
   else if(setAct(a)) renderArmory();
   else if(a==='ad'){ if(TEST_BUILD||t.dataset.real) rewardFlow('energy_refill',grantAdEnergy); }
@@ -8435,15 +8510,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={AIM:AIM,aimTip:aimTip,openCards:openCards,today:today,dblUsed:dblUsed,doubleRewards:doubleRewards,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,openCards:openCards,today:today,dblUsed:dblUsed,doubleRewards:doubleRewards,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 278</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 279</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=278; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=279; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

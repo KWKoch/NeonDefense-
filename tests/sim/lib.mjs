@@ -30,7 +30,7 @@ export function econ(R){
     for(let k=1;k<n;k++){
       const g=income(k); for(const t of CT) c[t]+=g[t]*f;
       if(k===1){ if(all()<PRICE.mortar) c.pow+=PRICE.mortar-all(); spendAny(PRICE.mortar); own.push('mortar'); }
-      if(k>=2&&own.length<2&&w2){ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); } else continue; }
+      if(k>=10&&own.length<2&&w2){   /* build 279: the second base defense slot opens after level 10 (Beachhead + 200 lifetime XP) */ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); } else continue; }
       for(;;){ let best=null,bc=1e9; for(const u of lines(own)){ if(L(u.id)>=u.max) continue; const p=R.upCost(u,L(u.id)); const q=p/((bias&&bias[u.id])||1); if(c[cty(u.ty)]>=p&&q<bc){ best=u; bc=q; } } if(!best) break; c[cty(best.ty)]-=R.upCost(best,L(best.id)); lv[best.id]=L(best.id)+1; }
     }
     return {lv,own};
@@ -74,7 +74,7 @@ export function handAim(w,R,h){
 export function play(w,R,n,lv,own,seed,player,elite){
   R.MAN.ai=true; let s=seed*9301+n*49297+7; w.Math.random=()=>{ s=(s*9301+49297)%233280; return s/233280; };
   R.P=R.newP(); const P=R.P; P.intro=true; P.tut={tour:1,run:1,grab:1,cmdrun:1,command:1}; P.gd='done';
-  P.prog={belt:{best:60,sel:n,perf:{},eclr:{},stars:{}}}; P.world='belt'; P.lv=Object.assign({},lv); P.wown={}; for(const x of own) P.wown[x]=1;
+  P.prog={belt:{best:60,sel:n,perf:{},eclr:{},stars:{}}}; P.world='belt'; P.slot2=1; P.lv=Object.assign({},lv); P.wown={}; for(const x of own) P.wown[x]=1;
   const pw=player&&player.cards; if(pw){ P.cu=Object.assign({},P.cu||{}); for(const c in pw) P.cu[c]=1; }
   for(const x of R.loadout().slice()) R.toggleEquip(x); for(const x of own) R.toggleEquip(x);
   const d0=R.ST.dmg, aim=player&&player.aim||1; R.ST.dmg=l=>d0(l)*aim;

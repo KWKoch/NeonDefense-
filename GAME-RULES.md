@@ -13,6 +13,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Twists and specials stay within the average player's power (Dec 20 2026).** The average player is defined in tests/sim/players.json,
   tuned from real runs (Run log pull workflow). Retune it when more real runs come in; never from a sim player alone.
 - **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.
+  Exception: the breather levels 11 and 21 (build 279, see Loop and offers).
 - **Level 19 is tuned to his real gear (Dec 23 2026).** "We are pretty maxed out on most weapons and still failing on 19", then he picked "Retune 19".
   Level 19's band value comes from the average player with his real level 19 gear (laser + rail), the same way level 18 was set (build 260). Levels 20 to 25 were left as they were.
   Build 273 scaled every level with the power curve (see "Levels follow the power curve"); level 18 was retuned to his real gear again (0.9).
@@ -107,6 +108,22 @@ Keith asked to "Evaluate weakness, especially in game loop and monetization", th
   prices unchanged. Season pass reward crates still pay a mix.
 - **Shop cards can leave the pool.** A card bought in the Shop can be taken out of runs and put back at any time, so unlocks never thin out the
   cards a player wants. Base cards and the pass's elite cards always stay in.
+
+## Loop and offers (Dec 24 2026, build 279)
+Keith picked "All but 5" from the design review's options (5 was dropping energy, so energy stays). Test: tests/loop279.test.mjs.
+- **Daily featured level.** Each day one level the player has already cleared in the world is featured (fixed for the day). The first win on it that day pays a
+  first clear's crystals and Season XP instead of a replay's. Level select tags it and offers a jump to it.
+- **Breather levels.** Levels 11 and 21, right after the two Motherships, are breathers: the one exception to "about half the base left". They aim for about three
+  quarters of the base left (21: 16 of 18 wins with 77% left; 11: nearly every run with 85 to 95% left).
+- **Season skins on the pass.** Every season has its own pass-only round skin (premium tier 12) and turret skin (premium tier 24), next to the elite cards. Never sold.
+  Season 2: Frost Shard and Aurora. Season 3: Ion Spark and Pulsar. Each new season needs its pair (vector art) added to SEASON_SK before it starts.
+- **Gems refill energy.** A full energy bar costs 20 gems, offered when there isn't enough energy to start. The rewarded-ad refill stays.
+- **The second base defense slot (Dec 24 2026).** "Earn it at that wall", then "earn through XP and achievement at or around the wall", "after level 10", and
+  "It can also be something that they pay for directly ... like the equivalent of a $7 purchase". Until it opens a run takes the turret and one base defense (the mortar
+  from level 2). It opens with the Beachhead achievement (clear level 10, the first Mothership) plus 200 lifetime Rampart XP (every Season XP point ever earned; never
+  resets), with a milestone on the win that opens it. Or buy it: 800 gems (the gem packs' rate for about $7) or $6.99 (store billing; test account only until then).
+  The economy model (tests/sim/lib.mjs) buys the second weapon after level 10, and the power curve was rewritten with it. Playing levels 3 to 10 with one weapon
+  matched two weapons within a run or so except level 9, which eased 0.89 to 0.76.
 
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,

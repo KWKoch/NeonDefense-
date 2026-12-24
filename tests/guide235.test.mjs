@@ -40,7 +40,8 @@ await t('suggestions: a second base defense when affordable, a first card unlock
   const w = await boot({ 'rave-rampart-v5': save({ prog: { belt: { best: 3, sel: 4 } } }) }), R = w.__rr, P = R.P;
   P.wown = { mortar: 1 }; P.lv.pierce = 1; P.ce = { pow: 10, tmp: 0, rch: 0, cap: 0, frt: 0 }; P.gems = 10; P.tut = Object.assign({}, P.tut || {});
   assert.strictEqual(R.sugList().length, 0, 'nothing affordable yet');
-  P.ce.pow = 40; let s = R.sugList(); assert(s.some(q => q.id === 'sugW2'), 'second defense suggested'); assert(R.sugHtml().includes('data-sug="go:sugW2"'));
+  P.ce.pow = 40; P.slot2 = 0; P.st.ach = {}; P.xpl = 0; assert(!R.sugList().some(q => q.id === 'sugW2'), 'build 279: no second defense suggestion before the second slot opens');
+  P.slot2 = 1; let s = R.sugList(); assert(s.some(q => q.id === 'sugW2'), 'second defense suggested'); assert(R.sugHtml().includes('data-sug="go:sugW2"'));
   P.gems = 45; s = R.sugList(); assert(s.some(q => q.id === 'sugCU'), 'card unlock suggested at 40+ gems');
   R.sugAct('no:sugW2'); assert(!R.sugList().some(q => q.id === 'sugW2'), 'Not now hides it');
   P.cu = { rico: 1 }; assert(!R.sugList().some(q => q.id === 'sugCU'), 'gone after the first unlock');

@@ -30,3 +30,6 @@ jobs:
       # build 277: the economy model fixes (no daily pass gems, one ad reroll per pick, Double once a day per level, crate type pick, cards out of the pool)
       - run: node tests/model277.test.mjs
         if: success() || failure()
+      # build 279: featured level, breathers, season skins, gem energy refill, the second base defense slot
+      - run: node tests/loop279.test.mjs
+        if: success() || failure()
