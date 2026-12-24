@@ -42,3 +42,9 @@ jobs:
       # build 284: seasonal skins from the shop, the pass and endless (the winter set)
       - run: node tests/winter284.test.mjs
         if: success() || failure()
+      # build 287: CrazyGames portal mode (money items hidden until the portal's store is on)
+      - run: node tests/portal287.test.mjs
+        if: success() || failure()
+      # build 288: the loadout screen before each level, with the second slot as a plus
+      - run: node tests/pre288.test.mjs
+        if: success() || failure()

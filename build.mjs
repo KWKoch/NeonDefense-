@@ -16,16 +16,19 @@ function portalHtml(target){
   s=must(s,'<link rel="manifest" href="manifest.webmanifest">','');
   s=must(s,'<link rel="apple-touch-icon" href="icon-180.png">','');
   s=must(s,/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link href="https:\/\/fonts\.googleapis\.com[^\n]*\n/,'<link rel="stylesheet" href="fonts/fonts.css">\n');
-  s=must(s,/#gate\{[^\n]*\n#gate\[hidden\][^\n]*\n#gate h1[^\n]*\n#gate \.gmsg[^\n]*\n#gate \.gerr[^\n]*\n/,'');
+  { const n0=s.length; s=s.replace(/^#gate[^\n]*\n/gm,''); if(s.length===n0) throw new Error('build: #gate styles not found'); }   /* build 287: the sign-in gate's styles are now several lines */
   s=must(s,/<div id="gate"[^\n]*\n/,'');
-  const a=s.indexOf('function accountHtml(){'), b=s.indexOf('\n}\n',a);
-  if(a<0||b<0) throw new Error('build: accountHtml not found');
-  s=s.slice(0,a)+"function accountHtml(){ return ''; }"+s.slice(b+2);
+  { const a=s.indexOf('function accountHtml(){'), b=s.indexOf('\n}\n',a); if(a>=0&&b>=0) s=s.slice(0,a)+"function accountHtml(){ return ''; }"+s.slice(b+2); }   /* build 287: the account panel moved into Settings (orbAcct, empty without the cloud) */
   const ads=(rd('portal/ads-core.js')+'\n'+rd('portal/'+target+'.js')).replace(/\/\*[\s\S]*?\*\//g,'');
   if(/ADS_SIMULATED/.test(ads)) throw new Error('build: simulated test ads must never reach a '+target+' bundle');   /* build 249 */
   s=must(s,'<script src="ads.js"></script>\n<script>\n','<script>\n'+ads+'\n</script>\n<script>\nAds.boot(function(){\n');
   s=must(s,/<\/script>\n\s*<script type="module" src="cloud.js"><\/script>\n/,'\n});\n</script>\n');
-  s=must(s,/<script>if\('serviceWorker' in navigator\)[^\n]*<\/script>\n?/,'');
+  { const a=s.indexOf('<script>\n/* Freshness check'), b=s.indexOf('</body>',a); if(a<0||b<0) throw new Error('build: freshness check not found'); s=s.slice(0,a)+s.slice(b); }   /* build 287: the site's update check and service worker stay on the site */
+  s=must(s,"const PORTAL_STORE=null;","const PORTAL_STORE='"+target+"';");
+  s=must(s,`'<a class="olink" href="https://kwkoch.github.io/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>'`,"''");   /* build 287: the account panel never shows on a portal (no cloud) */
+  s=must(s,/const GIFT_URL='[^']*';/,"const GIFT_URL='';");
+  { const a=s.indexOf('  if(BANNER_SLOT){\n'), b=s.indexOf("  } else box.textContent='Ad space 320 x 50';",a); if(a<0||b<0) throw new Error('build: AdSense banner block not found');
+    s=s.slice(0,a)+'  if(false){'+s.slice(b); }   /* build 287: AdSense banners are site only; a portal shows its own ads */   /* build 287: the tester gift needs the site's sign-in */   /* build 287: portal money switch (see GAME-RULES.md) */
   const ext=[...s.matchAll(/https?:\/\/[^\s'"<>)]+/g)].map(m=>m[0]).filter(u=>!/^https:\/\/(sdk\.crazygames\.com|integration\.gamepix\.com|cdn\.y8\.com|cdn1\.kongregate\.com)\//.test(u)&&!/^https?:\/\/www\.w3\.org\//.test(u));
   if(ext.length) throw new Error('build: external URLs left in '+target+': '+ext.join(', '));
   if(/firebase|googlesyndication|adsbygoogle|serviceWorker/i.test(s)) throw new Error('build: site-only code left in '+target);

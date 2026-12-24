@@ -125,6 +125,20 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   progress) or buy it for 800 gems or $6.99 (store billing; test account only until then).
   The economy model (tests/sim/lib.mjs) buys the second weapon after level 15, and the power curve was rewritten with it. With one weapon the average player
   model wins levels 10 to 15 as often as or more often than it did with two (the second weapon's price left less for upgrades), so no level was retuned.
+- **The loadout screen before each level (Dec 24 2026, build 288).** "The visual says lvl 15 on the second slot, which would stop players from clicking it.
+  What if we did the whole load out prior to lvl load." and "Build it". Battle, Next, Retry and Endless open a loadout screen once the player owns a base
+  defense weapon (before that there is nothing to pick and levels start straight away; with too little energy the refill shows as before). It keeps the last
+  loadout and has one big Start button, so a retry is one tap. The locked second slot, here and in the Arsenal, is an empty slot with a plus and no level label;
+  tapping it shows beat level 15 with progress and, where the store is on, the gem and money prices. Test: tests/pre288.test.mjs.
+
+## Portal builds: no money items without a store (Dec 24 2026, build 287)
+"Build it" (a CrazyGames portal mode). `node build.mjs crazygames` (also y8, gamepix, kongregate) makes the portal bundle with PORTAL_STORE set. On a portal,
+when the portal's store is not available, every money item is gone and nothing leads to a dead end: no Gems tab or gem bundles, no premium pass tiers or pass
+buttons (the free track still fills), no pass-only skins unless owned, and the second slot opens only by beating level 15. Gem items (crates, gem skins, gem
+refills) stay. The portal's own ad calls replace the simulated ads, so revive, Double, rerolls and boosts work the same. When the portal says its store is
+on (Ads.storeAvailable), the one-season pass, gem bundles and the slot's money price appear with no change to the game; monthly and yearly passes stay off on
+portals. CrazyGames purchases are invite-only through Xsolla and signed-in players only: portal/crazygames.js keeps the store off until its Xsolla project
+and item IDs and a buy call are filled in after the invite. The site and APK are unchanged. Test: tests/portal287.test.mjs.
 
 ## Endless mode and leaderboard (Dec 24 2026, build 280)
 "Also probably add in a world endless mode, and that's where the leaderboard can come from." Test: tests/endless280.test.mjs.
