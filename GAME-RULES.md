@@ -130,6 +130,9 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   defense weapon (before that there is nothing to pick and levels start straight away; with too little energy the refill shows as before). It keeps the last
   loadout and has one big Start button, so a retry is one tap. The locked second slot, here and in the Arsenal, is an empty slot with a plus and no level label;
   tapping it shows beat level 15 with progress and, where the store is on, the gem and money prices. Test: tests/pre288.test.mjs.
+  Build 289 ("This visuals for the slot purchase sucks. Same with the alignment and prominence of the add plus sign"): the empty slot is a bright "+ Add"
+  chip the same size as a weapon chip, and the second slot opens a centred neon card (clear of the nav bar) with a slot picture and two choices side by side:
+  Earn (beat level 15, progress bar, Play goes to the next level to beat) and Buy (800 gems or $6.99). Kept to a few words.
 
 ## Portal builds: no money items without a store (Dec 24 2026, build 287)
 "Build it" (a CrazyGames portal mode). `node build.mjs crazygames` (also y8, gamepix, kongregate) makes the portal bundle with PORTAL_STORE set. On a portal,

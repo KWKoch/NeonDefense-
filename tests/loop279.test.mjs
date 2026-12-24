@@ -56,7 +56,7 @@ await t('gems refill energy: a full bar for 20 gems, only when not full', async(
 await t('second slot (build 286): one base defense until level 15 is beaten; no milestone at level 10 or on the win', async()=>{
   R.P.slot2=0; R.P.st.ach={}; R.P.xpl=999; R.P.prog.belt.best=9; assert.equal(R.slotMax(),1);
   R.toggleEquip('mortar'); R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar'],'only one weapon fits');
-  assert(/data-slot2/.test(R.loadoutHtml()),'locked slot shown'); assert(!/Lvl 15/.test(R.loadoutHtml()),'build 288: no level label on the slot'); assert(/lslot lock plus[^>]*>\+</.test(R.loadoutHtml()),'build 288: an empty slot with a plus');
+  assert(/data-slot2/.test(R.loadoutHtml()),'locked slot shown'); assert(!/Lvl 15/.test(R.loadoutHtml()),'build 288: no level label on the slot'); assert(/lslot lock add[^>]*><svg class="pl"[\s\S]*?<span>Add<\/span>/.test(R.loadoutHtml()),'build 288: an empty slot with a plus');
   winAt(10); assert.equal(R.slotMax(),1,'level 10 no longer opens it'); assert(!/slot/i.test(d.getElementById('overlay').innerHTML),'nothing about the slot on the win screen');
   R.P.prog.belt.best=14; winAt(15); assert.equal(R.slotMax(),2,'beating level 15 opens it'); assert(!/slot/i.test(d.getElementById('overlay').innerHTML),'no milestone on the win that opened it');
   R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar','rail']);
