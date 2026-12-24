@@ -6718,16 +6718,16 @@ const RA_BC={mech:'#00f0ff',mineral:'#ffb020',bio:'#6dff8a'};
    crystals drawn as glowing vector shards, the way Asteroids drew its rocks: bright outlines, faint glass fill, two facet tones and white facet lines,
    on a dashed vector ground ring. Shards use the three crystal colors. cryArt(n): 1, 3 or 5 shards. crateArt(size): a wireframe crate with shards in it. */
 const CRYC=()=>[CT.pow.color,CT.tmp.color,CT.cap.color];
-function shardSvg(x,b,w,h,c){ const l=x-w/2, r=x+w/2, sh=b-h*.62, t=b-h, m=b-h*.46, P=l+','+b+' '+l+','+sh+' '+x+','+t+' '+r+','+sh+' '+r+','+b;
-  return '<polygon points="'+P+'" fill="none" stroke="'+c+'" stroke-width="5" stroke-opacity=".18" stroke-linejoin="round"/>'
-    +'<polygon points="'+l+','+b+' '+l+','+sh+' '+x+','+t+' '+x+','+m+' '+x+','+b+'" fill="'+c+'" fill-opacity=".34"/>'
-    +'<polygon points="'+x+','+t+' '+r+','+sh+' '+r+','+b+' '+x+','+b+' '+x+','+m+'" fill="'+c+'" fill-opacity=".12"/>'
+function shardSvg(x,b,w,h,c,a){ const l=x-w/2, r=x+w/2, bl=x-w*.36, br=x+w*.36, sh=b-h*.58, t=b-h, m=b-h*.44, P=bl+','+b+' '+l+','+sh+' '+x+','+t+' '+r+','+sh+' '+br+','+b;
+  return '<g'+(a?' transform="rotate('+a+' '+x+' '+b+')"':'')+'><polygon points="'+P+'" fill="none" stroke="'+c+'" stroke-width="5" stroke-opacity=".18" stroke-linejoin="round"/>'
+    +'<polygon points="'+bl+','+b+' '+l+','+sh+' '+x+','+t+' '+x+','+m+' '+x+','+b+'" fill="'+c+'" fill-opacity=".34"/>'
+    +'<polygon points="'+x+','+t+' '+r+','+sh+' '+br+','+b+' '+x+','+b+' '+x+','+m+'" fill="'+c+'" fill-opacity=".12"/>'
     +'<polygon points="'+P+'" fill="none" stroke="'+c+'" stroke-width="1.6" stroke-linejoin="round"/>'
     +'<path d="M'+l+' '+sh+' L'+x+' '+m+' L'+r+' '+sh+' M'+x+' '+m+' V'+b+' M'+x+' '+t+' V'+m+'" stroke="#fff" stroke-opacity=".55" stroke-width=".8" fill="none"/>'
-    +'<path d="M'+(l+2)+' '+(b-3)+' V'+(sh+1)+'" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>'; }
+    +'<path d="M'+(l+w*.16)+' '+(sh+2)+' L'+(bl+w*.12)+' '+(b-3)+'" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/></g>'; }
 const spark=(x,y,r,o)=>'<path d="M'+x+' '+(y-r)+' L'+(x+r*.25)+' '+(y-r*.25)+' L'+(x+r)+' '+y+' L'+(x+r*.25)+' '+(y+r*.25)+' L'+x+' '+(y+r)+' L'+(x-r*.25)+' '+(y+r*.25)+' L'+(x-r)+' '+y+' L'+(x-r*.25)+' '+(y-r*.25)+'Z" fill="#fff" opacity="'+(o||.85)+'"/>';
-const CRYL={1:[[32,16,40,1]],3:[[20,11,24,0],[44,11,28,2],[32,15,40,1]],5:[[10,8,15,2],[54,8,16,0],[20,11,25,0],[44,11,29,2],[32,15,41,1]]};
-function cryShards(n,b,k){ const cs=CRYC(); return (CRYL[n]||CRYL[3]).map(q=>shardSvg(32+(q[0]-32)*k,b,q[1]*k,q[2]*k,cs[q[3]])).join(''); }
+const CRYL={1:[[32,17,42,1,0]],3:[[23,12,27,0,-17],[41,12,30,2,15],[32,16,42,1,0]],5:[[15,9,18,2,-32],[49,9,19,0,30],[23,12,28,0,-15],[41,12,31,2,14],[32,16,43,1,0]]};
+function cryShards(n,b,k){ const cs=CRYC(); return (CRYL[n]||CRYL[3]).map(q=>shardSvg(32+(q[0]-32)*k,b,q[1]*k,q[2]*k,cs[q[3]],q[4])).join(''); }
 function cryArt(n,cls){ const cs=CRYC(), c=cs[1];
   return '<svg class="'+(cls||'cart')+'" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="54" rx="'+(n>=5?27:n>=3?22:14)+'" ry="4.500" fill="none" stroke="'+c+'" stroke-opacity=".5" stroke-dasharray="2 2.500"/>'
     +'<ellipse cx="32" cy="54" rx="'+(n>=5?20:n>=3?16:10)+'" ry="2.600" fill="'+c+'" fill-opacity=".12"/>'+cryShards(n,53,1)
