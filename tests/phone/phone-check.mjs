@@ -150,9 +150,9 @@ async function runDevice(d, url, expectBuild) {
   // --- dismiss every tip with taps, then the battle must run ---
   // more tips can follow a moment later (Fire a weapon, new enemy cards), so wait for 3 s of clear play
   // build 278 (Keith, Dec 24 2026: "turret shouldn't turn, the turret should slide"): the aiming tip as a phone player sees it
-  let aimTip = '';
-  const taps = await clearTips(page, 1500, async title => { if (title === 'Move the turret' && !aimTip) { await page.waitForTimeout(1600); aimTip = await page.evaluate(() => { const c = document.querySelector('#coach .ccard, #teachov .tcard'); return c ? c.textContent : ''; }); await shot(page, '03b-aim-tip-phone'); } });
-  chk('aiming tip names both ways to aim on a phone (drag, or tap a spot)', /Drag, or tap a spot/.test(aimTip), aimTip.slice(0, 120) || 'aim tip not seen');
+  let aimTip = '', tipsSeen = [];
+  const taps = await clearTips(page, 1500, async title => { if (tipsSeen.at(-1) !== title) tipsSeen.push(title); if (title === 'Move the turret' && !aimTip) { await page.waitForTimeout(1600); aimTip = await page.evaluate(() => { const c = document.querySelector('#coach .ccard, #teachov .tcard'); return c ? c.textContent : ''; }); await shot(page, '03b-aim-tip-phone'); } });
+  chk('aiming tip names both ways to aim on a phone (drag, or tap a spot)', /Drag, or tap a spot/.test(aimTip), aimTip.slice(0, 120) || 'aim tip not seen; tips: ' + tipsSeen.join(' > '));
   const running = await page.waitForFunction(() => __rr.G.state === 'playing', null, { timeout: 8000 }).then(() => true, () => false);
   const whatsUp = () => page.evaluate(() => { const t = document.querySelector('#coach h3, #teachov h2'); const bs = [...document.querySelectorAll('#coach button, #teachov button')].map(b => { const r = b.getBoundingClientRect(); return `${b.textContent.trim()}${b.disabled ? ' (disabled)' : ''} @ ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`; }); return (t ? '"' + t.textContent + '"' : 'no tip') + (bs.length ? ', buttons: ' + bs.join(', ') : '') + ', screen ' + innerWidth + 'x' + innerHeight; });
   chk('tips close with taps and the battle resumes', running, `${taps} taps, state ${await page.evaluate(() => __rr.G.state)}${running ? '' : ', showing ' + await whatsUp()}`);
@@ -442,7 +442,7 @@ async function clearTips(page, holdMs, onTip) {
     const vis = await btn.isVisible().catch(() => false);
     if (st.s === 'playing' && !vis && !(await page.locator('#coach, #teachov').count())) { if (st.mob) clear += 500; await page.waitForTimeout(500); continue; }
     clear = 0;
-    if (vis && onTip) { const title = await page.evaluate(() => { const h = document.querySelector('#coach h3, #teachov h2'); return h ? h.textContent : ''; }); await onTip(title); }
+    if (vis && onTip) { const title = await page.evaluate(() => { const h = document.querySelector('#coach h3') || document.querySelector('#teachov h2'); return h ? h.textContent.trim() : ''; }); await onTip(title); }
     if (vis && await btn.isEnabled().catch(() => false)) { await btn.tap({ timeout: 4000 }).catch(() => {}); taps++; await page.waitForTimeout(450); }
     else await page.waitForTimeout(600);
   }
