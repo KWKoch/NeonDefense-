@@ -147,6 +147,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   prices, names and owned skins don't change. Crit, heat and Steady Aim show in the round's color, not by swapping its shape. All of it is on the Vector art
   switch; with it off the old skin art draws.
 
+- **Settings is a centred panel that fits the screen (Dec 24 2026, build 275).** "The settings opens up too big and the phones bottom controls interfere with its
+  function. Make sure it's centered and fits the screen". Settings opens centred in the visible screen, inside the safe areas, with room for the Android app's
+  navigation buttons, and every control is reachable without scrolling (phone check: "Settings is centred and every button sits inside the safe area").
+  Any new pop-up panel follows the same rule.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs` and `node tests/retro271.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
