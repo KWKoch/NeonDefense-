@@ -477,9 +477,9 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .lbr b{font-variant-numeric:tabular-nums; color:#ffd84a}
 .enrow{display:flex; gap:6px; justify-content:center; flex-wrap:wrap}
 .paythree{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px}   /* build 281 */
-.paythree .btn{position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; min-height:0}
-.paythree span{font-size:11px; letter-spacing:.06em; text-transform:uppercase}
-.paythree b{font-size:15px}
+.paythree .btn{position:relative; display:flex; flex-direction:column; align-items:center; gap:0; padding:4px 4px; min-height:0; line-height:1.15}
+.paythree span{font-size:10px; letter-spacing:.06em; text-transform:uppercase}
+.paythree b{font-size:14px}
 .paythree small{font-size:9px; opacity:.7}
 .paythree .vtag{position:absolute; top:-8px; right:4px; font-style:normal; font-size:9px}
 .lslot.lock{opacity:.8; border-style:dashed; cursor:pointer; font:inherit}
@@ -7464,9 +7464,9 @@ function seasonHtml(){
   h+='</div></div>';
   h+='<div class="sptrack-end"></div>'+'<div class="cv spx">Play to earn XP. <b>Premium:</b> no ads, double chest crystals.</div>';   /* build 271: short copy so the pass fits one screen */
   /* build 277 (Keith, Dec 24 2026: "drop the 15 a day"): the pass no longer pays 15 gems a day, so it can't pay for the next season by itself */
-  { const live=!PAID_SOON||isTestAcct(), sub=P.sub&&+P.sub.u>Date.now()?P.sub:null;   /* build 281: money only, three ways to buy */
+  { const live=!PAID_SOON||isTestAcct(), sub=P.sub&&+P.sub.u>Date.now()?P.sub:null;   /* Monthly and Yearly renew by themselves through the store */   /* build 281: money only, three ways to buy */
     if(sub) h+='<div class="note">'+(sub.p==='y'?'Yearly':'Monthly')+' pass active until '+new Date(+sub.u).toLocaleDateString()+'</div>';
-    else if(!pa) h+='<div class="paythree">'+[['pass','One season'],['passm','Monthly'],['passy','Yearly']].map(([k,n])=>'<button class="btn'+(k==='passy'?' big':'')+'" type="button" '+(live?'data-sku="'+k+'"':'disabled')+'><span>'+n+'</span><b>'+PRICES[k]+'</b>'+(k==='passy'?'<i class="vtag best">Best value</i>':k==='passm'?'<small>renews</small>':'')+'</button>').join('')+'</div>'+(live?'':'<div class="note">Store purchases open with the app release.</div>'); }
+    else if(!pa) h+='<div class="paythree">'+[['pass','One season'],['passm','Monthly'],['passy','Yearly']].map(([k,n])=>'<button class="btn'+(k==='passy'?' best':'')+'" type="button" '+(live?'data-sku="'+k+'"':'disabled title="Store purchases open with the app release"')+'><span>'+n+'</span><b>'+PRICES[k]+'</b>'+(k==='passy'?'<i class="vtag best">Best value</i>':'')+'</button>').join('')+'</div>'; }   /* build 281: fits the Pass tab on one screen (Pixel 7 phone check) */
   return h+'</div></div>';
 }
 
@@ -8585,10 +8585,10 @@ window.__rr={SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 281</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 282</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=281; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=282; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
