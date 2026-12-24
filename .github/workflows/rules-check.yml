@@ -18,3 +18,6 @@ jobs:
       - run: node tests/rules-static.mjs
       - run: npm i --no-save jsdom >/dev/null 2>&1
       - run: node tests/rules.test.mjs
+      # build 269: the retro arcade rules (rock break, formation rush, bonus courier, Retro look switch)
+      - run: node tests/splitter202.test.mjs
+      - run: node tests/retro269.test.mjs
