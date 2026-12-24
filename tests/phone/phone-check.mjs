@@ -362,6 +362,19 @@ async function runDevice(d, url, expectBuild) {
     // build 270 (Keith: "Move account controls to the settings button"): Reset progress and the account live in Settings; the Arsenal keeps only the test Demo ad
     chk('test build: Arsenal shows no account, reset or demo controls (they live in Settings)', await page.evaluate(() => !document.querySelector('#content [data-act="reset"], #content [data-acct], #content .foot [data-act="ad"]')));
     await scr('13-settings', () => { const g = document.getElementById('gearBtn'); g.click(); if (!document.getElementById('orb')) g.click(); });
+    // build 275 (Keith, Dec 24 2026: "The settings opens up too big and the phones bottom controls interfere with its function. Make sure it's centered and fits the screen"):
+    // Settings is centred and every control sits inside the safe area, with nothing to scroll, in the browser and with the Android app's bar reserve (html.apk)
+    const orbFit = () => page.evaluate(() => { const o = document.getElementById('orb'); if (!o) return { err: 'Settings did not open' };
+      const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:env(safe-area-inset-top,0px);bottom:max(env(safe-area-inset-bottom,0px),var(--sbf));left:0;width:1px;pointer-events:none'; document.body.appendChild(pr);
+      const sr = pr.getBoundingClientRect(); pr.remove(); const vh = window.visualViewport ? visualViewport.height : innerHeight, top = sr.top, bot = sr.bottom, r = o.getBoundingClientRect();
+      const bad = []; for (const el of o.querySelectorAll('button,input,a')) { const b = el.getBoundingClientRect(); if (b.top < top || b.bottom > bot || b.left < 0 || b.right > innerWidth) bad.push((el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 20) + ' ' + Math.round(b.top) + '-' + Math.round(b.bottom));
+        else { const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!hit || !el.contains(hit) && hit !== el) bad.push((el.textContent || el.tagName).trim().slice(0, 20) + ' covered'); } }
+      return { bad: bad, scroll: o.scrollHeight - o.clientHeight, dx: Math.round(Math.abs((r.left + r.right) / 2 - innerWidth / 2)), dy: Math.round(Math.abs((r.top + r.bottom) / 2 - (top + bot) / 2)), h: Math.round(r.height), area: Math.round(bot - top), vh: Math.round(vh) }; });
+    const of1 = await orbFit();
+    chk('Settings is centred and every button sits inside the safe area (no scrolling)', !of1.err && !of1.bad.length && of1.scroll <= 1 && of1.dx <= 2 && of1.dy <= 2, JSON.stringify(of1));
+    await page.evaluate(() => document.documentElement.classList.add('apk')); await page.waitForTimeout(150); await shot(page, '13b-settings-app-bars');
+    const of2 = await orbFit(); await page.evaluate(() => { if (!/NeonAPK\//.test(navigator.userAgent)) document.documentElement.classList.remove('apk'); });
+    chk('Settings fits above the Android app\'s navigation buttons too', !of2.err && !of2.bad.length && of2.scroll <= 1 && of2.dx <= 2, JSON.stringify(of2));
     chk('Settings holds Reset progress, the Demo ad and the account section', await page.evaluate(() => { const o = document.getElementById('orb'); const ok = !!o && !!o.querySelector('[data-act="reset"]') && !!o.querySelector('[data-act="ad"]') && [...o.querySelectorAll('.osec')].some(e => e.textContent === 'Account'); const sc = document.getElementById('orbScrim'); if (sc) sc.dispatchEvent(new PointerEvent('pointerdown')); return ok; }));
     // build 271 (Keith: "Redesign arsenal so it fits on screen without a scroll", "Do your best so that all menu screens fit without scroll"): every menu screen and tab
     const MENUS = [['battle', {}], ['arsenal-turret', { nav: 'arsenal', tab: 'turret' }], ['arsenal-laser', { nav: 'arsenal', tab: 'laser' }], ['arsenal-cryo', { nav: 'arsenal', tab: 'cryo' }], ['arsenal-rail', { nav: 'arsenal', tab: 'rail' }], ['arsenal-mortar', { nav: 'arsenal', tab: 'mortar' }],
