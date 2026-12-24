@@ -143,6 +143,15 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   single seasons; tagged Best value). A running subscription turns premium on for as long as it runs, across seasons. Store billing renews it once Play billing is in;
   until then only the owner's test account can buy, and nothing is charged.
 
+## Seasonal skins: purchase, pass and achievement (Dec 24 2026, build 284)
+"We can also do seasonal adds that are purchase / pass /achievement based (think endless mode)", then "Build the winter set". Test: tests/winter284.test.mjs.
+- Each season has three skin sources: a shop pair sold for gems only that season, the pass pair (premium tiers 12 and 24), and an achievement pair earned by
+  reaching an endless wave that season. A skin's `sw` is its season; `ea` is the endless wave that earns it (never sold).
+- Shop and endless skins show and can be bought or earned only in their season. After it they leave the Shop, and anyone who owns them keeps and can equip them.
+- Winter (season 2, through Jan 2 2027 Pacific): Krampus turret 500 gems and Coal rounds 250 gems in the Shop; Aurora and Frost Shard on the pass;
+  Snowman turret and Snowball rounds for reaching wave 40 in endless (any world). The endless screen shows the goal until it is earned.
+- Folklore and generic looks only, never a trademarked character. Vector art on the VEC switch, inside the same turret and round footprint as every skin.
+
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
   describe them in words. Don't sim-test or build an idea he hasn't approved. Diagnosis sims of what's already shipped are fine.

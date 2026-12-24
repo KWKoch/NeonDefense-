@@ -39,3 +39,6 @@ jobs:
       # build 281: the season pass is money only (one season, monthly, yearly)
       - run: node tests/pass281.test.mjs
         if: success() || failure()
+      # build 284: seasonal skins from the shop, the pass and endless (the winter set)
+      - run: node tests/winter284.test.mjs
+        if: success() || failure()
