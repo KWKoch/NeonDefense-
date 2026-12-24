@@ -304,6 +304,15 @@ async function runDevice(d, url, expectBuild) {
     chk('Season pass is a sideways track with reward art', !spOk, spOk);
     const tabOk = await page.evaluate(() => { const n = document.querySelectorAll('.stabs .stab').length; const b = document.querySelector('[data-stab="crates"]'); if (!b) return 'no tabs'; b.click(); return n >= 6 && document.querySelector('[data-pack]') && !document.getElementById('sptrack') ? '' : 'tab switch failed'; });
     chk('Shop tabs switch sections', !tabOk, tabOk);
+    // build 267 (Keith: "The crystals purchase is off the screen and needs scrolled to"): every tab and every crate is on screen with no scrolling
+    await scr('06e-shop-crystals', () => { for (const id of ['gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); } const P = __rr.P; P.gems = Math.max(P.gems || 0, 200); __rr.UI.nav = 'shop'; __rr.UI.stab = 'crates'; __rr.renderArmory(); document.getElementById('content').scrollTop = 0; });
+    const crOk = await page.evaluate(() => { const vw = innerWidth, nav = document.querySelector('#armory .nav'), bottom = nav ? nav.getBoundingClientRect().top : innerHeight;
+      for (const t of document.querySelectorAll('.stabs .stab')) { const r = t.getBoundingClientRect(); if (r.left < -1 || r.right > vw + 1) return 'tab off screen: ' + t.dataset.stab; }
+      const st = document.querySelector('.stabs'); if (st.scrollWidth > st.clientWidth + 1) return 'tabs scroll sideways';
+      for (const c of document.querySelectorAll('[data-pack]')) { const r = c.getBoundingClientRect(); if (r.left < -1 || r.right > vw + 1 || r.bottom > bottom + 1 || r.top < 0) return 'crate off screen: ' + c.dataset.pack + ' bottom ' + Math.round(r.bottom) + ' nav ' + Math.round(bottom); }
+      const c = document.getElementById('content'); c.scrollTop = 400; const h = document.querySelector('.shead').getBoundingClientRect(), top = c.getBoundingClientRect().top; c.scrollTop = 0;
+      return Math.abs(h.top - top) < 2 ? '' : 'tabs not pinned'; });
+    chk('Shop: all tabs and crystal crates on screen without scrolling', !crOk, crOk);
     await scr('07-arsenal', () => { __rr.UI.nav = 'arsenal'; __rr.UI.uc = __rr.UPS.find(x => x.tab === 'turret' && x.ty === 'pow').id; __rr.renderArmory(); const b = document.querySelector('.wpn[data-tab="turret"]'); if (b) b.click(); const u = document.querySelector('.uh[data-uc]'); if (u && u.getAttribute('aria-expanded') !== 'true') u.click(); });
     // menu ad: pinned above the top bar, outside the scrolling content, so scrolling the menu never moves it (Keith, Dec 9 2026)
     const ad = await page.evaluate(() => { const a = document.getElementById('adban'), arm = document.getElementById('armory'), c = document.getElementById('content'), tb = arm && arm.querySelector('.topbar');

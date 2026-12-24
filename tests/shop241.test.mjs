@@ -39,5 +39,5 @@ await t('the season track has 30 tiers with art on every reward',()=>{ const s=R
   assert(/Nova skin/.test(tr.innerHTML)&&/Orbital Lance/.test(tr.innerHTML));
 });
 await t('claiming from the track still works',()=>{ show('season'); const b=d.querySelector('.sprw.open'); const t0=b.dataset.tier; b.click(); assert(d.querySelector('[data-tier="'+t0+'"]').classList.contains('got')); });
-await t('the season tab shows a dot when a tier is ready',()=>{ const s=R.ssCur(); s.pts=700; s.cf=0; const h=show('daily'); assert(/data-stab="season"[^>]*>Season pass<i class="dot"/.test(h)); });
+await t('the season tab shows a dot when a tier is ready',()=>{ const s=R.ssCur(); s.pts=700; s.cf=0; const h=show('daily'); assert(/data-stab="season"[^>]*>.*?<span class="sl">Pass<\/span><i class="dot"/.test(h)); });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

@@ -752,6 +752,41 @@ body.menu{background:
 .stab{flex:0 0 auto; position:relative; padding:8px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:var(--dim); font:inherit; font-size:13px; letter-spacing:.02em; cursor:pointer}
 .stab[aria-selected="true"]{color:var(--fg); border-color:var(--gemc); background:color-mix(in srgb,var(--gemc) 16%,transparent); box-shadow:0 0 10px color-mix(in srgb,var(--gemc) 45%,transparent)}
 .stab .dot{position:absolute; top:3px; right:5px; width:7px; height:7px; border-radius:50%; background:#ff3860; box-shadow:0 0 6px #ff3860}
+/* build 267 shop: pinned tabs and balances, every tab on one row, crate tiles with value tags */
+.vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0}
+.shop .shead{position:sticky; top:0; z-index:4; margin:0 -2px 10px; padding:2px 2px 8px; background:linear-gradient(180deg,rgba(6,5,14,.97) 82%,rgba(6,5,14,.88)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border-bottom:1px solid rgba(0,240,255,.16)}
+.shop .stabs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; overflow:visible; padding:0; margin:0}
+.shop .stab{display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0 6px; border-radius:12px; min-width:0; min-height:48px; justify-content:center; font-size:clamp(9px,2.7vw,11px); font-weight:700; letter-spacing:.02em}
+.shop .stab .sl{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.shop .stab .ic{flex:none}
+.shop .stab[aria-selected="true"]{color:#fff}
+.shop .stab[aria-selected="true"] .ic{color:var(--gemc); filter:drop-shadow(0 0 5px currentColor)}
+.shop .stab .dot{top:4px; right:calc(50% - 17px)}
+.shop .crys{margin:6px 0 0}
+.shop .cy{flex-direction:row; justify-content:center; gap:5px; padding:5px 4px; border-radius:999px}
+.shop .cy b{font-size:13px}
+.crcard .cv{margin:0}
+.crates{gap:8px; padding-top:10px}
+.crate{position:relative; padding:16px 4px 8px; gap:3px; border-radius:14px; background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#07121a),#02060a); border-color:color-mix(in srgb,var(--c) 55%,#000); box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 color-mix(in srgb,var(--c) 22%,#000); transition:transform .08s}
+.crate:active:not(:disabled){transform:translateY(2px)}
+.crate.best{border-color:#ffc400; box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #5a4200,0 0 16px -2px rgba(255,196,0,.5)}
+.crate.free{border-color:#46e27a; box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #0d4a22,0 0 16px -2px rgba(70,226,122,.5)}
+.crate .crart{display:flex; align-items:flex-end; justify-content:center; height:40px; color:var(--c)}
+.crate .crart .ic{margin:0 -6px; filter:drop-shadow(0 0 6px currentColor)}
+.crate .crv b{font-size:24px}
+.crate .crp{margin-top:5px; align-self:stretch; display:flex; justify-content:center; align-items:center; gap:3px; padding:8px 2px; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--gemc) 45%,#14202c),color-mix(in srgb,var(--gemc) 15%,#03070b)); border:1px solid color-mix(in srgb,var(--gemc) 70%,#000); color:#fff; font-size:15px; text-shadow:0 1px 2px #000}
+.crate.free .crp{background:linear-gradient(180deg,#7dff9e,#1fbf55); border-color:#c6ffd5; color:#032a10; text-shadow:none}
+.crate:disabled{opacity:1}
+.crate:disabled .crp{background:#0b0f14; border-color:#2a333b; color:var(--dim); font-size:12px; text-shadow:none}
+.crate:disabled .crart,.crate:disabled .crv,.crate:disabled .vtag{opacity:.55}
+.vtag{position:absolute; top:0; left:50%; transform:translate(-50%,-50%); font-style:normal; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; padding:2px 8px; border-radius:999px; background:#0c2a33; color:#9ff3ff; border:1px solid #2fb6cc; pointer-events:none}
+.vtag.best{background:linear-gradient(180deg,#ffe27a,#e0a400); color:#241500; border-color:#fff0b0}
+.vtag.free{background:linear-gradient(180deg,#7dff9e,#1fbf55); color:#032a10; border-color:#c6ffd5}
+.pbtn{position:relative}
+.shop .pbs{margin-top:16px}
+.shop .pbtn .vtag{font-size:9px; padding:1px 6px}
+@media (prefers-reduced-motion:no-preference){ .crate.free .crart{animation:crbob 1.4s ease-in-out infinite} }
+@keyframes crbob{50%{transform:translateY(-3px)}}
 .spwrap{display:grid; grid-template-columns:22px 1fr; gap:4px; margin-top:8px}
 .splab{display:flex; flex-direction:column; gap:6px; padding-top:26px}
 .splab span{height:112px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; transform:rotate(180deg); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim)}
@@ -6854,14 +6889,18 @@ function showGain(title,got){
   const b=o.querySelector('button'); if(b) b.focus({preventScroll:true});
 }
 function crateHtml(){
-  const g=P.gems||0;
-  let h='<div class="card" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">Random mix</span></div>'
-    +'<div class="cv">Each crate pays out crystals of all four types, drawn at random. Common types come up more often than rare ones.</div>'
+  /* build 267: three big tiles side by side, bigger art for bigger crates, a value tag on each (from crystals per gem), the price on a pill,
+     and the gems still missing on a crate you can't afford yet. Prices and contents are unchanged. */
+  const g=P.gems||0, tags=valTags(PACKS.map(pk=>[pk.cry,pk.cost]));
+  let h='<div class="card crcard" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">Random mix</span></div>'
+    +'<div class="cv">Crystals of every type.</div>'
     +'<div class="crates">';
-  PACKS.forEach(pk=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost;
-    h+='<button class="crate" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(g<cost?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' random crystals for '+(free?'free':cost+' gems')+'">'
-      +'<span class="crn">'+pk.name+'</span><span class="crv">'+ico('crystal',20)+'<b>'+pk.cry+'</b></span>'
-      +'<span class="crp">'+(free?'Free once':'<span style="color:var(--gemc)">'+ico('gem',13)+cost+'</span>')+'</span></button>'; });
+  PACKS.forEach((pk,i)=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost, short=Math.max(0,cost-g), tg=free?'Free':tags[i];
+    h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(short?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' crystals for '+(free?'free':cost+' gems')+(tg&&!free?', '+tg:'')+'">'
+      +(tg?'<i class="vtag'+(free?' free':tg==='Best value'?' best':'')+'">'+tg+'</i>':'')
+      +'<span class="crart n'+(i+1)+'">'+Array.from({length:i+1},()=>ico('crystal',22+i*4)).join('')+'</span>'
+      +'<span class="crv"><b>'+pk.cry+'</b></span><span class="crn">'+pk.name+'</span>'
+      +'<span class="crp">'+(free?'Claim':short?'Need '+short+' '+ico('gem',12):ico('gem',13)+cost)+'</span></button>'; });
   return h+'</div></div>';
 }
 function claim(k){
@@ -6889,20 +6928,28 @@ function cuAct(a){
   if(op==='boost'&&P.cu[k]){ const b=+P.cb[k]||0, c=CB_COST[b]; if(c===undefined) return false; if((P.gems||0)<c){ toast('You need '+c+' gems for that boost.'); return false; } P.gems-=c; P.cb[k]=b+1; logEv('cardodds',k+':'+(b+1)); save(); Music.up(); toast(cuName(k)+' shows up '+(b?'twice as often':'50% more often')+'.'); return true; }
   return false;
 }
-const SHOP_TABS=[['daily','Daily'],['season','Season pass'],['cards','Cards'],['boosts','Boosts'],['crates','Crates'],['gems','Gems']];
+/* build 267 (Keith, Dec 24 2026: "The crystals purchase is off the screen and needs scrolled to"): every tab fits on one row with an icon, nothing scrolls
+   sideways, and Crystals sits second, right after the free daily items. The crates tab keeps its id 'crates'. */
+const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','spk'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['gems','Gems','gem']];
 function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
-  return {daily:P.chestDay!==today()||!!adLeft()||giftReady(), season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
+  return {daily:P.chestDay!==today()||!!adLeft()||giftReady()||welcomeReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
+/* value tag for a bundle: how much more it gives per gem (or per dollar) than the smallest one; the best one reads Best value */
+const valTags=list=>{ const r=list.map(x=>x[0]/x[1]), b=r[0], m=Math.max.apply(null,r); return r.map((v,i)=>i===0||v<=b*1.02?'':v>=m?'Best value':'+'+Math.round(100*(v/b-1))+'%'); };
 function shopHtml(){
   const g=P.gems||0, can=P.chestDay!==today(), pa=passActive();
-  let h='<div class="wrap shop"><div class="ahead"><h1>Shop</h1><div class="cr"><span class="lbl">Gems</span><b style="color:var(--gemc)">'+g+'</b></div></div>'+cryStrip()+welcomeHtml();
-  /* build 241 (Keith: "Let's make the season pass a tab on the market, same with cards, and all other categories"): one tab per category */
-  const st=SHOP_TABS.some(x=>x[0]===UI.stab)?UI.stab:'daily', dot=shopDots();
-  h+='<div class="stabs" role="tablist" aria-label="Shop sections">'+SHOP_TABS.map(x=>'<button class="stab" type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===st)+'">'+x[1]+(dot[x[0]]?'<i class="dot" aria-label="new"></i>':'')+'</button>').join('')+'</div>';
+  /* build 241 (Keith: "Let's make the season pass a tab on the market, same with cards, and all other categories"): one tab per category.
+     build 267: the tabs and the crystal balances stay pinned at the top while the section scrolls; the big title is gone (the menu already says Shop,
+     and the gem count is in the top bar). With no tab picked yet, the Shop opens on Daily when something there is free, else on Crystals. */
+  const dot=shopDots(), st=SHOP_TABS.some(x=>x[0]===UI.stab)?UI.stab:(dot.daily?'daily':'crates');
+  let h='<div class="wrap shop"><h1 class="vh">Shop</h1><div class="shead">'
+    +'<div class="stabs" role="tablist" aria-label="Shop sections">'+SHOP_TABS.map(x=>'<button class="stab" type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===st)+'">'+ico(x[2],18)+'<span class="sl">'+x[1]+'</span>'+(dot[x[0]]?'<i class="dot" aria-label="new"></i>':'')+'</button>').join('')+'</div>'
+    +cryStrip()+'</div>';
   if(st==='season') return h+seasonHtml()+'</div>';
   if(st==='cards') return h+cuHtml()+'</div>';
   if(st==='boosts') return h+(boostHtml()||'<div class="card" style="--c:#ff5cf0"><div class="ct"><span class="cn">Boosts and rewards</span></div><div class="cv">Timed damage boosts, revive tokens and elite cards come from the season pass. Ones you earn wait here until you turn them on.</div></div>')+'</div>';
   if(st==='crates') return h+crateHtml()+'</div>';
   if(st==='daily'){
+  h+=welcomeHtml();
   h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
     +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
@@ -6911,8 +6958,10 @@ function shopHtml(){
   return h+'</div>'; }
   const payLive=!PAID_SOON||isTestAcct();
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
+  const gb=[['g100',100],['g550',550],['g1200',1200]], gt=valTags(gb.map(b=>[b[1],parseFloat(PRICES[b[0]].replace(/[^0-9.]/g,''))]));
   h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
-    +[['g100',100],['g550',550],['g1200',1200]].map(b=>!payLive?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>').join('')+'</div></div>';
+    +gb.map((b,i)=>{ const tg=gt[i]?'<i class="vtag'+(gt[i]==='Best value'?' best':'')+'">'+gt[i]+'</i>':'';
+      return !payLive?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)">'+tg+'<span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)">'+tg+'<span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>'; }).join('')+'</div></div>';
   return h+'</div>';
 }
 /* level drops: each drop rolls a crystal type and a luck tier, and pays CVAL crystals of that type. Returns {type: crystals}. */
