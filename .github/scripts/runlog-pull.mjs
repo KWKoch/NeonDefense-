@@ -8,7 +8,11 @@ do { const r=await fetch(B+'?pageSize=300&mask.fieldPaths=data'+(pt?'&pageToken=
   if(!r.ok){ console.log('Firestore read failed: HTTP '+r.status+' '+(await r.text()).slice(0,300)); process.exit(1); }
   const j=await r.json(); docs=docs.concat(j.documents||[]); pt=j.nextPageToken||''; } while(pt);
 const players=[];
-for(const d of docs){ let rl=[]; try{ const s=JSON.parse(((d.fields||{}).data||{}).stringValue||'{}'); rl=Array.isArray(s.rl)?s.rl:[]; }catch(e){} if(rl.length) players.push(rl); }
+const diag=[];
+for(const d of docs){ let rl=[], s={}, raw=((d.fields||{}).data||{}).stringValue; try{ s=JSON.parse(raw||'{}'); rl=Array.isArray(s.rl)?s.rl:[]; }catch(e){ s={bad:1}; } if(rl.length) players.push(rl);
+  const best=Object.values(s.prog||{}).reduce((a,q)=>Math.max(a,+(q&&q.best)||0),0);
+  diag.push(`SAVE data ${raw?raw.length:'none ('+Object.keys(d.fields||{}).join('/')+')'} chars, build ${+s.build||0}, lvx ${s.lvx??'-'}, best level ${best}, rl ${Array.isArray(s.rl)?s.rl.length:'missing'}${s.bad?' (did not parse)':''}`); }
+diag.sort().forEach(l=>console.log(l));   /* Dec 24 2026: shape of each save (no ids), to see why a run log is missing */
 players.sort((a,b)=>b.length-a.length);
 const keep=r=>{ const o={}; for(const k of ['b','w','n','e','r','wv','nw','s','hp','md','wd','lo','lv','tn','c','rv','tw','hl','rg','hn']) if(k in r) o[k]=r[k]; return o; };
 const since=+(process.env.SINCE_BUILD||0);
