@@ -752,6 +752,41 @@ body.menu{background:
 .stab{flex:0 0 auto; position:relative; padding:8px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:var(--dim); font:inherit; font-size:13px; letter-spacing:.02em; cursor:pointer}
 .stab[aria-selected="true"]{color:var(--fg); border-color:var(--gemc); background:color-mix(in srgb,var(--gemc) 16%,transparent); box-shadow:0 0 10px color-mix(in srgb,var(--gemc) 45%,transparent)}
 .stab .dot{position:absolute; top:3px; right:5px; width:7px; height:7px; border-radius:50%; background:#ff3860; box-shadow:0 0 6px #ff3860}
+/* build 267 shop: pinned tabs and balances, every tab on one row, crate tiles with value tags */
+.vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0}
+.shop .shead{position:sticky; top:0; z-index:4; margin:0 -2px 10px; padding:2px 2px 8px; background:linear-gradient(180deg,rgba(6,5,14,.97) 82%,rgba(6,5,14,.88)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border-bottom:1px solid rgba(0,240,255,.16)}
+.shop .stabs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; overflow:visible; padding:0; margin:0}
+.shop .stab{display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0 6px; border-radius:12px; min-width:0; min-height:48px; justify-content:center; font-size:clamp(9px,2.7vw,11px); font-weight:700; letter-spacing:.02em}
+.shop .stab .sl{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.shop .stab .ic{flex:none}
+.shop .stab[aria-selected="true"]{color:#fff}
+.shop .stab[aria-selected="true"] .ic{color:var(--gemc); filter:drop-shadow(0 0 5px currentColor)}
+.shop .stab .dot{top:4px; right:calc(50% - 17px)}
+.shop .crys{margin:6px 0 0}
+.shop .cy{flex-direction:row; justify-content:center; gap:5px; padding:5px 4px; border-radius:999px}
+.shop .cy b{font-size:13px}
+.crcard .cv{margin:0}
+.crates{gap:8px; padding-top:10px}
+.crate{position:relative; padding:16px 4px 8px; gap:3px; border-radius:14px; background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#07121a),#02060a); border-color:color-mix(in srgb,var(--c) 55%,#000); box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 color-mix(in srgb,var(--c) 22%,#000); transition:transform .08s}
+.crate:active:not(:disabled){transform:translateY(2px)}
+.crate.best{border-color:#ffc400; box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #5a4200,0 0 16px -2px rgba(255,196,0,.5)}
+.crate.free{border-color:#46e27a; box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #0d4a22,0 0 16px -2px rgba(70,226,122,.5)}
+.crate .crart{display:flex; align-items:flex-end; justify-content:center; height:40px; color:var(--c)}
+.crate .crart .ic{margin:0 -6px; filter:drop-shadow(0 0 6px currentColor)}
+.crate .crv b{font-size:24px}
+.crate .crp{margin-top:5px; align-self:stretch; display:flex; justify-content:center; align-items:center; gap:3px; padding:8px 2px; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--gemc) 45%,#14202c),color-mix(in srgb,var(--gemc) 15%,#03070b)); border:1px solid color-mix(in srgb,var(--gemc) 70%,#000); color:#fff; font-size:15px; text-shadow:0 1px 2px #000}
+.crate.free .crp{background:linear-gradient(180deg,#7dff9e,#1fbf55); border-color:#c6ffd5; color:#032a10; text-shadow:none}
+.crate:disabled{opacity:1}
+.crate:disabled .crp{background:#0b0f14; border-color:#2a333b; color:var(--dim); font-size:12px; text-shadow:none}
+.crate:disabled .crart,.crate:disabled .crv,.crate:disabled .vtag{opacity:.55}
+.vtag{position:absolute; top:0; left:50%; transform:translate(-50%,-50%); font-style:normal; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; padding:2px 8px; border-radius:999px; background:#0c2a33; color:#9ff3ff; border:1px solid #2fb6cc; pointer-events:none}
+.vtag.best{background:linear-gradient(180deg,#ffe27a,#e0a400); color:#241500; border-color:#fff0b0}
+.vtag.free{background:linear-gradient(180deg,#7dff9e,#1fbf55); color:#032a10; border-color:#c6ffd5}
+.pbtn{position:relative}
+.shop .pbs{margin-top:16px}
+.shop .pbtn .vtag{font-size:9px; padding:1px 6px}
+@media (prefers-reduced-motion:no-preference){ .crate.free .crart{animation:crbob 1.4s ease-in-out infinite} }
+@keyframes crbob{50%{transform:translateY(-3px)}}
 .spwrap{display:grid; grid-template-columns:22px 1fr; gap:4px; margin-top:8px}
 .splab{display:flex; flex-direction:column; gap:6px; padding-top:26px}
 .splab span{height:112px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; transform:rotate(180deg); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim)}
@@ -1085,23 +1120,23 @@ const KIND={k:{name:'Kinetic',color:C.cyan},b:{name:'Blast',color:C.orange},e:{n
 /* Damage multipliers per mob. Kinetic = turret, Blast = mines, Energy = dimensional field.
    Fast movers (Dart, Swarmer, Swarmling) carry 40% less health than they used to: Dart 2 -> 1.2, Swarmer 1 -> 0.6, Swarmling 1 -> 0.6 (build 168). */
 const MOB={
-  rock:   {name:'Meteor',      r:19, hp:4,  vy:38,  val:6,  dmg:8,  color:C.orange, res:{k:1,  b:1,  e:1  }, bounty:1, unlock:1,  spawn:true,  note:'Takes full damage from every weapon.'},
-  small:  {name:'Fragment',    r:10, hp:1,  vy:62,  val:2,  dmg:4,  color:C.violet,  res:{k:1,  b:1,  e:1  }, bounty:0, unlock:7,  spawn:false, note:'Debris left behind when a Splitter breaks apart.'},
-  dart:   {name:'Dart',        r:13, hp:1.2,vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Light and quick, and blast damage barely scratches it.'},
-  invader:{name:'Invader',     r:14, hp:3,  vy:0,   val:8,  dmg:7,  color:C.lime,   res:{k:1,  b:.7, e:1.5}, bounty:1, unlock:5,  spawn:true,  note:'Marches in formation. Its metal hull conducts energy, so energy damage hurts it more.'},
-  chunk:  {name:'Splitter',    r:28, hp:12, vy:26,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Dense rock that bullets glance off, though blasts crack it open.'},
-  swarm:  {name:'Swarmer',     r:8,  hp:0.6,vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Packs of tiny ships that blast damage can clear out all at once.'},
-  orb:    {name:'Plasma orb',  r:8,  hp:1,  vy:130, val:1,  dmg:8,  color:C.yellow, res:{k:1.5,b:1,  e:.2 }, bounty:0, unlock:10, spawn:false, note:'Ammunition fired by the Mothership. Energy damage has no effect on it.'},
-  shield: {name:'Shield drone',r:17, hp:7,  vy:40,  val:12, dmg:10, color:C.blue,   res:{k:.4, b:.8, e:1.8}, bounty:3, unlock:13, spawn:true,  note:'Projects a dome over the mobs behind it, so hits on them land on the dome until it pops. Bullets barely dent the dome; energy pops it fast.'},
-  brute:  {name:'Brute',       r:30, hp:28, vy:22,  val:30, dmg:25, color:C.steel,  res:{k:.5, b:1.5,e:.7 }, bounty:6, unlock:18, spawn:true,  note:'Its heavy plating resists bullets, so blast damage works best.'},
-  boss:   {name:'Mothership',  r:56, hp:260,vy:14,  val:150,dmg:9999,color:C.red,    res:{k:.8, b:1.2,e:1.1}, bounty:50, unlock:10, spawn:false, note:'Appears on every tenth level. It hovers over the field and launches darts and orbs.'}
-  ,phantom:{name:'Phantom',     r:13, hp:3,  vy:55,  val:9,  dmg:7,  color:'#8fa8ff', res:{k:1.3,b:.5, e:1  }, bounty:2, unlock:15, spawn:true,  note:'Warps in without warning and blinks from side to side. Blast damage mostly passes through it.'},
-  leech:  {name:'Latcher',     r:12, hp:4,  vy:72,  val:10, dmg:8,  color:'#ff5c8a', res:{k:.8, b:1.2,e:1.5}, bounty:2, unlock:21, spawn:true,  note:'A living creature that latches on at the ozone layer, drains the base until you kill it, and heals from what it drains.'},
-  tender: {name:'Hive tender', r:18, hp:9,  vy:28,  val:14, dmg:10, color:'#00ffc8', res:{k:.7, b:1.3,e:1.2}, bounty:3, unlock:28, spawn:true,  note:'A living creature that heals nearby enemies, so it should be killed first.'},
-  egg:    {name:'Brood sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'A living creature that hovers over the field and hatches swarmlings until you destroy it.'},
-  regen:  {name:'Hydra cell',  r:20, hp:10, vy:30,  val:14, dmg:12, color:'#d58bff', res:{k:.6, b:1.3,e:1.4}, bounty:3, unlock:36, spawn:true,  regen:0.07, note:'A living creature that regrows quickly unless you keep hitting it, so burst damage works best.'},
-  hatch:  {name:'Swarmling',   r:7,  hp:0.6,vy:115, val:1,  dmg:3,  color:'#ffb36b', res:{k:1,  b:1.5,e:1  }, bounty:0, unlock:32, spawn:false, note:'A living creature hatched by brood sacs. It moves fast but has very little health.'}
-  ,drop:   {name:'Carrier',     r:30, hp:36, vy:30,  val:40, dmg:20, color:'#ff9f1c',res:{k:.8, b:1.2,e:1.3}, bounty:6, unlock:99, spawn:false, note:'Elite only. A heavy transport that holds high orbit and drops a pack of mobs into low orbit every few seconds until you destroy it.'}
+  rock:   {name:'Meteor',      r:19, hp:4,  vy:38,  val:6,  dmg:8,  color:C.orange, res:{k:1,  b:1,  e:1  }, bounty:1, unlock:1,  spawn:true,  note:'Hit it with anything.'},
+  small:  {name:'Fragment',    r:10, hp:1,  vy:62,  val:2,  dmg:4,  color:C.violet,  res:{k:1,  b:1,  e:1  }, bounty:0, unlock:7,  spawn:false, note:'Splitter debris.'},
+  dart:   {name:'Dart',        r:13, hp:1.2,vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Fast. Shrugs off blasts.'},
+  invader:{name:'Invader',     r:14, hp:3,  vy:0,   val:8,  dmg:7,  color:C.lime,   res:{k:1,  b:.7, e:1.5}, bounty:1, unlock:5,  spawn:true,  note:'Marches in rows. Weak to energy.'},
+  chunk:  {name:'Splitter',    r:28, hp:12, vy:26,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Splits apart. Weak to blasts.'},
+  swarm:  {name:'Swarmer',     r:8,  hp:0.6,vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Tiny packs. Weak to blasts.'},
+  orb:    {name:'Plasma orb',  r:8,  hp:1,  vy:130, val:1,  dmg:8,  color:C.yellow, res:{k:1.5,b:1,  e:.2 }, bounty:0, unlock:10, spawn:false, note:'Mothership ammo. Immune to energy.'},
+  shield: {name:'Shield drone',r:17, hp:7,  vy:40,  val:12, dmg:10, color:C.blue,   res:{k:.4, b:.8, e:1.8}, bounty:3, unlock:13, spawn:true,  note:'Domes the mobs behind it. Energy pops it.'},
+  brute:  {name:'Brute',       r:30, hp:28, vy:22,  val:30, dmg:25, color:C.steel,  res:{k:.5, b:1.5,e:.7 }, bounty:6, unlock:18, spawn:true,  note:'Heavy armor. Use rail or blasts.'},
+  boss:   {name:'Mothership',  r:56, hp:260,vy:14,  val:150,dmg:9999,color:C.red,    res:{k:.8, b:1.2,e:1.1}, bounty:50, unlock:10, spawn:false, note:'Boss. Launches darts and orbs.'}
+  ,phantom:{name:'Phantom',     r:13, hp:3,  vy:55,  val:9,  dmg:7,  color:'#8fa8ff', res:{k:1.3,b:.5, e:1  }, bounty:2, unlock:15, spawn:true,  note:'Blinks side to side.'},
+  leech:  {name:'Latcher',     r:12, hp:4,  vy:72,  val:10, dmg:8,  color:'#ff5c8a', res:{k:.8, b:1.2,e:1.5}, bounty:2, unlock:21, spawn:true,  note:'Latches on and drains the base.'},
+  tender: {name:'Hive tender', r:18, hp:9,  vy:28,  val:14, dmg:10, color:'#00ffc8', res:{k:.7, b:1.3,e:1.2}, bounty:3, unlock:28, spawn:true,  note:'Heals others. Kill it first.'},
+  egg:    {name:'Brood sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'Hatches swarmlings. Break it early.'},
+  regen:  {name:'Hydra cell',  r:20, hp:10, vy:30,  val:14, dmg:12, color:'#d58bff', res:{k:.6, b:1.3,e:1.4}, bounty:3, unlock:36, spawn:true,  regen:0.07, note:'Regrows. Use burst damage.'},
+  hatch:  {name:'Swarmling',   r:7,  hp:0.6,vy:115, val:1,  dmg:3,  color:'#ffb36b', res:{k:1,  b:1.5,e:1  }, bounty:0, unlock:32, spawn:false, note:'Fast and fragile.'}
+  ,drop:   {name:'Carrier',     r:30, hp:36, vy:30,  val:40, dmg:20, color:'#ff9f1c',res:{k:.8, b:1.2,e:1.3}, bounty:6, unlock:99, spawn:false, note:'Elite. Drops mobs until destroyed.'}
 };
 /* Mob classes: the system behind strengths and weaknesses. */
 const CLS={mineral:{name:'Mineral',color:C.orange,note:'Dense rock that bullets glance off, while blasts crack it open.'},mech:{name:'Mech',color:C.blue,note:'Machines that are overloaded by energy damage.'},bio:{name:'Bio',color:'#ff5c8a',note:'Living tissue that bullets bounce off. Many of these mobs regrow, heal their allies, or breed.'}};
@@ -3862,41 +3897,41 @@ const COACH={
   /* build 236 (Keith, Dec 19 2026: "make it a guided click to the mortar purchase and then the second barrel"): required, no Skip; each step lets only the
      highlighted control through. Started whenever the Armory shows while the step is due (guideNeed). */
   gmortar:[
-    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Get your first base defense',x:'Your level 1 clear paid for the Mortar. Tap Arsenal.'},
+    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Get your first base defense',x:'Tap Arsenal.'},
     {nav:'arsenal',sel:'.wpns [data-tab="mortar"]',act:'tap',noskip:1,t:'Pick the Mortar',x:'Tap the Mortar.'},
-    {nav:'arsenal',tab:'mortar',sel:'[data-wbuy="mortar"]',act:'tap',noskip:1,t:'Unlock it',x:'Tap Unlock. The AI fires the Mortar at clusters of mobs for you.'}],
+    {nav:'arsenal',tab:'mortar',sel:'[data-wbuy="mortar"]',act:'tap',noskip:1,t:'Unlock it',x:'Tap Unlock.'}],
   gbarrel:[
-    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Add a second barrel',x:'Your level 2 clear paid for a second turret barrel. Tap Arsenal.'},
+    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Add a second barrel',x:'Tap Arsenal.'},
     {nav:'arsenal',sel:'.wpns [data-tab="turret"]',act:'tap',noskip:1,t:'Open the turret',x:'Tap the Turret.'},
     {nav:'arsenal',tab:'turret',sel:'[data-uc="barrels"]',act:'tap',noskip:1,t:'Extra Barrels',x:'Tap Extra Barrels.'},
-    {nav:'arsenal',tab:'turret',sel:'.tpanel [data-buy="barrels"]',act:'tap',noskip:1,t:'Upgrade it',x:'Tap Upgrade. Two barrels fire twice the rounds.'}],
+    {nav:'arsenal',tab:'turret',sel:'.tpanel [data-buy="barrels"]',act:'tap',noskip:1,t:'Upgrade it',x:'Tap Upgrade.'}],
   /* first launch: one step, done by doing it */
   tour:[
-    {sel:'.pvgo',ok:'.pvwrap [data-act="deploy"]',act:'tap',t:'Deploy',x:'Tap Battle to start level 1. Each run costs a little energy, and your energy refills on its own over time.'}
+    {sel:'.pvgo',ok:'.pvwrap [data-act="deploy"]',act:'tap',t:'Deploy',x:'Tap Battle to start.'}
   ],
   /* each menu explains itself the first time you open it */
-  nav_arsenal:[{sel:'#content .wpns',t:'Arsenal',x:'Spend crystals here to upgrade your turret and unlock base defenses. You can equip up to '+LOADMAX+' base defenses for a battle, and you must do it here before you start.'}],
-  nav_codex:[{t:'Codex',x:'The Codex lists every mob you have met and the damage types each one is weak to. It also tracks your achievements.'}],
-  gift:[{sel:'.nav [data-nav="shop"]',t:'Your tester gift is waiting',x:'Thanks for joining the test group. Open the Shop to claim your free gems. There is one gift for each account.'}],
-  gift2:[{sel:'[data-gift="1"]',t:'Claim your gift',x:'Tap here to add your free gems to your account. You can only claim it once.'}],
-  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'The shop has a daily chest, free gems, crystal crates, and the season pass. Crystals are used to upgrade your turret and base defenses.'}],
-  nav_worlds:[{t:'Worlds',x:WORLDS_HIDDEN?'Your levels and stars in the Meteor Belt. More worlds are on the way.':'Earn stars to open new worlds. Each world is attacked by a different enemy faction.'}],
+  nav_arsenal:[{sel:'#content .wpns',t:'Arsenal',x:'Upgrade weapons with crystals.'}],
+  nav_codex:[{t:'Codex',x:'Mobs and achievements.'}],
+  gift:[{sel:'.nav [data-nav="shop"]',t:'Your tester gift is waiting',x:'Open the Shop to claim it.'}],
+  gift2:[{sel:'[data-gift="1"]',t:'Claim your gift',x:'Tap to claim.'}],
+  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'Free chest, crystals and more.'}],
+  nav_worlds:[{t:'Worlds',x:WORLDS_HIDDEN?'Your levels and stars.':'Earn stars to open worlds.'}],
   command:[
-    {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'You can bring one commander into each battle. Every commander has a buff, a weakness, and two abilities that you tap during the level.'},
-    {nav:'arsenal',tab:'command',sel:'.cmdv .tbar',t:'Talent points',x:'New levels and achievements award talent points after commanders unlock. Spend them on specialty branches.'},
-    {nav:'arsenal',tab:'command',sel:'.cmdv .card',t:'Warden Sol',x:'Warden Sol is yours for free. Read through his buff, weakness, and abilities, and then open Specialties.'},
-    {nav:'arsenal',tab:'command',sel:'.cmdv .cmgrid',t:'Ranks',x:'You recruit commanders and raise their ranks with crystals of three types. A higher rank gives a bigger buff and a smaller weakness, and it unlocks the second ability.'}
+    {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'Bring one into each battle.'},
+    {nav:'arsenal',tab:'command',sel:'.cmdv .tbar',t:'Talent points',x:'Spend them on specialties.'},
+    {nav:'arsenal',tab:'command',sel:'.cmdv .card',t:'Warden Sol',x:'Your free commander.'},
+    {nav:'arsenal',tab:'command',sel:'.cmdv .cmgrid',t:'Ranks',x:'Rank up with crystals.'}
   ],
   /* in battle every card freezes the run (mobs, meteors, timers, waves) until it is dismissed */
   run:[
-    {fx:'ozone',demo:'ozone',t:'Hold the line',x:'Destroy mobs before they cross the glowing ozone line. Anything that crosses the line damages the city.'},
-    {demo:'steer',t:'Aim the turret',x:'The turret fires on its own at anything in range. Press and drag anywhere on the field to move it. When you let go, it stays where you left it.'}
+    {fx:'ozone',demo:'ozone',t:'Hold the line',x:'Stop mobs before the line.'},
+    {demo:'steer',t:'Aim the turret',x:'Drag to aim the turret.'}
   ],
   grab:[
-    {sel:'#row0 .tool[data-w]:not([hidden])',t:'Base defense',x:'Your base defenses fire on their own. The icons show when each one is ready, so you can focus on steering the turret.'}
+    {sel:'#row0 .tool[data-w]:not([hidden])',t:'Base defense',x:'They fire on their own.'}
   ],
   cmdrun:[
-    {sel:'#cmdA1',demo:'ability',t:'Commander ability',x:'Tap an ability when it glows. The cooldowns are long, so save your abilities for the moments when you need them. You can also press Q and E on a keyboard.'}
+    {sel:'#cmdA1',demo:'ability',t:'Commander ability',x:'Tap it when it glows.'}
   ]
 };
 /* counters the live prompts watch */
@@ -6153,6 +6188,7 @@ const IC={
   gem:'<path fill="currentColor" fill-opacity=".18" d="M8 1.500 14 8l-6 6.500L2 8z"/><path fill="currentColor" fill-opacity=".55" stroke="none" d="M8 1.500 14 8H8z"/><path d="M2 8h12"/>',
   cog:'<circle cx="8" cy="8" r="2.200"/><circle cx="8" cy="8" r="4.800"/><path d="M8 1v1.800M8 13.200V15M1 8h1.800M13.200 8H15M3 3l1.300 1.300M11.700 11.700 13 13M3 13l1.300-1.300M11.700 4.300 13 3"/>',
   note:'<path d="M6 11.500V3l7-1.500v8.500"/><circle cx="4.300" cy="11.800" r="1.700"/><circle cx="11.300" cy="10.300" r="1.700"/>',
+  pass:'<path d="M2 4.500h12v2.200a1.400 1.400 0 0 0 0 2.600v2.200H2V9.300a1.400 1.400 0 0 0 0-2.600z"/><path d="M10 4.500v7" stroke-dasharray="1.200 1.400"/>',
   spk:'<path d="M2 6h3l4-3.200v10.400L5 10H2z"/><path d="M11.500 5.500a3.500 3.500 0 0 1 0 5M13 3.500a6.500 6.500 0 0 1 0 9"/>',
   heart:'<path d="M8 14 2.500 8.500a3.200 3.200 0 0 1 5.500-3.200 3.200 3.200 0 0 1 5.500 3.200z"/>'
 };
@@ -6854,14 +6890,18 @@ function showGain(title,got){
   const b=o.querySelector('button'); if(b) b.focus({preventScroll:true});
 }
 function crateHtml(){
-  const g=P.gems||0;
-  let h='<div class="card" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">Random mix</span></div>'
-    +'<div class="cv">Each crate pays out crystals of all four types, drawn at random. Common types come up more often than rare ones.</div>'
+  /* build 267: three big tiles side by side, bigger art for bigger crates, a value tag on each (from crystals per gem), the price on a pill,
+     and the gems still missing on a crate you can't afford yet. Prices and contents are unchanged. */
+  const g=P.gems||0, tags=valTags(PACKS.map(pk=>[pk.cry,pk.cost]));
+  let h='<div class="card crcard" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">Random mix</span></div>'
+    +'<div class="cv">Crystals of every type.</div>'
     +'<div class="crates">';
-  PACKS.forEach(pk=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost;
-    h+='<button class="crate" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(g<cost?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' random crystals for '+(free?'free':cost+' gems')+'">'
-      +'<span class="crn">'+pk.name+'</span><span class="crv">'+ico('crystal',20)+'<b>'+pk.cry+'</b></span>'
-      +'<span class="crp">'+(free?'Free once':'<span style="color:var(--gemc)">'+ico('gem',13)+cost+'</span>')+'</span></button>'; });
+  PACKS.forEach((pk,i)=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost, short=Math.max(0,cost-g), tg=free?'Free':tags[i];
+    h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(short?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' crystals for '+(free?'free':cost+' gems')+(tg&&!free?', '+tg:'')+'">'
+      +(tg?'<i class="vtag'+(free?' free':tg==='Best value'?' best':'')+'">'+tg+'</i>':'')
+      +'<span class="crart n'+(i+1)+'">'+Array.from({length:i+1},()=>ico('crystal',22+i*4)).join('')+'</span>'
+      +'<span class="crv"><b>'+pk.cry+'</b></span><span class="crn">'+pk.name+'</span>'
+      +'<span class="crp">'+(free?'Claim':short?'Need '+short+' '+ico('gem',12):ico('gem',13)+cost)+'</span></button>'; });
   return h+'</div></div>';
 }
 function claim(k){
@@ -6889,20 +6929,28 @@ function cuAct(a){
   if(op==='boost'&&P.cu[k]){ const b=+P.cb[k]||0, c=CB_COST[b]; if(c===undefined) return false; if((P.gems||0)<c){ toast('You need '+c+' gems for that boost.'); return false; } P.gems-=c; P.cb[k]=b+1; logEv('cardodds',k+':'+(b+1)); save(); Music.up(); toast(cuName(k)+' shows up '+(b?'twice as often':'50% more often')+'.'); return true; }
   return false;
 }
-const SHOP_TABS=[['daily','Daily'],['season','Season pass'],['cards','Cards'],['boosts','Boosts'],['crates','Crates'],['gems','Gems']];
+/* build 267 (Keith, Dec 24 2026: "The crystals purchase is off the screen and needs scrolled to"): every tab fits on one row with an icon, nothing scrolls
+   sideways, and Crystals sits second, right after the free daily items. The crates tab keeps its id 'crates'. */
+const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','pass'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['gems','Gems','gem']];
 function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
-  return {daily:P.chestDay!==today()||!!adLeft()||giftReady(), season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
+  return {daily:P.chestDay!==today()||!!adLeft()||giftReady()||welcomeReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
+/* value tag for a bundle: how much more it gives per gem (or per dollar) than the smallest one; the best one reads Best value */
+const valTags=list=>{ const r=list.map(x=>x[0]/x[1]), b=r[0], m=Math.max.apply(null,r); return r.map((v,i)=>i===0||v<=b*1.02?'':v>=m?'Best value':'+'+Math.round(100*(v/b-1))+'%'); };
 function shopHtml(){
   const g=P.gems||0, can=P.chestDay!==today(), pa=passActive();
-  let h='<div class="wrap shop"><div class="ahead"><h1>Shop</h1><div class="cr"><span class="lbl">Gems</span><b style="color:var(--gemc)">'+g+'</b></div></div>'+cryStrip()+welcomeHtml();
-  /* build 241 (Keith: "Let's make the season pass a tab on the market, same with cards, and all other categories"): one tab per category */
-  const st=SHOP_TABS.some(x=>x[0]===UI.stab)?UI.stab:'daily', dot=shopDots();
-  h+='<div class="stabs" role="tablist" aria-label="Shop sections">'+SHOP_TABS.map(x=>'<button class="stab" type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===st)+'">'+x[1]+(dot[x[0]]?'<i class="dot" aria-label="new"></i>':'')+'</button>').join('')+'</div>';
+  /* build 241 (Keith: "Let's make the season pass a tab on the market, same with cards, and all other categories"): one tab per category.
+     build 267: the tabs and the crystal balances stay pinned at the top while the section scrolls; the big title is gone (the menu already says Shop,
+     and the gem count is in the top bar). With no tab picked yet, the Shop opens on Daily when something there is free, else on Crystals. */
+  const dot=shopDots(), st=SHOP_TABS.some(x=>x[0]===UI.stab)?UI.stab:(dot.daily?'daily':'crates');
+  let h='<div class="wrap shop"><h1 class="vh">Shop</h1><div class="shead">'
+    +'<div class="stabs" role="tablist" aria-label="Shop sections">'+SHOP_TABS.map(x=>'<button class="stab" type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===st)+'">'+ico(x[2],18)+'<span class="sl">'+x[1]+'</span>'+(dot[x[0]]?'<i class="dot" aria-label="new"></i>':'')+'</button>').join('')+'</div>'
+    +cryStrip()+'</div>';
   if(st==='season') return h+seasonHtml()+'</div>';
   if(st==='cards') return h+cuHtml()+'</div>';
   if(st==='boosts') return h+(boostHtml()||'<div class="card" style="--c:#ff5cf0"><div class="ct"><span class="cn">Boosts and rewards</span></div><div class="cv">Timed damage boosts, revive tokens and elite cards come from the season pass. Ones you earn wait here until you turn them on.</div></div>')+'</div>';
   if(st==='crates') return h+crateHtml()+'</div>';
   if(st==='daily'){
+  h+=welcomeHtml();
   h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
     +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
@@ -6911,8 +6959,10 @@ function shopHtml(){
   return h+'</div>'; }
   const payLive=!PAID_SOON||isTestAcct();
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
+  const gb=[['g100',100],['g550',550],['g1200',1200]], gt=valTags(gb.map(b=>[b[1],parseFloat(PRICES[b[0]].replace(/[^0-9.]/g,''))]));
   h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
-    +[['g100',100],['g550',550],['g1200',1200]].map(b=>!payLive?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)"><span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>').join('')+'</div></div>';
+    +gb.map((b,i)=>{ const tg=gt[i]?'<i class="vtag'+(gt[i]==='Best value'?' best':'')+'">'+gt[i]+'</i>':'';
+      return !payLive?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)">'+tg+'<span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)">'+tg+'<span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>'; }).join('')+'</div></div>';
   return h+'</div>';
 }
 /* level drops: each drop rolls a crystal type and a luck tier, and pays CVAL crystals of that type. Returns {type: crystals}. */
@@ -6972,11 +7022,11 @@ function battleHtml(){
     +(lockElite?'<div class="pvlock">'+ico('lock',30)+'<span>Clear level '+n+' without taking any base damage to unlock Elite.</span></div>':'<button class="btn big go pvgo" data-act="deploy" type="button" data-lock="0">Battle</button>')+'</div>'
     +'<button class="chev r" data-act="next" type="button" aria-label="Next level" '+(n>=maxSel?'disabled':'')+'>'+ico('chev',30)+'</button></div>'
     +'<button class="loadrow" type="button" data-nav="arsenal">'+(loadout().length?'<span>Base defense</span>'+loadout().map(w=>'<b>'+ico(w,14)+' '+WNAME[w]+'</b>').join('')+'<span>Change</span>':'<span>No base defense equipped. Tap to equip up to '+LOADMAX+'.</span>')+'</button>'
-    +(lockElite?'':'<button class="btn sm boost" data-act="boost" type="button"'+(UI.boost?' disabled':'')+'>'+ico('bolt',14)+(UI.boost?' Boost ready: +20% turret fire rate this run':' Optional boost: +20% turret fire rate for one run '+(passActive()?'':'<small>(watch ad)</small>'))+'</button>')
+    +(lockElite?'':'<button class="btn sm boost" data-act="boost" type="button"'+(UI.boost?' disabled':'')+'>'+ico('bolt',14)+(UI.boost?' Turret boost ready':' Turret boost '+(passActive()?'':'<small>(ad)</small>'))+'</button>')
     +'<div class="brief">'+briefFor(wd,n,el)+'</div>'
     +(el?'':'<div class="goals">'+goalsFor(wd,n).map((t,k)=>'<span class="gl'+(((pr.stars||{})[n]|0)>>k&1?' on':'')+'">'+ico('pow',13)+t+'</span>').join('')+'</div>')
     +'<div class="facts"><span title="Waves">'+ico('wave',18)+waveCount(n)+'</span><span title="Crystals per clear">'+ico('crystal',18)+'~'+Math.round(cnt*dropVal(n,el))+'</span>'+(el?'<span style="color:var(--red)" title="Elite costs double energy">'+ico('bolt',18)+'x2</span>':'')+'</div>'
-    +(P.en<(el?EN_COST*2:EN_COST)?'<button class="mini" data-act="ad" data-real="1" type="button">Watch ad: +'+EN_AD+' energy</button>':'')+'</div>';
+    +(P.en<(el?EN_COST*2:EN_COST)?'<button class="mini" data-act="ad" data-real="1" type="button">Energy refill <small>(ad)</small></button>':'')+'</div>';
   return h;
 }
 function accountHtml(){
@@ -7268,7 +7318,7 @@ function hideTip(){ clearTimeout(tipT); clearTimeout(tipH); tipEl.hidden=true; }
 function showTipAt(k,r){
   const m=MOB[k]; if(!m) return;
   if(!seenK(k)){ tipEl.innerHTML='<b style="color:var(--dim)">Unknown contact</b><span>Not encountered yet.</span>'; tipEl.hidden=false; const w0=tipEl.offsetWidth; tipEl.style.left=Math.max(8,Math.min(innerWidth-w0-8,r.left+r.width/2-w0/2))+'px'; tipEl.style.top=(r.bottom+10)+'px'; clearTimeout(tipH); tipH=setTimeout(hideTip,2500); return; }
-  tipEl.innerHTML='<b style="color:'+m.color+'">'+m.name+'</b><span>'+m.note+'</span><div class="rs">'+['k','b','e'].map(x=>'<i style="--c:'+KIND[x].color+'">'+KIND[x].name.slice(0,3)+' '+m.res[x]+'x</i>').join('')+'</div>';
+  { const tr=teachRes(m.res); tipEl.innerHTML='<b style="color:'+m.color+'">'+m.name+'</b><span>'+m.note+'</span>'+(tr.w.length||tr.r.length?'<div class="rs">'+tr.w.map(x=>'<i style="--c:#46e27a">Weak: '+x+'</i>').join('')+tr.r.map(x=>'<i style="--c:#ff5c6c">Resists: '+x+'</i>').join('')+'</div>':''); }
   tipEl.hidden=false;
   const w=tipEl.offsetWidth, h=tipEl.offsetHeight;
   tipEl.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
@@ -7569,17 +7619,18 @@ function renderCards(){
 }
 /* ---- teaching pauses: a first-time mob or weapon stops the game until the player acknowledges it ---- */
 const TEACH=()=>!navigator.webdriver||window.__forceTeach;
+/* build 267 (Keith, Dec 24 2026: "make our descriptions of all tool tips as minimal as possible ... players don't need to know all the numbers"): a few words each */
 const WTEACH={
-  mine:{kind:'Blast',good:'Packs of mobs and armored hulls.',bad:'Fast darts and blast-proof plating.',how:'It plants itself where mobs bunch up. Its icon shows when it is ready.'},
-  field:{kind:'Energy',good:'Fast or heavy mobs. Slowed mobs also take more damage from every other weapon.',bad:'Ionized levels, where energy damage is weakened.',how:'It lays a slow zone across the field. Its icon shows when it is ready.'},
-  chain:{kind:'Energy',good:'Crowds, because the bolt jumps from mob to mob.',bad:'Shield drones and Ionized levels.',how:'It fires on its own at the mobs farthest from the turret. Its icon shows when it is ready.'},
-  laser:{kind:'Energy',good:'Healers, shield drones and hydra cells, which it goes for first, then big, tough mobs. It stays on its target and burns hotter the longer it holds, and a burning mob cannot be healed.',bad:'Big crowds of small mobs, and Ionized levels.',how:'It fires on its own at the toughest mob on the field. Its icon shows the heat building.'},
-  cryo:{kind:'Energy',good:'Fast mobs and packs. Frozen mobs stop so your other weapons can hit them, burn while frozen and take a hit when the ice breaks.',bad:'Heavy mobs only slow down in it, nothing under a shield dome freezes, and Ionized levels.',how:'It fires a freezing cloud at the biggest pack of mobs. The cloud hangs there for a few seconds and freezes anything that drifts in. Its icon shows when it is ready.'},
-  saw:{kind:'Kinetic',good:'Tight groups and soft mobs.',bad:'Hard plating and bosses.',how:'It launches itself and ricochets around the field. Its icon shows when it is ready.'},
-  rail:{kind:'Kinetic',good:'Armored mobs, elites and bosses, and whatever is lined up behind them. One shot hits every mob on the line.',bad:'Hard plating, and lone mobs spread far apart.',how:'It charges for a couple of seconds while it swings onto the line that crosses the most mobs, then fires. A dotted line shows where the shot will go.'},
-  mortar:{kind:'Blast',good:'Big targets and clusters of mobs.',bad:'Fast movers.',how:'It lobs shells at clusters of mobs, and a flare marks each landing spot. Its icon shows when it is ready.'}
+  mine:{kind:'Blast',good:'Packs and armor.',bad:'Fast darts.',how:'Plants itself where mobs bunch up.'},
+  field:{kind:'Energy',good:'Fast and heavy mobs.',bad:'Ionized levels.',how:'Lays a slow zone.'},
+  chain:{kind:'Energy',good:'Crowds.',bad:'Shield drones.',how:'A bolt that jumps mob to mob.'},
+  laser:{kind:'Energy',good:'Healers, shield drones, tough mobs.',bad:'Big crowds.',how:'Locks on and burns hotter.'},
+  cryo:{kind:'Energy',good:'Fast mobs and packs.',bad:'Heavy mobs only slow.',how:'Freezes packs in a cloud.'},
+  saw:{kind:'Kinetic',good:'Tight groups.',bad:'Hard plating and bosses.',how:'Ricochets around the field.'},
+  rail:{kind:'Kinetic',good:'Armor, elites and bosses.',bad:'Spread-out mobs.',how:'Charges, then hits the whole line.'},
+  mortar:{kind:'Blast',good:'Packs and rock.',bad:'Fast mobs.',how:'Shells packs on its own.'}
 };
-function teachRes(res){ const lst=(a)=>a.filter(x=>!shelved(x)).join(', '), nm={k:'Kinetic ('+lst(['turret','saw','rail'])+')',b:'Blast ('+lst(['mine','mortar'])+')',e:'Energy ('+lst(['field','chain','laser','cryo'])+')'}, w=[],r=[]; for(const k of ['k','b','e']){ if(res[k]>=1.3) w.push(nm[k]); else if(res[k]<=0.7) r.push(nm[k]); } return {w:w,r:r}; }
+function teachRes(res){ const nm={k:'Kinetic',b:'Blast',e:'Energy'}, w=[],r=[]; for(const k of ['k','b','e']){ if(res[k]>=1.3) w.push(nm[k]); else if(res[k]<=0.7) r.push(nm[k]); } return {w:w,r:r}; }
 function queueTeach(it){ if(!TEACH()) return; if(!G.teachQ) G.teachQ=[]; G.teachQ.push(it); if(G.state==='playing') openTeach(); }
 function openTeach(){
   if(!G.teachQ||!G.teachQ.length||G.state==='teach') return;
@@ -7593,7 +7644,7 @@ function openTeach(){
   } else {
     const w=WTEACH[it.w], wp=WEAPN[it.w]; col=wp.color; head='NEW WEAPON'; name=wp.name; wait=4;
     pic=demoHtml(it.w)||'<div class="wic" style="color:'+col+'">'+ico(WIC[it.w],72)+'</div>';
-    body='<div class="tcls" style="color:'+col+'">'+w.kind+' damage</div><p>'+w.how+'</p><div class="tr tw"><b>Great against</b> '+w.good+'</div><div class="tr tx"><b>Struggles with</b> '+w.bad+'</div>';
+    body='<div class="tcls" style="color:'+col+'">'+w.kind+' damage</div><p>'+w.how+'</p><div class="tr tw"><b>Good vs</b> '+w.good+'</div><div class="tr tx"><b>Weak vs</b> '+w.bad+'</div>';
   }
   ov.innerHTML='<div class="tcard" style="--c:'+col+'"><div class="tk">'+head+'</div>'+pic+'<h2>'+name+'</h2>'+body+'<button class="btn big" type="button">Got it</button></div>';
   document.body.appendChild(ov);
@@ -7836,10 +7887,10 @@ window.__rr={CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 266</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 267</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=266; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=267; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

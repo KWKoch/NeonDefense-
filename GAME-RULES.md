@@ -85,6 +85,14 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   then "Still covering up the level name". The intro sits on its own dark panel above shots and beams, and the canvas WAVE line is not drawn under it
   (build 255; checked on the Pixel 7 phone check at level 18).
 
+- **Shop layout (Dec 24 2026, build 267).** "The crystals purchase is off the screen and needs scrolled to. Please evaluate standard shop designs and make sure
+  that we utilize click psychology to make it useable". Every Shop tab fits on one row with nothing scrolling sideways, Crystals is the second tab (after the free
+  Daily items), the tabs and crystal balances stay pinned at the top, and all three crystal crates show without scrolling on the Pixel 7 (phone check step 06e).
+  Bundles carry value tags worked out from what they give per gem, free items are flagged, and a crate you can't afford says how many gems are missing.
+- **Tips are a few words (Dec 24 2026, build 267).** "let's make our descriptions of all tool tips as minimal as possible. It could simply be turret damage boost,
+  players don't need to know all the numbers". Coach tips, new weapon and enemy cards, mob tips and the level select ad buttons use a few words and no numbers
+  (tests/shop267.test.mjs checks the coach tips and Meteor Belt mob notes).
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win
