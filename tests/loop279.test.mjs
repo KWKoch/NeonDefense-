@@ -53,22 +53,23 @@ await t('gems refill energy: a full bar for 20 gems, only when not full', async(
   assert(!R.buyEnergy(),'not when full'); R.P.en=0; assert(!R.buyEnergy(),'not without 20 gems'); assert.equal(R.P.en,0);
 });
 
-await t('second slot: one base defense until Beachhead (clear 10) plus 200 lifetime XP; the win that opens it shows the milestone', async()=>{
-  R.P.slot2=0; R.P.st.ach={}; R.P.xpl=0; assert.equal(R.slotMax(),1);
+await t('second slot (build 286): one base defense until level 15 is beaten; no milestone at level 10 or on the win', async()=>{
+  R.P.slot2=0; R.P.st.ach={}; R.P.xpl=999; R.P.prog.belt.best=9; assert.equal(R.slotMax(),1);
   R.toggleEquip('mortar'); R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar'],'only one weapon fits');
-  assert(/data-slot2/.test(R.loadoutHtml()),'locked slot shown');
-  R.P.xpl=500; assert.equal(R.slotMax(),1,'XP alone is not enough');
-  R.P.xpl=150; R.P.prog.belt.best=9; winAt(10); assert(R.P.st.ach['lv10@belt'],'Beachhead earned');
-  if(R.xpl()<200){ assert.equal(R.slotMax(),1,'achievement alone is not enough'); R.P.xpl=199; winAt(10); }
-  assert.equal(R.slotMax(),2); assert(/Second base defense slot unlocked/.test(d.getElementById('overlay').innerHTML),'milestone on the win that opened it');
+  assert(/data-slot2/.test(R.loadoutHtml()),'locked slot shown'); assert(/Lvl 15/.test(R.loadoutHtml()));
+  winAt(10); assert.equal(R.slotMax(),1,'level 10 no longer opens it'); assert(!/slot/i.test(d.getElementById('overlay').innerHTML),'nothing about the slot on the win screen');
+  R.P.prog.belt.best=14; winAt(15); assert.equal(R.slotMax(),2,'beating level 15 opens it'); assert(!/slot/i.test(d.getElementById('overlay').innerHTML),'no milestone on the win that opened it');
   R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar','rail']);
 });
 
-await t('second slot can be bought: 800 gems or $6.99 (test account only while store billing is off)', async()=>{
-  R.P.slot2=0; R.P.st.ach={}; R.P.xpl=0; assert.equal(R.slotMax(),1); assert.equal(R.COST.slot2,800); assert.equal(R.PRICES.slot2,'$6.99');
-  R.UI.stab='gems'; assert(/Second base defense slot/.test(R.shopHtml()));
+await t('second slot (build 286): not in the Shop; tapping the locked slot shows beat level 15 or buy (800 gems or $6.99), short', async()=>{
+  R.P.slot2=0; R.P.prog.belt.best=12; assert.equal(R.slotMax(),1); assert.equal(R.COST.slot2,800); assert.equal(R.PRICES.slot2,'$6.99');
+  R.UI.stab='gems'; assert(!/Second base defense slot/.test(R.shopHtml()),'gone from the Shop'); assert(!/data-gem="slot2"/.test(R.shopHtml()));
+  R.UI.nav='arsenal'; R.renderArmory(); d.querySelector('[data-slot2]').click(); let h=R.loadoutHtml();
+  assert(/Beat level 15/.test(h)&&/12\/15/.test(h)&&/data-gem="slot2"/.test(h)&&/\$6\.99/.test(h),'both ways in, with progress'); assert.equal(R.UI.nav,'arsenal','stays in the Arsenal');
+  assert(h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().split(' ').length<=20,'short');
   R.P.gems=799; R.buyGems('slot2'); assert.equal(R.slotMax(),1,'not enough gems');
-  R.P.gems=900; R.buyGems('slot2'); assert.equal(R.P.gems,100); assert.equal(R.slotMax(),2); assert(!/Second base defense slot/.test(R.shopHtml()),'offer gone once owned');
+  R.P.gems=900; R.buyGems('slot2'); assert.equal(R.P.gems,100); assert.equal(R.slotMax(),2); assert(!/Beat level 15/.test(R.loadoutHtml()),'sheet closes once owned');
   R.buyGems('slot2'); assert.equal(R.P.gems,100,'cannot buy twice');
 });
 

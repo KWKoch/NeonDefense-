@@ -30,7 +30,7 @@ export function econ(R){
     for(let k=1;k<n;k++){
       const g=income(k); for(const t of CT) c[t]+=g[t]*f;
       if(k===1){ if(all()<PRICE.mortar) c.pow+=PRICE.mortar-all(); spendAny(PRICE.mortar); own.push('mortar'); }
-      if(k>=10&&own.length<2&&w2){   /* build 279: the second base defense slot opens after level 10 (Beachhead + 200 lifetime XP) */ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); } else continue; }
+      if(k>=16&&own.length<2&&w2){   /* build 286: the second base defense slot opens after beating level 15 (build 279 had level 10) */ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); } else continue; }
       for(;;){ let best=null,bc=1e9; for(const u of lines(own)){ if(L(u.id)>=u.max) continue; const p=R.upCost(u,L(u.id)); const q=p/((bias&&bias[u.id])||1); if(c[cty(u.ty)]>=p&&q<bc){ best=u; bc=q; } } if(!best) break; c[cty(best.ty)]-=R.upCost(best,L(best.id)); lv[best.id]=L(best.id)+1; }
     }
     return {lv,own};

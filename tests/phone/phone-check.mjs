@@ -406,6 +406,8 @@ async function runDevice(d, url, expectBuild) {
     await scr('fit-sheet-round', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:r:prism'; __rr.renderArmory(); });
     for (const k of ['t:dracula', 't:frank', 't:mummy', 'r:bat']) await scr('fit-sheet-' + k.replace(':', '-'), "__rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:" + k + "'; __rr.renderArmory();");
     await scr('fit-sheet-krampus', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:w2krampus'; __rr.renderArmory(); });   // build 284: winter shop skin, with its season line
+    await scr('fit-sheet-slot2', () => { const P = __rr.P; P.slot2 = 0; __rr.UI.gs = ''; __rr.UI.nav = 'arsenal'; __rr.UI.s2 = 1; __rr.renderArmory(); });   // build 286: the locked slot's two ways in
+    await page.evaluate(() => { __rr.UI.s2 = 0; });
     await scr('fit-sheet-nova', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:s1nova'; __rr.renderArmory(); });
     await page.evaluate(() => { __rr.UI.gs = ''; __rr.renderArmory(); });
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });

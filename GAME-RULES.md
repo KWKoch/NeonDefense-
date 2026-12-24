@@ -118,12 +118,13 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
 - **Season skins on the pass.** Every season has its own pass-only round skin (premium tier 12) and turret skin (premium tier 24), next to the elite cards. Never sold.
   Season 2: Frost Shard and Aurora. Season 3: Ion Spark and Pulsar. Each new season needs its pair (vector art) added to SEASON_SK before it starts.
 - **Gems refill energy.** A full energy bar costs 20 gems, offered when there isn't enough energy to start. The rewarded-ad refill stays.
-- **The second base defense slot (Dec 24 2026).** "Earn it at that wall", then "earn through XP and achievement at or around the wall", "after level 10", and
-  "It can also be something that they pay for directly ... like the equivalent of a $7 purchase". Until it opens a run takes the turret and one base defense (the mortar
-  from level 2). It opens with the Beachhead achievement (clear level 10, the first Mothership) plus 200 lifetime Rampart XP (every Season XP point ever earned; never
-  resets), with a milestone on the win that opens it. Or buy it: 800 gems (the gem packs' rate for about $7) or $6.99 (store billing; test account only until then).
-  The economy model (tests/sim/lib.mjs) buys the second weapon after level 10, and the power curve was rewritten with it. Playing levels 3 to 10 with one weapon
-  matched two weapons within a run or so except level 9, which eased 0.89 to 0.76.
+- **The second base defense slot (Dec 24 2026, build 286).** "Don't advertise the second slot at 10, and don't put it on the market. Allow clicks on the armory
+  and show the two options there. The primary is beating lvl 15, or purchase. Minimize the tool tip" (replaces build 279's level 10 + Beachhead + 200 XP unlock).
+  Until it opens a run takes the turret and one base defense (the mortar from level 2). It opens on beating level 15 in any world, with no announcement and no
+  milestone on the win screen. It is not sold in the Shop: tapping the locked slot in the Arsenal opens a short sheet with the two ways in, beat level 15 (with
+  progress) or buy it for 800 gems or $6.99 (store billing; test account only until then).
+  The economy model (tests/sim/lib.mjs) buys the second weapon after level 15, and the power curve was rewritten with it. With one weapon the average player
+  model wins levels 10 to 15 as often as or more often than it did with two (the second weapon's price left less for upgrades), so no level was retuned.
 
 ## Endless mode and leaderboard (Dec 24 2026, build 280)
 "Also probably add in a world endless mode, and that's where the leaderboard can come from." Test: tests/endless280.test.mjs.

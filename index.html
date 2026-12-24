@@ -485,6 +485,9 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .paythree small{font-size:9px; opacity:.7}
 .paythree .vtag{position:absolute; top:-8px; right:4px; font-style:normal; font-size:9px}
 .lslot.lock{opacity:.8; border-style:dashed; cursor:pointer; font:inherit}
+.s2sh{display:flex; flex-direction:column; gap:8px; align-items:center; padding:6px 4px 2px; text-align:center}
+.s2sh .s2r{display:flex; gap:6px; align-items:center; font-size:13px; color:var(--dim)}
+.s2sh .s2r span{color:var(--fg); font-weight:700}
 .slotup{display:flex; flex-direction:column; align-items:center; gap:3px; margin:8px auto 0; padding:10px 14px; border:1px solid #ffd84a; border-radius:12px; color:#ffd84a; background:color-mix(in srgb,#ffd84a 12%,#000); box-shadow:0 0 18px color-mix(in srgb,#ffd84a 40%,transparent); text-align:center; animation:slotup .9s ease-out}
 .slotup b{color:#fff}
 .slotup span{font-size:12px; color:var(--dim)}
@@ -1574,7 +1577,9 @@ const LVBAL={3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.76,10:0.61,11:0.5,12:
 const BREATHER={11:1,21:1};
 /* build 279 (second slot after level 10): with one base defense until level 10, the average player at the curve's gear (turret + mortar, 8 runs each) plays levels
    3 to 8 and 10 about as before (6: 4 of 8 vs 5 of 8 with two weapons, 7: 3 vs 2, 8: 5 vs 4, 10: 8 of 8), so those bands stay. Level 9 fell from 8 of 8 to 5 of 8,
-   so it eases 0.89 -> 0.76 (8 of 8, 78% base left, as before). Levels 6 to 8 were under the half-base target before this change too; the power-curve work owns them. */   /* 1, 2, 11 and 12 were already in the band */
+   so it eases 0.89 -> 0.76 (8 of 8, 78% base left, as before). Levels 6 to 8 were under the half-base target before this change too; the power-curve work owns them. */
+/* build 286 (second slot after level 15): one weapon on levels 10 to 15 (average player model, 10 runs each): 10: 8/10, 11: 10/10, 12: 7/10, 13: 10/10, 14: 7/10,
+   15: 7/10. With two weapons the same model won 12: 3/10, 14: 0/10, 15: 2/10, since the second weapon's price left less for upgrades. No band changed. */   /* 1, 2, 11 and 12 were already in the band */
 /* build 254: level 18 1.1 -> 1.45 when its twist lost the extra x2.2 health (twist now x1.15 only). Tuned on the average player with Keith's real level 18 gear (tests/sim/players.json):
    20 seeds, 18/20 wins with 79% base left on wins (1.5 gave 13/20, 1.55 3/10: brute levels fall off a cliff in small steps).
    build 260 (Keith, Dec 23 2026: "Retune 19"): level 19 3 -> 1.2. At 3 the average player with Keith's real level 19 gear (laser + rail, build 259 run) lost every run at
@@ -1886,10 +1891,13 @@ if(shelved('chain')&&LOAD.indexOf('chain')>=0){ const i=LOAD.indexOf('chain'); i
    equivalent of a $7 purchase"): the second base defense slot. It opens with the Beachhead achievement (clear level 10, the first Mothership) plus SLOT2_XP lifetime
    Rampart XP, or by buying it (COST.slot2 gems or PRICES.slot2). Lifetime XP counts every Season XP point ever earned and never resets; an older save starts it
    from its first clears and stars. Until then a run takes the turret and one base defense (the mortar from level 2). */
-const SLOT2_LV=10, SLOT2_XP=200;
+/* build 286 (Keith, Dec 24 2026: "Don't advertise the second slot at 10, and don't put it on the market. Allow clicks on the armory and show the two options there.
+   The primary is beating lvl 15, or purchase. Minimize the tool tip"): the slot opens on beating level SLOT2_LV in any world, or by buying it from the locked
+   slot in the Arsenal. No milestone on the win screen, no Shop card. SLOT2_XP is no longer used. */
+const SLOT2_LV=15, SLOT2_XP=0;
 function xpl(){ if(!isFinite(+P.xpl)){ let v=0; for(const k in (P.prog||{})){ const q=P.prog[k]||{}; v+=SP.first*((q.best|0)+Object.keys(q.eclr||{}).length); for(const n in (q.stars||{})) v+=SP.star*popc(q.stars[n]|0); } P.xpl=v; } return +P.xpl; }
-const slot2Ach=()=>{ const a=((P.st||{}).ach)||{}; for(const k in a) if(k.indexOf('lv'+SLOT2_LV+'@')===0&&a[k]) return true; return false; };
-const slot2Earned=()=>slot2Ach()&&xpl()>=SLOT2_XP;
+const slot2Ach=()=>{ for(const k in (P.prog||{})) if(((P.prog[k]||{}).best|0)>=SLOT2_LV) return true; return false; };   /* build 286: level 15 beaten in any world */
+const slot2Earned=()=>slot2Ach();
 const slotMax=()=>(P.slot2||slot2Earned())?LOADMAX:1;
 const loadout=()=>LOAD.filter((w,i)=>EQW.indexOf(w)>=0&&!shelved(w)&&LOAD.indexOf(w)===i).slice(0,slotMax());
 function toggleEquip(w){
@@ -6968,7 +6976,6 @@ function featN(){ const pr=pw(P), best=Math.min(LEVELS,(pr&&pr.best)||0); if(bes
   const q=d.split('-').map(Number); let h=((q[0]*372+q[1]*31+q[2])*2654435761+(P.world||'').length*97)>>>0; h=(h^(h>>>15))>>>0; h=Math.imul(h,2246822519)>>>0;
   const n=1+h%best; P.fts={day:d,w:P.world,n:n}; return n; }
 function win(){
-  const had2=slotMax()>=2;   /* build 279: the second slot's milestone shows on the win that opens it */
   Ads.gameplayStop(); G.adDue=istCount();   /* build 252: every fifth win gets one full-screen ad; build 276: it shows before the results, not when leaving them */
   G.state='won'; G.armed=null; achCheck(true); Music.win();
   const pr=pw(P), el=G.elite, replay=el?!!pr.eclr[G.n]:G.n<=pr.best, frac=G.hp/G.maxHp, perfect=frac>=0.999, hadPerf=!!pr.perf[G.n];
@@ -6991,7 +6998,6 @@ function win(){
     +'<div class="stat1"><span style="color:var(--red)" title="Base health left">'+ico('heart',16)+Math.round(frac*100)+'%</span>'
     +(!el&&perfect?'<span style="color:var(--fg)" title="Perfect">'+ico('pow',16)+(hadPerf?' Perfect':' Elite unlocked')+'</span>':'')+'</div>'
     +(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')
-    +(!had2&&slotMax()>=2?'<div class="slotup">'+ico('turret',18)+'<b>Second base defense slot unlocked</b><span>Equip a second weapon in the Arsenal.</span></div>':'')
     +enLine()
     +(welcomeReady()?'<div class="note" style="color:#ffc400;text-align:center;margin-top:6px"><b>Tester welcome package unlocked.</b> '+WELCOME.gems+' gems, '+welcomeCry()+' crystals, full energy'+(SEASON.free.indexOf(seasonNo())>=0?' and Season '+seasonNo()+' premium':'')+'.</div>':'')
     +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(dblUsed()?'<div class="note">Double used on this level today</div>':'<button class="btn dbl" data-o="double" type="button">'+ico('cards',16)+' Double rewards '+(passActive()?'':'<small>(watch ad)</small>')+'</button>')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
@@ -7361,7 +7367,7 @@ function premActive(){ return !!(P.prem&&P.prem[seasonNo()])||!!(P.sub&&+P.sub.u
 /* this season's progress; a new season starts from zero (unclaimed tiers of an ended season are not carried over) */
 function ssCur(){ const n=seasonNo(); if(!P.ss||P.ss.n!==n) P.ss={n:n,pts:0,cf:0,cp:0}; return P.ss; }
 const spMax=()=>SEASON.tiers*SEASON.per;
-function spAdd(n){ n=Math.max(0,Math.floor(n||0)); if(!n) return 0; { const had=slotMax()>=2; P.xpl=xpl()+n; if(!had&&slotMax()>=2&&G.state!=='won') toast('Second base defense slot unlocked'); }   /* build 279: lifetime Rampart XP */
+function spAdd(n){ n=Math.max(0,Math.floor(n||0)); if(!n) return 0; P.xpl=xpl()+n;   /* build 279: lifetime Rampart XP; build 286: no longer opens the second slot */
   const s=ssCur(), was=s.pts; s.pts=Math.min(spMax(),s.pts+n); return s.pts-was; }
 const tierOf=s=>Math.min(SEASON.tiers,Math.floor(s.pts/SEASON.per));
 /* build 239 (Keith, Dec 19 2026: "add in run elite cards and some other options to the season pass so that it's not just crystals and gems. Also take gems out since it costs gems to get it",
@@ -7691,8 +7697,7 @@ function shopHtml(){
   return h+'</div>'; }
   const payLive=!PAID_SOON||isTestAcct();
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">150 gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
-  if(slotMax()<2) h+='<div class="card slotoffer" style="--c:var(--gemc)"><div class="ct"><span class="cn">Second base defense slot</span><span class="chip" style="--c:var(--gemc)">Free at level '+SLOT2_LV+'</span></div><div class="cv">Earned by clearing level '+SLOT2_LV+' with '+SLOT2_XP+' XP ('+Math.min(xpl(),SLOT2_XP)+' now). Or unlock it now.</div>'
-    +'<div class="paytwo"><button class="btn big" type="button" data-gem="slot2">'+ico('gem',15)+' '+COST.slot2+'</button>'+(payLive?'<button class="btn" type="button" data-sku="slot2">'+PRICES.slot2+(PAID_SOON?' <small>test</small>':'')+'</button>':'<button class="btn" type="button" disabled>'+ico('lock',14)+' '+PRICES.slot2+' soon</button>')+'</div></div>';
+  /* build 286: the second slot is no longer offered in the Shop; it is bought from the locked slot in the Arsenal */
   const gb=[['g100',100],['g550',550],['g1200',1200]], gt=valTags(gb.map(b=>[b[1],parseFloat(PRICES[b[0]].replace(/[^0-9.]/g,''))]));
   h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
     +gb.map((b,i)=>{ const tg=gt[i]?'<i class="vtag'+(gt[i]==='Best value'?' best':'')+'">'+gt[i]+'</i>':'';
@@ -7810,9 +7815,14 @@ function loadoutHtml(){
   const eq=loadout(), isW=EQW.indexOf(tab)>=0&&!shelved(tab), on=eq.indexOf(tab)>=0, full=eq.length>=LOADMAX;
   let h='<div class="loadout"><div class="lrow"><span class="lbl">Loadout <b>'+eq.length+'/'+LOADMAX+'</b></span>';
   eq.forEach(w=>{ h+='<button class="lslot on" type="button" data-eq="'+w+'" aria-label="Unequip '+WNAME[w]+'">'+ico(w,14)+'<span>'+WNAME[w]+'</span><i aria-hidden="true">\u00d7</i></button>'; });
-  for(let i=eq.length;i<LOADMAX;i++) h+=i<slotMax()?'<span class="lslot empty">Empty</span>':'<button class="lslot lock" type="button" data-slot2="1" aria-label="Second slot: clear level '+SLOT2_LV+' with '+SLOT2_XP+' XP, or unlock it in the Shop">'+ico('lock',12)+'<span>Level '+SLOT2_LV+'</span></button>';
+  for(let i=eq.length;i<LOADMAX;i++) h+=i<slotMax()?'<span class="lslot empty">Empty</span>':'<button class="lslot lock" type="button" data-slot2="1" aria-label="Second slot: beat level '+SLOT2_LV+' or buy it">'+ico('lock',12)+'<span>Lvl '+SLOT2_LV+'</span></button>';
   if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+' aria-label="Unlock '+WNAME[tab]+' for '+pr+' crystals of any type">Unlock <small>'+ico('crystal',11)+pr+'</small></button>'; }
   else if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip':full?'Full':'Equip')+'</button>';
+  if(UI.s2&&slotMax()>=2) UI.s2=0;
+  if(UI.s2){ const b=Math.max(0,...Object.keys(P.prog||{}).map(k=>(P.prog[k]||{}).best|0)), payLive=!PAID_SOON||isTestAcct();   /* build 286: the two ways in, kept short */
+    h+=gSheet('<div class="s2sh"><b>Second slot</b><div class="s2r">'+ico('lock',13)+'Beat level '+SLOT2_LV+' <span>'+Math.min(b,SLOT2_LV)+'/'+SLOT2_LV+'</span></div>'
+      +'<div class="s2r">or buy</div><div class="paytwo"><button class="btn" type="button" data-gem="slot2">'+ico('gem',14)+' '+COST.slot2+'</button>'
+      +(payLive?'<button class="btn" type="button" data-sku="slot2">'+PRICES.slot2+(PAID_SOON?' <small>test</small>':'')+'</button>':'<button class="btn" type="button" disabled>'+PRICES.slot2+' soon</button>')+'</div></div>'); }
   return h+'</div></div>';
 }
 function tnNotchNote(u,lv){
@@ -8125,7 +8135,7 @@ armoryEl.addEventListener('click',e=>{
   if((UI.uc||UI.tn)&&!e.target.closest('.tpanel,[data-uc],[data-tn],[data-nav],[data-orb]')){ UI.uc=''; UI.tn=''; renderArmory(); return; }
   { const gs=e.target.closest('[data-gs]'); if(gs){ UI.gs=UI.gs===gs.dataset.gs?'':gs.dataset.gs; renderArmory(); return; } }
   if(UI.gs&&!e.target.closest('.gsheet,[data-orb]')){ const shown=!!armoryEl.querySelector('.gsheet'); UI.gs=''; if(shown){ renderArmory(); if(!e.target.closest('[data-nav],[data-stab],[data-cx],[data-rv]')) return; } }
-  if(e.target.closest('[data-gsx]')){ UI.gs=''; renderArmory(); return; }
+  if(e.target.closest('[data-gsx]')){ UI.gs=''; UI.s2=0; renderArmory(); return; }
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
@@ -8138,7 +8148,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.cmd){ cmdAct(t.dataset.cmd); return; }
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.ac){ UI.ac=t.dataset.ac; renderArmory(); const c1=$('content'); if(c1) c1.scrollTop=0; return; }
-  if(t.dataset.nav){ UI.nav=t.dataset.nav; UI.uc=''; UI.tn=''; renderArmory(); return; }
+  if(t.dataset.nav){ UI.nav=t.dataset.nav; UI.uc=''; UI.tn=''; UI.s2=0; renderArmory(); return; }
   if(t.dataset.mode){ UI.elite=t.dataset.mode==='e'; UI.endless=t.dataset.mode==='x'&&endlessOpen(); if(UI.endless) lbFetch(); renderArmory(); return; }
   if(t.dataset.world){ if(!worldOpen(WORLDS.findIndex(w=>w.id===t.dataset.world))) return; P.world=t.dataset.world; applySkin(P.world); UI.elite=false; UI.nav='battle'; save(); renderArmory(); return; }
   
@@ -8154,7 +8164,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.pt){ UI.pt=t.dataset.pt; renderArmory(); return; }
   if(t.dataset.gem){ buyGems(t.dataset.gem); return; }
   if(t.dataset.adgems){ adGems(); return; }
-  if(t.dataset.slot2){ UI.nav='shop'; UI.stab='gems'; renderArmory(); return; }
+  if(t.dataset.slot2){ UI.s2=1; renderArmory(); return; }   /* build 286: the locked slot opens its own small sheet in the Arsenal */
   if(t.dataset.ctype){ if(CTYPES.indexOf(t.dataset.ctype)>=0) UI.ct=t.dataset.ctype; renderArmory(); return; }
   if(t.dataset.pack){ openPack(t.dataset.pack); return; }
   if(t.dataset.sku){ Billing.buy(t.dataset.sku); return; }
@@ -8704,10 +8714,10 @@ window.__rr={seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 285</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 286</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=285; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=286; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
