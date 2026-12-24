@@ -36,3 +36,6 @@ jobs:
       # build 280: endless mode and its leaderboard
       - run: node tests/endless280.test.mjs
         if: success() || failure()
+      # build 281: the season pass is money only (one season, monthly, yearly)
+      - run: node tests/pass281.test.mjs
+        if: success() || failure()

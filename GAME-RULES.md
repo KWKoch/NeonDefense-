@@ -136,6 +136,13 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   A run posts only when it beats the player's own best. The Firestore rule change that allows the skin (field sk) is staged in firestore.rules and is not published;
   until it is published, entries post without the skin and show the Standard turret.
 
+## Season pass is money only (Dec 24 2026, build 281)
+"Let's make the pass money only. And offer a one time month, monthly, and annual". Test: tests/pass281.test.mjs.
+- The pass is no longer sold for gems (the 600-gem price is gone).
+- Three ways to buy: one season $4.99 (one time), monthly $3.99 (a subscription, 20% under buying each season), yearly $29.99 (a subscription, half of twelve
+  single seasons; tagged Best value). A running subscription turns premium on for as long as it runs, across seasons. Store billing renews it once Play billing is in;
+  until then only the owner's test account can buy, and nothing is charged.
+
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
   describe them in words. Don't sim-test or build an idea he hasn't approved. Diagnosis sims of what's already shipped are fine.
