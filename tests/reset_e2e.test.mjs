@@ -52,6 +52,7 @@ let fail=0; const check=(cond,msg)=>{ console.log((cond?'PASS ':'FAIL ')+msg); i
   const $=s=>d.w.document.querySelector(s);
   d.w.__UI().nav='arsenal'; d.w.__ra();
   { const tb=$('.wpn[data-tab="turret"]'); if(tb&&tb.getAttribute('aria-selected')!=='true'){ tb.click(); await sleep(50); } }   // the first-run tour may have opened the Command tab, which has no Reset button
+  { const g=$('#gearBtn'); if(g){ g.click(); if(!$('#orb')) g.click(); } }   // build 270: Reset progress lives in Settings
   let b=$('[data-act="reset"]'); check(!!b,'Reset progress button is showing'); if(b) b.click(); await sleep(50);
   b=$('[data-act="reset2"]'); check(!!b,'Erase confirm is showing'); if(b) b.click();
   await settle(d,5000); await sleep(17000); await settle(d,3000);   // ride out the 15 s retry window too

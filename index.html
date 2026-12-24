@@ -951,6 +951,12 @@ body.vec #armory .pvwrap .btn.go.pvgo{border-color:#ff8cf0; box-shadow:0 0 22px 
 #orb::before{content:''; position:absolute; right:-70px; top:-70px; width:190px; height:190px; border-radius:50%; border:1px dashed rgba(0,240,255,.35); animation:gspin 22s linear infinite; pointer-events:none}
 #orb::after{content:''; position:absolute; right:-24px; top:-24px; width:100px; height:100px; border-radius:50%; border:1px solid rgba(255,43,214,.3); animation:gspin 14s linear infinite reverse; pointer-events:none}
 @keyframes orbIn{from{opacity:0; transform:scale(.2)}to{opacity:1; transform:scale(1)}}
+#orb .osec{position:relative; margin:14px 0 6px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--dim)}
+#orb .osec:first-of-type{margin-top:0}
+#orb .onote{font-size:12px; line-height:1.35; color:var(--fg); margin:2px 0 2px; overflow-wrap:anywhere}
+#orb .orow2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+#orb .odanger{border-color:color-mix(in srgb,var(--red) 70%,#000); color:#ffb3c0}
+#orb .olink{display:inline-block; margin-top:8px; font-size:12px; color:var(--cyan)}
 #orb h2{position:relative; margin:0 0 12px; font-family:var(--display); font-weight:400; font-size:20px; letter-spacing:.04em; color:var(--fg); text-shadow:0 0 10px var(--cyan)}
 .orow{position:relative; display:flex; align-items:center; gap:12px; padding:9px 0}
 .orow+.orow{border-top:1px solid rgba(0,240,255,.14)}
@@ -2250,12 +2256,36 @@ function orbRow(k,label,icon,color){
     +'<div class="omid"><div class="ol"><b>'+label+'</b><span data-pct="'+k+'">'+(on?v+'%':'Off')+'</span></div>'
     +'<input type="range" min="0" max="100" step="1" value="'+v+'" data-vol="'+k+'" aria-label="'+label+' volume" style="--p:'+v+'%"></div></div>';
 }
+/* build 270 (Keith, Dec 24 2026: "Move account controls to the settings button"): Settings holds sound, display, help and the account
+   (signed-in email, Sign out, Delete account, Privacy Policy, and Reset progress on test builds and test accounts). The Arsenal no longer shows them. */
+const escH=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function orbAcct(){ const C0=window.RRcloud, u=C0&&C0.enabled?C0.user:null, rs=TEST_BUILD||isTestAcct(); if(!u&&!rs) return '';
+  let h='<div class="osec">Account</div>';
+  if(u) h+='<div class="onote">Signed in as <b>'+escH(u.email||u.name||'player')+'</b>'+(C0.status?' · '+escH(C0.status):'')+'</div>'
+    +'<div class="orow2"><button type="button" class="oreplay oacct" data-acct="out">Sign out</button><button type="button" class="oreplay oacct odanger" data-acct="del">Delete account</button></div>'
+    +'<a class="olink" href="https://kwkoch.github.io/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>'+(C0.error?'<div class="onote" style="color:var(--red)">'+escH(C0.error)+'</div>':'');
+  if(rs) h+=confirmReset?'<div class="onote">Erase all of your upgrades, crystals, and progress?</div><div class="orow2"><button type="button" class="oreplay oacct odanger" data-act="reset2">Erase</button><button type="button" class="oreplay oacct" data-act="cancel">Cancel</button></div>'
+    :'<button type="button" class="oreplay oacct" data-act="reset">Reset progress</button>';
+  return h; }
+function orbHtml(){ return '<h2>Settings</h2><div class="osec">Sound</div>'+orbRow('m','Music','note','#ff2bd6')+orbRow('s','Sound FX','spk','#00f0ff')
+  +'<div class="osec">Display</div><button type="button" class="oreplay" data-glow="1">Glow: '+(GLOW.on?'On':'Off')+'</button><button type="button" class="oreplay" data-vec="1">Vector art: '+(VEC.on?'On':'Off')+'</button>'
+  +'<div class="osec">Help</div><button type="button" class="oreplay ocine">Replay opening story</button><button type="button" class="oreplay" data-tut="1">Replay tutorials</button>'
+  +orbAcct()+'<button type="button" class="odone">Done</button>'; }
+function orbRefresh(){ const o=document.getElementById('orb'); if(!o) return; const st=o.scrollTop; o.innerHTML=orbHtml(); o.scrollTop=st; syncOrb(); }
+/* reset progress (test builds and test accounts), from Settings */
+function setAct(a){
+  if(a==='reset'){ if(TEST_BUILD||isTestAcct()){ confirmReset=true; } }
+  else if(a==='cancel'){ confirmReset=false; }
+  else if(a==='reset2'&&isTestAcct()&&window.RRcloud&&RRcloud.reset){ confirmReset=false; Promise.resolve(RRcloud.reset()).then(ok=>{ if(!ok){ toast('Could not reset right now. Try again.'); renderArmory(); } }); }
+  else if(a==='reset2'&&TEST_BUILD){ const rl=P.rl; P=newP(); if(Array.isArray(rl)) P.rl=rl; P.epoch=Date.now(); UI.elite=false; confirmReset=false; save(); closeOrb(); renderArmory(); }
+  else return false;
+  return true; }
 function openOrb(){
   closeOrb(); const g=document.getElementById('gearBtn'); if(!g) return;
   orbOpen=true; g.setAttribute('aria-expanded','true');
   const sc=document.createElement('div'); sc.id='orbScrim'; sc.addEventListener('pointerdown',closeOrb); document.body.appendChild(sc);
-  const o=document.createElement('div'); o.id='orb'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Sound settings');
-  o.innerHTML='<h2>Sound</h2>'+orbRow('m','Music','note','#ff2bd6')+orbRow('s','Sound FX','spk','#00f0ff')+'<button type="button" class="oreplay" data-glow="1">Glow: '+(GLOW.on?'On':'Off')+'</button><button type="button" class="oreplay" data-vec="1">Vector art: '+(VEC.on?'On':'Off')+'</button><button type="button" class="oreplay ocine">Replay opening story</button>'+(isTestAcct()?'<button type="button" class="oreplay otreset">Reset this test account</button>':'')+'<button type="button" class="oreplay">Replay tutorials</button><button type="button" class="odone">Done</button>';
+  const o=document.createElement('div'); o.id='orb'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Settings');
+  o.innerHTML=orbHtml();
   document.body.appendChild(o);
   const r=g.getBoundingClientRect(), w=o.offsetWidth, left=Math.max(10,Math.min(innerWidth-w-10,r.right-w));
   o.style.left=left+'px'; o.style.top=(r.bottom+10)+'px'; o.style.setProperty('--ox',(r.left+r.width/2-left)+'px');
@@ -2264,8 +2294,9 @@ function openOrb(){
     const gb=e.target.closest('[data-glow]'); if(gb){ glowSet(!GLOW.on,true); gb.textContent='Glow: '+(GLOW.on?'On':'Off'); return; }
     const vb=e.target.closest('[data-vec]'); if(vb){ vecSet(!VEC.on,true); vb.textContent='Vector art: '+(VEC.on?'On':'Off'); if(!armoryEl.hidden) renderArmory(); return; }
     if(e.target.closest('.ocine')){ closeOrb(); playCinematic(()=>{}); return; }
-    const rb=e.target.closest('.otreset'); if(rb){ if(!rb.dataset.sure){ rb.dataset.sure='1'; rb.textContent='Tap again to wipe everything'; setTimeout(()=>{ if(rb.isConnected){ delete rb.dataset.sure; rb.textContent='Reset this test account'; } },5000); return; } rb.textContent='Wiping...'; Promise.resolve(window.RRcloud&&RRcloud.reset&&RRcloud.reset()).then(ok=>{ if(!ok) toast('Could not reset right now. Try again.'); }); return; }
-    if(e.target.closest('.oreplay')){ coachReplay(); return; }
+    const ac=e.target.closest('[data-acct]'); if(ac){ const a=ac.dataset.acct; if(!window.RRcloud) return; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; closeOrb(); RRcloud.action(a); return; }
+    const sa=e.target.closest('[data-act]'); if(sa){ if(setAct(sa.dataset.act)) orbRefresh(); return; }
+    if(e.target.closest('[data-tut]')){ coachReplay(); return; }
     const t=e.target.closest('[data-tog]'); if(!t) return;
     const k=t.dataset.tog, c=Music.get(), next=!(k==='m'?c.mOn:c.sOn);
     if(k==='m') Music.setMusic(next); else { Music.setSfx(next); if(next) Music.up(); }
@@ -7139,14 +7170,6 @@ function battleHtml(){
     +(P.en<(el?EN_COST*2:EN_COST)?'<button class="mini" data-act="ad" data-real="1" type="button">Energy refill <small>(ad)</small></button>':'')+'</div>';
   return h;
 }
-function accountHtml(){
-  const C0=window.RRcloud; if(!C0||!C0.enabled) return '';
-  const u=C0.user; if(!u) return '';
-  return '<section class="inv"><div class="ct"><span class="cn" style="color:var(--fg)">Account</span></div>'
-    +'<div class="note">Signed in as '+(u.email||u.name||'player')+'. Progress saves to the cloud automatically'+(C0.status?' ('+C0.status+')':'')+'.</div><div class="foot"><button class="mini" data-acct="out" type="button">Sign out</button><button class="mini" data-acct="del" type="button">Delete account</button></div><div class="note"><a href="https://kwkoch.github.io/privacy.html" target="_blank" rel="noopener" style="color:var(--cyan)">Privacy Policy</a></div>'
-    +(C0.error?'<div class="note" style="color:var(--red)">'+C0.error+'</div>':'')
-    +'</section>';
-}
 function loadoutHtml(){
   const eq=loadout(), isW=EQW.indexOf(tab)>=0&&!shelved(tab), on=eq.indexOf(tab)>=0, full=eq.length>=LOADMAX;
   let h='<div class="loadout"><div class="lrow"><span class="lbl">Loadout <b>'+eq.length+'/'+LOADMAX+'</b></span>';
@@ -7240,8 +7263,7 @@ function arsenalHtml(){
     h+='</div>';
   });
   h+='</div>';
-  if(TEST_BUILD||isTestAcct()) h+='<div class="foot">'+(confirmReset?'<span class="note">Erase all of your upgrades, crystals, and progress?</span><button class="btn sm" data-act="reset2" type="button" style="--c:var(--red)">Erase</button><button class="btn sm" data-act="cancel" type="button">Cancel</button>':'<button class="mini" data-act="reset" type="button">Reset progress</button>'+(TEST_BUILD?'<button class="mini" data-act="ad" type="button" title="Placeholder for a rewarded ad">Demo: ad +5 energy</button>':''))+'</div>';
-  h+=accountHtml();
+  if(TEST_BUILD) h+='<div class="foot"><button class="mini" data-act="ad" type="button" title="Placeholder for a rewarded ad">Demo: ad +5 energy</button></div>';
   return h;
 }
 /* ---- Codex tabs: Bestiary / Awards / Record ---- */
@@ -7491,10 +7513,7 @@ armoryEl.addEventListener('click',e=>{
   else if(a==='next'){ P.sel=Math.min(Math.min(P.best+1,LEVELS),P.sel+1); renderArmory(); }
   else if(a==='boost'){ if(UI.boost) return; rewardFlow('pre_boost',()=>{ UI.boost=1; logEv('boost',''); renderArmory(); toast('Boost ready for your next run'); }); }
   else if(a==='deploy'){ save(); if(UI.elite&&!pw(P).perf[P.sel]) return; tryStart(P.sel,UI.elite); }
-  else if(a==='reset'){ if(TEST_BUILD||isTestAcct()){ confirmReset=true; renderArmory(); } }
-  else if(a==='cancel'){ confirmReset=false; renderArmory(); }
-  else if(a==='reset2'&&isTestAcct()&&window.RRcloud&&RRcloud.reset){ confirmReset=false; Promise.resolve(RRcloud.reset()).then(ok=>{ if(!ok){ toast('Could not reset right now. Try again.'); renderArmory(); } }); }
-  else if(a==='reset2'&&TEST_BUILD){ const rl=P.rl; P=newP(); if(Array.isArray(rl)) P.rl=rl; P.epoch=Date.now(); UI.elite=false; confirmReset=false; save(); renderArmory(); }
+  else if(setAct(a)) renderArmory();
   else if(a==='ad'){ if(TEST_BUILD||t.dataset.real) rewardFlow('energy_refill',grantAdEnergy); }
 });
 
@@ -7997,10 +8016,10 @@ window.__rr={CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 269</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 270</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=269; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=270; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

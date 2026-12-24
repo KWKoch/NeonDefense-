@@ -332,7 +332,10 @@ async function runDevice(d, url, expectBuild) {
       const t0 = a.getBoundingClientRect().top; c.scrollTop = c.scrollHeight; const t1 = a.getBoundingClientRect().top; c.scrollTop = 0;
       return { first: a === arm.firstElementChild, outside: !a.closest('.content'), still: Math.abs(t1 - t0) < 1, above: a.getBoundingClientRect().bottom <= tb.getBoundingClientRect().top + 1, onScreen: t0 >= 0 }; });
     chk('menu ad sits at the very top and stays put when the menu scrolls', !!ad.skip || (ad.first && ad.outside && ad.still && ad.above && ad.onScreen), ad.skip || ad.err || JSON.stringify(ad));
-    chk('test build: Arsenal shows Reset progress and Demo ad (hidden in the store app)', await page.evaluate(() => !!document.querySelector('.foot [data-act="reset"]') && !!document.querySelector('.foot [data-act="ad"]')));
+    // build 270 (Keith: "Move account controls to the settings button"): Reset progress and the account live in Settings; the Arsenal keeps only the test Demo ad
+    chk('test build: Arsenal shows the Demo ad and no account or reset controls', await page.evaluate(() => !!document.querySelector('.foot [data-act="ad"]') && !document.querySelector('#content [data-act="reset"], #content [data-acct]')));
+    await scr('13-settings', () => { const g = document.getElementById('gearBtn'); g.click(); if (!document.getElementById('orb')) g.click(); });
+    chk('Settings holds Reset progress and the account section', await page.evaluate(() => { const o = document.getElementById('orb'); const ok = !!o && !!o.querySelector('[data-act="reset"]') && [...o.querySelectorAll('.osec')].some(e => e.textContent === 'Account'); const sc = document.getElementById('orbScrim'); if (sc) sc.dispatchEvent(new PointerEvent('pointerdown')); return ok; }));
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });
     await scr('09-commander', () => { Object.assign(__rr.UI, { cmm: 'vex', cmw: 'cmd', cmv: 'info' }); __rr.renderArmory(); });
     await scr('10-reward', () => { Object.assign(__rr.UI, { cmm: '' }); __rr.showGain('Supply crate', { pow: 12, tmp: 8, rch: 7, cap: 6, frt: 5 }); });

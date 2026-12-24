@@ -102,6 +102,9 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   vector crystal and reward art. It all hangs on one switch, VEC.on (body class 'vec'), with a Vector art On/Off button in Settings. The old art stays in the code
   and comes back when it is off. Any new vector art, the battle's included, goes behind the same switch.
 
+- **Account controls live in Settings (Dec 24 2026, build 270).** "Move account controls to the settings button". The gear holds the signed-in email,
+  Sign out, Delete account, the Privacy Policy and (test builds and test accounts only) Reset progress, under Sound, Display and Help. The Arsenal doesn't show them.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win
