@@ -21,9 +21,10 @@ async function boot(store){
 }
 const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},gems:0,intro:1},o));
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; return G; };
+const W_EDGE=600;   /* past the right edge: forces a turn and a drop */
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 
-await t('a formation moves sideways faster as it loses ships, up to 1.9x with one left, and its descent does not change',async()=>{
+await t('a formation moves sideways faster as it loses ships, up to 1.9x with one left, and reaches the line no sooner',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,8);
   R.spawnFormation(5,2,40,0); const ms=G.enemies.filter(e=>e.type==='invader'); const f=ms[0].form;
   assert.strictEqual(f.n0,10);
@@ -32,6 +33,7 @@ await t('a formation moves sideways faster as it loses ships, up to 1.9x with on
   for(let i=5;i<9;i++) ms[i].dead=true; R.update(0.01); assert(Math.abs(f.rush-(1+R.FORM_RUSH*0.9))<1e-9,'one left: '+f.rush);
   const e=ms[9]; assert(Math.abs(Math.abs(e.vx)-f.vx*f.rush)<1e-6,'the last ship reports its real sideways speed for aiming');
   const oy=f.oy; f.dir=1; f.ox=200; R.update(0.1); assert(Math.abs((f.oy-oy)-0.7)<1e-6,'descent per second unchanged: '+(f.oy-oy));
+  const y1=f.oy; f.dir=1; f.ox=W_EDGE; R.update(0.01); assert(Math.abs((f.oy-y1)-(26/f.rush+0.07))<1e-6,'edge drop shrinks with the rush: '+(f.oy-y1));
   assert.deepStrictEqual(errs,[]);
 });
 await t('the bonus courier: not a mob, only aimed turret rounds hit it, and a hit pays a free card pick',async()=>{

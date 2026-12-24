@@ -2950,7 +2950,8 @@ function drawWarps(){
   }
 }
 /* build 269 (Keith, Dec 24 2026, the arcade march): a formation moves sideways faster as it loses ships, up to 1 + FORM_RUSH times its speed with one ship left.
-   Its descent per second and its drop at each edge stay the same; the march beat (Music.march) quickens with it. */
+   It hits the edges more often, so its drop at each edge shrinks by the same factor and it reaches the ozone line no sooner than before.
+   The march beat (Music.march) quickens with it. */
 const FORM_RUSH=0.9, FORM_BEAT=0.6;
 function spawnFormation(cols,rows,speed,pts){
   const hp=Math.max(1,Math.round(MOB.invader.hp*G.hpS*(G.wFac||1)*(crowdOf(G.n)<1?(G.wHpK||1):1)));
@@ -4855,7 +4856,7 @@ function updateEnemies(dt){
     const gun=G.elite&&G.n>=5&&f.oy+mr*50>=OZ_Y-150;   /* elite 5+: a Gunner formation holds in mid orbit and shoots the shield every 2 s */
     f.ox+=f.dir*f.vx*dt*sl*f.rush;
     const l=f.ox+mn*56-18, r=f.ox+mx*56+18;
-    if(l<8){ f.dir=1; f.ox+=8-l; if(!gun&&!f.park) f.oy+=26; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun&&!f.park) f.oy+=26; }
+    if(l<8){ f.dir=1; f.ox+=8-l; if(!gun&&!f.park) f.oy+=26/f.rush; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun&&!f.park) f.oy+=26/f.rush; }   /* build 269: the drop shrinks as the rush grows, so a thinned formation reaches the line no sooner */
     if(!f.park&&f.oy+mr*50>=OZ_Y-14-18){ f.park=1; f.br=mr; f.oy=OZ_Y-14-18-mr*50; }
     if(f.park) f.br=mr;
     if(!gun&&!f.park) f.oy+=7*dt*sl;
