@@ -102,10 +102,11 @@ Keith asked to "Evaluate weakness, especially in game loop and monetization", th
   but still one). A new pick gets its own.
 - **Bonus crystals after every win (Dec 24 2026, build 291; replaces Double).** "We are still getting the double reward ad option after every level.
   Wasn't that found to be overkill? Maybe instead of double its additional crystals?", "I like the constant ad opportunities... It's their choice to take
-  it", then "Build it". The win screen's rewarded ad pays 15% of the win's crystals (each type rounded up), shown on the button as "+N crystals", after
+  it", then "Build it". The win screen's rewarded ad pays 15% of the win's crystals (each type rounded up), after
   every win with no daily cap. No gems. Pass holders get it without the ad. Levels stay tuned for a player who doesn't watch ads: in the economy model a
   player who takes it on every win has about 20% more power from level 13 on (15% more income), against about +69% income for build 277's Double on every
   first clear. The run log marks a bonus win (bc; older runs used db for Double).
+  Build 292: "Don't show the exact crystal bonus, just say bonus crystals". The button reads Bonus crystals with no amount.
 - **Crates pay the type you pick.** A Shop crate pays all of its crystals as the type the player picks (Ruby, Diamond or Olivine); counts and
   prices unchanged. Season pass reward crates still pay a mix.
 - **Shop cards can leave the pool.** A card bought in the Shop can be taken out of runs and put back at any time, so unlocks never thin out the

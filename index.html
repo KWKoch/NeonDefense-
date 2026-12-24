@@ -7046,7 +7046,7 @@ function win(){
     +(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')
     +enLine()
     +(welcomeReady()?'<div class="note" style="color:#ffc400;text-align:center;margin-top:6px"><b>Tester welcome package unlocked.</b> '+WELCOME.gems+' gems, '+welcomeCry()+' crystals, full energy'+(SEASON.free.indexOf(seasonNo())>=0?' and Season '+seasonNo()+' premium':'')+'.</div>':'')
-    +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(bonusAmt(G.lastGot)?'<button class="btn dbl" data-o="bonus" type="button">'+ico('crystal',16)+' +'+bonusAmt(G.lastGot)+' crystals '+(passActive()?'':'<small>(watch ad)</small>')+'</button>':'')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
+    +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(bonusAmt(G.lastGot)?'<button class="btn dbl" data-o="bonus" type="button">'+ico('crystal',16)+' Bonus crystals '+(passActive()?'':'<small>(watch ad)</small>')+'</button>':'')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
   /* build 276 (Keith, Dec 24 2026): "When the interstitial hits every five levels, it needs to trigger before the end of level summary where the reward ad is".
      The fifth win's full-screen ad plays first; the results (with the rewarded Double button) open when it closes, so no ad ever follows a rewarded ad. */
   const showRes=()=>{ if(G.state!=='won') return; overlay.innerHTML=h; overlay.hidden=false; focusFirst(); };
@@ -7389,7 +7389,8 @@ function starsRow(i){
    of double its additional crystals?", "I like the constant ad opportunities... It's their choice to take it", then "Build it"): the win screen's rewarded
    ad pays bonus crystals, BONUS_X of the win's crystals of each type (rounded up), after every win, with no daily cap. It pays no gems. Pass holders get it
    without the ad. Replaces build 277's Double (once a day per level). Sized with the economy model: a player who takes it on every win earns 15% more
-   crystals, which comes to about 20% more power from level 13 on (old Double on every first clear was about +69% income). The run log marks the win (bc). */
+   crystals, which comes to about 20% more power from level 13 on (old Double on every first clear was about +69% income). The run log marks the win (bc).
+   Build 292 (Keith: "Don't show the exact crystal bonus, just say bonus crystals"): the button reads Bonus crystals, with no amount. */
 const BONUS_X=0.15;
 const bonusMap=m=>{ const o={}; for(const t in (m||{})) if(m[t]>0) o[t]=Math.ceil(m[t]*BONUS_X); return o; };
 const bonusAmt=m=>{ const o=bonusMap(m); let n=0; for(const t in o) n+=o[t]; return n; };
@@ -7400,7 +7401,7 @@ function bonusRewards(){
     const rl=P.rl; if(Array.isArray(rl)&&rl.length){ const r=rl[rl.length-1]; if(r&&r.n===G.n&&r.r==='win') r.bc=1; }
     const all={}; for(const t in G.lastGot) all[t]=G.lastGot[t]+(add[t]||0);
     const dr=overlay.querySelector('.drops'); if(dr) dr.outerHTML=dropsHtml(all);
-    const row=overlay.querySelector('#dblrow'); if(row) row.innerHTML='<div class="note">+'+bonusAmt(G.lastGot)+' bonus crystals</div>';
+    const row=overlay.querySelector('#dblrow'); if(row) row.innerHTML='<div class="note">Bonus crystals added</div>';
     Music.up();
   });
 }
@@ -8822,10 +8823,10 @@ window.__rr={onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 291</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 292</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=291; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=292; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

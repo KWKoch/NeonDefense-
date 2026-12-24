@@ -46,9 +46,9 @@ await t('2. one ad reroll per card pick, also for pass holders; the next pick ge
 await t('3. (build 291, replaces Double) bonus crystals after every win, 15% of the win\'s crystals, no gems, no daily cap', async()=>{
   pass(true); const tot=()=>['pow','tmp','cap'].reduce((a,t)=>a+R.cry(t),0);
   for(let i=0;i<3;i++){ winAt(5); const b=d.querySelector('#overlay [data-o="bonus"]'); assert(b,'offered on win '+(i+1)); assert(!d.querySelector('#overlay [data-o="double"]'),'no Double');
-    const want=R.bonusAmt(R.G.lastGot); let exp=0; for(const t in R.G.lastGot) exp+=Math.ceil(R.G.lastGot[t]*0.15); assert.equal(want,exp); assert(new RegExp('\\+'+want+' crystals').test(b.textContent),'amount on the button');
+    const want=R.bonusAmt(R.G.lastGot); let exp=0; for(const t in R.G.lastGot) exp+=Math.ceil(R.G.lastGot[t]*0.15); assert.equal(want,exp); assert(/Bonus crystals/.test(b.textContent)&&!/\d/.test(b.textContent),'build 292: no amount on the button');
     const g=R.P.gems, c=tot(); b.click(); assert.equal(tot()-c,want,'paid the bonus'); assert.equal(R.P.gems,g,'no gems');
-    assert.equal(R.P.rl[R.P.rl.length-1].bc,1,'run log marks the bonus win'); assert(/bonus crystals/.test(d.getElementById('overlay').innerHTML));
+    assert.equal(R.P.rl[R.P.rl.length-1].bc,1,'run log marks the bonus win'); assert(/Bonus crystals added/.test(d.getElementById('overlay').innerHTML));
     const c2=tot(); R.bonusRewards(); assert.equal(tot(),c2,'once per win'); }
   assert.equal(R.BONUS_X,0.15);
   pass(false);
