@@ -149,7 +149,10 @@ async function runDevice(d, url, expectBuild) {
 
   // --- dismiss every tip with taps, then the battle must run ---
   // more tips can follow a moment later (Fire a weapon, new enemy cards), so wait for 3 s of clear play
-  const taps = await clearTips(page, 1500);
+  // build 278 (Keith, Dec 24 2026: "turret shouldn't turn, the turret should slide"): the aiming tip as a phone player sees it
+  let aimTip = '';
+  const taps = await clearTips(page, 1500, async title => { if (title === 'Move the turret' && !aimTip) { await page.waitForTimeout(1600); aimTip = await page.evaluate(() => { const c = document.querySelector('#coach .ccard, #teachov .tcard'); return c ? c.textContent : ''; }); await shot(page, '03b-aim-tip-phone'); } });
+  chk('aiming tip names both ways to aim on a phone (drag, or tap a spot)', /Drag, or tap a spot/.test(aimTip), aimTip.slice(0, 120) || 'aim tip not seen');
   const running = await page.waitForFunction(() => __rr.G.state === 'playing', null, { timeout: 8000 }).then(() => true, () => false);
   const whatsUp = () => page.evaluate(() => { const t = document.querySelector('#coach h3, #teachov h2'); const bs = [...document.querySelectorAll('#coach button, #teachov button')].map(b => { const r = b.getBoundingClientRect(); return `${b.textContent.trim()}${b.disabled ? ' (disabled)' : ''} @ ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`; }); return (t ? '"' + t.textContent + '"' : 'no tip') + (bs.length ? ', buttons: ' + bs.join(', ') : '') + ', screen ' + innerWidth + 'x' + innerHeight; });
   chk('tips close with taps and the battle resumes', running, `${taps} taps, state ${await page.evaluate(() => __rr.G.state)}${running ? '' : ', showing ' + await whatsUp()}`);
@@ -388,6 +391,15 @@ async function runDevice(d, url, expectBuild) {
       await shot(page, 'fit-' + label);
       chk('menu fits without scrolling: ' + label, over <= 1, over + ' px past the screen');
     }
+    // build 278: the aiming trainer, frame by frame, for a phone (drag, then tap) and for a mouse (click). The turret slides; it never turns.
+    for (const [mode, touch, times] of [['phone', true, [0.6, 1.6, 3.0, 4.6, 5.9, 7.2]], ['web', false, [0.5, 1.2, 1.9, 2.5, 3.2, 3.9]]]) {
+      await page.evaluate(([touch, times]) => { const R = __rr; R.AIM.touch = touch; const o = document.createElement('div'); o.id = 'aimstrip';
+        o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px';
+        for (const t of times) { const c = document.createElement('canvas'); c.width = 600; c.height = 300; c.style.cssText = 'width:240px;height:120px;border:1px solid #234'; const g = c.getContext('2d'); g.scale(2, 2); R.DEMO.steer(g, t); o.appendChild(c); }
+        document.body.appendChild(o); }, [touch, times]);
+      await page.waitForTimeout(200); await shot(page, '03c-aim-trainer-' + mode);
+      await page.evaluate(() => { document.getElementById('aimstrip').remove(); __rr.AIM.touch = matchMedia('(pointer:coarse)').matches; });
+    }
     await scr('fit-sheet-mob', () => { __rr.UI.nav = 'codex'; __rr.UI.cx = 'mobs'; __rr.UI.gs = 'm:rock'; __rr.renderArmory(); });
     await scr('fit-sheet-skin', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:ember'; __rr.renderArmory(); });
     await scr('fit-sheet-round', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:r:prism'; __rr.renderArmory(); });
@@ -422,7 +434,7 @@ async function runDevice(d, url, expectBuild) {
 // taps through tip cards until the first mob is on the field (its "new enemy" card comes with it) and the battle
 // has then run with nothing on top for holdMs; returns the number of taps. Slow emulated phones run game time slowly,
 // so this waits on the game's state, not a fixed time.
-async function clearTips(page, holdMs) {
+async function clearTips(page, holdMs, onTip) {
   let taps = 0, clear = 0; const end = Date.now() + 60000;
   while (Date.now() < end && clear < holdMs) {
     const st = await page.evaluate(() => ({ s: __rr.G.state, mob: __rr.G.enemies.length > 0 || __rr.G.wave > 1 }));
@@ -430,6 +442,7 @@ async function clearTips(page, holdMs) {
     const vis = await btn.isVisible().catch(() => false);
     if (st.s === 'playing' && !vis && !(await page.locator('#coach, #teachov').count())) { if (st.mob) clear += 500; await page.waitForTimeout(500); continue; }
     clear = 0;
+    if (vis && onTip) { const title = await page.evaluate(() => { const h = document.querySelector('#coach h3, #teachov h2'); return h ? h.textContent : ''; }); await onTip(title); }
     if (vis && await btn.isEnabled().catch(() => false)) { await btn.tap({ timeout: 4000 }).catch(() => {}); taps++; await page.waitForTimeout(450); }
     else await page.waitForTimeout(600);
   }
