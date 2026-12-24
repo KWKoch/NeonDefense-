@@ -543,6 +543,29 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .nd .btn{padding-left:12px; padding-right:12px; letter-spacing:.06em; min-width:0; flex:none}
 .ucat{min-width:0}
 .tree{margin:6px 0 10px}.tree svg{width:100%;height:auto;display:block;overflow:visible}
+/* build 271: the Arsenal fits one screen */
+.content.fit{padding-bottom:0; display:flex; flex-direction:column; overflow:hidden}
+.ars{flex:1; min-height:0; display:flex; flex-direction:column; gap:6px}
+.ars>*{flex:none}
+.ars .wpns{grid-template-columns:repeat(var(--n,5),minmax(0,1fr)); gap:4px; margin:0}
+#armory .ars .wpn{flex-direction:column; gap:3px; padding:6px 0 5px; min-height:48px; font-size:clamp(9px,2.6vw,11px); letter-spacing:.03em}
+#armory .ars .wpn .ic{display:block; flex:none}
+.ars .loadout{margin:0; padding:6px 8px; gap:0}
+.ars .loadout .lrow{flex-wrap:nowrap; gap:5px; min-width:0}
+.ars .loadout .lbl{flex:none; font-size:10px; white-space:nowrap}
+.ars .lslot{padding:4px 8px; font-size:11px; min-width:0; overflow:hidden; white-space:nowrap}
+.ars .lslot span{overflow:hidden; text-overflow:ellipsis}
+.ars .loadout .leq{margin-left:auto; flex:none; padding:6px 12px; font-size:11px; letter-spacing:.06em}
+.ars .crys{margin:0}
+.ars .cy{flex-direction:row; justify-content:center; gap:5px; padding:4px 4px; border-radius:999px}
+.ars .cy b{font-size:13px}
+.ars .tree{flex:1 1 auto; min-height:0; margin:0; display:flex; flex-direction:column}
+.ars .tree svg{flex:1 1 auto; min-height:0; width:100%; height:100%}
+.ars .tnhint{flex:none; margin:2px 0 4px; font-size:11px}
+.sugs{display:flex; align-items:center; gap:6px; padding:5px 6px 5px 10px; border:1px solid color-mix(in srgb,var(--gemc) 60%,#000); border-radius:10px; background:color-mix(in srgb,var(--gemc) 8%,#000); font-size:12px}
+.sugs span{flex:1; min-width:0; display:flex; align-items:center; gap:5px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--fg)}
+#armory .sugs .mini{padding:5px 10px; font-size:11px; flex:none}
+.sugs .sgx{flex:none; width:26px; height:26px; border-radius:50%; border:1px solid #ffffff2e; background:transparent; color:var(--dim); font-size:16px; line-height:1; cursor:pointer}
 .tl{stroke:#2a2250;stroke-width:3;stroke-linecap:round;stroke-dasharray:4 6}.tl.on{stroke:var(--c);stroke-dasharray:none;filter:drop-shadow(0 0 3px var(--c))}
 .tn{cursor:pointer;outline:none}
 .tpb .bg{fill:#0e0a1f;stroke:#2a2250;stroke-width:2}.tpb .fill{fill:var(--c);filter:drop-shadow(0 0 6px var(--c))}.tpb.sel .bg{stroke:#fff;stroke-width:3}.tpb:focus-visible .bg{stroke:#fff}
@@ -755,7 +778,7 @@ body.menu{background:
 /* build 267 shop: pinned tabs and balances, every tab on one row, crate tiles with value tags */
 .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0}
 .shop .shead{position:sticky; top:0; z-index:4; margin:0 -2px 10px; padding:2px 2px 8px; background:linear-gradient(180deg,rgba(6,5,14,.97) 82%,rgba(6,5,14,.88)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border-bottom:1px solid rgba(0,240,255,.16)}
-.shop .stabs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; overflow:visible; padding:0; margin:0}
+.shop .stabs{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; overflow:visible; padding:0; margin:0}
 .shop .stab{display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0 6px; border-radius:12px; min-width:0; min-height:48px; justify-content:center; font-size:clamp(9px,2.7vw,11px); font-weight:700; letter-spacing:.02em}
 .shop .stab .sl{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .shop .stab .ic{flex:none}
@@ -2264,6 +2287,7 @@ function orbAcct(){ const C0=window.RRcloud, u=C0&&C0.enabled?C0.user:null, rs=T
   if(u) h+='<div class="onote">Signed in as <b>'+escH(u.email||u.name||'player')+'</b>'+(C0.status?' · '+escH(C0.status):'')+'</div>'
     +'<div class="orow2"><button type="button" class="oreplay oacct" data-acct="out">Sign out</button><button type="button" class="oreplay oacct odanger" data-acct="del">Delete account</button></div>'
     +'<a class="olink" href="https://kwkoch.github.io/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>'+(C0.error?'<div class="onote" style="color:var(--red)">'+escH(C0.error)+'</div>':'');
+  if(TEST_BUILD) h+='<button type="button" class="oreplay oacct" data-act="ad" title="Placeholder for a rewarded ad">Demo: ad +5 energy</button>';
   if(rs) h+=confirmReset?'<div class="onote">Erase all of your upgrades, crystals, and progress?</div><div class="orow2"><button type="button" class="oreplay oacct odanger" data-act="reset2">Erase</button><button type="button" class="oreplay oacct" data-act="cancel">Cancel</button></div>'
     :'<button type="button" class="oreplay oacct" data-act="reset">Reset progress</button>';
   return h; }
@@ -2295,7 +2319,7 @@ function openOrb(){
     const vb=e.target.closest('[data-vec]'); if(vb){ vecSet(!VEC.on,true); vb.textContent='Vector art: '+(VEC.on?'On':'Off'); if(!armoryEl.hidden) renderArmory(); return; }
     if(e.target.closest('.ocine')){ closeOrb(); playCinematic(()=>{}); return; }
     const ac=e.target.closest('[data-acct]'); if(ac){ const a=ac.dataset.acct; if(!window.RRcloud) return; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; closeOrb(); RRcloud.action(a); return; }
-    const sa=e.target.closest('[data-act]'); if(sa){ if(setAct(sa.dataset.act)) orbRefresh(); return; }
+    const sa=e.target.closest('[data-act]'); if(sa){ if(sa.dataset.act==='ad'){ if(TEST_BUILD) rewardFlow('energy_refill',grantAdEnergy); return; } if(setAct(sa.dataset.act)) orbRefresh(); return; }
     if(e.target.closest('[data-tut]')){ coachReplay(); return; }
     const t=e.target.closest('[data-tog]'); if(!t) return;
     const k=t.dataset.tog, c=Music.get(), next=!(k==='m'?c.mOn:c.sOn);
@@ -6602,6 +6626,9 @@ function sugList(){ if(guideNeed()) return []; const t=P.tut||{}, out=[];
   return out; }
 function sugHtml(){ return sugList().map(q=>'<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Suggestion</span></div><div class="cv">'+q.txt+'</div>'
   +'<button class="btn" type="button" data-sug="go:'+q.id+'" style="--c:var(--gemc)">'+q.btn+'</button> <button class="btn sm" type="button" data-sug="no:'+q.id+'" style="--c:#8a9aa3">Not now</button></div>').join(''); }
+/* build 271: on the Arsenal a suggestion is one slim line, so the screen still fits without scrolling */
+const SUG_SHORT={sugW2:'Second base defense ready',sugCU:'First card unlock ready'};
+function sugSlim(){ return sugList().slice(0,1).map(q=>'<div class="sugs"><span>'+ico('spk',13)+(SUG_SHORT[q.id]||q.btn)+'</span><button class="mini" type="button" data-sug="go:'+q.id+'" style="--c:var(--gemc)">'+q.btn+'</button><button class="sgx" type="button" data-sug="no:'+q.id+'" aria-label="Not now">\u00d7</button></div>').join(''); }
 function sugAct(a){ const [op,id]=a.split(':'), q=sugList().find(x=>x.id===id); if(op==='no'||!q){ coachMark(id); renderArmory(); return; }
   UI.nav=q.go; if(q.go==='shop') UI.stab='cards'; if(q.tab) tab=q.tab; renderArmory(); const c0=$('content'); if(c0&&q.go==='shop'){ const el=c0.querySelector('[data-cu]'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); } }
 function tryStart(n,el){ if(el===undefined) el=UI.elite;
@@ -7072,7 +7099,7 @@ function cuAct(a){
 }
 /* build 267 (Keith, Dec 24 2026: "The crystals purchase is off the screen and needs scrolled to"): every tab fits on one row with an icon, nothing scrolls
    sideways, and Crystals sits second, right after the free daily items. The crates tab keeps its id 'crates'. */
-const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','pass'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['gems','Gems','gem']];
+const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','pass'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['skins','Skins','turret'],['gems','Gems','gem']];
 function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
   return {daily:P.chestDay!==today()||!!adLeft()||giftReady()||welcomeReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
 /* value tag for a bundle: how much more it gives per gem (or per dollar) than the smallest one; the best one reads Best value */
@@ -7090,6 +7117,7 @@ function shopHtml(){
   if(st==='cards') return h+cuHtml()+'</div>';
   if(st==='boosts') return h+(boostHtml()||'<div class="card" style="--c:#ff5cf0"><div class="ct"><span class="cn">Boosts and rewards</span></div><div class="cv">Timed damage boosts, revive tokens and elite cards come from the season pass. Ones you earn wait here until you turn them on.</div></div>')+'</div>';
   if(st==='crates') return h+crateHtml()+'</div>';
+  if(st==='skins') return h+skinsHtml()+'</div>';   /* build 271 (Keith: "Move skins to the shop"): prices and owned skins unchanged */
   if(st==='daily'){
   h+=welcomeHtml();
   h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
@@ -7171,15 +7199,14 @@ function battleHtml(){
   return h;
 }
 function loadoutHtml(){
+  /* build 271: one line. Slots, then Equip / Unequip / Unlock on the right; no explainer text. */
   const eq=loadout(), isW=EQW.indexOf(tab)>=0&&!shelved(tab), on=eq.indexOf(tab)>=0, full=eq.length>=LOADMAX;
   let h='<div class="loadout"><div class="lrow"><span class="lbl">Loadout <b>'+eq.length+'/'+LOADMAX+'</b></span>';
-  eq.forEach(w=>{ h+='<button class="lslot on" type="button" data-eq="'+w+'" aria-label="Unequip '+WNAME[w]+'">'+ico(w,16)+'<span>'+WNAME[w]+'</span><i aria-hidden="true">\u00d7</i></button>'; });
+  eq.forEach(w=>{ h+='<button class="lslot on" type="button" data-eq="'+w+'" aria-label="Unequip '+WNAME[w]+'">'+ico(w,14)+'<span>'+WNAME[w]+'</span><i aria-hidden="true">\u00d7</i></button>'; });
   for(let i=eq.length;i<LOADMAX;i++) h+='<span class="lslot empty">Empty</span>';
-  h+='</div>';
-  if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+'>Unlock '+WNAME[tab]+' <small>'+ico('crystal',11)+pr+' crystals</small></button><div class="note">'+WNAME[tab]+' is locked. Buy it once with crystals of any type ('+cryAll()+' of '+pr+'), then equip it before a battle.</div></div>'; return h; }
-  if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip '+WNAME[tab]:full?'Loadout full. Unequip a base defense first.':'Equip '+WNAME[tab])+'</button>';
-  h+='<div class="note">The turret is always with you. Equip up to '+LOADMAX+' base defenses here before you start a battle. They cannot be changed during a run.</div></div>';
-  return h;
+  if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+' aria-label="Unlock '+WNAME[tab]+' for '+pr+' crystals of any type">Unlock <small>'+ico('crystal',11)+pr+'</small></button>'; }
+  else if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip':full?'Full':'Equip')+'</button>';
+  return h+'</div></div>';
 }
 function tnNotchNote(u,lv){
   const T=TREE[u.tab]; if(!T) return ''; const i=T.lines.indexOf(u.id); if(i<0) return '';
@@ -7238,15 +7265,17 @@ function treeHtml(w){
   let panel='';
   const ou=UI.uc&&lines.find(u=>u.id===UI.uc), on=UI.tn&&T.nodes.find(h=>h.key===UI.tn);
   if(on) panel=tnPanelHtml(on); else if(ou) panel=lineBuyHtml(ou);
-  else panel='<div class="note tnhint">Tap a bar to upgrade it. The white notch on each bar is where its bonus skills open.</div>';
+  else panel='<div class="note tnhint">Tap a bar to upgrade.</div>';
   return '<div class="tree"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+(WNAME[w]||w)+' talent tree"><defs>'+defs+'</defs>'+ln+nd+'</svg>'+panel+'</div>';
 }
 function arsenalHtml(){
   /* Weapons across the top (wraps to more rows), the four crystal balances, then each upgrade; tap one for its next level and Upgrade button. */
-  let h='<div class="wpns" role="tablist" aria-label="Weapon">'+TABS.filter(t=>t.id!=='bestiary').map(t=>'<button class="wpn" role="tab" data-tab="'+t.id+'" style="--c:'+t.color+'" aria-selected="'+(tab===t.id)+'" type="button">'+ico(TABICO[t.id],18)+'<span>'+t.name+'</span></button>').join('')+'<button class="wpn" role="tab" data-tab="skins" style="--c:#ff5cf0" aria-selected="'+(tab==='skins')+'" type="button">'+ico('gem',18)+'<span>Skins</span></button></div>';
-  if(tab==='skins') return h+skinsHtml();
-  if(tab==='command') return h+commandHtml();
-  h+=sugHtml()+loadoutHtml()+cryStrip()+'<div class="note">Each upgrade costs a bit more every time you buy it.</div>';
+  /* build 271 (Keith, Dec 24 2026: "Redesign arsenal so it fits on screen without a scroll", "Move skins to the shop"): one screen. Weapons on one row,
+     the loadout on one line, crystal balances as pills, and the upgrade tree fills the rest (its buy panel floats over it). Skins moved to the Shop. */
+  if(tab==='skins') tab='turret';
+  let h='<div class="ars"><div class="wpns" role="tablist" aria-label="Weapon" style="--n:'+TABS.filter(t=>t.id!=='bestiary').length+'">'+TABS.filter(t=>t.id!=='bestiary').map(t=>'<button class="wpn" role="tab" data-tab="'+t.id+'" style="--c:'+t.color+'" aria-selected="'+(tab===t.id)+'" type="button">'+ico(TABICO[t.id],18)+'<span>'+t.name+'</span></button>').join('')+'</div>';
+  if(tab==='command') return h+commandHtml()+'</div>';
+  h+=sugSlim()+loadoutHtml()+cryStrip();
   if(TREE[tab]) h+=treeHtml(tab);
   h+='<div class="ucats">';
   if(!TREE[tab]) UPS.filter(u=>u.tab===tab&&!upHidden(u)).forEach(u=>{
@@ -7263,8 +7292,7 @@ function arsenalHtml(){
     h+='</div>';
   });
   h+='</div>';
-  if(TEST_BUILD) h+='<div class="foot"><button class="mini" data-act="ad" type="button" title="Placeholder for a rewarded ad">Demo: ad +5 energy</button></div>';
-  return h;
+  return h+'</div>';
 }
 /* ---- Codex tabs: Bestiary / Awards / Record ---- */
 function codexHtml(){
@@ -7365,7 +7393,7 @@ function renderArmory(){
   let body=UI.nav==='arsenal'?arsenalHtml():UI.nav==='codex'?codexHtml():UI.nav==='worlds'?worldsHtml():UI.nav==='shop'?shopHtml():battleHtml();
   const h='<div class="topbar"><button class="wchip" type="button" data-nav="worlds" style="--wc:'+wd.color+'" aria-label="Worlds"><span class="dot">'+ico('world',14)+'</span><span class="nm">'+wd.name+'</span></button><span class="sp"></span>'
     +'<span class="pill" title="Gems" style="color:var(--gemc)">'+ico('gem',16)+(P.gems||0)+'</span><span class="pill" id="enBox" title="Energy"></span><button class="gear" id="gearBtn" type="button" data-orb="1" aria-label="Settings" aria-haspopup="dialog" aria-expanded="'+(orbOpen?'true':'false')+'">'+ico('cog',18)+'</button></div>'
-    +'<div class="content" id="content">'+body+'</div>'
+    +'<div class="content'+(UI.nav==='arsenal'?' fit':'')+'" id="content">'+body+'</div>'
     +'<nav class="nav" aria-label="Menu">'+NAVS.map(a=>'<button type="button" '+'data-nav="'+a[0]+'" '+(UI.nav===a[0]?'aria-current="page"':'')+'>'+ico(a[2],22)+'<span class="nl">'+a[1]+'</span>'+(a[0]==='shop'&&giftReady()?'<i class="nbd" aria-label="Gift waiting"></i>':'')+'</button>').join('')+'</nav>';
   armoryEl.innerHTML=h;
   const c=$('content'); if(c){ c.scrollTop=keep; if(lastNav&&lastNav!==UI.nav) c.classList.add('cin'); } lastNav=UI.nav;

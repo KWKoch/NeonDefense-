@@ -336,6 +336,18 @@ async function runDevice(d, url, expectBuild) {
     chk('test build: Arsenal shows the Demo ad and no account or reset controls', await page.evaluate(() => !!document.querySelector('.foot [data-act="ad"]') && !document.querySelector('#content [data-act="reset"], #content [data-acct]')));
     await scr('13-settings', () => { const g = document.getElementById('gearBtn'); g.click(); if (!document.getElementById('orb')) g.click(); });
     chk('Settings holds Reset progress and the account section', await page.evaluate(() => { const o = document.getElementById('orb'); const ok = !!o && !!o.querySelector('[data-act="reset"]') && [...o.querySelectorAll('.osec')].some(e => e.textContent === 'Account'); const sc = document.getElementById('orbScrim'); if (sc) sc.dispatchEvent(new PointerEvent('pointerdown')); return ok; }));
+    // build 271 (Keith: "Redesign arsenal so it fits on screen without a scroll", "Do your best so that all menu screens fit without scroll"): every menu screen and tab
+    const MENUS = [['battle', {}], ['arsenal-turret', { nav: 'arsenal', tab: 'turret' }], ['arsenal-laser', { nav: 'arsenal', tab: 'laser' }], ['arsenal-cryo', { nav: 'arsenal', tab: 'cryo' }], ['arsenal-rail', { nav: 'arsenal', tab: 'rail' }], ['arsenal-mortar', { nav: 'arsenal', tab: 'mortar' }],
+      ['codex-mobs', { nav: 'codex', cx: 'mobs' }], ['codex-awards', { nav: 'codex', cx: 'awards' }], ['codex-record', { nav: 'codex', cx: 'record' }], ['worlds', { nav: 'worlds' }],
+      ['shop-daily', { nav: 'shop', stab: 'daily' }], ['shop-crystals', { nav: 'shop', stab: 'crates' }], ['shop-pass', { nav: 'shop', stab: 'season' }], ['shop-cards', { nav: 'shop', stab: 'cards' }], ['shop-boosts', { nav: 'shop', stab: 'boosts' }], ['shop-skins', { nav: 'shop', stab: 'skins' }], ['shop-gems', { nav: 'shop', stab: 'gems' }]];
+    for (const [label, o] of MENUS) {
+      await page.evaluate((o) => { for (const id of ['gainov', 'packov', 'orb', 'orbScrim', 'teachov']) { const g = document.getElementById(id); if (g) g.remove(); } const U = __rr.UI; U.nav = o.nav || 'battle'; if (o.cx) U.cx = o.cx; if (o.stab) U.stab = o.stab; U.uc = ''; U.tn = ''; __rr.renderArmory();
+        if (o.tab) { const b = document.querySelector('.wpn[data-tab="' + o.tab + '"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); } const c = document.getElementById('content'); if (c) c.scrollTop = 0; }, o);
+      await page.waitForTimeout(300);
+      const over = await page.evaluate(() => { const c = document.getElementById('content'); return c ? Math.max(0, c.scrollHeight - c.clientHeight) : -1; });
+      await shot(page, 'fit-' + label);
+      chk('menu fits without scrolling: ' + label, over <= 1, over + ' px past the screen');
+    }
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });
     await scr('09-commander', () => { Object.assign(__rr.UI, { cmm: 'vex', cmw: 'cmd', cmv: 'info' }); __rr.renderArmory(); });
     await scr('10-reward', () => { Object.assign(__rr.UI, { cmm: '' }); __rr.showGain('Supply crate', { pow: 12, tmp: 8, rch: 7, cap: 6, frt: 5 }); });

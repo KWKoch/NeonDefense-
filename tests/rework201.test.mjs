@@ -22,11 +22,11 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 
-await t('the Arsenal shows a Skins tab in place of Command, and skins cost gems',async()=>{
+await t('skins sit in the Shop (build 271, Keith: "Move skins to the shop"), not the Arsenal, and cost gems',async()=>{
   const w=await boot({'rave-rampart-v5':save({gems:300})}), R=w.__rr;
   R.toArmory(); R.UI.nav='arsenal'; R.renderArmory();
-  assert(w.document.querySelector('[data-tab="skins"]')&&!w.document.querySelector('[data-tab="command"]'));
-  w.document.querySelector('[data-tab="skins"]').click();
+  assert(!w.document.querySelector('[data-tab="skins"]')&&!w.document.querySelector('[data-tab="command"]'),'no Skins or Command tab in the Arsenal');
+  R.UI.nav='shop'; R.renderArmory(); w.document.querySelector('[data-stab="skins"]').click();
   assert.strictEqual(w.document.querySelectorAll('.sktile').length,R.SKT.length+R.SKR.length);
   assert(R.SKT.every(s=>s.id==='std'||s.ss?s.price===0:s.price>0)&&R.SKR.every(s=>s.id==='std'?s.price===0:s.price>0));
 });
