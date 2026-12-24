@@ -32,6 +32,9 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Power curve first (Dec 23 2026).** "It feels like we are trying to adjust the levels of mobs to the weapons.... That seems backwards", then "Start Phase 0".
   Balance follows the Neon Defense balance plan: one power curve from the economy, threat-priced squads and level budgets, counters and weapon budgets,
   then real runs to check it. Per-level toughness multipliers are retired, not added to.
+- **Target power curve (Dec 24 2026).** "Start Phase 2". tests/sim/power-curve.json is the power an average player (first clears, income x1.7) and a careful
+  player (x1.2 that) have when they first reach each level, from the economy model. Each level is built to be beaten at the average player's power with about half
+  the base left. The curve is rewritten only on purpose, with the price or economy change that moves it (node tests/sim/power-curve.mjs --write).
 - **Upgrade lines (Dec 23 2026).** His picks "A, C, A": the short upgrade lines get twice the steps at half the gain each; crystals can't be moved
   between weapons once spent; upgrade caps rise by world, the way Extra Barrels does. Built as build 264 (Phase 1): Rapid Fire, Ignite, Heat Build,
   Quick Chill, Cold Front, Long Freeze, Fast Capacitor, Armor Piercer, Fast Reload and the mortar's Wide Blast doubled; saved levels carried over at double, same power.
