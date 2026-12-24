@@ -29,8 +29,8 @@ await t('a formation moves sideways faster as it loses ships, up to 1.9x with on
   R.spawnFormation(5,2,40,0); const ms=G.enemies.filter(e=>e.type==='invader'); const f=ms[0].form;
   assert.strictEqual(f.n0,10);
   R.update(0.01); assert(Math.abs(f.rush-1)<1e-9,'full formation at normal speed');
-  for(let i=0;i<5;i++) ms[i].dead=true; R.update(0.01); assert(Math.abs(f.rush-(1+R.FORM_RUSH*0.5))<1e-9,'half left: '+f.rush);
-  for(let i=5;i<9;i++) ms[i].dead=true; R.update(0.01); assert(Math.abs(f.rush-(1+R.FORM_RUSH*0.9))<1e-9,'one left: '+f.rush);
+  for(let i=0;i<5;i++) ms[i].dead=true; R.update(0.01); assert(Math.abs(f.rush-(1+R.FORM.rush*0.5))<1e-9,'half left: '+f.rush);
+  for(let i=5;i<9;i++) ms[i].dead=true; R.update(0.01); assert(Math.abs(f.rush-(1+R.FORM.rush*0.9))<1e-9,'one left: '+f.rush);
   const e=ms[9]; assert(Math.abs(Math.abs(e.vx)-f.vx*f.rush)<1e-6,'the last ship reports its real sideways speed for aiming');
   const oy=f.oy; f.dir=1; f.ox=200; R.update(0.1); assert(Math.abs((f.oy-oy)-0.7)<1e-6,'descent per second unchanged: '+(f.oy-oy));
   const y1=f.oy; f.dir=1; f.ox=W_EDGE; R.update(0.01); assert(Math.abs((f.oy-y1)-(26/f.rush+0.07))<1e-6,'edge drop shrinks with the rush: '+(f.oy-y1));
