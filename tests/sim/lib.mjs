@@ -17,8 +17,8 @@ export async function boot(){
   return {w,R};
 }
 /* What a player who first-clears every level up to n-1 can afford going into n, with income scaled by f.
-   Level 1 buys the mortar, level 2 the second barrel, then the second weapon w2, then the cheapest upgrade line that fits, repeatedly. */
-const CVAL=[1,4,12,40], CT=['pow','tmp','cap'], CW={pow:46,tmp:26,cap:28}, cty=t=>t==='rch'?'cap':t,   /* build 259 three crystals: Ruby pow, Diamond tmp, Olivine cap (old rch lines spend Olivine) */ HIDE=['cjmp','mortmax','pierce','fwid','sspd','lwid'], PRICE={mortar:15,laser:50,cryo:35,rail:35};
+   Level 1 buys the mortar, then the second weapon w2 (build 269: barrels are in-run cards now, not bought), then the cheapest upgrade line that fits, repeatedly. */
+const CVAL=[1,4,12,40], CT=['pow','tmp','cap'], CW={pow:46,tmp:26,cap:28}, cty=t=>t==='rch'?'cap':t,   /* build 259 three crystals: Ruby pow, Diamond tmp, Olivine cap (old rch lines spend Olivine) */ HIDE=['cjmp','mortmax','fwid','sspd','lwid','barrels','cyfrz'],   /* build 269: same as the game's UP_HIDE (barrels and Long Freeze moved to cards, Pierce back) */ PRICE={mortar:15,laser:50,cryo:35,rail:35};
 export function econ(R){
   const DL=n=>n<=5?n:5+(n-5)*2.25;
   const topRar=n0=>{ const n=DL(n0), w=[100,n<3?0:20+1.5*n,n<10?0:8+1.6*(n-10),n<20?0:3+1.0*(n-20)]; let t=0; for(let i=0;i<4;i++) if(w[i]>0) t=i; return t; };
@@ -30,7 +30,6 @@ export function econ(R){
     for(let k=1;k<n;k++){
       const g=income(k); for(const t of CT) c[t]+=g[t]*f;
       if(k===1){ if(all()<PRICE.mortar) c.pow+=PRICE.mortar-all(); spendAny(PRICE.mortar); own.push('mortar'); }
-      if(k===2){ const u=R.UPS.find(u=>u.id==='barrels'), p=R.upCost(u,L('barrels')); if(c.cap<p) c.cap=p; c.cap-=p; lv.barrels=L('barrels')+1; }
       if(k>=2&&own.length<2&&w2){ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); } else continue; }
       for(;;){ let best=null,bc=1e9; for(const u of lines(own)){ if(L(u.id)>=u.max) continue; const p=R.upCost(u,L(u.id)); const q=p/((bias&&bias[u.id])||1); if(c[cty(u.ty)]>=p&&q<bc){ best=u; bc=q; } } if(!best) break; c[cty(best.ty)]-=R.upCost(best,L(best.id)); lv[best.id]=L(best.id)+1; }
     }
@@ -39,10 +38,10 @@ export function econ(R){
   /* power rating: turret plus each owned weapon's damage output from its stat formulas (weights measured in sims of levels 3-16, build 239) */
   const WT={turret:0.47,mortar:1.5,cryo:2.74,rail:0.74,laser:0.56};
   function power(lv,own){ const ST=R.ST, L=id=>{ const v=lv[id]||0, u=R.UPS.find(x=>x.id===id); return u?Math.min(v,u.max):v; };
-    let p=WT.turret*ST.dmg(L('dmg'))*(1+L('barrels'))/ST.rate(L('rate'));
+    let p=WT.turret*ST.dmg(L('dmg'))/ST.rate(L('rate'));   /* build 269: barrels are in-run cards, not part of the bought power */
     if(own.includes('mortar')) p+=WT.mortar*ST.mortdmg(L('mortdmg'))/ST.mortrech(L('mortrech'));
     if(own.includes('rail')) p+=WT.rail*ST.rdmg(L('rdmg'))/ST.rchg(L('rchg'));
-    if(own.includes('cryo')) p+=WT.cryo*ST.cydps(L('cydps'))*ST.cyfrz(L('cyfrz'))/ST.cyrech(L('cyrech'));
+    if(own.includes('cryo')) p+=WT.cryo*ST.cydps(L('cydps'))*ST.cyfrz(0)/ST.cyrech(L('cyrech'));   /* build 269: Long Freeze is a card (Permafrost) now */
     if(own.includes('laser')) p+=WT.laser*ST.ldps(L('ldps'))*(1+ST.lramp(L('lramp')))/2;
     return Math.round(p); }
   return {loadoutFor,power,income};

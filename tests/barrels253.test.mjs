@@ -20,19 +20,20 @@ async function boot(store){
 }
 const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:5}},gems:0,intro:1,wown:{mortar:1}},o));
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-await t('Extra Barrels stops at level 2 (three barrels)', async()=>{
-  const w=await boot({'rave-rampart-v5':save({lv:{barrels:1}})}), R=w.__rr, u=R.UPS.find(x=>x.id==='barrels');
-  assert.equal(u.max,2);
-  R.P.ce=Object.assign({},R.P.ce,{cap:9999}); assert(R.buyUp('barrels'),'level 2 can be bought'); assert(!R.canBuy('barrels'),'level 3 cannot');
+/* build 269 (Keith, Dec 24 2026: card lines): barrels come only from the Spread Shot card, still three in all in world 1. The Extra Barrels line left the menu. */
+await t('Extra Barrels is off the menu and a saved level stays in the save unread', async()=>{
+  const w=await boot({'rave-rampart-v5':save({lv:{barrels:5}})}), R=w.__rr, u=R.UPS.find(x=>x.id==='barrels');
+  assert(R.upHidden(u),'hidden from the menu'); assert.equal(R.P.lv.barrels,5,'save untouched');
+  R.startLevel(3,'belt',false); R.G.bullets.length=0; R.fire(null); assert.equal(R.G.bullets.length,1,'one round a volley without Spread Shot');
 });
-await t('a save above the cap keeps its level but plays as three barrels', async()=>{
-  const w=await boot({'rave-rampart-v5':save({lv:{barrels:5}})}), R=w.__rr;
-  assert.equal(R.P.lv.barrels,5,'save untouched'); assert(!R.canBuy('barrels'));
-  R.startLevel(3,'belt',false); R.G.bullets.length=0; R.fire(null); assert.equal(R.G.bullets.length,3,'three rounds a volley');
-});
-await t('in-run Extra Barrel cards cannot pass three barrels', async()=>{
-  const w=await boot({'rave-rampart-v5':save({lv:{barrels:2}})}), R=w.__rr, c=R.CARDS.find(x=>x.id==='barrel');
-  assert.equal(c.max,2); R.startLevel(3,'belt',false); assert.equal(R.eligible(c),false);
+await t('two Spread Shot picks make three barrels; Spread Shot+ removes the damage cost', async()=>{
+  const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, c=R.CARDS.find(x=>x.id==='barrel');
+  assert.equal(c.max,2); R.startLevel(3,'belt',false); const G=R.G;
+  G.bullets.length=0; R.fire(null); const d1=G.bullets[0].dmg;
+  G.boost.barrel=2; assert.equal(R.eligible(c),false,'no fourth barrel');
+  G.bullets.length=0; R.fire(null); assert.equal(G.bullets.length,3,'three rounds a volley');
+  assert(Math.abs(G.bullets[0].dmg-d1*0.85*0.85)<1e-6,'each pick costs 15%');
+  G.boost.spr2=1; G.bullets.length=0; R.fire(null); assert(Math.abs(G.bullets[0].dmg-d1)<1e-6,'Spread Shot+ gives full damage');
 });
 await t('the turret is drawn with one barrel at three barrels', async()=>{
   const w=await boot({'rave-rampart-v5':save({lv:{barrels:2}})}), R=w.__rr; R.startLevel(3,'belt',false); R.G.state='playing';
@@ -40,8 +41,8 @@ await t('the turret is drawn with one barrel at three barrels', async()=>{
   assert(tr.every(([x])=>x===0),'no side-by-side barrel offsets');
   assert(/n:BRL_SHOW/.test(html)&&!/paintStock\(ctx,\{[^}]*n:barrelN\(\)/.test(html)&&!/paintTurret\(ctx,\{[^}]*n:barrelN\(\)/.test(html),'drawTurret draws one barrel');
 });
-await t('turret bonus skills need Extra Barrels level 2', async()=>{
+await t('turret bonus skills need Pierce level 2 (build 269: Pierce is the third trunk)', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, n=R.TREE.turret.nodes.find(x=>x.id==='px');
-  const st=R.tnState(Object.assign({w:'turret',key:'turret_px'},n)); assert(st.req.some(r=>r.txt==='Extra Barrels level 2'),JSON.stringify(st.req));
+  const st=R.tnState(Object.assign({w:'turret',key:'turret_px'},n)); assert(st.req.some(r=>r.txt==='Pierce level 2'),JSON.stringify(st.req));
 });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

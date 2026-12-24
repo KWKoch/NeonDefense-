@@ -24,7 +24,7 @@ let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const run = (w, s) => { const R = w.__rr, G = R.G; for (let i = 0; i < Math.round(s * 60); i++) { if (G.teachQ && G.teachQ.length) G.teachQ = []; const ov = w.document.getElementById('teachov'); if (ov) ov.remove(); if (G.state !== 'playing') G.state = 'playing'; G.pickQ = 0; R.update(1 / 60); } };
 const tank = (R, type, x, y) => { const e = R.spawn(type, x, y, { cr: 0 }); e.hp = e.maxhp = 1e6; e.vy = 0; e.vx = 0; return e; };
 await t('defense upgrade cards: level 16 up, after wave 5, rare, 3 levels; Wide Slug gone', async () => {
-  const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr; let G = play(w, 16); G.tools = { mortar: true, rail: true, laser: true, cryo: true };
+  const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr; let G = play(w, 16); G.tools = { mortar: true, rail: true, laser: true, cryo: true }; G.boost.rstun = 1;   /* build 269: Echo Round follows Stun Slug in the rail's Shock line */
   for (const id of ['mburn', 'recho', 'larc', 'cyperm']) { const c = R.CARDBY[id]; assert(c, id); assert.strictEqual(c.max, 3); assert.strictEqual(c.wt, 1.5); G.wave = 5; assert(!R.eligible(c), id + ' not on wave 5'); G.wave = 6; assert(R.eligible(c), id + ' on wave 6'); }
   assert(!R.CARDBY.rwide, 'Wide Slug is gone (build 256)');
   G = play(w, 15); G.tools = { mortar: true }; G.wave = 9; assert(!R.eligible(R.CARDBY.mburn), 'not on level 15');
