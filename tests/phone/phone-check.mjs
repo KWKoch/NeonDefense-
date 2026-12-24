@@ -261,6 +261,18 @@ async function runDevice(d, url, expectBuild) {
     await page.evaluate(() => __rr.vecSet(false, false)); await stage(); await page.waitForTimeout(220); await shot(page, '04s-retro-off');
     const rOk = await page.evaluate(() => { const G = __rr.G; return !!G.bonus && G.enemies.some(e => e.brk) && G.enemies.some(e => e.type === 'invader'); });
     await page.evaluate(() => __rr.vecSet(true, false));
+    // build 274 (Keith, Dec 24 2026: "Make each unique ... the round skins can be more than just colors. Think fun shapes that still pass as rounds."):
+    // each pair below is a turret skin and a round skin, staged with rounds in flight among a few mobs, so the shapes can be judged next to what they hit
+    const skinField = (tid, rid) => page.evaluate(([tid, rid]) => { const R = __rr, G = R.G, k = R.skinP(); k.t = tid; k.r = rid; G.cm = null; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove();
+      G.state = 'playing'; G.enemies.length = 0; G.bullets.length = 0; G.parts.length = 0; if (G.splash) G.splash.length = 0; G.bonus = null; G.floats.length = 0;
+      for (const [x, y] of [[140, 210], [330, 170], [470, 240]]) { const e = R.spawn('rock', x, y, { cr: 0 }); e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e6; }
+      const tx = R.T.x, ty = 560; for (let i = 0; i < 9; i++) { const a = -1.5708 + (i - 4) * 0.16, d = 90 + (i % 3) * 120; G.bullets.push({ x: tx + Math.cos(a) * d, y: ty + Math.sin(a) * d, vx: Math.cos(a) * 18, vy: Math.sin(a) * 18, dmg: 1, pierce: 0, hits: [], sp: 0 }); }
+      const a2 = document.getElementById('achToast'); if (a2) a2.style.display = 'none'; return R.VEC.on && !!R.SKV[tid] && !!R.RV[rid]; }, [tid, rid]);
+    let skOk = true; const skE0 = errors.length;
+    for (const [tid, rid] of [['solar', 'prism'], ['reaper', 'star'], ['volt', 'plasma'], ['glacier', 'comet'], ['ember', 'crimson'], ['phantom', 'violet'], ['bastion', 'toxic']]) {
+      skOk = (await skinField(tid, rid)) && skOk; await page.waitForTimeout(160); await shot(page, '04t-skins-' + tid + '-' + rid); }
+    await page.evaluate(() => { const k = __rr.skinP(); k.t = 'std'; k.r = 'std'; __rr.G.bullets.length = 0; });
+    chk('every vector turret skin and round shape draws in battle', skOk && errors.length === skE0, 'drawn ' + skOk + (errors.length > skE0 ? ', ' + errors.slice(skE0).join(' | ') : ''));
     chk('retro arcade field draws with Vector art on and off (formation, rock break, bonus courier)', rOn && rOk, 'retro ' + rOn + ', field ' + rOk);
     // build 255 (Keith, Dec 23 2026: "Still covering up the level name"): the intro sits on its own dark panel above shots and beams, with no WAVE line under it
     await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
@@ -365,6 +377,8 @@ async function runDevice(d, url, expectBuild) {
     }
     await scr('fit-sheet-mob', () => { __rr.UI.nav = 'codex'; __rr.UI.cx = 'mobs'; __rr.UI.gs = 'm:rock'; __rr.renderArmory(); });
     await scr('fit-sheet-skin', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:ember'; __rr.renderArmory(); });
+    await scr('fit-sheet-round', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:r:prism'; __rr.renderArmory(); });
+    await scr('fit-sheet-nova', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:s1nova'; __rr.renderArmory(); });
     await page.evaluate(() => { __rr.UI.gs = ''; __rr.renderArmory(); });
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });
     await scr('09-commander', () => { Object.assign(__rr.UI, { cmm: 'vex', cmw: 'cmd', cmv: 'info' }); __rr.renderArmory(); });
