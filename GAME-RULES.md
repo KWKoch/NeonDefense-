@@ -58,6 +58,22 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   - Laser is the priority killer: it goes for healers, shield drones with a dome up and hydra cells first, and Ignite stops a burning mob from being healed or regrowing.
   - Numbers are first pass; check them with tests/sim/spend-meta.mjs (no one pair should win every band).
 
+## Retro arcade feel
+- **Our own feel, retro arcade (Dec 24 2026).** "keep our feel, and not look like a Galaxy D knockoff. It's just part of the inspiration, we also want to have
+  an "Asteroid" "Space Invaders" vibe mixed in to target the retro feel and nostalgia". Galaxy Defense is a model for in-run power, not for the look.
+  Take the feel of the old arcade games, never their art, sprites, sounds or names.
+- **The five retro touches (Dec 24 2026, build 270).** He said "All of these", then "Do all, but be able to revert the vector if I don't like it".
+  - Formation rush: a formation moves sideways faster as it loses ships, up to 1.9x with one ship left (FORM.rush 0.9). It reaches the ozone line no sooner:
+    descent per second stays the same and the drop at each edge shrinks by the same factor (26 / rush). A march beat of our own (two low square notes) quickens with it.
+  - Rock break: a Splitter breaks twice, big to medium to small: two medium rocks, then two small, faster rocks from each. Pieces fly out sideways.
+    Total piece health is the same as the old three pieces, and the +2 flat (build 207) stays inside the medium rocks' share.
+  - Bonus courier: a rare supply ship (about 2 levels in 5, from level 3) crosses the very top once. It isn't a mob: it never attacks or leaks, no weapon
+    targets it and it doesn't hold up a wave. Only turret rounds you aim hit it (not ricochets or fragments). A hit pays a free card pick in that run,
+    never gems or crystals, so the power curve and gem limits don't move. It waits while a boss is out. The run log counts hits (bs).
+  - Battle vector look: dark hulls with bright outlines, kills that break into line debris, square-wave sound effects. It rides the one vector switch
+    (VEC.on, Settings > Vector art, build 269), so the menus and the battle turn on and off together; off brings back the old battle look and sounds exactly.
+  - Retro card names: done with the new card lines (the card lines task), not here.
+
 ## Economy
 - **Three crystals (Dec 23 2026).** "Let's merge aurum and verdant and go with only three crystals", then "rename all crystals to real crystals(or elements)
   you can find in the milky way". Build 259: Ruby (power), Diamond (speed), Olivine (range, size and capacity; the old Verdant and Aurum). Saved unspent Verdant
@@ -104,5 +120,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
+- `node tests/splitter202.test.mjs` and `node tests/retro270.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
+  The Rules check workflow runs both too.
 - `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win
   at least 8 of 10 runs on every level it has real gear for. The Rules check workflow runs it on every push to testing.

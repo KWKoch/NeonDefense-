@@ -1,4 +1,4 @@
-/* Build 202: a Splitter breaks into three asteroids in its own colour, each with a tenth of its health and a health bar that shows from the start.
+/* Build 202: a Splitter breaks into asteroids (build 268: two medium rocks, each breaking into two small ones) in its own colour, each with a tenth of its health and a health bar that shows from the start.
    Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/splitter202.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
@@ -22,13 +22,21 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 
-await t('a Splitter breaks into three pieces in its own colour with a tenth of its health each',async()=>{
+await t('a Splitter breaks big to medium to small in its own colour (build 268), with the same total health as the old three pieces',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);
   const s=R.spawn('chunk',300,200,{}); s.color='#123456';
   R.killEnemy(s,true,'turret');
-  const kids=G.enemies.filter(e=>e.type==='small');
-  assert.strictEqual(kids.length,3);
-  for(const k of kids){ assert.strictEqual(k.color,'#123456'); assert(k.kid); assert.strictEqual(k.maxhp,Math.max(2,Math.round(s.maxhp*0.1))+2); assert.strictEqual(k.hp,k.maxhp); }
+  const F=Math.max(2,Math.round(s.maxhp*0.1))+2;   /* what one of the old three pieces had (builds 202-267) */
+  const mids=G.enemies.filter(e=>e.type==='small');
+  assert.strictEqual(mids.length,2);
+  for(const k of mids){ assert.strictEqual(k.color,'#123456'); assert(k.kid&&k.brk); assert.strictEqual(k.r,16); assert.strictEqual(k.maxhp,Math.max(2,Math.round(F*0.75))); assert.strictEqual(k.hp,k.maxhp); }
+  assert(mids[0].vx<0&&mids[1].vx>0,'medium rocks fly out sideways');
+  R.killEnemy(mids[0],true,'turret');
+  const smalls=G.enemies.filter(e=>e.type==='small'&&!e.brk&&!e.dead);
+  assert.strictEqual(smalls.length,2);
+  for(const k of smalls){ assert.strictEqual(k.color,'#123456'); assert(k.kid); assert.strictEqual(k.r,R.MOB.small.r); assert.strictEqual(k.maxhp,Math.max(1,Math.round(mids[0].maxhp*0.5))); assert(k.vy>Math.max(mids[0].vy,mids[1].vy),'small rocks fall faster'); }
+  R.killEnemy(smalls[0],true,'turret'); assert.strictEqual(G.enemies.filter(e=>!e.dead).length,2,'a small rock does not break again');
+  const total=2*mids[0].maxhp+4*smalls[0].maxhp; assert(Math.abs(total-3*F)<=3,'total '+total+' vs old '+(3*F));
 });
 await t('the pieces keep the Splitter colour in a real level, and a vet Splitter gives tougher pieces',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);

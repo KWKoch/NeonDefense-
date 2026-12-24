@@ -1,0 +1,17 @@
+# Temporary (build 270): level 18 and 19 over 30 seeds with each retro touch on or off. Removed before merging to testing.
+name: Retro diag
+on:
+  push:
+    branches: [retro-270]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save jsdom >/dev/null 2>&1
+      - run: node tests/sim/retro-diag.mjs 100 18

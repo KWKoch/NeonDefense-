@@ -2207,6 +2207,12 @@ const Music=(function(){
     boom(big){
       if(!on()) return; const t=ac.currentTime;
       if(!big){ if(t-lastPop<0.035) return; lastPop=t; }
+      if(VEC.on){   /* build 270 retro look: a short square-wave drop over crunchy filtered noise */
+        const s=nsrc(t,0.3), f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(big?900:1400,t); f.frequency.exponentialRampToValueAtTime(200,t+0.25); f.Q.value=0.7;
+        s.connect(f); f.connect(env(t,big?0.55:0.22,big?0.32:0.16,sfx));
+        const o=ac.createOscillator(); o.type='square'; o.frequency.setValueAtTime(big?220:330,t); o.frequency.exponentialRampToValueAtTime(big?40:70,t+(big?0.3:0.16));
+        o.connect(env(t,big?0.16:0.07,big?0.3:0.15,sfx)); o.start(t); o.stop(t+0.35); return;
+      }
       const s=nsrc(t,0.5), f=ac.createBiquadFilter(); f.type='lowpass';
       f.frequency.setValueAtTime(big?1800:1300,t); f.frequency.exponentialRampToValueAtTime(120,t+0.4);
       s.connect(f); f.connect(env(t,big?0.7:0.3,big?0.45:0.22,sfx));
@@ -2215,7 +2221,18 @@ const Music=(function(){
     },
     up(){
       if(!on()) return; const t=ac.currentTime;
-      [523.25,659.25,783.99].forEach((f,i)=>{ const o=ac.createOscillator(); o.type='triangle'; o.frequency.value=f; o.connect(env(t+i*0.06,0.12,0.16,sfx)); o.start(t+i*0.06); o.stop(t+i*0.06+0.2); });
+      [523.25,659.25,783.99].forEach((f,i)=>{ const o=ac.createOscillator(); o.type=VEC.on?'square':'triangle'; o.frequency.value=f; o.connect(env(t+i*0.06,0.12,0.16,sfx)); o.start(t+i*0.06); o.stop(t+i*0.06+0.2); });
+    },
+    /* build 270: the formation march beat, one low square blip per step, two notes of our own taking turns; hi picks the upper note */
+    march(hi){
+      if(!on()) return; const t=ac.currentTime;
+      const o=ac.createOscillator(); o.type='square'; o.frequency.value=hi?82.4:69.3;
+      const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700; o.connect(lp); lp.connect(env(t,0.16,0.11,sfx)); o.start(t); o.stop(t+0.14);
+    },
+    /* build 270: the bonus courier. appear: two rising blips; got: a quick climbing run */
+    bonus(got){
+      if(!on()) return; const t=ac.currentTime, fs=got?[659.25,783.99,987.77,1318.5]:[440,659.25];
+      fs.forEach((f,i)=>{ const o=ac.createOscillator(); o.type='square'; o.frequency.value=f; o.connect(env(t+i*0.07,got?0.07:0.05,0.1,sfx)); o.start(t+i*0.07); o.stop(t+i*0.07+0.14); });
     },
     sweep(){
       if(!on()) return; const t=ac.currentTime;
@@ -2983,9 +3000,13 @@ function drawWarps(){
     ctx.globalAlpha=1; ctx.shadowBlur=0;
   }
 }
+/* build 270 (Keith, Dec 24 2026, the arcade march): a formation moves sideways faster as it loses ships, up to 1 + FORM.rush times its speed with one ship left.
+   It hits the edges more often, so its drop at each edge shrinks by the same factor and it reaches the ozone line no sooner than before.
+   The march beat (Music.march) quickens with it. */
+const FORM={rush:0.9,beat:0.6};
 function spawnFormation(cols,rows,speed,pts){
   const hp=Math.max(1,Math.round(MOB.invader.hp*G.hpS*(G.wFac||1)*(crowdOf(G.n)<1?(G.wHpK||1):1)));
-  const f={ox:(W-(cols-1)*56)/2,oy:-70,dir:Math.random()<0.5?-1:1,vx:speed*G.spS/(1+G.n*0.014)*(1+G.n*0.014),slow:1};
+  const f={ox:(W-(cols-1)*56)/2,oy:-70,dir:Math.random()<0.5?-1:1,vx:speed*G.spS/(1+G.n*0.014)*(1+G.n*0.014),slow:1,n0:cols*rows,rush:1,bt:0};
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const e=spawn('invader',f.ox+c*56,f.oy+r*50,{form:f,col:c,row:r}); e.hp=e.maxhp=hp; }
 }
 
@@ -3011,6 +3032,14 @@ function fireball(x,y,R,color,power){
   G.shake=Math.min(1,G.shake+0.03*power+R/900);
 }
 function explode(e){
+  if(VEC.on){   /* build 270 retro look: the hull breaks into spinning line segments and an outline ring instead of a fireball */
+    const n=Math.min(14,5+Math.round(e.r*0.25)), big=e.type==='boss';
+    for(let i=0;i<n&&G.parts.length<500;i++){ const a=Math.random()*6.283, sp=rnd(60,big?260:180); G.parts.push({x:e.x+Math.cos(a)*e.r*0.3,y:e.y+Math.sin(a)*e.r*0.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(0.5,1),max:1,color:e.color,size:rnd(0.35,0.7)*e.r+3,seg:1,a:Math.random()*6.283,vr:rnd(-9,9)}); }
+    burst(e.x,e.y,'#ffffff',Math.round(e.r*0.25)+3,160,0.7);
+    G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:e.r*(big?3.4:2.2),life:0.35,t:0,color:e.color});
+    if(big){ burst(e.x,e.y,C.cyan,40,360); G.shake=1; }
+    return;
+  }
   fireball(e.x,e.y,e.r*(e.type==='boss'?3.2:2.3)+8,e.color,e.r<20?1:e.r<40?2:3);
   burst(e.x,e.y,e.color,Math.round(e.r*0.9)+6,e.r>40?300:200);
   G.rings.push({x:e.x,y:e.y,r:e.r,max:e.r*(e.type==='boss'?4:3),life:0.4,t:0,color:e.color});
@@ -3018,8 +3047,18 @@ function explode(e){
 }
 /* build 202: a Splitter breaks into three asteroids in its own colour, each carrying a tenth of the Splitter's health (a fifth in build 202) and a health bar that shows from the start */
 const KID_HP=0.1, KID_ADD=2;   /* build 203: halved from a fifth; build 207: +2 flat (Keith) */
+/* build 270 (Keith, Dec 24 2026, the arcade rock break): a Splitter breaks twice, big to medium to small. It drops two medium rocks, each with three quarters
+   of what one of the old three pieces had; each medium rock breaks into two small, faster rocks with half its health. Total health stays what the three pieces had.
+   Pieces fly out sideways. The +2 flat on piece health (build 207) stays inside the medium rocks' share. */
+const MID_HP=0.75, MID_R=16;
+const pieceY=e=>e.oz?e.y:Math.min(e.y,OZ_Y-10);
 function splitKids(e){
-  for(let k=-1;k<=1;k++){ const c=spawn('small',e.x+k*14,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*55+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0,color:e.color,kid:1}); c.hp=c.maxhp=Math.max(2,Math.round(e.maxhp*KID_HP))+KID_ADD; }
+  const F=Math.max(2,Math.round(e.maxhp*KID_HP))+KID_ADD, hp=Math.max(2,Math.round(F*MID_HP));
+  for(const k of [-1,1]){ const c=spawn('small',e.x+k*16,pieceY(e),{vx:k*48+rnd(-8,8),vy:rnd(40,60)*G.spS,cr:0,color:e.color,kid:1,brk:1,r:MID_R}); c.hp=c.maxhp=hp; }
+}
+function splitMid(e){
+  const hp=Math.max(1,Math.round(e.maxhp*0.5));
+  for(const k of [-1,1]){ const c=spawn('small',e.x+k*9,pieceY(e),{vx:(e.vx||0)*0.4+k*78+rnd(-10,10),vy:rnd(72,96)*G.spS,cr:0,color:e.color,kid:1}); c.hp=c.maxhp=hp; }
 }
 /* build 239 Chain Reaction: a kill blows up for 15% of the mob's max health within 60 px. Kills made by the blast do not blow up again. */
 function chainBoom(e){ const d=e.maxhp*ECH_X; G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:ECH_R,life:0.35,t:0,color:'#ff9a3c'});
@@ -3032,6 +3071,7 @@ function killEnemy(e,reward,src){
     /* a Splitter blocked by the shield is simply gone; otherwise its pieces start above the line unless it had already crossed, so they can never skip the shield */
     if(G.elite&&e.type==='rock'&&src!=='shield') for(let k=-1;k<=1;k+=2) spawn('small',e.x+k*12,e.oz?e.y:Math.min(e.y,OZ_Y-10),{vx:k*50+rnd(-10,10),vy:rnd(40,70)*G.spS,cr:0});   /* elite Magma meteor: breaks into two fragments */
     if(e.type==='chunk'&&src!=='shield') splitKids(e);
+    if(e.brk&&src!=='shield') splitMid(e);
   }
   Music.boom(e.type==='boss'||e.type==='chunk'||e.type==='brute');
   if(e.carry&&reward&&src!=='shield') releaseCarry(e,false);
@@ -3205,7 +3245,7 @@ function fire(target){
   const full=G.bullets.length>=BULLET_CAP, k=full?1:n;   /* too many rounds in the air: one round carries the whole volley */
   for(let i=0;i<k;i++){
     const a=full?0:(i-(n-1)/2)*BARREL_SPREAD, crit=Math.random()<cc, dmg=(crit?base*cx:base)*(full?n:1);
-    G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,pc:bst('pierce')?1:0,np:0,hits:[],target:target,sp:T.fsp||0,crit:crit?1:0,hot:hot?1:0});
+    G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,pc:bst('pierce')?1:0,np:0,hits:[],target:target,sp:T.fsp||0,crit:crit?1:0,hot:hot?1:0,man:MAN.ai?0:1});
   }
   T.cool=Math.max(COOL_MIN,ST.rate(L('rate'))*(bst('rate')?1/CARD_SPD:1)/((G.cm?G.cm.M.rate:1)*turretHaste())); T.recoil=1; Music.shot();
   if(!G.blobs) G.blobs=[]; if(G.blobs.length<40) G.blobs.push({x:T.x,y:TY()-34,r:3,max:9+2.5*n+1.2*L('dmg')+2*bq('dmg'),t:0,life:0.12,color:hot?'#ff6a2a':'#00f0ff'});
@@ -3278,7 +3318,7 @@ function updateTurret(dt){
        Either way it fires on its own whenever a mob is in range. */
     T.target=null; T.idle=0;
     T.x+=(clamp(input.x,24,W-24)-T.x)*Math.min(1,dt*22);   /* the turret tracks your thumb in near real time (about a 45 ms lag), no speed cap */
-    if(T.cool<=0&&G.enemies.some(e=>!e.dead&&e.y>-TOPX&&inRange(e))) fire(null);
+    if(T.cool<=0&&(G.enemies.some(e=>!e.dead&&e.y>-TOPX&&inRange(e))||(G.bonus&&Math.abs(G.bonus.x-T.x)<60))) fire(null);   /* build 270: it also fires at the bonus courier passing over the turret */
   } else {
     const tg=pickTarget(); T.target=tg;
     let aim=W/2;
@@ -4857,15 +4897,17 @@ function updateEnemies(dt){
   if(G.jamT>0) G.jamT-=dt; if(G.jamCd>0) G.jamCd-=dt;
   G.drones=G.enemies.filter(e=>e.type==='shield'&&!e.dead&&e.bub>0);
   droneBrain(dt);
-  const forms=new Set();
+  const forms=new Set(); let beat=false;
   for(const e of G.enemies) if(e.form&&!e.dead) forms.add(e.form);
   for(const f of forms){
-    let mn=99,mx=-1,sl=1,mr=0;
-    for(const e of G.enemies) if(e.form===f&&!e.dead){ mn=Math.min(mn,e.col); mx=Math.max(mx,e.col); sl=Math.min(sl,e.slow); mr=Math.max(mr,e.row); }
+    let mn=99,mx=-1,sl=1,mr=0,cnt=0;
+    for(const e of G.enemies) if(e.form===f&&!e.dead){ mn=Math.min(mn,e.col); mx=Math.max(mx,e.col); sl=Math.min(sl,e.slow); mr=Math.max(mr,e.row); cnt++; }
+    f.rush=1+FORM.rush*Math.max(0,1-cnt/(f.n0||cnt));
+    if(!beat){ beat=true; f.bt=(f.bt||0)-dt*sl; if(f.bt<=0){ f.bt=FORM.beat/f.rush; f.bh=!f.bh; Music.march(f.bh); } }
     const gun=G.elite&&G.n>=5&&f.oy+mr*50>=OZ_Y-150;   /* elite 5+: a Gunner formation holds in mid orbit and shoots the shield every 2 s */
-    f.ox+=f.dir*f.vx*dt*sl;
+    f.ox+=f.dir*f.vx*dt*sl*f.rush;
     const l=f.ox+mn*56-18, r=f.ox+mx*56+18;
-    if(l<8){ f.dir=1; f.ox+=8-l; if(!gun&&!f.park) f.oy+=26; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun&&!f.park) f.oy+=26; }
+    if(l<8){ f.dir=1; f.ox+=8-l; if(!gun&&!f.park) f.oy+=26/f.rush; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun&&!f.park) f.oy+=26/f.rush; }   /* build 270: the drop shrinks as the rush grows, so a thinned formation reaches the line no sooner */
     if(!f.park&&f.oy+mr*50>=OZ_Y-14-18){ f.park=1; f.br=mr; f.oy=OZ_Y-14-18-mr*50; }
     if(f.park) f.br=mr;
     if(!gun&&!f.park) f.oy+=7*dt*sl;
@@ -4876,7 +4918,7 @@ function updateEnemies(dt){
     if(e.dead) continue;
     const d=dt*e.slow, y0=e.y;
     e.t+=d; e.flash=Math.max(0,e.flash-dt); e.ft=Math.max(0,e.ft-dt); e.rot+=e.spin*d; if(e.clk){ e.ct=(e.ct||0)+dt; if(e.rev>0) e.rev-=dt; }
-    if(e.type==='invader'){ e.x=e.form.ox+e.col*56; e.y=e.form.oy+e.row*50; e.vx=e.form.dir*e.form.vx; }
+    if(e.type==='invader'){ e.x=e.form.ox+e.col*56; e.y=e.form.oy+e.row*50; e.vx=e.form.dir*e.form.vx*(e.form.rush||1); }
     else if(e.type==='dart'){
       if(e.jam&&!e.jd&&e.y>=OZ_Y-110){
         /* Jammer: hovers and charges for 1.5 s, then shuts every base defense off for 3 s. Only one jam per 6 s; a jammer that arrives during the cooldown flies on as a plain Dart. */
@@ -5091,7 +5133,7 @@ function update(dt){
   updateTurret(dt);
   tickPins(dt); autoTools(dt); autoMortar(dt); updateCmd(dt); abilTick(dt);
   updateChain(dt); updateLaser(dt); updateCryo(dt); updateSaws(dt); updateRail(dt); updateMortar(dt); updateFires(dt);
-  updateWarps(dt); updateEnemies(dt); updateBullets(dt);
+  updateWarps(dt); updateEnemies(dt); updateBullets(dt); updateBonus(dt);
   for(const d of G.delay) d.t-=dt; for(const d of G.delay) if(d.t<=0&&!d.done){ d.done=true; d.fn(); } G.delay=G.delay.filter(d=>!d.done);
   for(const b of G.bolts) b.t+=dt; G.bolts=G.bolts.filter(b=>b.t<b.life); updateEShots(dt);
   if(G.blobs){ for(const b of G.blobs) b.t+=dt; G.blobs=G.blobs.filter(b=>b.t<b.life); }
@@ -5110,12 +5152,13 @@ function update(dt){
 /* ================= drawing ================= */
 function shape(g,type,r,o){
   const col=o.flash>0?'#ffffff':o.color, sd=o.seed||0;
-  g.strokeStyle=col; g.shadowColor=o.color; g.fillStyle=o.color+'22'; g.lineWidth=o.lw; g.shadowBlur=14*o.bs;
+  const vec=VEC.on;   /* build 270 retro vector look: near-empty hulls, brighter and slightly thicker outlines */
+  g.strokeStyle=col; g.shadowColor=o.color; g.fillStyle=o.color+(vec?'0c':'22'); g.lineWidth=o.lw*(vec?1.2:1); g.shadowBlur=14*o.bs*(vec?1.25:1);
   const rn=k=>{ const v=Math.sin((sd+1)*127.1+k*311.7)*43758.5453; return v-Math.floor(v); };
-  const grad=(rr,a0,a1)=>{ const gr=g.createRadialGradient(-rr*.35,-rr*.4,rr*.08,0,0,rr*1.05); gr.addColorStop(0,o.color+(a0||'77')); gr.addColorStop(1,o.color+(a1||'10')); return gr; };
+  const grad=(rr,a0,a1)=>{ if(vec) return 'rgba(2,4,12,.82)'; const gr=g.createRadialGradient(-rr*.35,-rr*.4,rr*.08,0,0,rr*1.05); gr.addColorStop(0,o.color+(a0||'77')); gr.addColorStop(1,o.color+(a1||'10')); return gr; };
   const circ=(x,y,rr,f)=>{ g.beginPath(); g.arc(x,y,rr,0,6.2832); if(f){ g.fillStyle=grad(rr); g.fill(); } g.stroke(); };
   const tri=(a,b,c,d,e,f,fl)=>{ g.beginPath(); g.moveTo(a,b); g.lineTo(c,d); g.lineTo(e,f); g.closePath(); if(fl){ g.fillStyle=grad(r); g.fill(); } g.stroke(); };
-  const thin=()=>{ g.shadowBlur=0; g.lineWidth=o.lw*0.7; g.fillStyle=o.color+'55'; };
+  const thin=()=>{ g.shadowBlur=0; g.lineWidth=o.lw*(vec?0.85:0.7); g.fillStyle=o.color+(vec?'30':'55'); };
   const line=(x1,y1,x2,y2)=>{ g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); };
   const dot=(x,y,rr)=>{ g.beginPath(); g.arc(x,y,rr,0,6.2832); g.fill(); };
   const lump=(rr,n,j,f)=>{ g.beginPath(); n*=2; for(let i=0;i<n;i++){ const a=i/n*6.2832, q=rr*(1.08-j+j*1.7*rn(i+3))*(i%2?0.9:1.02); g.lineTo(Math.cos(a)*q,Math.sin(a)*q); } g.closePath(); if(f){ g.fillStyle=grad(rr); g.fill(); } g.stroke(); };
@@ -5287,6 +5330,37 @@ function drawVapor(){
   let n=0; for(const p of v){ const u=(t-p.b)/p.L; if(u<0||u>=1) continue; v[n++]=p; const k=t-p.b;
     ctx.globalAlpha=0.2*(1-u)*(u<0.15?u/0.15:1); ctx.beginPath(); ctx.arc(p.x+p.vx*k,p.y+p.vy*k,p.r*(1+1.8*u),0,6.2832); ctx.fill(); }
   v.length=n; ctx.restore(); }
+/* ---- build 270 (Keith, Dec 24 2026): the bonus courier. A rare supply ship crosses the very top of the field once in some levels (from level 3).
+   It never attacks, never reaches the ozone and isn't a mob: no weapon targets it, it doesn't hold up a wave and it can't leak.
+   It waits while a boss is on the field. Only turret rounds you aim can hit it (not ricochets or fragments, and never the simulator's AI turret). One hit pays a free card pick in this run. ---- */
+const BONUS={p:0.4,v:115,y:100,t0:20,t1:70,col:'#ffd23f'};
+function bonusReset(n){ G.bonus=null; G.bonusT=(n>=3&&BONUS.p>0&&Math.random()<BONUS.p)?rnd(BONUS.t0,BONUS.t1):-1; }
+function bonusSpawn(){ const d=Math.random()<0.5?1:-1; G.bonus={x:d>0?-50:W+50,y:BONUS.y-TOPX,vx:d*BONUS.v,t:0}; G.bonusT=-1; float(W/2,BONUS.y-TOPX+34,'BONUS',BONUS.col); Music.bonus(false); }
+function updateBonus(dt){
+  if(G.bonusT>0&&!G.boss){ G.bonusT-=dt; if(G.bonusT<=0) bonusSpawn(); }
+  const b=G.bonus; if(!b) return;
+  b.t+=dt; b.x+=b.vx*dt; b.y=BONUS.y-TOPX+Math.sin(b.t*3)*4;
+  if(b.x<-70||b.x>W+70){ G.bonus=null; return; }
+  for(const u of G.bullets){ if(u.dead||!u.man) continue;
+    if(Math.abs(u.x-b.x)<30&&Math.abs(u.y-b.y)<15){ u.dead=true; bonusGot(b); return; } }
+}
+function bonusGot(b){
+  G.bonus=null; G.pickQ++; if(G.rl) G.rl.bs=(G.rl.bs||0)+1;   /* run log: bonus couriers hit (bs) */
+  burst(b.x,b.y,BONUS.col,22,260); G.rings.push({x:b.x,y:b.y,r:10,max:70,life:0.45,t:0,color:BONUS.col});
+  float(b.x,b.y+26,'FREE CARD',BONUS.col); Music.bonus(true);
+}
+function drawBonus(){
+  const b=G.bonus; if(!b) return; const vec=VEC.on, c=BONUS.col, bl=0.5+0.5*Math.sin(G.time*14);
+  ctx.save(); ctx.translate(b.x,b.y); if(b.vx<0) ctx.scale(-1,1);
+  neon(c,14,2); ctx.fillStyle=vec?'rgba(2,4,12,.85)':c+'2e';
+  ctx.beginPath(); ctx.moveTo(-30,-3); ctx.lineTo(-22,-9); ctx.lineTo(18,-9); ctx.lineTo(32,0); ctx.lineTo(18,9); ctx.lineTo(-22,9); ctx.lineTo(-30,3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur=0; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(-22,-9); ctx.lineTo(-34,-16); ctx.lineTo(-26,-9); ctx.moveTo(-22,9); ctx.lineTo(-34,16); ctx.lineTo(-26,9); ctx.stroke();   /* tail fins */
+  for(let i=0;i<3;i++){ ctx.strokeRect(-17+i*11,-4,8,8); }   /* cargo crates */
+  ctx.fillStyle=c; ctx.globalAlpha=0.4+0.6*bl; ctx.beginPath(); ctx.arc(26,0,2.2,0,6.2832); ctx.fill(); ctx.globalAlpha=1-0.6*bl; ctx.beginPath(); ctx.arc(-24,0,1.8,0,6.2832); ctx.fill();
+  ctx.globalAlpha=0.6; ctx.fillStyle=c+'88'; ctx.beginPath(); ctx.moveTo(-30,-3); ctx.lineTo(-30-10-6*bl,0); ctx.lineTo(-30,3); ctx.closePath(); ctx.fill();   /* engine */
+  ctx.restore();
+}
 function drawEnemy(e){
   if(e.bl){ const k=e.bl.t/0.35; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round'; ctx.strokeStyle=e.color; ctx.shadowColor=e.color; ctx.shadowBlur=10*sx*GLOW.k;
     ctx.globalAlpha=0.7*k; ctx.lineWidth=2+e.r*0.5*k; ctx.beginPath(); ctx.moveTo(e.bl.x,e.bl.y); ctx.lineTo(e.x,e.y); ctx.stroke(); ctx.shadowBlur=0; ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.2; ctx.globalAlpha=0.9*k; ctx.stroke();
@@ -6153,6 +6227,7 @@ function render(dt){
   if(G.chips) for(const c of G.chips){ const k=c.life/c.max; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot); ctx.globalAlpha=Math.max(0,Math.min(1,k*1.6)); ctx.shadowBlur=0; ctx.fillStyle=c.color+'66'; ctx.strokeStyle=c.color; ctx.lineWidth=1.2; ctx.beginPath(); for(let i=0;i<5;i++){ const a=i*1.2566, q=c.s*(0.6+0.7*Math.abs(Math.sin(c.sd+i*2.3))); ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   drawVapor();
   for(const e of G.enemies) drawEnemy(e);
+  drawBonus();
   drawWarps();
   if(G.blobs){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; for(const b of G.blobs){ const k=b.t/b.life, e=1-Math.pow(1-k,2), r=b.r+(b.max-b.r)*e, a=Math.max(0,1-k); const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,r); g.addColorStop(0,'rgba(255,255,255,'+(0.95*a).toFixed(3)+')'); g.addColorStop(0.35,b.color+Math.round(a*200).toString(16).padStart(2,'0')); g.addColorStop(1,b.color+'00'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(b.x,b.y,r,0,6.2832); ctx.fill(); } ctx.restore(); }
   for(const sw of G.saws) drawSaw(sw);
@@ -6187,7 +6262,8 @@ function render(dt){
   ctx.globalAlpha=1;
   for(const p of G.parts){
     const a=Math.max(0,p.life/p.max); ctx.globalAlpha=a; ctx.fillStyle=p.color;
-    if(p.stk){ ctx.strokeStyle=p.color; ctx.lineWidth=Math.max(0.8,p.size*a); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-p.vx*0.035,p.y-p.vy*0.035); ctx.stroke(); }
+    if(p.seg){ const an=p.a+p.vr*(p.max-p.life), h=p.size*0.5, cx=Math.cos(an)*h, cy=Math.sin(an)*h; ctx.strokeStyle=p.color; ctx.lineWidth=1.6; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p.x-cx,p.y-cy); ctx.lineTo(p.x+cx,p.y+cy); ctx.stroke(); }
+    else if(p.stk){ ctx.strokeStyle=p.color; ctx.lineWidth=Math.max(0.8,p.size*a); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-p.vx*0.035,p.y-p.vy*0.035); ctx.stroke(); }
     else if(p.tri){ ctx.beginPath(); ctx.moveTo(p.x,p.y-p.size*1.4); ctx.lineTo(p.x-p.size,p.y+p.size); ctx.lineTo(p.x+p.size,p.y+p.size); ctx.closePath(); ctx.fill(); }
     else { ctx.beginPath(); ctx.arc(p.x,p.y,p.size*a+0.4,0,6.2832); ctx.fill(); }
   }
@@ -6358,7 +6434,7 @@ function startLevel(n,world,elite){
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):(LVBAL[n]||1))*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0;
   G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart(); rlStart();
-  lasLastT=0; G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
+  lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?MUTX.armHp:pf.mut==='dense'?MUTX.denseHp:pf.mut==='swift'?MUTX.swiftHp:1)*(pf.mut2==='swift'?MUTX.swiftHp:1)*(!G.elite&&pf.mut?(MUTX.lvHp[n]||1):1); G.mutSp=(pf.mut==='swift'?MUTX.swiftSp:1)*(pf.mut2==='swift'?MUTX.swiftSp:1); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
@@ -6619,7 +6695,7 @@ function rlEnd(res){
     const rd=o=>{ const x={}; for(const k in o){ const v=Math.round(o[k]); if(v>0) x[k]=v; } return x; };
     const pf=G.prof||{}, tw=[pf.mut,pf.mut2].concat(Array.isArray(pf.doc)?pf.doc:[]).filter(Boolean);
     const rec={id:r.id,t:r.t,end:Date.now(),b:+window.__BUILD||0,w:(G.wd&&G.wd.id)||'',n:G.n,e:G.elite?1:0,r:res,q:res==='quit'?1:0,wv:G.wave,nw:G.NW,s:Math.round(r.s),
-      hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw,hl:Math.round(r.hl||0),rg:Math.round(r.rg||0),hn:r.hn||0};
+      hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw,hl:Math.round(r.hl||0),rg:Math.round(r.rg||0),hn:r.hn||0,bs:r.bs||0};   /* build 270: bonus couriers hit (bs) */
     P.rl=(Array.isArray(P.rl)?P.rl:[]).filter(x=>x&&x.id!==rec.id); P.rl.push(rec); if(P.rl.length>RL_MAX) P.rl.splice(0,P.rl.length-RL_MAX);
     return rec; }catch(e){ return null; }
 }
@@ -7992,7 +8068,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
