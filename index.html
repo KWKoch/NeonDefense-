@@ -4024,7 +4024,7 @@ const DEMO={
   steer(g,t){ const touch=AIM.touch, P0=150; let fx, fy, press, tx, lab='', tapK=-1;
     const taps=[[0.2,70],[1.5,230],[2.8,P0]], glide=(T0,T)=>{ let x=P0, k=-1; for(let i=0;i<taps.length;i++){ const [at,tx2]=taps[i]; if(T>=at){ const from=i?taps[i-1][1]:P0; x=from+(tx2-from)*dEase((T-at)/0.45); k=T-at; } } return [x,k]; };
     if(touch){ const T=t%8.2;
-      if(T<4.1){ lab='DRAG'; fx=P0+80*Math.sin(T/4.1*6.2832); fy=112; press=true; tx=P0+80*Math.sin(Math.max(0,T-0.07)/4.1*6.2832); }
+      if(T<4.1){ lab='DRAG'; fx=P0+80*Math.sin(T/4.1*6.2832); fy=84; press=true; tx=P0+80*Math.sin(Math.max(0,T-0.07)/4.1*6.2832); }
       else { lab='TAP'; const r=glide(0,T-4.1); tx=r[0]; tapK=r[1]; const i=taps.filter(q=>T-4.1>=q[0]).length-1; fx=i>=0?taps[i][1]:P0; fy=96; press=tapK>=0&&tapK<0.25; } }
     else { const T=t%4.1; lab='CLICK'; const r=glide(0,T); tx=r[0]; tapK=r[1]; const i=taps.filter(q=>T>=q[0]).length-1; fx=i>=0?taps[i][1]:P0; fy=96; press=tapK>=0&&tapK<0.2; }
     dGround(g); for(let j=0;j<4;j++){ const my=((t*16+j*34)%118)-6; dMob(g,36+j*76+10*Math.sin(t+j),my,j%2?DC.mg:DC.lime); }
@@ -4034,8 +4034,8 @@ const DEMO={
     if(lab==='DRAG'){ g.save(); dGlow(g,'rgba(255,225,74,.7)',1.2,4); const y=fy+16; g.beginPath(); g.moveTo(fx-16,y); g.lineTo(fx+16,y); g.moveTo(fx-12,y-3); g.lineTo(fx-16,y); g.lineTo(fx-12,y+3); g.moveTo(fx+12,y-3); g.lineTo(fx+16,y); g.lineTo(fx+12,y+3); g.stroke(); g.restore(); }
     g.save(); g.globalAlpha=.35; dGlow(g,DC.cy,1,0); g.setLineDash([3,4]); g.beginPath(); g.moveTo(fx,fy); g.lineTo(fx,128); g.stroke(); g.restore();
     if(touch) dFinger(g,fx,fy,press,press||lab==='DRAG'?1:0.55); else dCursor(g,fx,fy,press);
-    g.save(); g.shadowBlur=0; g.fillStyle=DC.yel; g.font='700 11px "Chakra Petch",monospace'; g.textAlign='left'; g.fillText(lab,10,20);
-    if(touch){ g.fillStyle='rgba(255,255,255,.45)'; g.font='600 9px "Chakra Petch",monospace'; g.fillText(lab==='DRAG'?'or TAP':'or DRAG',10,32); } g.restore(); },
+    g.save(); g.shadowBlur=0; g.fillStyle=DC.yel; g.font='700 14px "Chakra Petch",monospace'; g.textAlign='left'; g.fillText(lab,10,22);
+    if(touch){ g.fillStyle='rgba(255,255,255,.45)'; g.font='600 11px "Chakra Petch",monospace'; g.fillText(lab==='DRAG'?'or TAP':'or DRAG',10,36); } g.restore(); },
   ozone(g,t){ const Y=92; let fl=0; dGround(g);
     for(let j=0;j<4;j++){ const hold=j%2===0, cut=hold?56:104, m=((t+j*0.9)%3.4)/3.4, y=6+m*(hold?150:128);
       if(y<cut){ dMob(g,40+j*74,y,hold?DC.lime:DC.mg); } else { const k=(y-cut)/22; if(hold) dBurst(g,40+j*74,cut,k,DC.lime); else if(k<1&&y<cut+22) fl=Math.max(fl,1-k); } }
