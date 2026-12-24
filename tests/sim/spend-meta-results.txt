@@ -61,3 +61,6 @@ META rail even inc 1.2 | L17:540%/p129 L18:74%/p149 L19:142%/p173 L20:209%/p216 
 META rail second inc 1.2 | L17:1468%/p145 L18:288%/p172 L19:1719%/p204 L20:2539%/p240 L21:518%/p286 L22:435%/p334 L23:119%/p396 L24:81%/p436 L25:275%/p516
 META rail turret inc 1.2 | L17:793%/p138 L18:518%/p167 L19:25%/p194 L20:161%/p220 L21:170%/p267 L22:9%/p315 L23:16%/p353 L24:0%/p413 L25:0%/p475
 META rail weapons inc 1.2 | L17:289%/p145 L18:37%/p177 L19:270%/p216 L20:349%/p252 L21:434%/p312 L22:1%/p381 L23:0%/p419 L24:0%/p471 L25:0%/p555
+
+Build 266 (rail second pass: slug 18, charge 2.6, rest 0.9), rail only:
+(see thread notes; rail even/weapons/turret/second at inc 1.45 and 1.2)
