@@ -47,6 +47,15 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   "a bad upgrade for the rail gun" and picked Armor Piercer: its upgrade line raises the bonus vs armored, elite and boss mobs (build 256).
 - **No width for the railgun (Dec 23 2026).** "Get rid of all wide for rail". The slug is always its normal width; no upgrade, talent, card or ultimate widens it.
   The Wide Slug in-run card became Stun Slug: "Replace in run with an occasional stun proc".
+- **Every weapon has a purpose: roles and counters (Dec 24 2026, build 265).** After the spend-build test showed mortar + cryo winning every level band, Keith said
+  "Then we need to break that so the meta moves. There needs to be a purpose for each weapon" and picked "Roles and counters". The best weapon pair should change
+  with each level's mob mix instead of one pair winning everywhere.
+  - Turret: fast single targets the player aims at (darts, phantoms, leeches). Mortar: packs and rock (swarms, splitters, brood sacs, hive tenders), weak on fast mobs.
+  - Cryo is control: it freezes fast mobs and packs so other weapons can hit them. Heavy mobs (brute, splitter, brood sac, boss, carrier) only chill in it (half speed,
+    frozen damage, no shatter). Nothing under a shield dome is chilled or frozen until the dome pops. Frozen damage is 0.6x and the shatter hit 1x. Brittle stays.
+  - Rail is the armor breaker: Armor Piercer 2x to 3.2x vs armored, elite and boss mobs, and the rail aims for lines with them first, so it takes the brute and the healer behind it.
+  - Laser is the priority killer: it goes for healers, shield drones with a dome up and hydra cells first, and Ignite stops a burning mob from being healed or regrowing.
+  - Numbers are first pass; check them with tests/sim/spend-meta.mjs (no one pair should win every band).
 
 ## Economy
 - **Three crystals (Dec 23 2026).** "Let's merge aurum and verdant and go with only three crystals", then "rename all crystals to real crystals(or elements)

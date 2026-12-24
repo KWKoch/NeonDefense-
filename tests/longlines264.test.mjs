@@ -12,7 +12,7 @@ await t('the ten short lines have twice the steps; power lines and Extra Barrels
   for(const id of ['dmg','ldps','cydps','rdmg','mortdmg']) assert.equal(U(id).max,25,id); assert.equal(U('barrels').max,2);
 });
 await t('two new steps give what one old step gave, and the top is the same', async()=>{
-  const ST=R.ST; const old={rwid:l=>1.5+0.15*l,lret:l=>0.05*l,lramp:l=>2+0.25*l,mortrad:l=>(64+l*8)*1.25};
+  const ST=R.ST; const old={lret:l=>0.05*l,lramp:l=>2+0.25*l,mortrad:l=>(64+l*8)*1.25};
   for(const id in old) for(const l of [0,2,6]) assert(Math.abs(ST[id](2*l)-old[id](l))<1e-9,id+' '+l);
   assert(Math.abs(ST.rate(24)-0.36*Math.pow(0.9,12))<1e-9,'Rapid Fire top unchanged');
 });
@@ -30,6 +30,6 @@ await t('an old save carries the long lines over at double the level, once', asy
   const save=JSON.stringify({lv:{dmg:18,rate:9,rwid:6,rchg:4,mortrad:6,mortrech:7,rdmg:6},gems:0});
   R.hydrate(save); assert.deepEqual([R.P.lv.dmg,R.P.lv.rate,R.P.lv.rwid,R.P.lv.rchg,R.P.lv.mortrad,R.P.lv.mortrech,R.P.lv.rdmg],[18,18,12,8,12,14,6]); assert.equal(R.P.lvx,2);
   R.hydrate(JSON.stringify(R.P)); assert.equal(R.P.lv.rwid,12,'not doubled twice');
-  assert(Math.abs(R.ST.rwid(R.P.lv.rwid)-2.4)<1e-9,'same Armor Piercer power as 6 of 6 before');
+  assert(Math.abs(R.ST.rwid(R.P.lv.rwid)-3.2)<1e-9,'Armor Piercer at the top (3.2x since build 265)');
 });
 console.log('All '+n+' passed'); process.exit(0);

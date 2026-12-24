@@ -1233,7 +1233,7 @@ const ST={
   ldps:l=>4*Math.pow(1.18,l), lret:l=>0.05*l,   /* build 257 (Keith, Dec 23 2026): Quick Lock became Ignite: share of base beam damage dealt per second as a burn, 5% a level (40% at 8). Same id, so levels and talents carry over */ lwid:l=>l, lramp:l=>2+0.25*l,
   cydps:l=>2.1*Math.pow(1.18,l),   /* build 214: base chill 2.5 -> 2.1 (Keith: cryo a bit overpowered) */
   cyrech:l=>6*Math.pow(0.9,l), cyrad:l=>70+l*8, cyfrz:l=>2+0.25*l,
-  rdmg:l=>12*Math.pow(1.18,l), rchg:l=>3.8*Math.pow(0.93,l),   /* build 219 (Keith, Dec 17 2026: slow the reload so the armor breaker isn't an auto win): was 2.2 */ rwid:l=>1.5+0.15*l,   /* build 256 (Keith, Dec 23 2026, picked "Armor Piercer" over Wide Bore): the line now raises the railgun's bonus vs armored, elite and boss mobs, 1.5x at level 0 up to 2.4x at 6. Same id, so saved levels and talents carry over */
+  rdmg:l=>12*Math.pow(1.18,l), rchg:l=>3.8*Math.pow(0.93,l),   /* build 219 (Keith, Dec 17 2026: slow the reload so the armor breaker isn't an auto win): was 2.2 */ rwid:l=>2+0.2*l,   /* build 265 (Phase 4, rail is the armor breaker): Armor Piercer 1.5x + 0.15 a level -> 2x + 0.2 a level (2.4x -> 3.2x at world 1 max) */   /* build 256 (Keith, Dec 23 2026, picked "Armor Piercer" over Wide Bore): the line now raises the railgun's bonus vs armored, elite and boss mobs, 1.5x at level 0 up to 2.4x at 6. Same id, so saved levels and talents carry over */
   sdmg:l=>3*Math.pow(1.18,l), slife:l=>8+l, ssz:l=>2*22.75*(1+0.07*l), scool:l=>0.18*Math.pow(0.9,l),
   mortdmg:l=>14*Math.pow(1.18,l), mortrad:l=>64+l*8, mortrech:l=>7*Math.pow(0.9,l), mortmax:l=>2+l
 };
@@ -1281,7 +1281,7 @@ const UPS=[
   {id:'lret',   tab:'laser', ty:'tmp',name:'Ignite',        max:8, kind:'e',txt:l=>l?Math.round(ST.lret(l)*100)+'% of beam damage per second as a burn while the beam is on, lasting '+IGN_LINGER_TICKS+' ticks after it moves':'the beam sets its target burning'},
   {id:'lwid',   tab:'laser', ty:'rch',name:'Wide Beam',     max:5, kind:'e',txt:l=>'+'+ST.lwid(l)+' beam width'},
   {id:'lramp',  tab:'laser', ty:'cap',name:'Heat Build',    max:6, kind:'e',txt:l=>'burns up to '+ST.lramp(l).toFixed(2)+'x on one target'},
-  {id:'cydps',  tab:'cryo',  ty:'pow',name:'Deep Freeze',   max:25,kind:'e',txt:l=>n1(ST.cydps(l))+' per second while frozen'},
+  {id:'cydps',  tab:'cryo',  ty:'pow',name:'Deep Freeze',   max:25,kind:'e',txt:l=>n1(ST.cydps(l)*CY_DMG_X)+' per second while frozen'},
   {id:'cyrech', tab:'cryo',  ty:'tmp',name:'Quick Chill',   max:8, kind:'e',txt:l=>'recharges in '+ST.cyrech(l).toFixed(1)+' s'},
   {id:'cyrad',  tab:'cryo',  ty:'rch',name:'Cold Front',    max:6, kind:'e',txt:l=>Math.round(ST.cyrad(l))+' px burst'},
   {id:'cyfrz',  tab:'cryo',  ty:'cap',name:'Long Freeze',   max:6, kind:'e',txt:l=>'freezes for '+ST.cyfrz(l).toFixed(2)+' s'},
@@ -4257,13 +4257,16 @@ function lasNew(e,man){ const k=LRES_K[bst('lres')]||0; return {e:e,t:Math.min(L
    while a beam is on a mob it burns for Ignite's share of the base beam damage, in ticks of IGN_TICK s. When the beam leaves, the burn keeps ticking IGN_LINGER_TICKS more times. */
 const IGN_TICK=0.5, IGN_LINGER_TICKS=3;
 const ignX=()=>ST.lret(L('lret'));
+const ignBurning=e=>!!(e.ign&&G.time<=e.ign.until);   /* build 265: a burning mob can't be healed or regrow */
 function ignOn(e,k){ const x=ignX(); if(!(x>0)) return; const d=lasDps()*x*k; if(!e.ign) e.ign={dps:d,until:0,acc:0}; else e.ign.dps=d; e.ign.until=G.time+IGN_TICK*IGN_LINGER_TICKS; }
 function ignTick(dt){
   for(const e of G.enemies){ const g=e.ign; if(!g||e.dead) continue; if(G.time>g.until+1e-6){ e.ign=null; continue; }
     g.acc+=dt; while(g.acc>=IGN_TICK&&!e.dead){ g.acc-=IGN_TICK; hurt(e,g.dps*IGN_TICK,'e',true,0,'laser-ignite'); burst(e.x,e.y,'#ff8a3c',3,110); } }
 }
 function lasHeat(b){ return 1+(lasMax()-1)*clamp(b.t/LAS_RAMPT,0,1); }
-function lasTough(x,y,rad,ex){ if(!rad){ const f=typeFocus('e',ex); if(f) return f; } let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||e.y<-TOPX+4||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; if(e.hp>bh){ bh=e.hp; b=e; } } return b; }
+/* build 265 (Phase 4, laser is the priority killer): the beam goes for healers, shield drones with a dome up and hydra cells before anything else, toughest first. */
+const LAS_PRIO={tender:1,regen:1}, lasPrio=e=>!!LAS_PRIO[e.type]||(e.type==='shield'&&e.bub>0);
+function lasTough(x,y,rad,ex){ if(!rad){ const f=typeFocus('e',ex); if(f) return f; } let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||e.y<-TOPX+4||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; const sc=e.hp+(lasPrio(e)?1e6:0); if(sc>bh){ bh=sc; b=e; } } return b; }
 const lasGone=b=>!b||b.e.dead||b.e.y<-TOPX||b.e.y>GROUND;
 function lasFrom(){ const p=defPos('laser'); return {x:p.x,y:p.y-44}; }
 function lasBurn(b,dt,k){
@@ -4309,7 +4312,11 @@ function drawLaser(){ if(!hasTool('laser')) return; if(G.las) drawBeam(G.las,1);
 
 /* ---- cryo gun (build 193, auto, energy): fires a freezing burst at the biggest pack of mobs. Everything in the burst freezes,
    takes damage every moment it stays frozen, and takes a big hit (CY_SHAT x the frozen damage) when the ice breaks. ---- */
-const CY_SHAT=1.25;   /* build 214 (Keith: "cryo is a bit overpowered"): shatter hit 1.5x -> 1.25x the frozen damage */
+const CY_SHAT=1.0;   /* build 214 (Keith: "cryo is a bit overpowered"): shatter hit 1.5x -> 1.25x the frozen damage; build 265 (Phase 4, cryo is control): 1.25x -> 1x */
+/* build 265 (Keith, Dec 24 2026: "Then we need to break that so the meta moves. There needs to be a purpose for each weapon", then "Roles and counters"):
+   cryo is control, not damage. Heavy mobs (CY_HEAVY) don't freeze in it: they chill, moving at CY_HEAVY_SLOW of their speed while the ice would last, and take
+   the frozen damage but no shatter. A mob under a shield dome can't be chilled or frozen until the dome pops. Frozen damage is CY_DMG_X of what it was. */
+const CY_HEAVY={brute:1,chunk:1,egg:1,boss:1,drop:1}, CY_HEAVY_SLOW=0.5, CY_DMG_X=0.6;
 /* build 214 (Keith, Dec 16 2026: "That makes it look like the jet is a missile. It needs to look like it takes off and then does it's bombing run horizontally
    like it was before. Also we can slow down the delivery period"): the cryo jet takes off nose-up from the gun and climbs away off the side of the field
    (CY_TO), turns around out of sight (CY_GAP), then comes back level from that side for a horizontal run (CY_RUN) and drops the cloud over the target.
@@ -4338,7 +4345,7 @@ function cyMist(R){ const ps=[], lobes=[], nl=2+(Math.random()*2|0);
     ps.push({x:lb.x+Math.cos(a)*d,y:lb.y+Math.sin(a)*d*0.8,s:R*rnd(0.75,1.3),vx:rnd(-9,9),vy:rnd(-6,6),ph:Math.random()*6.28,w:rnd(0.6,1.4),k:Math.random()*5|0,rot:Math.random()*6.28,
       dl:Math.random()*0.35,al:rnd(0.6,1)}); }
   return ps; }
-function cyDps(){ return ST.cydps(L('cydps'))*Math.pow(CP,bq('cypow')); }
+function cyDps(){ return ST.cydps(L('cydps'))*Math.pow(CP,bq('cypow'))*CY_DMG_X; }
 function cyRech(){ return Math.max(1,ST.cyrech(L('cyrech'))*Math.pow(0.9,bq('cyfast'))); }
 function cyR(){ return ST.cyrad(L('cyrad'))*Math.pow(1.12,bq('cywide')); }
 function cyFrz(){ return ST.cyfrz(L('cyfrz'))*(1+CYP_X*bst('cyperm')); }   /* build 231 Permafrost */
@@ -4374,13 +4381,15 @@ function cyPath(b,t){
   const u=clamp((t-CY_TO-CY_GAP)/CY_RUN,0,1);
   return {x:b.ex+(b.tx-b.ex)*u, y:b.ty-CY_JET, dx:(b.tx-b.ex)/CY_RUN, dy:0, vis:true}; }
 function cryoChill(e,k){
+  if(guardOf(e)&&e.type!=='shield') return false;   /* build 265: a shield dome keeps the cold out until it pops */
+  if(CY_HEAVY[e.type]){ const f=cyFrz()*(e.type==='boss'?0.3:1), d=cyDps()*k; e.chl=Math.max(e.chl||0,f); e.cy={t:Math.max(e.cy&&e.cy.t>0?e.cy.t:0,f),dps:d,sh:0}; return true; }   /* build 265: heavies chill, no freeze, no shatter */
   freeze(e,cyFrz()); const d=cyDps()*k, f=Math.max(0.3,e.frz||cyFrz()), old=e.cy&&e.cy.t>0?e.cy.sh:0;
-  e.cy={t:f,dps:d,sh:Math.max(old,d*f*CY_SHAT)}; if(e.clk) e.rev=1.5;
+  e.cy={t:f,dps:d,sh:Math.max(old,d*f*CY_SHAT)}; if(e.clk) e.rev=1.5; return true;
 }
 function cryoHit(x,y){
   const R=cyR(), cl={x:x,y:y,R:R,t:0,dur:CY_CLOUD,hit:new Set(),seed:Math.random()*6.28,mist:cyMist(R),fl:0};
   burst(x,y,'#eaffff',18,220); G.shake=Math.min(1,G.shake+0.14);
-  for(const e of G.enemies){ if(e.dead||e.type==='orb'||e.y<-TOPX) continue; if(Math.hypot(e.x-x,e.y-y)<=R+e.r*0.5){ cryoChill(e,1); cl.hit.add(e); } }
+  for(const e of G.enemies){ if(e.dead||e.type==='orb'||e.y<-TOPX) continue; if(Math.hypot(e.x-x,e.y-y)<=R+e.r*0.5){ if(cryoChill(e,1)) cl.hit.add(e); } }
   G.cyc.push(cl);
 }
 function cryoShatter(e,sh){
@@ -4424,7 +4433,7 @@ function updateCryo(dt){
   if(!G.cyc) G.cyc=[];
   if(!hasTool('cryo')){ G.cyb=[]; G.cyc=[]; G.cyj=[]; return; }
   if(!G.cyf) G.cyf=[]; for(const f of G.cyf) f.t+=dt; G.cyf=G.cyf.filter(f=>f.t<f.dur);
-  for(const cl of G.cyc){ cl.t+=dt; cl.fl=Math.max(0,(cl.fl||0)-dt*2.6); if(cl.mist) for(const q of cl.mist){ q.x+=q.vx*dt; q.y+=q.vy*dt; } for(const e of G.enemies){ if(e.dead||e.type==='orb'||cl.hit.has(e)||e.y<-TOPX) continue; if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R+e.r*0.5){ cl.hit.add(e); cryoChill(e,CY_IN); burst(e.x,e.y,'#eaffff',5,120); } } }
+  for(const cl of G.cyc){ cl.t+=dt; cl.fl=Math.max(0,(cl.fl||0)-dt*2.6); if(cl.mist) for(const q of cl.mist){ q.x+=q.vx*dt; q.y+=q.vy*dt; } for(const e of G.enemies){ if(e.dead||e.type==='orb'||cl.hit.has(e)||e.y<-TOPX) continue; if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R+e.r*0.5){ if(cryoChill(e,CY_IN)){ cl.hit.add(e); burst(e.x,e.y,'#eaffff',5,120); } } } }
   G.cyc=G.cyc.filter(cl=>cl.t<cl.dur);
   G.cryoT=Math.max(0,G.cryoT-dt);
   if(G.cryoT<=0&&!aiOff('cryo')){ G.cyAim=(G.cyAim||0)-dt; if(G.cyAim<=0){ G.cyAim=0.3; const p=cryoAim(); if(p) cryoFire(p.x,p.y); } }
@@ -4436,7 +4445,7 @@ function updateCryo(dt){
   for(const j of G.cyj){ j.x+=j.vx*dt; j.y+=j.vy*dt; j.t+=dt; if(G.parts.length<420){ const n=Math.hypot(j.vx,j.vy)||1; G.parts.push({x:j.x-j.vx/n*16,y:j.y-j.vy/n*16,vx:rnd(-30,30),vy:rnd(-30,30),life:0.45,max:0.45,color:Math.random()<0.5?'#ffffff':C.ice,size:rnd(1.2,2.6)}); } }
   G.cyj=G.cyj.filter(j=>j.t<3&&j.x>-80&&j.x<W+80&&j.y>-120-TOPX&&j.y<GROUND+80);
   G.cyb=G.cyb.filter(b=>!b.done);
-  for(const e of G.enemies){ const c=e.cy; if(!c||e.dead) continue; c.t-=dt; if(c.t>0) hurt(e,c.dps*dt,'e',true,0,'cryo'); else { e.cy=null; cryoShatter(e,c.sh); } }
+  for(const e of G.enemies){ const c=e.cy; if(!c||e.dead) continue; c.t-=dt; if(c.t>0) hurt(e,c.dps*dt,'e',true,0,'cryo'); else { e.cy=null; if(c.sh>0) cryoShatter(e,c.sh); } }
   if(bst('cyblizz')){ G.blizT-=dt; if(G.blizT<=0&&G.enemies.some(e=>!e.dead&&e.y>-TOPX)){ G.blizT=18; for(const e of G.enemies) if(!e.dead&&e.type!=='orb'&&e.y>-TOPX) cryoChill(e,0.6); G.rings.push({x:W/2,y:GROUND-260,r:20,max:W*0.7,life:0.6,t:0,color:C.ice}); float(W/2,GROUND-200,'BLIZZARD',C.ice); } }
 }
 function drawCryo(){
@@ -4528,6 +4537,7 @@ const railChg=()=>ST.rchg(L('rchg'))*Math.pow(0.88,bq('rfast'));
    and the Gauss Cannon's extra width are gone. */
 const RAIL_W0=15;
 const railW=()=>RAIL_W0;
+const RAIL_AIM_HEAVY=2.5;   /* build 265: the rail swings onto lines with armored, elite and boss mobs first (its job), so it takes the brute and the healer behind it */
 const railHeavyX=()=>ST.rwid(L('rwid'));   /* Armor Piercer: the bonus vs armored, elite and boss mobs */
 const railDmg=()=>ST.rdmg(L('rdmg'))*Math.pow(CP,bq('rpow'))*(bst('rult')?2:1);
 function railPivot(){ const p=defPos('rail'); return {x:p.x,y:p.y-18}; }
@@ -4537,7 +4547,7 @@ const railOn=(o,ux,uy,w,e)=>{ const px=e.x-o.x, py=e.y-o.y; return px*ux+py*uy>0
 let railF=null;
 function railScore(o,a,w,dmg){
   const ux=Math.sin(a), uy=-Math.cos(a); let s=0;
-  for(const e of G.enemies){ if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue; s+=(1+0.6*Math.min(1,e.hp/Math.max(1,dmg*2))+0.5*clamp(e.y/GROUND,0,1))*fitK(e,'k')+(nearBase(e)?PROX_W+(e.park?PROX_PARK:0):0)+(e===railF?PROX_F:0); }
+  for(const e of G.enemies){ if(!railOk(e)||!railOn(o,ux,uy,w,e)) continue; s+=(1+0.6*Math.min(1,e.hp/Math.max(1,dmg*2))+0.5*clamp(e.y/GROUND,0,1))*fitK(e,'k')*(railHeavy(e)?RAIL_AIM_HEAVY:1)+(nearBase(e)?PROX_W+(e.park?PROX_PARK:0):0)+(e===railF?PROX_F:0); }
   return s;
 }
 /* the best line: try the line through every mob and keep the one that crosses the most (skip lines within 0.15 rad of `not`, for Twin Rail) */
@@ -4822,7 +4832,7 @@ function updateEnemies(dt){
       if(e.drift){ e.x+=e.drift*d; if(e.x<e.r+10||e.x>W-e.r-10){ e.drift=-e.drift; } }   /* build 263: a solo healer drifts across the field, bouncing off the sides */
       else e.x+=Math.sin(e.t*1.1+e.ph)*14*d;
       e.x=clamp(e.x,e.r,W-e.r); e.y+=e.vy*d; e.ht=(e.ht===undefined?0.6:e.ht)-d;
-      if(e.ht<=0){ e.ht=1; let any=false; for(const o of G.enemies){ if(o.dead||o===e||o.type==='boss'||o.hp>=o.maxhp) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<125){ const h=Math.min(o.maxhp-o.hp,o.maxhp*0.09); o.hp+=h; rlHeal(h); any=true; } } if(any) G.rings.push({x:e.x,y:e.y,r:10,max:125,life:0.45,t:0,color:e.color}); }
+      if(e.ht<=0){ e.ht=1; let any=false; for(const o of G.enemies){ if(o.dead||o===e||o.type==='boss'||o.hp>=o.maxhp||ignBurning(o)) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<125){ const h=Math.min(o.maxhp-o.hp,o.maxhp*0.09); o.hp+=h; rlHeal(h); any=true; } } if(any) G.rings.push({x:e.x,y:e.y,r:10,max:125,life:0.45,t:0,color:e.color}); }
     }
     else if(e.type==='boss'){
       const amp=W/2-e.r-30; e.x=W/2+Math.sin(e.t*0.6)*amp; e.vx=Math.cos(e.t*0.6)*0.6*amp;
@@ -4857,7 +4867,7 @@ function updateEnemies(dt){
     if(e.carry&&e.y>=250) releaseCarry(e,true);
     if(SHIP_PARK[e.type]&&!e.oz&&e.y>=shipY(e)){ e.y=shipY(e); shipArm(e,d); }   /* build 230: ships stop at the ozone and fire */
     else if(e.type==='invader'&&e.form&&e.form.park&&e.row===e.form.br) shipArm(e,d);
-    if(e.regen&&e.hp<e.maxhp&&G.time-e.lh>1.2){ const h=Math.min(e.maxhp-e.hp,e.maxhp*e.regen*d); e.hp+=h; if(G.rl&&h>0) G.rl.rg=(G.rl.rg||0)+h; }   /* build 263: self-repair counted in the run log (rg) */
+    if(e.regen&&e.hp<e.maxhp&&G.time-e.lh>1.2&&!ignBurning(e)){ const h=Math.min(e.maxhp-e.hp,e.maxhp*e.regen*d); e.hp+=h; if(G.rl&&h>0) G.rl.rg=(G.rl.rg||0)+h; }   /* build 263: self-repair counted in the run log (rg) */
     if(!e.oz&&!e.ozx&&e.y>=ozY(e.x)&&G.sh>0&&e.type!=='boss'&&G.time>=(G.shieldUntil||0)){
       const cost=Math.max(1,e.dmg*SH_COST);
       if(G.sh>=cost){ G.sh-=cost; G.shT=0; G.shFlash=0.6; G.rings.push({x:e.x,y:ozY(e.x),r:e.r*0.6,max:e.r*2.4,life:0.35,t:0,color:C.cyan}); float(e.x,ozY(e.x)-18,'BLOCKED',C.cyan); killEnemy(e,true,'shield'); if(G.sh<=0.001){ G.sh=0; shBroke(); } continue; }
@@ -4982,7 +4992,7 @@ function update(dt){
       if(G.nextT!==null){ G.nextT-=dt; if(G.nextT<=0) startWave(G.wave+1); }
     }
   }
-  { const csl=G.cm&&G.cm.slowT>0?G.cm.slowF:1, sn=G.snapT>0?0.55:1; if(bst('cold')){ G.snapC=(G.snapC==null?rnd(15,30):G.snapC)-dt; if(G.snapC<=0){ G.snapT=5; G.snapC=rnd(15,30); float(W/2,GROUND-120,'COLD SNAP',C.cyan); G.rings.push({x:W/2,y:GROUND-200,r:20,max:260,life:0.6,t:0,color:'#aee8ff'}); } } if(G.snapT>0) G.snapT-=dt; for(const e of G.enemies){ e.slow=sn; if(e.frz>0){ e.frz-=dt; e.slow=0.04; } else if(csl<1) e.slow=Math.min(csl,sn); } }
+  { const csl=G.cm&&G.cm.slowT>0?G.cm.slowF:1, sn=G.snapT>0?0.55:1; if(bst('cold')){ G.snapC=(G.snapC==null?rnd(15,30):G.snapC)-dt; if(G.snapC<=0){ G.snapT=5; G.snapC=rnd(15,30); float(W/2,GROUND-120,'COLD SNAP',C.cyan); G.rings.push({x:W/2,y:GROUND-200,r:20,max:260,life:0.6,t:0,color:'#aee8ff'}); } } if(G.snapT>0) G.snapT-=dt; for(const e of G.enemies){ e.slow=sn; if(e.frz>0){ e.frz-=dt; e.slow=0.04; } else if(csl<1) e.slow=Math.min(csl,sn); if(e.chl>0){ e.chl-=dt; if(!(e.frz>0)) e.slow=Math.min(e.slow,CY_HEAVY_SLOW); } } }
   updateFields(dt); updateMines(dt);
   updateTurret(dt);
   tickPins(dt); autoTools(dt); autoMortar(dt); updateCmd(dt); abilTick(dt);
@@ -7563,10 +7573,10 @@ const WTEACH={
   mine:{kind:'Blast',good:'Packs of mobs and armored hulls.',bad:'Fast darts and blast-proof plating.',how:'It plants itself where mobs bunch up. Its icon shows when it is ready.'},
   field:{kind:'Energy',good:'Fast or heavy mobs. Slowed mobs also take more damage from every other weapon.',bad:'Ionized levels, where energy damage is weakened.',how:'It lays a slow zone across the field. Its icon shows when it is ready.'},
   chain:{kind:'Energy',good:'Crowds, because the bolt jumps from mob to mob.',bad:'Shield drones and Ionized levels.',how:'It fires on its own at the mobs farthest from the turret. Its icon shows when it is ready.'},
-  laser:{kind:'Energy',good:'Big, tough mobs and bosses. It locks onto the toughest mob and stays on it, burning hotter the longer it holds.',bad:'Big crowds of small mobs, and Ionized levels.',how:'It fires on its own at the toughest mob on the field. Its icon shows the heat building.'},
-  cryo:{kind:'Energy',good:'Packs of mobs. Frozen mobs stop, burn while frozen and take a big hit when the ice breaks.',bad:'Lone fast mobs, and Ionized levels.',how:'It fires a freezing cloud at the biggest pack of mobs. The cloud hangs there for a few seconds and freezes anything that drifts in. Its icon shows when it is ready.'},
+  laser:{kind:'Energy',good:'Healers, shield drones and hydra cells, which it goes for first, then big, tough mobs. It stays on its target and burns hotter the longer it holds, and a burning mob cannot be healed.',bad:'Big crowds of small mobs, and Ionized levels.',how:'It fires on its own at the toughest mob on the field. Its icon shows the heat building.'},
+  cryo:{kind:'Energy',good:'Fast mobs and packs. Frozen mobs stop so your other weapons can hit them, burn while frozen and take a hit when the ice breaks.',bad:'Heavy mobs only slow down in it, nothing under a shield dome freezes, and Ionized levels.',how:'It fires a freezing cloud at the biggest pack of mobs. The cloud hangs there for a few seconds and freezes anything that drifts in. Its icon shows when it is ready.'},
   saw:{kind:'Kinetic',good:'Tight groups and soft mobs.',bad:'Hard plating and bosses.',how:'It launches itself and ricochets around the field. Its icon shows when it is ready.'},
-  rail:{kind:'Kinetic',good:'Mobs lined up one behind another. One shot hits every mob on the line.',bad:'Hard plating, and lone mobs spread far apart.',how:'It charges for a couple of seconds while it swings onto the line that crosses the most mobs, then fires. A dotted line shows where the shot will go.'},
+  rail:{kind:'Kinetic',good:'Armored mobs, elites and bosses, and whatever is lined up behind them. One shot hits every mob on the line.',bad:'Hard plating, and lone mobs spread far apart.',how:'It charges for a couple of seconds while it swings onto the line that crosses the most mobs, then fires. A dotted line shows where the shot will go.'},
   mortar:{kind:'Blast',good:'Big targets and clusters of mobs.',bad:'Fast movers.',how:'It lobs shells at clusters of mobs, and a flare marks each landing spot. Its icon shows when it is ready.'}
 };
 function teachRes(res){ const lst=(a)=>a.filter(x=>!shelved(x)).join(', '), nm={k:'Kinetic ('+lst(['turret','saw','rail'])+')',b:'Blast ('+lst(['mine','mortar'])+')',e:'Energy ('+lst(['field','chain','laser','cryo'])+')'}, w=[],r=[]; for(const k of ['k','b','e']){ if(res[k]>=1.3) w.push(nm[k]); else if(res[k]<=0.7) r.push(nm[k]); } return {w:w,r:r}; }
@@ -7821,7 +7831,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 

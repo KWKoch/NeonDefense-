@@ -48,7 +48,7 @@ await t('build 218: the slug breaks armor; armored and elite mobs take 1.5x with
   for(let i=0;i<40;i++){ for(const e of [plain,tough]){ e.vx=e.vy=0; e.x=piv.x; } plain.y=560; tough.y=380; G.teachQ=[]; G.state='playing'; R.update(1/120); }
   const dp=1e6-plain.hp, dt=1e6-tough.hp;
   assert(Math.abs(dp-dmg)<1e-6,'plain mob takes the base damage: '+dp+' vs '+dmg);
-  assert(Math.abs(dt-dmg*R.RAIL_HEAVY)<1e-6,'a Brute (half kinetic armor) takes 1.5x: '+dt+' vs '+dmg*R.RAIL_HEAVY);
+  assert(Math.abs(dt-dmg*R.railHeavyX())<1e-6,'a Brute (half kinetic armor) takes the Armor Piercer bonus (2x at level 0 since build 265): '+dt+' vs '+dmg*R.railHeavyX());
   G.enemies.length=0; G.rslugs.length=0;
   const dr=R.spawn('shield',piv.x,420,{vx:0}); dr.hp=dr.maxhp=1e6; const b0=dr.bub; assert(b0>0,'the drone has a dome');
   R.railFire(0,1); for(let i=0;i<40;i++){ dr.vx=dr.vy=0; dr.x=piv.x; dr.y=420; G.teachQ=[]; G.state='playing'; R.update(1/120); }
