@@ -489,7 +489,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .lslot .pl{width:14px; height:14px; flex:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; fill:none}
 @keyframes addGlow{50%{box-shadow:0 0 16px rgba(0,240,255,.6),inset 0 0 10px rgba(0,240,255,.25)}}
 .ars .loadout .lslot.on,.ars .loadout .lslot.add,.ars .loadout .lslot.empty{flex:1 1 0; max-width:132px; justify-content:center; box-sizing:border-box; height:30px}
-.gsheet.s2g{top:50%; bottom:auto; transform:translate(-50%,-50%); max-height:calc(100dvh - 120px); padding:16px 14px 14px; border-color:rgba(0,240,255,.55); box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 0 28px rgba(0,240,255,.25)}
+.gsheet.s2g{top:50%; bottom:auto; transform:translate(-50%,-50%); width:min(92vw,400px); box-sizing:border-box; max-height:calc(100dvh - 120px); padding:16px 14px 14px; border-color:rgba(0,240,255,.55); box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 0 28px rgba(0,240,255,.25)}
 .s2c{display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center}
 .s2c h3{margin:0; font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan); text-shadow:0 0 10px rgba(0,240,255,.5)}
 .s2hero{display:flex; gap:12px; align-items:center; justify-content:center; padding-top:2px}
@@ -509,12 +509,13 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .s2o.buy .k{color:var(--gemc)}
 .s2o .btn{display:flex; align-items:center; justify-content:center; gap:6px; padding:10px 8px; letter-spacing:.08em; width:100%; box-sizing:border-box}
 .s2o.earn .btn{--c:var(--lime)}
-.s2o.buy .btn.gem{--c:var(--gemc)}
-.s2o.buy .btn.usd{--c:#ffc400}
+.s2o.buy .btn.s2gem{--c:var(--gemc)}
+.s2o.buy .btn.s2usd{--c:#ffc400}
+.s2o .btn .ic{flex:none}
 .s2o .btn[disabled]{opacity:.5}
 @media (prefers-reduced-motion:reduce){ .lslot.add,.s2hero .sl.nx{animation:none} }
 .spwrap.nopr .sprw.prem{display:none}
-#pre{position:fixed; inset:0; z-index:55; background:rgba(2,6,12,.93); display:flex; align-items:center; justify-content:center; padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom)); box-sizing:border-box}
+#pre{position:fixed; inset:0; z-index:55; background:radial-gradient(ellipse at 50% 30%,#0a1826 0%,#03060b 70%); display:flex; align-items:center; justify-content:center; padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom)); box-sizing:border-box}
 #pre[hidden]{display:none}
 #pre .pbox{display:flex; flex-direction:column; align-items:center; gap:14px; width:min(100%,420px); text-align:center}
 #pre h2{margin:0; font-family:var(--display); font-weight:400; font-size:clamp(24px,8vw,40px); color:var(--cyan); text-shadow:0 0 12px color-mix(in srgb,var(--cyan) 40%,transparent)}
@@ -528,7 +529,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 #pre .pw{display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:99px; border:1px solid rgba(255,255,255,.22); background:transparent; color:var(--fg); font:inherit; font-size:13px; font-weight:700; cursor:pointer}
 #pre .pw.on{border-color:var(--cyan); background:rgba(0,240,255,.14)}
 #pre .pw:disabled{opacity:.4; cursor:default}
-#pre .psh{width:100%; border:1px solid var(--line); border-radius:14px; padding:12px; box-sizing:border-box; background:rgba(255,255,255,.03)}
+#pre .psh{width:100%; border:1px solid rgba(0,240,255,.45); border-radius:14px; padding:14px 12px 12px; box-sizing:border-box; background:#0b0816; box-shadow:0 0 22px rgba(0,240,255,.2)}
 #pre .pback{background:none; border:0; color:var(--dim); font:inherit; font-size:14px; padding:6px 12px; cursor:pointer}
 .s2sh{display:flex; flex-direction:column; gap:8px; align-items:center; padding:6px 4px 2px; text-align:center}
 .s2sh .s2r{display:flex; gap:6px; align-items:center; font-size:13px; color:var(--dim)}
@@ -7877,8 +7878,8 @@ function s2Card(ctx){
   let h='<div class="s2c"><div class="s2hero"><span class="sl">'+(w0?ico(w0,26):ico('turret',26))+'</span><span class="sl nx">'+'<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>'+'</span></div><h3>Second slot</h3><div class="s2opts">'
     +'<div class="s2o earn"><span class="k">Earn</span><span class="t">Beat level '+SLOT2_LV+'</span><div class="s2bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+SLOT2_LV+'" aria-valuenow="'+d+'"><i style="width:'+Math.round(100*d/SLOT2_LV)+'%"></i></div><span class="n">'+d+'/'+SLOT2_LV+'</span>'
     +(pre?'':'<button class="btn" type="button" data-s2play="1">Play</button>')+'</div>';
-  if(storeOn()) h+='<div class="s2o buy"><span class="k">Buy</span><button class="btn gem" type="button" '+at('data-gem="slot2"','gem')+'>'+ico('gem',15)+' '+COST.slot2+'</button>'
-    +(moneyLive()?'<button class="btn usd" type="button" '+at('data-sku="slot2"','sku')+'>'+PRICES.slot2+(PAID_SOON?' <small>test</small>':'')+'</button>':'<button class="btn usd" type="button" disabled>'+PRICES.slot2+' soon</button>')+'</div>';
+  if(storeOn()) h+='<div class="s2o buy"><span class="k">Buy</span><button class="btn s2gem" type="button" '+at('data-gem="slot2"','gem')+'>'+ico('gem',15)+' '+COST.slot2+'</button>'
+    +(moneyLive()?'<button class="btn s2usd" type="button" '+at('data-sku="slot2"','sku')+'>'+PRICES.slot2+(PAID_SOON?' <small>test</small>':'')+'</button>':'<button class="btn s2usd" type="button" disabled>'+PRICES.slot2+' soon</button>')+'</div>';
   return h+'</div></div>';
 }
 function loadoutHtml(){
@@ -8818,10 +8819,10 @@ window.__rr={onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 289</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 290</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=289; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=290; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
