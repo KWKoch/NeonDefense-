@@ -100,10 +100,12 @@ Keith asked to "Evaluate weakness, especially in game loop and monetization", th
   no ads, free rewarded extras, double chest crystals and the premium track.
 - **One ad reroll per card pick.** After the run's free reroll is used, each card pick allows one more reroll by ad (pass holders get it free,
   but still one). A new pick gets its own.
-- **Double once a day per level.** The win screen's Double works once a day on each level (normal and elite count apart), for everyone,
-  pass holders included, so watching ads can't double a player's whole income. Levels are tuned for a player who doesn't watch ads; the
-  average player's income in tests/sim/players.json still comes from Keith's real gear, and the run log marks a doubled win (db) so it can be
-  retuned once real runs show who doubled.
+- **Bonus crystals after every win (Dec 24 2026, build 291; replaces Double).** "We are still getting the double reward ad option after every level.
+  Wasn't that found to be overkill? Maybe instead of double its additional crystals?", "I like the constant ad opportunities... It's their choice to take
+  it", then "Build it". The win screen's rewarded ad pays 15% of the win's crystals (each type rounded up), shown on the button as "+N crystals", after
+  every win with no daily cap. No gems. Pass holders get it without the ad. Levels stay tuned for a player who doesn't watch ads: in the economy model a
+  player who takes it on every win has about 20% more power from level 13 on (15% more income), against about +69% income for build 277's Double on every
+  first clear. The run log marks a bonus win (bc; older runs used db for Double).
 - **Crates pay the type you pick.** A Shop crate pays all of its crystals as the type the player picks (Ruby, Diamond or Olivine); counts and
   prices unchanged. Season pass reward crates still pay a mix.
 - **Shop cards can leave the pool.** A card bought in the Shop can be taken out of runs and put back at any time, so unlocks never thin out the
@@ -138,7 +140,7 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
 "Build it" (a CrazyGames portal mode). `node build.mjs crazygames` (also y8, gamepix, kongregate) makes the portal bundle with PORTAL_STORE set. On a portal,
 when the portal's store is not available, every money item is gone and nothing leads to a dead end: no Gems tab or gem bundles, no premium pass tiers or pass
 buttons (the free track still fills), no pass-only skins unless owned, and the second slot opens only by beating level 15. Gem items (crates, gem skins, gem
-refills) stay. The portal's own ad calls replace the simulated ads, so revive, Double, rerolls and boosts work the same. When the portal says its store is
+refills) stay. The portal's own ad calls replace the simulated ads, so revive, bonus crystals, rerolls and boosts work the same. When the portal says its store is
 on (Ads.storeAvailable), the one-season pass, gem bundles and the slot's money price appear with no change to the game; monthly and yearly passes stay off on
 portals. CrazyGames purchases are invite-only through Xsolla and signed-in players only: portal/crazygames.js keeps the store off until its Xsolla project
 and item IDs and a buy call are filled in after the invite. The site and APK are unchanged. Test: tests/portal287.test.mjs.
@@ -147,7 +149,7 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
 "Also probably add in a world endless mode, and that's where the leaderboard can come from." Test: tests/endless280.test.mjs.
 - **Endless per world.** A third mode beside Normal and Elite, open once the world's last level is cleared (the owner's test account can always enter on the testing
   site). Waves use level 24's mix, are the same for every player, and never stop. Past level 24's own wave count each wave adds 10% health on top of the usual growth,
-  so an average player who just cleared level 25 lasts about 35 to 45 waves (sim). No revive, no Double, no full-screen ad. Costs a level's energy.
+  so an average player who just cleared level 25 lasts about 35 to 45 waves (sim). No revive, no bonus crystals, no full-screen ad. Costs a level's energy.
 - **Endless pay stays small.** A replay's crystals for each level's worth of waves (at most three levels' worth), 1 gem per 5 waves (at most 10), and a replay's Season XP
   per 5 waves (at most 30). Endless is past level 25, so it doesn't move the power curve.
 - **Leaderboard.** Each world's endless best waves, top 10, with each pilot's equipped turret skin beside the name (first name and last initial from the account).
@@ -183,13 +185,13 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
 
 ## Ads
 - **Rewarded ads (Dec 10 2026).** Only for a revive after a loss or an optional one-time boost before a level; never required to beat a level.
-  Build 277 limits: one ad reroll per card pick, Double once a day per level (see Economy model).
+  Build 277 limits: one ad reroll per card pick, bonus crystals after every win (build 291, see Economy model).
 - **Simulated ads on testing (Dec 20 2026).** "Make sure it gets changed for the prod versions when we are ready."
 - **Timing (Dec 21 2026).** Each banner stays up at least 60 s. Interstitial every fifth win, after the win screen only, never after a loss,
   never for pass holders. The in-run banner shows from level 1 (Dec 20).
 - **Interstitial before the win screen (Dec 24 2026, build 276; replaces "after the win screen only" above).** "When the interstitial hits every five levels,
   it needs to trigger before the end of level summary where the reward ad is, right now it triggers after closing the eols which if they do the rewarded ad,
-  is where the interstitial comes and it's weird." The fifth win's full-screen ad plays first and the win screen (with the rewarded Double) opens when it
+  is where the interstitial comes and it's weird." The fifth win's full-screen ad plays first and the win screen (with the rewarded bonus crystals) opens when it
   closes; leaving the win screen never shows one. Still every fifth win only, never after a loss, never for pass holders, simulated on testing.
   Test: tests/inter252.test.mjs.
 

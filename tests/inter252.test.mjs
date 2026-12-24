@@ -32,7 +32,7 @@ await t('build 276: the fifth win plays its full-screen ad before the results, a
   winOnce(); const el=d.getElementById('simrw'); assert(el&&el.classList.contains('inter'),'ad shown at the win'); assert(/Test ad/.test(el.textContent));
   const ov=d.getElementById('overlay'); assert(ov.hidden||!d.querySelector('#overlay .dbl'),'results wait for the ad'); assert.equal(R.G.state,'won');
   const x=el.querySelector('.rw-x'); assert(x.hidden,'no close at first'); off+=6000; await sleep(300); assert(!x.hidden,'close after 5 s'); x.click();
-  assert(!d.getElementById('simrw')); assert(!ov.hidden,'results open after the ad'); assert(d.querySelector('#overlay .dbl'),'the rewarded Double button is on the results');
+  assert(!d.getElementById('simrw')); assert(!ov.hidden,'results open after the ad'); assert(d.querySelector('#overlay .dbl'),'the rewarded bonus button is on the results');
   leave('next'); assert(!d.getElementById('simrw'),'no ad when leaving the results'); assert.equal(R.G.state,'playing','next level started'); assert.equal(R.G.n,6);
 });
 await t('build 276: leaving any win screen never shows a full-screen ad', async()=>{ R.P.adw=4; winOnce(); const el=d.getElementById('simrw'); off+=6000; await sleep(300); el.querySelector('.rw-x').click(); leave('armory'); assert(!d.getElementById('simrw')); R.P.adw=5; });

@@ -37,7 +37,7 @@ await t('a run: level 24\'s mix, no wave count, energy spent, health climbs past
 await t('the base falls: run over, best saved, capped pay, no revive or Double, posted to the leaderboard with the turret skin', async()=>{
   const G=R.G; G.teachQ=[]; G.state='playing'; G.wave=31; const g0=R.P.gems; R.skinP().t='ember'; G.hp=0; R.gameOver();
   assert.equal(G.state,'over'); assert.equal(R.P.eb.belt,30); assert.equal(R.G.lastGems,6,'1 gem per 5 waves'); const ov=d.getElementById('overlay').innerHTML;
-  assert(/Endless run over/.test(ov)&&/New best/.test(ov)&&/data-o="endless"/.test(ov)); assert(!/data-o="revive"|data-o="double"/.test(ov));
+  assert(/Endless run over/.test(ov)&&/New best/.test(ov)&&/data-o="endless"/.test(ov)); assert(!/data-o="revive"|data-o="double"|data-o="bonus"/.test(ov));
   await new Promise(r=>setTimeout(r,20)); assert.equal(posts.length,1); assert.deepEqual([posts[0][0],posts[0][1].score,posts[0][1].sk,posts[0][1].name],['belt',30,'ember','Keith K.']);
   R.P.en=50; R.tryEndless(); R.G.state='playing'; R.G.wave=11; R.G.hp=0; R.gameOver(); await new Promise(r=>setTimeout(r,20)); assert.equal(posts.length,1,'a lower run is not posted'); assert.equal(R.P.eb.belt,30);
   R.P.en=50; R.tryEndless(); R.G.state='playing'; R.G.wave=200; const g1=R.P.gems; R.G.hp=0; R.gameOver(); assert.equal(R.G.lastGems,10,'gems capped at 10');

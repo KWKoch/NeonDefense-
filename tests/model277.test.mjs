@@ -43,15 +43,14 @@ await t('2. one ad reroll per card pick, also for pass holders; the next pick ge
   pass(false);
 });
 
-await t('3. Double once a day per level, pass holders too; elite counts apart; it comes back the next day', async()=>{
-  pass(true); R.P.dbd=null;
-  winAt(5); assert(d.querySelector('#overlay [data-o="double"]'),'Double offered'); let g=R.P.gems; R.doubleRewards(); assert(R.P.gems>g,'doubled'); assert(R.dblUsed());
-  const last=R.P.rl[R.P.rl.length-1]; assert.equal(last.db,1,'run log marks the doubled win');
-  winAt(5); assert(!d.querySelector('#overlay [data-o="double"]'),'no Double the second time today'); assert(/Double used on this level today/.test(d.getElementById('overlay').innerHTML));
-  g=R.P.gems; R.doubleRewards(); assert.equal(R.P.gems,g,'second Double pays nothing');
-  winAt(6); assert(d.querySelector('#overlay [data-o="double"]'),'another level still has its Double');
-  R.P.prog.belt.perf={5:1}; winAt(5,true); assert(d.querySelector('#overlay [data-o="double"]'),'elite level 5 has its own Double');
-  R.P.dbd.day='2000-1-1'; winAt(5); assert(d.querySelector('#overlay [data-o="double"]'),'Double back the next day (marks are per calendar day)');
+await t('3. (build 291, replaces Double) bonus crystals after every win, 15% of the win\'s crystals, no gems, no daily cap', async()=>{
+  pass(true); const tot=()=>['pow','tmp','cap'].reduce((a,t)=>a+R.cry(t),0);
+  for(let i=0;i<3;i++){ winAt(5); const b=d.querySelector('#overlay [data-o="bonus"]'); assert(b,'offered on win '+(i+1)); assert(!d.querySelector('#overlay [data-o="double"]'),'no Double');
+    const want=R.bonusAmt(R.G.lastGot); let exp=0; for(const t in R.G.lastGot) exp+=Math.ceil(R.G.lastGot[t]*0.15); assert.equal(want,exp); assert(new RegExp('\\+'+want+' crystals').test(b.textContent),'amount on the button');
+    const g=R.P.gems, c=tot(); b.click(); assert.equal(tot()-c,want,'paid the bonus'); assert.equal(R.P.gems,g,'no gems');
+    assert.equal(R.P.rl[R.P.rl.length-1].bc,1,'run log marks the bonus win'); assert(/bonus crystals/.test(d.getElementById('overlay').innerHTML));
+    const c2=tot(); R.bonusRewards(); assert.equal(tot(),c2,'once per win'); }
+  assert.equal(R.BONUS_X,0.15);
   pass(false);
 });
 
