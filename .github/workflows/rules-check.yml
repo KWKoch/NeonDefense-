@@ -24,3 +24,6 @@ jobs:
         if: success() || failure()
       - run: node tests/retro271.test.mjs
         if: success() || failure()
+      # build 276: Keith's ad rule, the fifth win's full-screen ad plays before the win screen (never after a rewarded ad)
+      - run: node tests/inter252.test.mjs
+        if: success() || failure()

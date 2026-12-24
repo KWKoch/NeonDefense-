@@ -1,4 +1,4 @@
-/* Build 252: a test interstitial after every fifth win, when the player leaves the win screen; never after a loss, never for season pass holders.
+/* Build 252: a test interstitial after every fifth win (build 276: before the win screen, not when leaving it); never after a loss, never for season pass holders.
    Loads the real game page in jsdom (no cloud) with the real ads.js. Needs jsdom (npm i jsdom). Run: node tests/inter252.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
@@ -28,11 +28,14 @@ const winOnce=()=>{ const G=play(w,5); R.win(); assert.equal(G.state,'won'); ret
 const leave=o=>{ const b=d.querySelector('[data-o="'+o+'"]'); assert(b,'button '+o); b.click(); };
 await t('no ad for the first four wins', async()=>{ R.P.adw=0; for(let i=0;i<4;i++){ winOnce(); leave('armory'); assert(!d.getElementById('simrw'),'win '+(i+1)); assert.equal(R.G.state,'armory'); } });
 await t('a loss does not count', async()=>{ const G=play(w,5); G.hp=0; R.gameOver(); assert.equal(G.state,'over'); assert.equal(R.P.adw,4); });
-await t('the fifth win shows a full-screen test ad when leaving, and goes on after it closes', async()=>{
-  winOnce(); assert(!d.getElementById('simrw'),'not over the results'); leave('next'); const el=d.getElementById('simrw'); assert(el&&el.classList.contains('inter'),'ad shown');
-  assert(/Test ad/.test(el.textContent)); assert.equal(R.G.state,'won','waits for the ad'); const x=el.querySelector('.rw-x'); assert(x.hidden,'no close at first');
-  off+=6000; await sleep(300); assert(!x.hidden,'close after 5 s'); x.click(); assert(!d.getElementById('simrw')); assert.equal(R.G.state,'playing','next level started'); assert.equal(R.G.n,6);
+await t('build 276: the fifth win plays its full-screen ad before the results, and the results (with the rewarded Double) open after it closes', async()=>{
+  winOnce(); const el=d.getElementById('simrw'); assert(el&&el.classList.contains('inter'),'ad shown at the win'); assert(/Test ad/.test(el.textContent));
+  const ov=d.getElementById('overlay'); assert(ov.hidden||!d.querySelector('#overlay .dbl'),'results wait for the ad'); assert.equal(R.G.state,'won');
+  const x=el.querySelector('.rw-x'); assert(x.hidden,'no close at first'); off+=6000; await sleep(300); assert(!x.hidden,'close after 5 s'); x.click();
+  assert(!d.getElementById('simrw')); assert(!ov.hidden,'results open after the ad'); assert(d.querySelector('#overlay .dbl'),'the rewarded Double button is on the results');
+  leave('next'); assert(!d.getElementById('simrw'),'no ad when leaving the results'); assert.equal(R.G.state,'playing','next level started'); assert.equal(R.G.n,6);
 });
+await t('build 276: leaving any win screen never shows a full-screen ad', async()=>{ R.P.adw=4; winOnce(); const el=d.getElementById('simrw'); off+=6000; await sleep(300); el.querySelector('.rw-x').click(); leave('armory'); assert(!d.getElementById('simrw')); R.P.adw=5; });
 await t('the sixth win shows none', async()=>{ winOnce(); leave('armory'); assert(!d.getElementById('simrw')); });
 await t('season pass holders never see one', async()=>{ R.P.pass=Date.now()+86400000; R.P.adw=4; winOnce(); leave('armory'); assert(!d.getElementById('simrw')); assert.equal(R.P.adw,4,'not counted'); R.P.pass=0; });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

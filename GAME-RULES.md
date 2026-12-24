@@ -108,6 +108,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Simulated ads on testing (Dec 20 2026).** "Make sure it gets changed for the prod versions when we are ready."
 - **Timing (Dec 21 2026).** Each banner stays up at least 60 s. Interstitial every fifth win, after the win screen only, never after a loss,
   never for pass holders. The in-run banner shows from level 1 (Dec 20).
+- **Interstitial before the win screen (Dec 24 2026, build 276; replaces "after the win screen only" above).** "When the interstitial hits every five levels,
+  it needs to trigger before the end of level summary where the reward ad is, right now it triggers after closing the eols which if they do the rewarded ad,
+  is where the interstitial comes and it's weird." The fifth win's full-screen ad plays first and the win screen (with the rewarded Double) opens when it
+  closes; leaving the win screen never shows one. Still every fifth win only, never after a loss, never for pass holders, simulated on testing.
+  Test: tests/inter252.test.mjs.
 
 ## Screens
 - **Level intro stays readable (Dec 18 and Dec 23 2026).** "make sure that the level info doesn't cover up the lvl number when introducing the level",
