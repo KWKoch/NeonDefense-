@@ -23,7 +23,7 @@ const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({'neon-defense-v1':save({prog:{belt:{best:21,sel:5}}})}); const R=w.__rr;
 const hpS=(lvl,el)=>{ R.startLevel(lvl,'belt',!!el); return R.G.hpS; };
-await t('band table as tuned', async()=>{ assert.deepEqual(JSON.parse(JSON.stringify(R.LVBAL)),{3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.89,10:0.61,11:0.85,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:1,19:0.99,20:1.13,21:2.92,22:2.24,23:2.28,24:1.12,25:0.86}); });
+await t('band table as tuned', async()=>{ assert.deepEqual(JSON.parse(JSON.stringify(R.LVBAL)),{3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.89,10:0.61,11:0.85,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:0.9,19:0.99,20:1.13,21:2.92,22:2.24,23:2.28,24:1.12,25:0.86}); });
 await t('a level scales by its band factor, others do not', async()=>{
   for(const [n,f] of [[14,2.77],[7,0.59],[1,1]]){ const a=hpS(n); const keep=R.LVBAL[n]; delete R.LVBAL[n]; const b=hpS(n); if(keep!==undefined) R.LVBAL[n]=keep; assert(Math.abs(a/b-f)<1e-9,n+': '+a/b); }
 });

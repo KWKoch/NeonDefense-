@@ -36,7 +36,7 @@ await t('a Splitter breaks big to medium to small in its own colour (build 271),
   assert.strictEqual(smalls.length,2);
   for(const k of smalls){ assert.strictEqual(k.color,'#123456'); assert(k.kid); assert.strictEqual(k.r,R.MOB.small.r); assert.strictEqual(k.maxhp,Math.max(1,Math.round(mids[0].maxhp*0.5))); assert(k.vy>Math.max(mids[0].vy,mids[1].vy),'small rocks fall faster'); }
   R.killEnemy(smalls[0],true,'turret'); assert.strictEqual(G.enemies.filter(e=>!e.dead).length,2,'a small rock does not break again');
-  const total=2*mids[0].maxhp+4*smalls[0].maxhp; assert(Math.abs(total-3*F)<=3,'total '+total+' vs old '+(3*F));
+  const total=2*mids[0].maxhp+4*smalls[0].maxhp; assert(Math.abs(total-3*F)<=4,   /* build 273: 4 is the rounding bound (2 mids round once, 4 smalls round their mid's rounding again); the level 14 band moved the scale */'total '+total+' vs old '+(3*F));
 });
 await t('the pieces keep the Splitter colour in a real level, and a vet Splitter gives tougher pieces',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);

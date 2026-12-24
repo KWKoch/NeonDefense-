@@ -1,5 +1,5 @@
-/* Build 270 (Keith, Dec 24 2026: "Do the proposed card lines and weapon purchase and upgrade lines"): card lines for every weapon.
-   Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/cards270.test.mjs */
+/* Build 273 (Keith, Dec 24 2026: "Do the proposed card lines and weapon purchase and upgrade lines"): card lines for every weapon.
+   Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/cards273.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
 const REPO=process.argv[2]||new URL('..',import.meta.url).pathname.replace(/\/$/,'');

@@ -1475,7 +1475,7 @@ const ARSENAL_HIDE=['base'], arsenalHidden=k=>ARSENAL_HIDE.indexOf(k)>=0;
 /* Single upgrades left out of the Arsenal: chain lightning's Reach (base jumps) the mortar's Capacity (charges) the turret's Reach (pierce) and the dimensional field's Reach (bar width). It stays at level 0 and the weapon works as before. Delete the id to bring it back. */
 /* build 191: the saw's Capacity (Long Run, spin time) is hidden too. A saw already spins about 93% of the time, so the line did almost nothing; its tree uses Big Blade as the third line. */
 const PC_THRU=0.5;   /* build 206 (Keith): Piercing Rounds bullets deal half damage to every mob after the first one they pass through */
-/* build 270 (Keith, Dec 24 2026: "Do the proposed card lines and weapon purchase and upgrade lines"): permanent lines are damage, speed and one role stat per weapon.
+/* build 273 (Keith, Dec 24 2026: "Do the proposed card lines and weapon purchase and upgrade lines"): permanent lines are damage, speed and one role stat per weapon.
    Extra Barrels and Long Freeze leave the menu (their saved levels stay in the save, unread) and Pierce is the turret's role line again. */
 const UP_HIDE=['cjmp','mortmax','fwid','sspd','lwid','barrels','cyfrz'], upHidden=u=>UP_HIDE.indexOf(u.id)>=0;
 /* build 191 (Keith, Dec 13 2026: "pull the dimensional field and replace it with the saw"): the field is shelved and the saw is back. Players who owned the field get the saw
@@ -1516,10 +1516,10 @@ MUTRES.hardened.k=0.72; MUTRES.bunkered.b=0.72;
 /* build 248 (Keith, Dec 20 2026: "toke down the splitters on 13 by 25 pct"): a level's own health factor for one mob type, normal levels only. Split kids follow the parent's health. */
 const LVMOB={13:{chunk:0.75}};
 /* build 250 (Keith, Dec 21 2026, picked "Target band"): each normal level's mob health scaled so a first-clear player with weaker aim usually wins with about 35-55% base left. Elite levels unchanged. */
-/* build 270 (Keith, Dec 24 2026: "Redo the power curve of all levels so that it matches the power rating of the average player"): barrels moved to cards, so the
+/* build 273 (Keith, Dec 24 2026: "Redo the power curve of all levels so that it matches the power rating of the average player"): barrels moved to cards, so the
    average player's bought power dropped (tests/sim/power-curve.json). Each level's band is its build 262 value times new power / old power at that level
-   (about 0.8 to 0.87; level 3 uses level 4's ratio). Level 18 stays tuned to Keith's real gear (GAME-RULES.md): 1.0, where his gear wins 9 of 10 (1.16 won 3). Was {3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:1.2,20:1.4,21:3.5,22:2.8,23:2.8,24:1.4,25:1.05}. */
-const LVBAL={3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.89,10:0.61,11:0.85,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:1,19:0.99,20:1.13,21:2.92,22:2.24,23:2.28,24:1.12,25:0.86};   /* 1, 2, 11 and 12 were already in the band */
+   (about 0.8 to 0.87; level 3 uses level 4's ratio). Level 18 stays tuned to Keith's real gear (GAME-RULES.md): 0.9, where his gear wins 10 of 10 with the build 271 retro touches (1.0 won 7, 1.16 won 3). Was {3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:1.2,20:1.4,21:3.5,22:2.8,23:2.8,24:1.4,25:1.05}. */
+const LVBAL={3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.89,10:0.61,11:0.85,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:0.9,19:0.99,20:1.13,21:2.92,22:2.24,23:2.28,24:1.12,25:0.86};   /* 1, 2, 11 and 12 were already in the band */
 /* build 254: level 18 1.1 -> 1.45 when its twist lost the extra x2.2 health (twist now x1.15 only). Tuned on the average player with Keith's real level 18 gear (tests/sim/players.json):
    20 seeds, 18/20 wins with 79% base left on wins (1.5 gave 13/20, 1.55 3/10: brute levels fall off a cliff in small steps).
    build 260 (Keith, Dec 23 2026: "Retune 19"): level 19 3 -> 1.2. At 3 the average player with Keith's real level 19 gear (laser + rail, build 259 run) lost every run at
@@ -1869,7 +1869,7 @@ const L=id=>{ const v=P.lv[id]||0; return id==='barrels'?Math.min(v,BRL_LV_MAX):
    Below them, hybrid skills merge two trunks: they open when BOTH trunks reach their middle milestone, and cost crystals of BOTH types. The capstone needs all three hybrids and
    all three crystal types. A hybrid scales the weapon's stats (a multiplier on the stat's output), so nothing else in the game has to know about it. Owned nodes live in P.tn. */
 const TREE={
-  turret:{lines:['dmg','rate','pierce'],nodes:[   /* build 270: Pierce is the third trunk (Extra Barrels moved to cards) */
+  turret:{lines:['dmg','rate','pierce'],nodes:[   /* build 273: Pierce is the third trunk (Extra Barrels moved to cards) */
     /* build 211 (Keith, Dec 16 2026): Ricochet and Hot Barrel are in-run cards now, so the turret's three bonus skills are Last Line, Vampire Shot and Elite Hunter
        (they replace Deadeye, Ricochet and Hot Barrel). Same ids (turret_pt/px/tx), so owned skills carry over and saves don't change. */
     {id:'pt',a:0,b:1,name:'Last Line',eff:{},d:'Turret hits do +12% damage to mobs past the middle of the screen'},
@@ -3254,7 +3254,7 @@ function hurt(e,amt,kind,dot,floor,src){
   if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(e.lmT>G.time) amt*=bst('lmelt2')?1.5:1.3;   /* Laser Meltdown (Deep Meltdown: +50%) */
   if(e.rsT>G.time) amt*=bst('rshred2')?1.4:1.25;   /* Railgun Armor Shred (Deep Shred: +40%) */
-  amt*=linkMul(e,src,dot);   /* build 270 linked cards */
+  amt*=linkMul(e,src,dot);   /* build 273 linked cards */
   if(e.cy&&e.cy.t>0&&bst('cybrit')) amt*=1.4;   /* Cryo Brittle */
   if(src==='turret'){ if(tnHas('turret_pt')&&e.y>=LL_Y()) amt*=LL_X; if(tnHas('turret_tx')&&isEliteMob(e)) amt*=EH_X; }   /* Last Line, Elite Hunter */
   if(ROCKY[e.type]&&amt>0&&(!dot||Math.random()<0.05)) chip(e,dot?1:1+(Math.random()<0.6?1:0)+(amt>e.maxhp*0.25?2:0));
@@ -3287,7 +3287,7 @@ const tmodOk=()=>G.n>=TMOD_FROM&&G.wave>TMOD_WAVE;
 /* build 231 (Keith): level-capped, wave-gated upgrades for each base defense, same gate and rarity as the turret mods */
 const HULL_X=0.15, HULL_MAX=3, HULL_WT=3;   /* build 231 (Keith: "add base health increase to in run cards") */
 const MBURN_DUR=3, MBURN_X=0.1, RECHO_P=[0,0.2,0.3,0.4], RECHO_K=0.6, RECHO_T=0.3, LARC_S=[0,1,1.5,2], LARC_R=170, CYP_X=0.25;
-/* build 270 card lines (Keith, Dec 24 2026: "Do the proposed card lines and weapon purchase and upgrade lines"). Every weapon gets power and speed cards,
+/* build 273 card lines (Keith, Dec 24 2026: "Do the proposed card lines and weapon purchase and upgrade lines"). Every weapon gets power and speed cards,
    a more-shots card, two three-card lines you can both take (an opener, a bigger version, a payoff) and linked cards that need a partner weapon.
    Turret ammo cards (AMMO) and the other weapons' linked cards (COMBO) are offered only with their partner in the loadout. Numbers are first pass. */
 const SPR_LOSS=0.85, XR_P=[0,0.2,0.3], XR_R=40, XR_X=0.5, IGN_CARD=0.15, RECST_P=0.5, AMMO_CHL=1.2, AMMO_IGN=0.15, AMMO_IGN_T=2, AMMO_SHRED=1.5, SPOT_T=3, SPOT_X=1.3, LINK_X=1.5, RUB_T=2, WILD_R=150, CHS_R=90;
@@ -4137,7 +4137,7 @@ const COACH={
     {nav:'arsenal',sel:'.wpns [data-tab="mortar"]',act:'tap',noskip:1,t:'Pick the Mortar',x:'Tap the Mortar.'},
     {nav:'arsenal',tab:'mortar',sel:'[data-wbuy="mortar"]',act:'tap',noskip:1,t:'Unlock it',x:'Tap Unlock.'}],
   gbarrel:[
-    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Add Pierce to your turret',x:'Tap Arsenal.'},   /* build 270: barrels are in-run cards now, so the level 2 step buys Pierce (same crystals, same price) */
+    {sel:'.nav [data-nav="arsenal"]',act:'tap',noskip:1,t:'Add Pierce to your turret',x:'Tap Arsenal.'},   /* build 273: barrels are in-run cards now, so the level 2 step buys Pierce (same crystals, same price) */
     {nav:'arsenal',sel:'.wpns [data-tab="turret"]',act:'tap',noskip:1,t:'Open the turret',x:'Tap the Turret.'},
     {nav:'arsenal',tab:'turret',sel:'[data-uc="pierce"]',act:'tap',noskip:1,t:'Pierce',x:'Tap Pierce.'},
     {nav:'arsenal',tab:'turret',sel:'.tpanel [data-buy="pierce"]',act:'tap',noskip:1,t:'Upgrade it',x:'Tap Upgrade.'}],
@@ -4527,8 +4527,8 @@ function lasNew(e,man){ const k=LRES_K[bst('lres')]||0; return {e:e,t:Math.min(L
 /* build 257 Ignite (Keith, Dec 23 2026: "an additional burn dot called ignite", "Not after, during, but it can stay for the duration of a few damage tics if the laser moves"):
    while a beam is on a mob it burns for Ignite's share of the base beam damage, in ticks of IGN_TICK s. When the beam leaves, the burn keeps ticking IGN_LINGER_TICKS more times. */
 const IGN_TICK=0.5, IGN_LINGER_TICKS=3;
-const ignX=()=>ST.lret(L('lret'))+IGN_CARD*bst('lign');   /* build 270 Hot Ignite card */
-const ignLinger=()=>IGN_LINGER_TICKS*(bst('lign2')?2:1);   /* build 270 Long Burn */
+const ignX=()=>ST.lret(L('lret'))+IGN_CARD*bst('lign');   /* build 273 Hot Ignite card */
+const ignLinger=()=>IGN_LINGER_TICKS*(bst('lign2')?2:1);   /* build 273 Long Burn */
 const ignBurning=e=>!!(e.ign&&G.time<=e.ign.until);   /* build 265: a burning mob can't be healed or regrow */
 function ignOn(e,k){ const x=ignX(); if(!(x>0)) return; const d=lasDps()*x*k; if(!e.ign) e.ign={dps:d,until:0,acc:0}; else e.ign.dps=d; e.ign.until=G.time+IGN_TICK*ignLinger(); }
 function ignTick(dt){
@@ -4543,7 +4543,7 @@ const lasGone=b=>!b||b.e.dead||b.e.y<-TOPX||b.e.y>GROUND;
 function lasFrom(){ const p=defPos('laser'); return {x:p.x,y:p.y-44}; }
 function lasBurn(b,dt,k){
   const e=b.e; b.t+=dt; const amt=lasDps()*lasHeat(b)*k*dt; ignOn(e,k);
-  if(bst('lmelt')) e.lmT=Math.max(e.lmT||0,G.time+(bst('lmelt2')?2:0.4));   /* build 270 Deep Meltdown lingers 2 s */
+  if(bst('lmelt')) e.lmT=Math.max(e.lmT||0,G.time+(bst('lmelt2')?2:0.4));   /* build 273 Deep Meltdown lingers 2 s */
   hurt(e,amt,'e',true,0,'laser');
   if(k===1&&bst('lprism')){ const o=lasFrom(), dx=e.x-o.x, dy=e.y-o.y, L0=Math.hypot(dx,dy)||1, ux=dx/L0, uy=dy/L0;
     for(const m of G.enemies){ if(m===e||m.dead||m.type==='orb') continue; const px=m.x-o.x, py=m.y-o.y, s2=px*ux+py*uy; if(s2<=L0||s2>L0+260) continue; if(Math.abs(px*uy-py*ux)<m.r+8) hurt(m,amt*0.5,'e',true,0,'laser'); } }
@@ -4556,7 +4556,7 @@ function updateLaser(dt){
   if(G.las&&!G.las.man&&!aiOff('laser')){ const f=typeFocus('e'), c=G.las.e; if(f&&f!==c&&((f.park&&!c.park)||(!c.park&&f.y-ozY(f.x)>c.y-ozY(c.x)+LAS_SW))){ lasLastT=G.las.t; G.las=lasNew(f); } }   /* build 231: switch to the focus mob */   /* the player is aiming it, or it is set to Manual */
   if(!G.las){ G.lasT=Math.max(0,G.lasT-dt); if(G.lasT<=0&&!aiOff('laser')){ const e=lasTough(); if(e){ G.las=lasNew(e); Music.place(true); } } }
   if(G.las) lasBurn(G.las,dt,1);
-  if(bst('lsplit')&&G.las){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0}; } if(G.las2) lasBurn(G.las2,dt,bst('lsplit2')?0.99:0.6); }   /* build 270 Split Beam+: the second beam at full power (0.99 keeps Prism Lance on the main beam) */
+  if(bst('lsplit')&&G.las){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0}; } if(G.las2) lasBurn(G.las2,dt,bst('lsplit2')?0.99:0.6); }   /* build 273 Split Beam+: the second beam at full power (0.99 keeps Prism Lance on the main beam) */
   else G.las2=null;
 }
 /* where the beam stops: the target, or the edge of the shield covering it */
@@ -4620,7 +4620,7 @@ function cyMist(R){ const ps=[], lobes=[], nl=2+(Math.random()*2|0);
 function cyDps(){ return ST.cydps(L('cydps'))*Math.pow(CP,bq('cypow'))*CY_DMG_X; }
 function cyRech(){ return Math.max(1,ST.cyrech(L('cyrech'))*Math.pow(0.9,bq('cyfast'))); }
 function cyR(){ return ST.cyrad(L('cyrad'))*Math.pow(1.12,bq('cywide')); }
-function cyFrz(){ return ST.cyfrz(0)*(1+CYP_X*bst('cyperm')); }   /* build 270: Long Freeze left the menu; freeze length grows only with Permafrost cards */   /* build 231 Permafrost */
+function cyFrz(){ return ST.cyfrz(0)*(1+CYP_X*bst('cyperm')); }   /* build 273: Long Freeze left the menu; freeze length grows only with Permafrost cards */   /* build 231 Permafrost */
 /* build 224: the parked jet sits CY_PAD px above the pad's base line, nose toward the middle of the field */
 const CY_PAD=11, cyFace=x=>x<W/2?0:Math.PI;
 function cryoFire(x,y){ const dp=defPos('cryo'); const tx=clamp(x,20,W-20); G.cyb.push({sx:dp.x,sy:dp.y-CY_PAD,tx:tx,ty:clamp(y,60-TOPX,GROUND-60),t:0,dur:CY_FLY,ex:tx<W/2?W+70:-70,face:cyFace(dp.x)}); G.cryoT=cyRech(); Music.place(false); return true; }
@@ -4670,7 +4670,7 @@ function cryoShatter(e,sh){
   for(const cl of (G.cyc||[])) if(Math.hypot(e.x-cl.x,e.y-cl.y)<=cl.R*1.2) cl.fl=1;
   hurt(e,sh,'e',false,0,'cryo');
   if(bst('cyspread')) for(const o of G.enemies){ if(o===e||o.dead||o.type==='orb') continue; if(Math.hypot(o.x-e.x,o.y-e.y)<60+o.r) hurt(o,sh*0.4,'e',false,0,'cryo'); }
-  if(bst('cychs')) chainShatter(e);   /* build 270 Chain Shatter */
+  if(bst('cychs')) chainShatter(e);   /* build 273 Chain Shatter */
 }
 /* build 209 (Keith, Dec 16 2026: "make sure that cryo gun and mortar don't double target unless there's nothing else to target"):
    a mob is claimed when a cryo or mortar shot already covers it: a mortar shell or cryo burst in flight that will land on it, a live cryo cloud
@@ -4848,8 +4848,8 @@ function railSlugStep(b,dt){
        hits armored mobs (kinetic resistance under 1x), elite mobs and the mothership for RAIL_HEAVY x, and hits a shield dome for RAIL_DOME x. Once a dome pops,
        the mobs under it further down the line take the slug directly. */
     const mult=gd?RAIL_DOME:railHeavy(e)?railHeavyX():1;
-    b.n++; hurt(e,b.dmg*mult,'k',false,1,'rail'); if(bst('rshred')&&!e.dead) e.rsT=Math.max(e.rsT||0,G.time+(bst('rshred2')?5:3));   /* build 270 Deep Shred: 5 s */
-    if(b.echo&&bst('recst')&&!e.dead&&Math.random()<RECST_P){ freeze(e,RSTUN_T); float(e.x,e.y-e.r-6,'STUN','#cfe0ff'); }   /* build 270 Echo Stun */
+    b.n++; hurt(e,b.dmg*mult,'k',false,1,'rail'); if(bst('rshred')&&!e.dead) e.rsT=Math.max(e.rsT||0,G.time+(bst('rshred2')?5:3));   /* build 273 Deep Shred: 5 s */
+    if(b.echo&&bst('recst')&&!e.dead&&Math.random()<RECST_P){ freeze(e,RSTUN_T); float(e.x,e.y-e.r-6,'STUN','#cfe0ff'); }   /* build 273 Echo Stun */
     { const sl=bst('rstun'); if(sl&&!e.dead&&Math.random()*100<RSTUN_P[sl]){ freeze(e,RSTUN_T); float(e.x,e.y-e.r-6,'STUN','#cfe0ff'); } }   /* Stun Slug: freeze() holds the mob still; bosses get 30% of it */
     burst(e.x,e.y,mult>1?'#ffffff':C.blue,mult>1?9:5,mult>1?260:200); G.rings.push({x:e.x,y:e.y,r:4,max:mult>1?34:20,life:mult>1?0.32:0.25,t:0,color:mult>1?'#ffffff':'#cfe0ff'});
   }
@@ -4862,7 +4862,7 @@ function railSlugStep(b,dt){
 function updateRail(dt){
   if(!hasTool('rail')){ G.rail=null; G.railQ=null; return; }
   for(const b of G.rslugs) railSlugStep(b,dt); G.rslugs=G.rslugs.filter(b=>b.end<RAIL_FADE);
-  if(G.railQ){ G.railQ.t-=dt; if(G.railQ.t<=0){ railFire(G.railQ.a,bst('rtwin2')?1:0.6); G.railQ=null; } }   /* build 270 Twin Rail+ */
+  if(G.railQ){ G.railQ.t-=dt; if(G.railQ.t<=0){ railFire(G.railQ.a,bst('rtwin2')?1:0.6); G.railQ=null; } }   /* build 273 Twin Rail+ */
   const r=G.rail;
   if(!r){
     G.railT=Math.max(0,G.railT-dt);
@@ -4907,7 +4907,7 @@ function drawRail(){
   ctx.restore();
 }
 /* ---- mortar (manual aim, delayed shell: lead your target) ---- */
-function mortMax(){ return ST.mortmax(0)+bst('mortcap'); }   /* build 270: extra shells come from the Ammo Rack card */
+function mortMax(){ return ST.mortmax(0)+bst('mortcap'); }   /* build 273: extra shells come from the Ammo Rack card */
 function mortR(){ return ST.mortrad(L('mortrad'))*(1+0.105*bq('mortarea'))*(bst('mortbust')?0.6:1); }
 function canMortar(){ return hasTool('mortar')&&G.mort>=1; }
 function fireMortar(x,y){
@@ -4959,7 +4959,7 @@ function updateMortar(dt){
       G.rings.push({x:sh.tx,y:sh.ty,r:4,max:R*1.35,life:0.7,t:0,color:'#ffffff'}); G.rings.push({x:sh.tx,y:sh.ty,r:4,max:R*0.45,life:0.2,t:0,color:'#ffffff'});
       blast(sh.tx,sh.ty,R,dmg,bst('mortbust')?1:0,'mortar');
       if(bst('mortclu')){ const nb=2+2*bst('mortclu'); for(let i=0;i<nb;i++){ const a=i*6.2832/nb+0.4, ox=Math.cos(a)*R*0.95, oy=Math.sin(a)*R*0.95;
-        G.delay.push({t:0.18+i*0.06,fn:()=>{ G.rings.push({x:sh.tx+ox,y:sh.ty+oy,r:4,max:R*0.6,life:0.3,t:0,color:C.amber}); burst(sh.tx+ox,sh.ty+oy,C.amber,10,180); blast(sh.tx+ox,sh.ty+oy,R*0.6,dmg*0.6,0,'mortar'); if(bst('mclx')) scatterBombs(sh.tx+ox,sh.ty+oy,R,dmg); }}); } }   /* build 270 Scatter Bombs */
+        G.delay.push({t:0.18+i*0.06,fn:()=>{ G.rings.push({x:sh.tx+ox,y:sh.ty+oy,r:4,max:R*0.6,life:0.3,t:0,color:C.amber}); burst(sh.tx+ox,sh.ty+oy,C.amber,10,180); blast(sh.tx+ox,sh.ty+oy,R*0.6,dmg*0.6,0,'mortar'); if(bst('mclx')) scatterBombs(sh.tx+ox,sh.ty+oy,R,dmg); }}); } }   /* build 273 Scatter Bombs */
       if(bst('mortnap')){ molten(sh.tx,sh.ty,22,300); }
       if(bst('mortnap')) G.fires.push({x:sh.tx,y:sh.ty,r:R*0.85,t:0,dur:5,dps:dmg*0.3*bst('mortnap')});
       if(bst('mburn')){ G.fires.push({x:sh.tx,y:sh.ty,r:R*0.7,t:0,dur:MBURN_DUR,dps:dmg*MBURN_X*bst('mburn')}); molten(sh.tx,sh.ty,10,200); }   /* build 231 Firebed */
@@ -5250,8 +5250,8 @@ function updateBullets(dt){
         if(b.crit&&G.floats.length<24) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1});
         if(bst('rico')&&!b.rico&&b.np===1) ricochet(b,e,d0);   /* build 231: every round glances off the first mob it hits */
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
-        if(bst('xr')&&Math.random()<xrP()) xrBoom(e.x,e.y,b.dmg,0);   /* build 270 Blast Rounds */
-        if(!e.dead) ammoHit(e,b.dmg);   /* build 270 ammo cards */
+        if(bst('xr')&&Math.random()<xrP()) xrBoom(e.x,e.y,b.dmg,0);   /* build 273 Blast Rounds */
+        if(!e.dead) ammoHit(e,b.dmg);   /* build 273 ammo cards */
         if(bst('frag')){ const fx=e.x, fy=e.y, fr=54+16*(bst('frag')-1); for(const o of G.enemies){ if(o.dead||o===e) continue; if(Math.hypot(o.x-fx,o.y-fy)<fr+o.r*0.4) hurt(o,b.dmg*0.3*bst('frag'),'b',true,0,'turret'); } fireball(fx,fy,fr,C.orange,bst('frag')); }
         if(b.pierce<0){ b.dead=true; break; }
       }
@@ -6772,7 +6772,7 @@ function useEnergy(c){ c=c||EN_COST; enTick(); if(P.en<c) return false; if(P.en>
 /* build 237 (Keith, Dec 19 2026: stuck in the guided purchase on a tester account that had already spent its crystals): a step is only due when the
    first clear of level 1 or 2 set it (P.gd), so accounts already past those levels are never pulled in; the guide tops up the price if the crystals
    are gone; and Settings and the account reset stay reachable while it runs. */
-function guideNeed(){ const g=P.gd; if(g==='mortar'&&!wOwned('mortar')) return 'mortar'; if(g==='barrel'&&L('pierce')<1) return 'barrel'; return null; }   /* build 270: the 'barrel' step now buys Pierce (key kept for saves) */
+function guideNeed(){ const g=P.gd; if(g==='mortar'&&!wOwned('mortar')) return 'mortar'; if(g==='barrel'&&L('pierce')<1) return 'barrel'; return null; }   /* build 273: the 'barrel' step now buys Pierce (key kept for saves) */
 function guideMark(n){ if(n===1&&!wOwned('mortar')) P.gd='mortar'; else if(n===2&&L('pierce')<1) P.gd='barrel'; }
 const GUIDE_TXT={mortar:'Unlock the Mortar to play level 2. Your level 1 clear paid enough for it.',barrel:'Add Pierce to your turret to play level 3. Your level 2 clear paid enough for it.'};
 function guideGo(g){ toArmory(); UI.nav='battle'; renderArmory(); if(!coachSt) setTimeout(()=>{ if(G.state==='armory'&&!coachSt&&guideNeed()===g){ guidePay({}); save(); renderArmory(); coach('g'+g,true); } },300); }
@@ -7760,7 +7760,7 @@ const rareDecay=w=>{ const n=deckSize(w); return n?Math.max(RARE_FLOOR,Math.pow(
 const PICKEARLY=4; let PICKM=2;
 /* Turret cards: damage, fire rate and turret speed are one pick each at +75%; extra barrels are +1 each, MAXBARRELS in total (armory barrels count toward it; three in world 1 since build 253). */
 const CARD_PWR=1.25, CARD_SPD=1.25, CARD_SLIDE=1.3, MAXBARRELS=1+BRL_LV_MAX;   /* build 253: three barrels in all in world 1 (was six) */
-const barrelN=()=>Math.min(MAXBARRELS,1+bst('barrel'));   /* build 270: barrels come only from the Spread Shot card (still three in all in world 1) */
+const barrelN=()=>Math.min(MAXBARRELS,1+bst('barrel'));   /* build 273: barrels come only from the Spread Shot card (still three in all in world 1) */
 const sprK=()=>bst('spr2')?1:Math.pow(SPR_LOSS,bst('barrel'));   /* each Spread Shot pick costs every round SPR_LOSS; Spread Shot+ removes it */
 /* Levels are shorter now, so picks come sooner: levels 1-5 offer a card on every wave from wave 2, later levels on waves 2-7 and then every other wave. */
 const pickWave=w=>{ const pe=G.n<=5?99:6; return w>=2&&(w<=1+pe||(w-1-pe)%PICKM===0); };
@@ -7769,9 +7769,9 @@ const WEAPN={turret:{name:'Turret',color:C.cyan},base:{name:'Base',color:C.lime}
 /* build 239 elite card numbers */
 const OVD_X=0.3, OVD_T=15, ECH_X=0.15, ECH_R=60, SW_HP=0.3, OL_GAP=25, OL_X=5;
 const CARDS=[
- {id:'rate',w:'turret',t:1,max:3,name:'Rapid Fire',txt:l=>'+'+Math.round((Math.pow(CARD_SPD,l)-1)*100)+'% fire rate'},   /* build 270: back, stacks 3 times */
- {id:'dmg',w:'turret',t:1,max:3,name:'Heavy Rounds',txt:l=>'+'+Math.round((Math.pow(CARD_PWR,l)-1)*100)+'% damage'},   /* build 270: back, stacks 3 times */
- {id:'barrel',w:'turret',t:1,max:MAXBARRELS-1,name:'Spread Shot',txt:l=>'+'+l+(l>1?' barrels':' barrel')+', each round '+Math.round((1-Math.pow(SPR_LOSS,l))*100)+'% weaker'},   /* build 270: barrels are cards only */
+ {id:'rate',w:'turret',t:1,max:3,name:'Rapid Fire',txt:l=>'+'+Math.round((Math.pow(CARD_SPD,l)-1)*100)+'% fire rate'},   /* build 273: back, stacks 3 times */
+ {id:'dmg',w:'turret',t:1,max:3,name:'Heavy Rounds',txt:l=>'+'+Math.round((Math.pow(CARD_PWR,l)-1)*100)+'% damage'},   /* build 273: back, stacks 3 times */
+ {id:'barrel',w:'turret',t:1,max:MAXBARRELS-1,name:'Spread Shot',txt:l=>'+'+l+(l>1?' barrels':' barrel')+', each round '+Math.round((1-Math.pow(SPR_LOSS,l))*100)+'% weaker'},   /* build 273: barrels are cards only */
  {id:'pierce',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Piercing Rounds',txt:l=>'Turret bullets pass through one more mob, dealing half damage to it'},   /* build 203: back as a single pick (Keith) */
  {id:'arc',w:'turret',t:2,max:3,name:'Arc Rounds',txt:l=>'Shots add +'+(l*35)+'% energy damage and fork into 3 mini lightning bolts that deal '+(l*15)+'% damage',lv:EVO_LV,ovl:1},
  {id:'frag',w:'turret',t:2,max:3,name:'Explosive Rounds',txt:l=>'Shots splash for +'+(l*30)+'% blast damage',lv:EVO_LV,ovl:1},

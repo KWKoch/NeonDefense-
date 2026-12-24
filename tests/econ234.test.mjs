@@ -35,7 +35,7 @@ await t('locked cards stay out of the draw until bought; boosts raise their odds
   const w = await boot({ 'rave-rampart-v5': save({}) }), R = w.__rr, P = R.P; let G = play(w, 18); G.wave = 8; G.tools = { laser: true, cryo: true, rail: true, mortar: true };
   for (const id of ['apush', 'hull', 'ozsh', 'apr', 'larc', 'lsplit', 'lmelt', 'lprism']) assert(!R.cuHas(id), id + ' starts locked');
   for (const id of ['pierce', 'repair', 'abub', 'lpow', 'cypow']) assert(R.cuHas(id), id + ' starts free');
-  assert(!R.eligible(R.CARDBY.hull), 'locked Reinforced Base not offered');   /* build 270: Ricochet is retired, Reinforced Base (40 gems) stands in */
+  assert(!R.eligible(R.CARDBY.hull), 'locked Reinforced Base not offered');   /* build 273: Ricochet is retired, Reinforced Base (40 gems) stands in */
   P.gems = 39; assert(!R.cuAct('buy:hull'), 'not enough gems'); assert.strictEqual(P.gems, 39);
   P.gems = 500; assert(R.cuAct('buy:hull')); assert.strictEqual(P.gems, 460); assert(R.eligible(R.CARDBY.hull), 'Reinforced Base now in the pool');
   assert(R.cuAct('buy:evo:laser')); assert.strictEqual(P.gems, 340); assert(R.cuHas('lsplit') && R.cuHas('lmelt'), 'evolve pair unlocks together');
