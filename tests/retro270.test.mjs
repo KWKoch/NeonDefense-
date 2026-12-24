@@ -24,7 +24,7 @@ const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.
 const W_EDGE=600;   /* past the right edge: forces a turn and a drop */
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 
-await t('a formation moves sideways faster as it loses ships, up to 1.9x with one left, and reaches the line no sooner',async()=>{
+await t('a formation moves sideways faster as it loses ships, up to 1.5x with one left, and reaches the line no sooner',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,8);
   R.spawnFormation(5,2,40,0); const ms=G.enemies.filter(e=>e.type==='invader'); const f=ms[0].form;
   assert.strictEqual(f.n0,10);

@@ -3003,7 +3003,7 @@ function drawWarps(){
 /* build 270 (Keith, Dec 24 2026, the arcade march): a formation moves sideways faster as it loses ships, up to 1 + FORM.rush times its speed with one ship left.
    It hits the edges more often, so its drop at each edge shrinks by the same factor and it reaches the ozone line no sooner than before.
    The march beat (Music.march) quickens with it. */
-const FORM={rush:0.9,beat:0.6};
+const FORM={rush:0.5,beat:0.6};   /* build 270 (Keith picked "Gentler speed-up"): tops out at 1.5x, not 1.9x */
 function spawnFormation(cols,rows,speed,pts){
   const hp=Math.max(1,Math.round(MOB.invader.hp*G.hpS*(G.wFac||1)*(crowdOf(G.n)<1?(G.wHpK||1):1)));
   const f={ox:(W-(cols-1)*56)/2,oy:-70,dir:Math.random()<0.5?-1:1,vx:speed*G.spS/(1+G.n*0.014)*(1+G.n*0.014),slow:1,n0:cols*rows,rush:1,bt:0};

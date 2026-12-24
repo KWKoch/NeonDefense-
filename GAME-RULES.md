@@ -63,7 +63,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   an "Asteroid" "Space Invaders" vibe mixed in to target the retro feel and nostalgia". Galaxy Defense is a model for in-run power, not for the look.
   Take the feel of the old arcade games, never their art, sprites, sounds or names.
 - **The five retro touches (Dec 24 2026, build 270).** He said "All of these", then "Do all, but be able to revert the vector if I don't like it".
-  - Formation rush: a formation moves sideways faster as it loses ships, up to 1.9x with one ship left (FORM.rush 0.9). It reaches the ozone line no sooner:
+  - Formation rush: a formation moves sideways faster as it loses ships, up to 1.5x with one ship left (FORM.rush 0.5; Keith picked "Gentler speed-up" over 1.9x after level 18 fell under 8 in 10). It reaches the ozone line no sooner:
     descent per second stays the same and the drop at each edge shrinks by the same factor (26 / rush). A march beat of our own (two low square notes) quickens with it.
   - Rock break: a Splitter breaks twice, big to medium to small: two medium rocks, then two small, faster rocks from each. Pieces fly out sideways.
     Total piece health is the same as the old three pieces, and the +2 flat (build 207) stays inside the medium rocks' share.
