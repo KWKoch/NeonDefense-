@@ -188,7 +188,7 @@ else (async()=>{
     busy=false; ping(); if(again){ again=false; setTimeout(flushNow,200); } return ok; };
   R.flush=()=>{ clearTimeout(timer); return flushNow(); };
   /* build 280: endless mode leaderboards, one entry per player per world (leaderboards/{world}/scores/{uid}; public read, score may only rise).
-     sk is the equipped turret skin; until the staged rules that allow it are published, a write with sk is refused and is sent again without it. */
+     sk is the equipped turret skin (rule published Dec 24 2026); if a write with sk is ever refused, it is sent again without it. */
   R.lbPost=async(world,rec)=>{ const u=auth.currentUser; if(!u) return false; const ref=F.doc(db,'leaderboards',world,'scores',u.uid);
     try{ const cur=await F.getDoc(ref); if(cur.exists()&&(+cur.data().score||0)>=rec.score) return false; }catch(e){}
     const d={name:String(rec.name||'Pilot').slice(0,24),score:Math.floor(+rec.score||0),wave:Math.floor(+rec.wave||0),ts:Math.floor(+rec.ts||Date.now())}; if(rec.sk) d.sk=String(rec.sk).slice(0,16);

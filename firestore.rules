@@ -74,7 +74,7 @@ service cloud.firestore {
     }
 
     // Leaderboards: public read; one entry per player per world, score may only increase.
-    // Build 280 (staged, not yet published): sk, the equipped turret skin id, shown beside the name on the endless mode leaderboard.
+    // Build 280 (published Dec 24 2026): sk, the equipped turret skin id, shown beside the name on the endless mode leaderboard.
     match /leaderboards/{world}/scores/{uid} {
       allow read: if true;
       allow create, update: if me(uid)

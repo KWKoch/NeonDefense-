@@ -133,8 +133,8 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
 - **Endless pay stays small.** A replay's crystals for each level's worth of waves (at most three levels' worth), 1 gem per 5 waves (at most 10), and a replay's Season XP
   per 5 waves (at most 30). Endless is past level 25, so it doesn't move the power curve.
 - **Leaderboard.** Each world's endless best waves, top 10, with each pilot's equipped turret skin beside the name (first name and last initial from the account).
-  A run posts only when it beats the player's own best. The Firestore rule change that allows the skin (field sk) is staged in firestore.rules and is not published;
-  until it is published, entries post without the skin and show the Standard turret.
+  A run posts only when it beats the player's own best. The Firestore rule change that allows the skin (field sk) was published on Dec 24 2026
+  (Keith: "Publish the rule"); the console's live rules match firestore.rules. If a write with sk is ever refused, the game sends it again without the skin.
 
 ## Season pass is money only (Dec 24 2026, build 281)
 "Let's make the pass money only. And offer a one time month, monthly, and annual". Test: tests/pass281.test.mjs.
