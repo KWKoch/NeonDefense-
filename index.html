@@ -5282,7 +5282,7 @@ function drawVapor(){
 /* ---- build 269 (Keith, Dec 24 2026): the bonus courier. A rare supply ship crosses the very top of the field once in some levels (from level 3).
    It never attacks, never reaches the ozone and isn't a mob: no weapon targets it, it doesn't hold up a wave and it can't leak.
    It waits while a boss is on the field. Only turret rounds you aim can hit it (not ricochets or fragments, and never the simulator's AI turret). One hit pays a free card pick in this run. ---- */
-const BONUS={p:0.4,v:115,y:46,t0:20,t1:70,col:'#ffd23f'};
+const BONUS={p:0.4,v:115,y:100,t0:20,t1:70,col:'#ffd23f'};
 function bonusReset(n){ G.bonus=null; G.bonusT=(n>=3&&BONUS.p>0&&Math.random()<BONUS.p)?rnd(BONUS.t0,BONUS.t1):-1; }
 function bonusSpawn(){ const d=Math.random()<0.5?1:-1; G.bonus={x:d>0?-50:W+50,y:BONUS.y-TOPX,vx:d*BONUS.v,t:0}; G.bonusT=-1; float(W/2,BONUS.y-TOPX+34,'BONUS',BONUS.col); Music.bonus(false); }
 function updateBonus(dt){
@@ -6641,7 +6641,7 @@ function rlEnd(res){
     const rd=o=>{ const x={}; for(const k in o){ const v=Math.round(o[k]); if(v>0) x[k]=v; } return x; };
     const pf=G.prof||{}, tw=[pf.mut,pf.mut2].concat(Array.isArray(pf.doc)?pf.doc:[]).filter(Boolean);
     const rec={id:r.id,t:r.t,end:Date.now(),b:+window.__BUILD||0,w:(G.wd&&G.wd.id)||'',n:G.n,e:G.elite?1:0,r:res,q:res==='quit'?1:0,wv:G.wave,nw:G.NW,s:Math.round(r.s),
-      hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw,hl:Math.round(r.hl||0),rg:Math.round(r.rg||0),hn:r.hn||0};
+      hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw,hl:Math.round(r.hl||0),rg:Math.round(r.rg||0),hn:r.hn||0,bs:r.bs||0};   /* build 269: bonus couriers hit (bs) */
     P.rl=(Array.isArray(P.rl)?P.rl:[]).filter(x=>x&&x.id!==rec.id); P.rl.push(rec); if(P.rl.length>RL_MAX) P.rl.splice(0,P.rl.length-RL_MAX);
     return rec; }catch(e){ return null; }
 }

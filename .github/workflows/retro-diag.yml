@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i --no-save jsdom >/dev/null 2>&1
-      - run: node tests/sim/retro-diag.mjs 30
+      - run: node tests/sim/retro-diag.mjs 100 18

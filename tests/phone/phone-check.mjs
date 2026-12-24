@@ -249,13 +249,16 @@ async function runDevice(d, url, expectBuild) {
     chk('ad space above the top bar, health number in the bar, level number stays in the intro', !ui245, ui245);
     // build 269 (Keith, Dec 24 2026): retro arcade touches. A staged field: a formation that lost ships, a Splitter's medium and small rocks, the bonus courier
     // and a kill breaking into line debris, shot with the Retro look on and again with it off (the switch in Settings).
-    const stage = () => page.evaluate(() => { const R = __rr; R.startLevel(14, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing';
-      G.events = []; G.nextT = 999; G.enemies.length = 0; R.spawnFormation(5, 2, 0, 0); const ms = G.enemies.filter(e => e.type === 'invader'); ms.forEach((e, i) => { if (i % 3 === 0) e.dead = true; }); ms[0].form.oy = 130 - R.TOPX; ms[0].form.vx = 0;
-      const c = R.spawn('chunk', 160, 330, {}); c.vy = 0; R.killEnemy(c, true, 'turret'); const mids = G.enemies.filter(e => e.brk); R.killEnemy(mids[0], true, 'turret');
-      for (const e of G.enemies) if (e.type === 'small') { e.vy = 2; e.vx *= 0.15; } const k = R.spawn('chunk', 440, 340, {}); k.vy = 2;
-      R.bonusSpawn(); G.bonus.x = 300; G.bonus.vx = 8; const d = R.spawn('dart', 420, 260, {}); R.killEnemy(d, true, 'turret'); return R.RETRO.on; });
-    const rOn = await page.evaluate(() => { __rr.retroSet(true, false); return __rr.RETRO.on; }); await stage(); await page.waitForTimeout(250); await shot(page, '04r-retro-on');
-    await page.evaluate(() => __rr.retroSet(false, false)); await stage(); await page.waitForTimeout(250); await shot(page, '04s-retro-off');
+    const lvl14 = async () => { await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(14, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.events = []; G.nextT = 999; G.bonusT = -1; });
+      await page.waitForTimeout(3600); };   // let the level intro finish
+    const stage = () => page.evaluate(() => { const R = __rr, G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.enemies.length = 0; G.bullets.length = 0; G.parts.length = 0;
+      R.spawnFormation(5, 2, 0, 0); const ms = G.enemies.filter(e => e.type === 'invader'); ms.forEach((e, i) => { if (i % 3 === 0) e.dead = true; }); ms[0].form.oy = 170; ms[0].form.vx = 0;
+      const c = R.spawn('chunk', 150, 330, {}); c.vy = 0; R.killEnemy(c, true, 'turret'); const mids = G.enemies.filter(e => e.brk); R.killEnemy(mids[0], true, 'turret');
+      for (const e of G.enemies) if (e.type === 'small') { e.vy = 2; e.vx *= 0.15; } const k = R.spawn('chunk', 450, 330, {}); k.vy = 2; const d = R.spawn('dart', 300, 300, {}); d.vy = 1;
+      R.bonusSpawn(); G.bonus.x = 300; G.bonus.vx = 6; const x = R.spawn('dart', 420, 270, {}); R.killEnemy(x, true, 'turret'); G.floats.length = 0;
+      const a = document.getElementById('achToast'); if (a) a.style.display = 'none'; return R.RETRO.on; });
+    await page.evaluate(() => __rr.retroSet(true, false)); await lvl14(); const rOn = await stage(); await page.waitForTimeout(220); await shot(page, '04r-retro-on');
+    await page.evaluate(() => __rr.retroSet(false, false)); await stage(); await page.waitForTimeout(220); await shot(page, '04s-retro-off');
     const rOk = await page.evaluate(() => { const G = __rr.G; return !!G.bonus && G.enemies.some(e => e.brk) && G.enemies.some(e => e.type === 'invader'); });
     await page.evaluate(() => __rr.retroSet(true, false));
     chk('retro arcade field draws with the Retro look on and off (formation, rock break, bonus courier)', rOn && rOk, 'retro ' + rOn + ', field ' + rOk);
