@@ -113,6 +113,7 @@ else (async()=>{
       { const dn=x=>{ const q=String((x&&x.day)||'').split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }, da=a.dbd, db=b.dbd;
         if(da||db) o.dbd=(da&&db&&dn(da)===dn(db))?{day:da.day,k:Object.assign({},db.k||{},da.k||{})}:(dn(da)>=dn(db)?da:db); }
       /* build 279: the bought second slot and lifetime XP are kept from either side; the featured level's daily claim from the newer day */
+      if(a.eb||b.eb) o.eb=maxObj(a.eb,b.eb);   /* build 280: best endless waves per world */
       o.slot2=(a.slot2||b.slot2)?1:0; if(isFinite(+a.xpl)||isFinite(+b.xpl)) o.xpl=Math.max(+a.xpl||0,+b.xpl||0);
       { const fa=String(a.ftd||''), fb=String(b.ftd||''), dd=x=>{ const q=x.split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }; if(fa||fb) o.ftd=dd(fa)>=dd(fb)?fa:fb; }
       o.ledger=[].concat(a.ledger||[],(b.ledger||[]).filter(x=>!(a.ledger||[]).some(y=>y.t===x.t&&y.k===x.k))).sort((x,y)=>x.t-y.t).slice(-100);
@@ -185,6 +186,13 @@ else (async()=>{
     }catch(e){ R.status='offline'; clearTimeout(retry); retry=setTimeout(flushNow,15000); }
     busy=false; ping(); if(again){ again=false; setTimeout(flushNow,200); } return ok; };
   R.flush=()=>{ clearTimeout(timer); return flushNow(); };
+  /* build 280: endless mode leaderboards, one entry per player per world (leaderboards/{world}/scores/{uid}; public read, score may only rise).
+     sk is the equipped turret skin; until the staged rules that allow it are published, a write with sk is refused and is sent again without it. */
+  R.lbPost=async(world,rec)=>{ const u=auth.currentUser; if(!u) return false; const ref=F.doc(db,'leaderboards',world,'scores',u.uid);
+    try{ const cur=await F.getDoc(ref); if(cur.exists()&&(+cur.data().score||0)>=rec.score) return false; }catch(e){}
+    const d={name:String(rec.name||'Pilot').slice(0,24),score:Math.floor(+rec.score||0),wave:Math.floor(+rec.wave||0),ts:Math.floor(+rec.ts||Date.now())}; if(rec.sk) d.sk=String(rec.sk).slice(0,16);
+    try{ await F.setDoc(ref,d); return true; }catch(e){ if(code(e)!=='permission-denied'||!d.sk) return false; delete d.sk; try{ await F.setDoc(ref,d); return true; }catch(e2){ return false; } } };
+  R.lbTop=async(world,n)=>{ try{ const q=F.query(F.collection(db,'leaderboards',world,'scores'),F.orderBy('score','desc'),F.limit(n||10)); const r=await F.getDocs(q); return r.docs.map(x=>Object.assign({uid:x.id},x.data())); }catch(e){ return null; } };
   /* test accounts only (the game checks the email): delete this account's cloud save and clear the device copy, so the next load starts as a brand-new player on the same sign-in */
   R.reset=async()=>{ const u=auth.currentUser; if(!u) return false; freeze(); for(let i=0;busy&&i<100;i++) await new Promise(r=>setTimeout(r,50)); if(busy){ R.hold=false; return false; } try{ await F.deleteDoc(mine(u)); wipeLocal(); try{ localStorage.removeItem(SKEY); Object.keys(localStorage).filter(k=>/^nd[_-]/.test(k)&&k!==HINT).forEach(k=>localStorage.removeItem(k)); sessionStorage.removeItem('nd-synced'); }catch(e){} reload(); return true; }catch(e){ R.hold=false; return false; } };
   R.token=()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve(null);   /* Google-signed ID token; lets the signup-gift service confirm which account is asking */

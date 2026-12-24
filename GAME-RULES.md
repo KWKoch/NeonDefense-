@@ -125,6 +125,17 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   The economy model (tests/sim/lib.mjs) buys the second weapon after level 10, and the power curve was rewritten with it. Playing levels 3 to 10 with one weapon
   matched two weapons within a run or so except level 9, which eased 0.89 to 0.76.
 
+## Endless mode and leaderboard (Dec 24 2026, build 280)
+"Also probably add in a world endless mode, and that's where the leaderboard can come from." Test: tests/endless280.test.mjs.
+- **Endless per world.** A third mode beside Normal and Elite, open once the world's last level is cleared (the owner's test account can always enter on the testing
+  site). Waves use level 24's mix, are the same for every player, and never stop. Past level 24's own wave count each wave adds 10% health on top of the usual growth,
+  so an average player who just cleared level 25 lasts about 35 to 45 waves (sim). No revive, no Double, no full-screen ad. Costs a level's energy.
+- **Endless pay stays small.** A replay's crystals for each level's worth of waves (at most three levels' worth), 1 gem per 5 waves (at most 10), and a replay's Season XP
+  per 5 waves (at most 30). Endless is past level 25, so it doesn't move the power curve.
+- **Leaderboard.** Each world's endless best waves, top 10, with each pilot's equipped turret skin beside the name (first name and last initial from the account).
+  A run posts only when it beats the player's own best. The Firestore rule change that allows the skin (field sk) is staged in firestore.rules and is not published;
+  until it is published, entries post without the skin and show the Standard turret.
+
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
   describe them in words. Don't sim-test or build an idea he hasn't approved. Diagnosis sims of what's already shipped are fine.

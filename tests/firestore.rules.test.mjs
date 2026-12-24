@@ -17,6 +17,10 @@ const T=[
 ['purchase write denied',assertFails(setDoc(doc(a,'purchases/p1'),{uid:'alice'}))],
 ['random coll denied',assertFails(setDoc(doc(a,'x/y'),{a:1}))],
 ];
+/* build 280: endless leaderboard entries may carry sk (turret skin id, a short string) */
+T.push(['leaderboard entry with skin',assertSucceeds(setDoc(doc(a,'leaderboards/belt/scores/alice'),{name:'Al',score:5,wave:5,ts:1,sk:'ember'}))]);
+T.push(['leaderboard skin too long denied',assertFails(setDoc(doc(b,'leaderboards/belt/scores/bob'),{name:'Bo',score:5,wave:5,ts:1,sk:'x'.repeat(17)}))]);
+T.push(['leaderboard other field denied',assertFails(setDoc(doc(b,'leaderboards/belt/scores/bob'),{name:'Bo',score:5,wave:5,ts:1,gems:9}))]);
 for(const [n,p] of T){ try{await p;console.log('PASS',n)}catch(e){console.log('FAIL',n,e.message)} }
 /* gem cap: rises at most 1 gem per second since the last increase (max 300 per write); falls freely */
 const seed=async(gems,agoSec)=>env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),'users/carol'),{data:'{}',score:0,updated:1,gems,gt:Timestamp.fromMillis(Date.now()-agoSec*1000)}));

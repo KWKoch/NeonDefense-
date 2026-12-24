@@ -33,3 +33,6 @@ jobs:
       # build 279: featured level, breathers, season skins, gem energy refill, the second base defense slot
       - run: node tests/loop279.test.mjs
         if: success() || failure()
+      # build 280: endless mode and its leaderboard
+      - run: node tests/endless280.test.mjs
+        if: success() || failure()
