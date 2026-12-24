@@ -135,6 +135,10 @@ Keith asked to "Evaluate weakness, especially in game loop and monetization", th
 - **Level intro stays readable (Dec 18 and Dec 23 2026).** "make sure that the level info doesn't cover up the lvl number when introducing the level",
   then "Still covering up the level name". The intro sits on its own dark panel above shots and beams, and the canvas WAVE line is not drawn under it
   (build 255; checked on the Pixel 7 phone check at level 18).
+- **Aiming tip matches the game (Dec 24 2026, build 278).** "turret shouldn't turn, the turret should slide ... please make it resemble the actual gameplay", and
+  label "touch and drag or simply a touch to the spot" on phones, "mouse drag or mouse click" on the web. The trainer shows the turret sliding sideways to the
+  press and firing straight up, never turning. Phones and the Android app: DRAG, then TAP ("Drag, or tap a spot. The turret slides there."). Mouse: CLICK
+  ("Click a spot. The turret slides there."), since one click moves the turret and it stays put with nothing to hold; dragging still works. Test: tests/aim278.test.mjs.
 
 - **Shop layout (Dec 24 2026, build 267).** "The crystals purchase is off the screen and needs scrolled to. Please evaluate standard shop designs and make sure
   that we utilize click psychology to make it useable". Every Shop tab fits on one row with nothing scrolling sideways, Crystals is the second tab (after the free
