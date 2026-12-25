@@ -272,12 +272,12 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   navigation buttons, and every control is reachable without scrolling (phone check: "Settings is centred and every button sits inside the safe area").
   Any new pop-up panel follows the same rule.
 
-- **Pieces keep physics (Dec 25 2026, build BNUM).** "make sure that splitter asteroids spawn from the point of the mob, they seem to port in above at the top
+- **Pieces keep physics (Dec 25 2026, build 299).** "make sure that splitter asteroids spawn from the point of the mob, they seem to port in above at the top
   of the screen, or some of them do. Just make sure physics is being respected". Splitter pieces, elite Magma fragments and Carrier cargo appear exactly where
   their parent broke (never shifted into the taller field above the screen) and keep the parent's velocity, with the break's push added on top.
-- **Slow Splitters (Dec 25 2026, build BNUM).** "Also slow splitters and their asteroids down a ton." Splitter 26 -> 14 px/s. Medium rocks fall 20-28 px/s
+- **Slow Splitters (Dec 25 2026, build 299).** "Also slow splitters and their asteroids down a ton." Splitter 26 -> 14 px/s. Medium rocks fall 20-28 px/s
   (was 40-60) and spread 24 sideways (was 48); small rocks fall 30-46 (was 66-102) and spread 36 (was 78), before each level's speed scaling.
-- **New-enemy art fits its frame (Dec 25 2026, build BNUM).** "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too
+- **New-enemy art fits its frame (Dec 25 2026, build 299).** "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too
   zoomed to fit". Each new-enemy card sizes the mob by what it really draws (teachExt measures it off screen), never by its hit radius alone. The phone check
   opens every new-enemy card on the Pixel 7 and on PC and fails if any art touches the frame.
 

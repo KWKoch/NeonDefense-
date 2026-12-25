@@ -3201,7 +3201,7 @@ function spawn(type,x,y,o,at){
 }
 function releaseCarry(e,mid){
   if(!e.carry) return; const t=e.carry, n=CARGON[t]||3; e.carry=null;
-  for(let k=0;k<n;k++){ const px=clamp(e.x+(k-(n-1)/2)*20,20,W-20), py=e.oz?e.y:Math.min(e.y,OZ_Y-10); if(t==='phantom'||t==='leech') warpIn(t,px,Math.min(py,OZ_Y-70),{cr:0}); else spawn(t,px,py-(mid?0:0),{cr:0,vx:(k-(n-1)/2)*18},true); }   /* build BNUM: cargo drops where the Carrier is, never shifted to the top */
+  for(let k=0;k<n;k++){ const px=clamp(e.x+(k-(n-1)/2)*20,20,W-20), py=e.oz?e.y:Math.min(e.y,OZ_Y-10); if(t==='phantom'||t==='leech') warpIn(t,px,Math.min(py,OZ_Y-70),{cr:0}); else spawn(t,px,py-(mid?0:0),{cr:0,vx:(k-(n-1)/2)*18},true); }   /* build 299: cargo drops where the Carrier is, never shifted to the top */
   G.rings.push({x:e.x,y:e.y,r:e.r*0.6,max:e.r*3,life:0.5,t:0,color:C.yellow}); float(e.x,e.y-e.r-8,mid?'DEPLOYED':'CARGO',C.yellow);
 }
 /* Warp-ins never appear lower than 25% of the ozone's height above the ozone line, so the player always has time to react. */
@@ -3312,7 +3312,7 @@ const KID_HP=0.1, KID_ADD=2;   /* build 203: halved from a fifth; build 207: +2 
    of what one of the old three pieces had; each medium rock breaks into two small, faster rocks with half its health. Total health stays what the three pieces had.
    Pieces fly out sideways. The +2 flat on piece health (build 207) stays inside the medium rocks' share. */
 const MID_HP=0.75, MID_R=16;
-/* build BNUM (Keith, Dec 25 2026: "make sure that splitter asteroids spawn from the point of the mob ... Just make sure physics is being respected"):
+/* build 299 (Keith, Dec 25 2026: "make sure that splitter asteroids spawn from the point of the mob ... Just make sure physics is being respected"):
    pieces appear exactly where the rock broke (spawn's at flag: no shift into the taller field above the screen) and keep the rock's own velocity,
    with the break's push added on top.
    Same build (Keith: "slow splitters and their asteroids down a ton"): Splitter 26 -> 14 px/s; medium rocks fall 20-28 (was 40-60) and spread 24 sideways (was 48);
@@ -8684,7 +8684,7 @@ const WTEACH={
 };
 function teachRes(res){ const nm={k:'Kinetic',b:'Blast',e:'Energy'}, w=[],r=[]; for(const k of ['k','b','e']){ if(res[k]>=1.3) w.push(nm[k]); else if(res[k]<=0.7) r.push(nm[k]); } return {w:w,r:r}; }
 function queueTeach(it){ if(!TEACH()) return; if(!G.teachQ) G.teachQ=[]; G.teachQ.push(it); if(G.state==='playing') openTeach(); }
-/* build BNUM (Keith, Dec 25 2026: "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too zoomed to fit"):
+/* build 299 (Keith, Dec 25 2026: "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too zoomed to fit"):
    the new-enemy card sizes each mob by what it really draws, not by its hit radius. teachExt draws the mob once off screen and measures the farthest
    visible pixel from its centre (so it holds at any spin); teachK scales that to TEACH_FIT of the card's 60-unit half-box, never past 3x. */
 const TEACH_FIT=48, TEXT={};
@@ -8960,10 +8960,10 @@ window.__rr={teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openT
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 298</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 299</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=298; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=299; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

@@ -1,4 +1,4 @@
-/* Build BNUM (Keith, Dec 25 2026: "make sure that splitter asteroids spawn from the point of the mob, they seem to port in above at the top of the screen,
+/* Build 299 (Keith, Dec 25 2026: "make sure that splitter asteroids spawn from the point of the mob, they seem to port in above at the top of the screen,
    or some of them do. Just make sure physics is being respected"). On a tall phone the field reaches TOPX above the screen top; pieces, Magma fragments
    and Carrier cargo must appear where their parent broke, never shifted up, and keep the parent's velocity.
    Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/pieces_at_parent.test.mjs */

@@ -45,7 +45,7 @@ function serve() {
   return new Promise(r => srv.listen(0, '127.0.0.1', () => r({ srv, url: `http://127.0.0.1:${srv.address().port}/` })));
 }
 
-// build BNUM (Keith, Dec 25 2026: "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too zoomed to fit"):
+// build 299 (Keith, Dec 25 2026: "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too zoomed to fit"):
 // open every new-enemy card in turn and check its art leaves the 3 px border of its frame empty and is not blank
 async function enemyCardsFit(page) {
   return page.evaluate(async () => { const R = __rr, G = R.G, bad = [], types = Object.keys(R.MOB).filter(k => R.MOB[k].spawn || k === 'boss' || k === 'drop');
