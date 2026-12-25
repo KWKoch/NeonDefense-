@@ -303,6 +303,16 @@ async function runDevice(d, url, expectBuild) {
     await page.evaluate(() => __rr.vecSet(false, false)); const tb2 = await tbStage(); await page.waitForTimeout(300); await shot(page, '04v-tractor-beam-classic');
     await page.evaluate(() => __rr.vecSet(true, false));
     chk('shield drone shows a tractor beam to each mob it moves, vector and classic look', tb1 === 2 && tb2 === 2, tb1 + ' and ' + tb2 + ' beams');
+    // build 304 (Keith, Dec 25 2026: "Make the artwork for mobs that have ignite or burn, more pronounced so you can see it"): burning mobs wear flames, in both looks
+    const brStage = () => page.evaluate(() => { const R = __rr, G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.enemies.length = 0; G.bonus = null; G.parts.length = 0; G.floats.length = 0;
+      const set = [['rock', 110, 200, 1], ['dart', 230, 230, 1], ['chunk', 360, 200, 1], ['phantom', 480, 230, 1], ['swarm', 170, 330, 1], ['rock', 400, 340, 0]];
+      for (const [ty, x, y, b] of set) { const e = R.spawn(ty, x, y, { cr: 0 }, true); e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e6; if (b) e.ign = { dps: 0.001, until: G.time + 999, acc: 0 }; }
+      return G.enemies.filter(R.ignBurning).length; });
+    const brE0 = errors.length;
+    await page.evaluate(() => __rr.vecSet(true, false)); const br1 = await brStage(); await page.waitForTimeout(300); await shot(page, '04w-burning-vector');
+    await page.evaluate(() => __rr.vecSet(false, false)); const br2 = await brStage(); await page.waitForTimeout(300); await shot(page, '04x-burning-classic');
+    await page.evaluate(() => { __rr.vecSet(true, false); __rr.G.enemies.length = 0; });
+    chk('burning mobs draw flames in both looks (5 burning, 1 not)', br1 === 5 && br2 === 5 && errors.length === brE0, br1 + ' and ' + br2 + ' burning' + (errors.length > brE0 ? ', ' + errors.slice(brE0).join(' | ') : ''));
     // build 255 (Keith, Dec 23 2026: "Still covering up the level name"): the intro sits on its own dark panel above shots and beams, with no WAVE line under it
     await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
     const intro = async () => page.evaluate(() => { const b = document.getElementById('banner'), cs = getComputedStyle(b), bg = cs.backgroundColor.match(/[\d.]+/g) || [];
