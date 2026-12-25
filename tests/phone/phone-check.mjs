@@ -446,15 +446,17 @@ async function runDevice(d, url, expectBuild) {
     const wartChk = (where) => page.evaluate((where) => { const cs = [...document.querySelectorAll(where + ' canvas.wart')]; let blank = [];
       for (const c of cs) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let on = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) on++; if (on < 30) blank.push(c.dataset.wart); }
       return { n: cs.length, blank, icons: document.querySelectorAll(where + ' .wpn[data-tab] svg.ic').length }; }, where);
+    const vecWas = await page.evaluate(() => __rr.VEC.on);
     for (const look of ['vector', 'classic']) {
       await page.evaluate((on) => __rr.vecSet(on, false), look === 'vector');
       await page.evaluate(() => { const R = __rr; R.P.wown = Object.assign({}, R.P.wown, { mortar: 1, laser: 1 }); }); await page.evaluate(() => __rr.preClose());
-      await scr('wart-pre-' + look, () => { __rr.UI.nav = 'battle'; __rr.renderArmory(); __rr.preOpen(5, false); }); await page.waitForTimeout(300);
-      const w1 = await wartChk('#pre'); chk('loadout screen shows weapon artwork (' + look + ')', w1.n >= 2 && !w1.blank.length, JSON.stringify(w1));
+      await scr('wart-pre-' + look, () => { const R = __rr; if (!R.loadout().includes('mortar')) R.toggleEquip('mortar'); R.UI.nav = 'battle'; R.renderArmory(); R.preOpen(5, false); }); await page.waitForTimeout(300);
+      const w1 = await wartChk('#pre'); chk('loadout screen shows weapon artwork (' + look + ')', w1.n >= 3 && !w1.blank.length, JSON.stringify(w1));
       await page.evaluate(() => __rr.preClose());
       await scr('wart-arsenal-' + look, () => { __rr.UI.nav = 'arsenal'; __rr.UI.uc = ''; __rr.renderArmory(); const b = document.querySelector('.wpn[data-tab="mortar"]'); if (b) b.click(); }); await page.waitForTimeout(300);
       const w2 = await wartChk('#content'); chk('Arsenal tabs show weapon artwork, no old icons (' + look + ')', w2.n >= 3 && !w2.blank.length && !w2.icons, JSON.stringify(w2));
     }
+    await page.evaluate(() => { const R = __rr; if (R.loadout().includes('mortar')) R.toggleEquip('mortar'); }); await page.evaluate((on) => __rr.vecSet(on, false), vecWas);
     // build 293: the boost wheel flies over the Battle screen; every button and the odds list on screen
     // build 294: crates you can afford lit, the rest dimmed with their price and what's missing; a crate opens a crystal type pick
     await scr('fit-crates-mixed', () => { const R = __rr; R.P.gems = 160; R.P.pk = { s: 0, m: 0, l: 0, f: 1 }; R.UI.gs = ''; R.UI.nav = 'shop'; R.UI.stab = 'crates'; R.renderArmory(); });

@@ -6701,17 +6701,19 @@ function drawDefenses(){
   ctx.restore();
 }
 /* build 301 (Keith, Dec 25 2026: "let's replace the icons for the weapons in the menu with actual artwork"): menus show each weapon as the battle draws it,
-   on small live canvases: the turret with the equipped skin, and each base defense on its base plate. Weapons have one look in battle, so the menus match
-   it with Vector art on or off. Falls back to the old icon if a painter ever fails. */
+   on small live canvases: the turret with the equipped skin, and each base defense on its base plate. Classic draws them exactly as the battle does;
+   Vector art on (VEC.on) draws the same shapes as glowing outlines with no fills, like the rest of the vector menus. Falls back to the old icon if a painter fails. */
+function vecOutline(g){ return new Proxy(g,{ get(o,k){ if(k==='fill'||k==='fillRect'||k==='fillText') return ()=>{}; const v=o[k]; return typeof v==='function'?v.bind(o):v; },
+  set(o,k,v){ if(k==='shadowBlur') v*=0.55; if(k==='lineWidth') v=Math.max(1.1,v*0.85); o[k]=v; return true; } }); }
 const WART_DRAW={mortar:drawDefMortar,chain:drawDefChain,laser:drawDefLaser,cryo:drawDefCryo,rail:drawDefRail,saw:drawDefSaw,field:drawDefField,mine:drawDefMine};
 const wArtOk=w=>w==='turret'||!!WART_DRAW[w];
 function wArt(w,h,cls){ if(!wArtOk(w)) return ico(w,h); return '<canvas class="wart'+(cls?' '+cls:'')+'" data-wart="'+w+'" width="'+Math.round(h*3)+'" height="'+Math.round(h*2)+'" style="height:'+h+'px;width:'+Math.round(h*1.5)+'px" aria-hidden="true"></canvas>'; }
 function wArtPaint(cv,t){
-  const w=cv.dataset.wart, g=cv.getContext('2d'), H=cv.height, Wd=cv.width;
-  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,Wd,H);
+  const w=cv.dataset.wart, g0=cv.getContext('2d'), H=cv.height, Wd=cv.width;
+  g0.setTransform(1,0,0,1,0,0); g0.clearRect(0,0,Wd,H); const sk=w==='turret'&&skinT(), g=(VEC.on&&!(sk&&sk.look&&SKV[sk.id]))?vecOutline(g0):g0;
   try{
-    if(w==='turret'){ const s=H/62; g.setTransform(s,0,0,s,Wd/2,H*0.66); menuTurret(g,t,0); return; }
-    const s=H/44, c=WCOL[w]||C.cyan, fn=WART_DRAW[w]; g.setTransform(s,0,0,s,Wd/2,H*0.9);
+    if(w==='turret'){ const s=H/56; g.setTransform(s,0,0,s,Wd/2,H*0.68); menuTurret(g,t,0); return; }
+    const s=H/40, c=WCOL[w]||C.cyan, fn=WART_DRAW[w]; g.setTransform(s,0,0,s,Wd/2,H*0.92);
     onCtx(g,()=>{ ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round'; neon(c,6,1.6); ctx.fillStyle=DEF_FILL;
       ctx.beginPath(); ctx.moveTo(-26,3); ctx.lineTo(-22,0); ctx.lineTo(22,0); ctx.lineTo(26,3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.lineWidth=1.5; fn(c,t,9); ctx.restore(); });
   }catch(e){ cv.outerHTML=ico(w,Math.round(cv.clientHeight||16)); }
@@ -8161,7 +8163,7 @@ function arsenalHtml(){
   /* build 271 (Keith, Dec 24 2026: "Redesign arsenal so it fits on screen without a scroll", "Move skins to the shop"): one screen. Weapons on one row,
      the loadout on one line, crystal balances as pills, and the upgrade tree fills the rest (its buy panel floats over it). Skins moved to the Shop. */
   if(tab==='skins') tab='turret';
-  let h='<div class="ars"><div class="wpns" role="tablist" aria-label="Weapon" style="--n:'+TABS.filter(t=>t.id!=='bestiary').length+'">'+TABS.filter(t=>t.id!=='bestiary').map(t=>'<button class="wpn" role="tab" data-tab="'+t.id+'" style="--c:'+t.color+'" aria-selected="'+(tab===t.id)+'" type="button">'+(wArtOk(t.id)?wArt(t.id,22,'wtab'):ico(TABICO[t.id],18))+'<span>'+t.name+'</span></button>').join('')+'</div>';
+  let h='<div class="ars"><div class="wpns" role="tablist" aria-label="Weapon" style="--n:'+TABS.filter(t=>t.id!=='bestiary').length+'">'+TABS.filter(t=>t.id!=='bestiary').map(t=>'<button class="wpn" role="tab" data-tab="'+t.id+'" style="--c:'+t.color+'" aria-selected="'+(tab===t.id)+'" type="button">'+(wArtOk(t.id)?wArt(t.id,26,'wtab'):ico(TABICO[t.id],18))+'<span>'+t.name+'</span></button>').join('')+'</div>';
   if(tab==='command') return h+commandHtml()+'</div>';
   h+=sugSlim()+loadoutHtml()+cryStrip();
   if(TREE[tab]) h+=treeHtml(tab);
