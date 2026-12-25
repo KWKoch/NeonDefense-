@@ -55,3 +55,6 @@ jobs:
         if: success() || failure()
       - run: node tests/tractor.test.mjs
         if: success() || failure()
+      # build 301: Hot Shells (mortar + laser card) must burn for real damage; a NaN burn made a group of Meteors unkillable in Keith's level 16 run
+      - run: node tests/hotshells301.test.mjs
+        if: success() || failure()
