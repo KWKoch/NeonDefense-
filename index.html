@@ -517,6 +517,32 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .spwrap.nopr .sprw.prem{display:none}
 #pre{position:fixed; inset:0; z-index:55; background:radial-gradient(ellipse at 50% 30%,#0a1826 0%,#03060b 70%); display:flex; align-items:center; justify-content:center; padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom)); box-sizing:border-box}
 #pre[hidden]{display:none}
+#wheelov{position:fixed; inset:0; z-index:56; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); box-sizing:border-box}
+#wheelov[hidden]{display:none}
+#wheelov .wcard{position:relative; width:min(100%,380px); max-height:100%; overflow:auto; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px 14px 12px; border-radius:16px; border:1px solid rgba(0,240,255,.55); background:#0b0816; box-shadow:0 0 28px rgba(0,240,255,.25); animation:wfly .28s ease-out}
+@keyframes wfly{from{transform:translateY(40px) scale(.96); opacity:0}}
+#wheelov h3{margin:0; font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan); text-shadow:0 0 10px rgba(0,240,255,.5)}
+#wheelov .tclose{position:absolute; top:8px; right:8px}
+.wwrap{position:relative; width:196px; height:196px; flex:none}
+.wdisc{position:absolute; inset:0; border-radius:50%; border:3px solid rgba(255,255,255,.85); box-shadow:0 0 18px rgba(0,240,255,.45),inset 0 0 0 2px rgba(0,0,0,.6); filter:saturate(.85) brightness(.85)}
+.wdisc .wi{position:absolute; left:50%; top:50%; width:24px; height:24px; margin:-12px 0 0 -12px; display:flex; align-items:center; justify-content:center; color:#050812}
+.whub{position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; background:#0b0816; border:2px solid var(--cyan); display:flex; align-items:center; justify-content:center; color:var(--cyan); box-shadow:0 0 12px rgba(0,240,255,.6)}
+.wptr{position:absolute; left:50%; top:-10px; margin-left:-11px; width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-top:20px solid #fff; z-index:2; filter:drop-shadow(0 0 6px var(--cyan))}
+.wres{display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; padding:8px 12px; border-radius:10px; border:1px solid var(--c); color:var(--c); background:color-mix(in srgb,var(--c) 12%,transparent); font-size:13px}
+.wres b{color:var(--fg)}
+.wnote{font-size:13px; color:var(--dim)}
+.wnote b{color:var(--fg)}
+.wbtns{display:flex; gap:8px; width:100%; justify-content:center}
+.wbtns .btn.big{flex:1; max-width:220px}
+.wbuy{display:flex; gap:8px}
+.wbuy .btn{--c:var(--gemc); display:inline-flex; align-items:center; gap:4px; letter-spacing:.06em}
+.wodds{width:100%; display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--dim); border-top:1px solid var(--line); padding-top:8px}
+.wodds div{display:flex; align-items:center; gap:7px}
+.wodds i{width:9px; height:9px; border-radius:2px; flex:none}
+.wodds span{flex:1; min-width:0}
+.wodds b{color:var(--fg); font-weight:700}
+.wodds em{font-style:normal; color:var(--fg); font-weight:700}
+.btn.boost.won{--c:var(--lime)}
 #pre .pbox{display:flex; flex-direction:column; align-items:center; gap:14px; width:min(100%,420px); text-align:center}
 #pre h2{margin:0; font-family:var(--display); font-weight:400; font-size:clamp(24px,8vw,40px); color:var(--cyan); text-shadow:0 0 12px color-mix(in srgb,var(--cyan) 40%,transparent)}
 #pre .sub{margin:-8px 0 0; color:var(--dim); font-size:14px}
@@ -2075,11 +2101,14 @@ function hbTick(dt){
   const l=bst('hbar'); if(l&&G.state==='playing'){ const c=HBC[Math.min(2,l)]; if(h.pc===undefined) h.pc=rnd(c.a,c.b); h.pc-=dt;
     if(h.pc<=0){ h.pc=rnd(c.a,c.b); if(!(h.on>0)){ h.on=c.t; h.dur=c.t; h.card=1; float(T.x,TY()-64,'HOT BARREL',C.orange); G.rings.push({x:T.x,y:TY()-14,r:10,max:90,life:0.5,t:0,color:C.orange}); } } }
 }
-const BOOST_RATE=1.2;   /* the optional pre-level boost (build 184): one rewarded ad, +20% turret fire rate for one run */
+/* build 293: since build 184 every run has had +20% turret fire rate. The pre-level boost set G.boost=1, but the same line then set G.boost={} (the card
+   boosts), which is always true, so the boost was on for everyone and its ad added nothing. The levels are tuned with it, so it stays as BASE_HASTE, and the
+   boost wheel's Rapid fire adds its own +20% on top. */
+const BASE_HASTE=1.2;
 /* the turret's speed boosts: Supercharge and commander haste stack as before; Hot Barrel replaces them when it is the bigger one */
 function turretHaste(){
   const o=(G.superOn>0?2:1)*(G.cm&&G.cm.over>0?(G.cm.omul||2):1);
-  return (hbOn()?Math.max(HB_X,o):o)*(G.boost?BOOST_RATE:1);
+  return (hbOn()?Math.max(HB_X,o):o)*BASE_HASTE*wbX('rate');
 }
 function ricochet(b,e,dmg){
   if(G.bullets.length>=BULLET_CAP) return;
@@ -3501,7 +3530,7 @@ function fireMult(){
 }
 function fire(target){
   const sup=G.superOn>0, n=barrelN(), pierce=L('pierce')+bst('pierce')+2*bst('deep')+(G.cm?G.cm.M.pierce+(G.cm.pierceT>0?G.cm.pierceN:0):0);
-  const base=ST.dmg(L('dmg'))*Math.pow(CARD_PWR,bst('dmg'))*sprK()*(sup?1.5:1)*cmDmg()*fireMult(), cc=Math.min(CRIT_CAP,G.cm?G.cm.M.crit:0), cx=CRIT_X, hot=hbOn();
+  const base=ST.dmg(L('dmg'))*Math.pow(CARD_PWR,bst('dmg'))*sprK()*(sup?1.5:1)*cmDmg()*fireMult()*wbX('dmg'), cc=Math.min(CRIT_CAP,G.cm?G.cm.M.crit:0), cx=CRIT_X, hot=hbOn();
   const full=G.bullets.length>=BULLET_CAP, k=full?1:n;   /* too many rounds in the air: one round carries the whole volley */
   for(let i=0;i<k;i++){
     const a=full?0:(i-(n-1)/2)*BARREL_SPREAD, crit=Math.random()<cc, dmg=(crit?base*cx:base)*(full?n:1);
@@ -3535,7 +3564,7 @@ function hitsFrom(e,loose){
 function pickTarget(){
   const pend=new Map();
   for(const b of G.bullets) if(b.target&&!b.target.dead) pend.set(b.target,(pend.get(b.target)||0)+b.dmg*b.target.res.k);
-  const sup=G.superOn>0, shot=ST.dmg(L('dmg'))*Math.pow(CARD_PWR,bst('dmg'))*sprK()*(sup?1.5:1), slide=ST.slide(L('rate'))*(bst('slide')?CARD_SLIDE:1);
+  const sup=G.superOn>0, shot=ST.dmg(L('dmg'))*Math.pow(CARD_PWR,bst('dmg'))*sprK()*(sup?1.5:1)*wbX('dmg'), slide=ST.slide(L('rate'))*(bst('slide')?CARD_SLIDE:1);
   let best=null,bs=-1e9;
   for(const e of G.enemies){
     if(e.dead||e.y<-TOPX-e.r*0.3||!inRange(e)||clk(e)||orbGrace(e)) continue;
@@ -6983,13 +7012,65 @@ function startWave(w){
   if(o.elite||fin) Music.sweep();
   hudKey='';
 }
+/* build 293 (Keith, Dec 24 2026: "Make the turret boost ad trap a wheel spin that you watch an ad or purchase spins for in game boost." and "It should be a
+   tap, then fly over"): the Battle screen's Boost wheel button opens a wheel over the screen. One spin per level: a free spin for a rewarded ad (pass holders
+   without the ad), or a bought spin (SPIN_COST gems; not on portals). The wheel lands on one boost for the next run, never stronger than the old +20% boost:
+   slices are sized by their odds, and the odds are listed under the wheel (randomized paid item, so they are shown before buying). Revive token pays at once. */
+const WHEEL=[
+  {id:'rate',name:'Rapid fire',d:'+20% turret fire rate',p:30,x:1.2,c:'#00f0ff',ic:'bolt'},
+  {id:'dmg',name:'Heavy rounds',d:'+20% turret damage',p:25,x:1.2,c:'#ff2bd6',ic:'pow'},
+  {id:'hull',name:'Thick hull',d:'+25% base health',p:20,x:1.25,c:'#b6ff00',ic:'shield'},
+  {id:'card',name:'Head start',d:'A card pick at the start',p:15,c:'#ffc400',ic:'cards'},
+  {id:'haul',name:'Crystal haul',d:'+25% crystals if you win',p:8,x:0.25,c:'#b07cff',ic:'crystal'},
+  {id:'rev',name:'Revive token',d:'Keep it for a loss',p:2,c:'#ff3860',ic:'heart'}
+], WHEELBY={}; for(const x of WHEEL) WHEELBY[x.id]=x;
+const SPIN_COST={1:15,5:60};
+const wbX=k=>G.wb===k&&WHEELBY[k].x?WHEELBY[k].x:1;
+const spinsBuyable=()=>!onPortal();   /* paid spins are a randomized paid item: never on a portal (loot box rules) */
+const wheelEl=document.createElement('div'); wheelEl.id='wheelov'; wheelEl.hidden=true; wheelEl.setAttribute('role','dialog'); wheelEl.setAttribute('aria-modal','true'); wheelEl.setAttribute('aria-label','Boost wheel'); document.body.appendChild(wheelEl);
+let wRot=0, wBusy=false, wLast='';
+function wheelPick(r){ r=r===undefined?Math.random()*100:r; for(const x of WHEEL){ r-=x.p; if(r<0) return x.id; } return WHEEL[0].id; }
+function wheelDisc(){
+  let a=0, g=[], ic='';
+  for(const x of WHEEL){ const b=a+x.p*3.6, m=(a+b)/2; g.push(x.c+' '+a+'deg '+b+'deg'); if(x.p>=8) ic+='<span class="wi" style="transform:rotate('+m+'deg) translateY(-72px) rotate('+(-m)+'deg)">'+ico(x.ic,18)+'</span>'; a=b; }
+  return '<div class="wwrap"><i class="wptr" aria-hidden="true"></i><div class="wdisc" style="background:conic-gradient('+g.join(',')+');transform:rotate('+wRot+'deg)">'+ic+'</div><div class="whub">'+ico('bolt',20)+'</div></div>';
+}
+function wheelRender(){
+  const ready=WHEELBY[P.wb]&&P.wb!=='rev'?WHEELBY[P.wb]:null, sp=+P.spins||0;
+  let h='<div class="wcard"><button class="tclose" type="button" data-w="x" aria-label="Close">\u00d7</button><h3>Boost wheel</h3>'+wheelDisc();
+  if(wLast) h+='<div class="wres" style="--c:'+WHEELBY[wLast].c+'">'+ico(WHEELBY[wLast].ic,16)+' <b>'+WHEELBY[wLast].name+'</b> '+WHEELBY[wLast].d+'</div>';
+  if(ready) h+='<div class="wnote">'+(wLast?'':'<b>'+ready.name+'</b> ')+'Ready for your next level</div>';
+  else h+='<div class="wbtns"><button class="btn big" type="button" data-w="ad">'+(passActive()?'Spin':'Spin <small>(watch ad)</small>')+'</button>'
+    +(sp>0?'<button class="btn" type="button" data-w="use">Use a spin <small>('+sp+')</small></button>':'')+'</div>';
+  if(spinsBuyable()) h+='<div class="wbuy"><button class="btn sm" type="button" data-w="b1">1 spin '+ico('gem',12)+SPIN_COST[1]+'</button><button class="btn sm" type="button" data-w="b5">5 spins '+ico('gem',12)+SPIN_COST[5]+'</button></div>';
+  h+='<div class="wodds" aria-label="Odds">'+WHEEL.map(x=>'<div><i style="background:'+x.c+'"></i><span><b>'+x.name+'</b> '+x.d+'</span><em>'+x.p+'%</em></div>').join('')+'</div></div>';
+  wheelEl.innerHTML=h; wheelEl.hidden=false;
+}
+function wheelOpen(){ wLast=''; wheelRender(); }
+function wheelClose(){ if(wBusy) return; wheelEl.hidden=true; wheelEl.innerHTML=''; wLast=''; if(!armoryEl.hidden) renderArmory(); }
+function wheelSpin(r){   /* the result is saved at once; the turn is only the show */
+  if(P.wb&&P.wb!=='rev') return null; const id=wheelPick(r); P.wb=id; if(id==='rev') P.rev=(+P.rev||0)+1; logEv('wheel',id); save();
+  let a=0; for(const x of WHEEL){ if(x.id===id) break; a+=x.p*3.6; } const th=a+WHEELBY[id].p*3.6*(0.2+0.6*Math.random());
+  const cur=((wRot%360)+360)%360; wRot+=360*5+((360-th-cur)%360+360)%360; wLast=''; wBusy=true;
+  const d=wheelEl.querySelector('.wdisc'); if(d){ d.style.transition='transform 3s cubic-bezier(.15,.75,.15,1)'; d.style.transform='rotate('+wRot+'deg)'; }
+  wheelEl.querySelectorAll('[data-w]').forEach(b=>{ if(b.dataset.w!=='x') b.disabled=true; });
+  setTimeout(()=>{ wBusy=false; wLast=id; if(!wheelEl.hidden) wheelRender(); Music.up(); if(id==='rev') toast('+1 revive token'); },3100);
+  return id;
+}
+function spinsBuy(n){ const c=SPIN_COST[n]; if(!c||!spinsBuyable()) return; if((P.gems||0)<c){ toast('You do not have enough gems. Watch ads or play levels to earn more.'); return; } P.gems-=c; P.spins=(+P.spins||0)+n; logEv('spins',String(n)); save(); toast('+'+n+' spin'+(n>1?'s':'')); wheelRender(); }
+wheelEl.addEventListener('click',e=>{ if(e.target===wheelEl){ wheelClose(); return; } const b=e.target.closest('[data-w]'); if(!b||b.disabled) return; const w=b.dataset.w;
+  if(w==='x') wheelClose();
+  else if(w==='ad'){ if(P.wb&&P.wb!=='rev'||wBusy) return; rewardFlow('wheel_spin',()=>{ if(P.wb&&P.wb!=='rev') return; if(P.wb==='rev') P.wb=''; wheelSpin(); }); }
+  else if(w==='use'){ if(P.wb&&P.wb!=='rev'||wBusy||!(+P.spins>0)) return; P.spins--; if(P.wb==='rev') P.wb=''; wheelSpin(); }
+  else if(w==='b1') spinsBuy(1); else if(w==='b5') spinsBuy(5);
+});
 function startLevel(n,world,elite){
   playAdStart();
-  const boosted=!!UI.boost; UI.boost=0;
+  G.wb=WHEELBY[P.wb]&&P.wb!=='rev'?P.wb:''; P.wb='';   /* build 293: the boost won on the wheel is used on this run */
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):(LVBAL[n]||1))*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0; G.endless=!!G.endlessNext; G.endlessNext=false; G.eaGot=[]; if(G.endless){ G.elite=false; UI.elite=false; G.NW=ENDLESS_NW; }   /* build 280 */
-  G.boost=boosted?1:0; G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
-  cmdStart(); rlStart();
+  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0)*wbX('hull'); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  cmdStart(); rlStart(); if(G.wb) G.rl.wb=G.wb;   /* run log: the wheel boost this run had (wb) */
   lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?MUTX.armHp:pf.mut==='dense'?MUTX.denseHp:pf.mut==='swift'?MUTX.swiftHp:1)*(pf.mut2==='swift'?MUTX.swiftHp:1)*(!G.elite&&pf.mut?(MUTX.lvHp[n]||1):1); G.mutSp=(pf.mut==='swift'?MUTX.swiftSp:1)*(pf.mut2==='swift'?MUTX.swiftSp:1); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
@@ -7007,6 +7088,7 @@ function startLevel(n,world,elite){
     if(G.endless) say('Endless',G.wd.name+' \u00b7 the waves never stop'); else say((G.elite?'Elite ':'')+(n===LEVELS?'World boss level '+n:isBoss(n)?'Boss level '+n:'Level '+n),(INTRO[n]?INTRO[n]+' \u00b7 ':'')+G.NW+' waves'+(pf.mut||n>1?'<span class="bnm">'+(pf.name||'')+'</span>'+(note?'<span class="bnn">'+note+'</span>':''):''));
     G.introOn=true; bannerEl.classList.add('intro'); }   /* build 255: every level start, level 1 too, gets the intro panel */
   for(const w of loadout()){ P.seenW=P.seenW||{}; if(!P.seenW[w]){ P.seenW[w]=1; persistSeen(); try{ save(); }catch(e){} queueTeach({kind:'weapon',w:w}); } }
+  if(G.wb==='card') G.pickQ=(G.pickQ|0)+1;   /* build 293: Head start, a card pick at the start */
 }
 /* what a level paid: one line per crystal type, biggest first. got = {type: crystals} */
 function dropsHtml(got){
@@ -7027,6 +7109,7 @@ function win(){
   const pr=pw(P), el=G.elite, replay=el?!!pr.eclr[G.n]:G.n<=pr.best, frac=G.hp/G.maxHp, perfect=frac>=0.999, hadPerf=!!pr.perf[G.n];
   const feat=!el&&replay&&G.n===featN()&&P.ftd!==today(); if(feat){ P.ftd=today(); logEv('featured',G.n+' '+G.wd.id); }   /* build 279: today's featured level pays a first clear's crystals and season XP once a day */
   const got=awardCards(winDrops(G.n,frac,replay&&!feat,el),G.n,Math.round(((isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0))*earlyX(G.n,el)),el);
+  if(G.wb==='haul'){ for(const t in got) if(got[t]>0){ const a=Math.ceil(got[t]*WHEELBY.haul.x); cryAdd(t,a); got[t]+=a; } }   /* build 293: Crystal haul */
   const gem=replay?1:Math.max(2,Math.ceil((2+Math.floor(DL(G.n)/6)+(perfect?1:0))*(el?2:1)*DS(G.n))); P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
   let sInfo=null; if(!el){ const q=pr.stars||(pr.stars={}), had=q[G.n]|0, sb=starBitsFor(G.run||{rz:{},hold:{}},starHold(G.n),(G.prof||{}).feat,(G.prof||{}).s3,frac); q[G.n]=had|sb; sInfo=starPay(sb&~had,had|sb,had); }
   logEv(el?'elite':'clear',G.n+(perfect?' perfect':'')+' '+G.wd.id); rlEnd('win');
@@ -7267,6 +7350,7 @@ function rlEnd(res){
     const pf=G.prof||{}, tw=[pf.mut,pf.mut2].concat(Array.isArray(pf.doc)?pf.doc:[]).filter(Boolean);
     const rec={id:r.id,t:r.t,end:Date.now(),b:+window.__BUILD||0,w:(G.wd&&G.wd.id)||'',n:G.n,e:G.elite?1:0,r:res,q:res==='quit'?1:0,wv:G.wave,nw:G.NW,s:Math.round(r.s),
       hp:G.maxHp>0?Math.round(Math.max(0,G.hp)/G.maxHp*100):0,md:rd(r.md),wd:rd(r.wd),lo:lo,lv:lv,tn:tn,c:r.c.slice(0,60),rv:r.rv,tw:tw,hl:Math.round(r.hl||0),rg:Math.round(r.rg||0),hn:r.hn||0,bs:r.bs||0};   /* build 271: bonus couriers hit (bs) */
+    if(r.wb) rec.wb=r.wb;   /* build 293: the boost wheel result this run had */
     P.rl=(Array.isArray(P.rl)?P.rl:[]).filter(x=>x&&x.id!==rec.id); P.rl.push(rec); if(P.rl.length>RL_MAX) P.rl.splice(0,P.rl.length-RL_MAX);
     return rec; }catch(e){ return null; }
 }
@@ -7866,7 +7950,7 @@ function battleHtml(){
     +(lockElite?'<div class="pvlock">'+ico('lock',30)+'<span>Clear level '+n+' without taking any base damage to unlock Elite.</span></div>':'<button class="btn big go pvgo" data-act="deploy" type="button" data-lock="0">Battle</button>')+'</div>'
     +'<button class="chev r" data-act="next" type="button" aria-label="Next level" '+(n>=maxSel?'disabled':'')+'>'+ico('chev',30)+'</button></div>'
     +'<button class="loadrow" type="button" data-nav="arsenal">'+(loadout().length?'<span>Base defense</span>'+loadout().map(w=>'<b>'+ico(w,14)+' '+WNAME[w]+'</b>').join('')+'<span>Change</span>':'<span>No base defense equipped. Tap to equip up to '+slotMax()+'.</span>')+'</button>'
-    +(lockElite?'':'<button class="btn sm boost" data-act="boost" type="button"'+(UI.boost?' disabled':'')+'>'+ico('bolt',14)+(UI.boost?' Turret boost ready':' Turret boost '+(passActive()?'':'<small>(ad)</small>'))+'</button>')
+    +(lockElite?'':'<button class="btn sm boost'+(P.wb?' won':'')+'" data-act="wheel" type="button">'+ico('bolt',14)+(WHEELBY[P.wb]&&P.wb!=='rev'?' '+WHEELBY[P.wb].name+' ready':' Boost wheel')+'</button>')
     +'<div class="brief">'+briefFor(wd,n,el)+'</div>'
     +(el?'':'<div class="goals">'+goalsFor(wd,n).map((t,k)=>'<span class="gl'+(((pr.stars||{})[n]|0)>>k&1?' on':'')+'">'+ico('pow',13)+t+'</span>').join('')+'</div>')
     +'<div class="facts"><span title="Waves">'+ico('wave',18)+waveCount(n)+'</span><span title="Crystals per clear">'+ico('crystal',18)+'~'+Math.round(cnt*dropVal(n,el))+'</span>'+(el?'<span style="color:var(--red)" title="Elite costs double energy">'+ico('bolt',18)+'x2</span>':'')+(!el&&featN()&&featN()!==n&&P.ftd!==today()?'<button class="mini ftgo" data-act="feat" type="button">Featured: '+featN()+'</button>':'')+'</div>'
@@ -8285,7 +8369,7 @@ armoryEl.addEventListener('click',e=>{
   const a=t.dataset.act;
   if(a==='prev'){ P.sel=Math.max(1,P.sel-1); renderArmory(); }
   else if(a==='next'){ P.sel=Math.min(Math.min(P.best+1,LEVELS),P.sel+1); renderArmory(); }
-  else if(a==='boost'){ if(UI.boost) return; rewardFlow('pre_boost',()=>{ UI.boost=1; logEv('boost',''); renderArmory(); toast('Boost ready for your next run'); }); }
+  else if(a==='wheel') wheelOpen();   /* build 293: the boost wheel flies over the screen */
   else if(a==='engem') buyEnergy();
   else if(a==='feat'){ const f=featN(); if(f){ UI.elite=false; P.sel=f; save(); renderArmory(); } }
   else if(a==='deploy'&&UI.endless&&endlessOpen()){ save(); preOpen(ENDLESS_LV,false,true); }
@@ -8818,15 +8902,15 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 292</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 293</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=292; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=293; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

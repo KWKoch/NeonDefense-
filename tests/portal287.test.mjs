@@ -34,6 +34,7 @@ await t('no store: no money item anywhere and no dead end', async()=>{
   assert(/Beat level 15/.test(s)); assert(!/data-gem="slot2"|data-sku="slot2"|or buy/.test(s),'level 15 is the only way in');
   R.P.wown={mortar:1}; R.P.en=99; R.UI.nav='battle'; R.preOpen(5,false); const pr=d.getElementById('pre'); assert(!pr.hidden); pr.querySelector('[data-p="s2"]').click();
   assert(/Beat level 15/.test(pr.innerHTML)&&!/data-p="gem"|data-p="sku"|or buy/.test(pr.innerHTML),'build 288 loadout screen: level 15 only'); R.preClose();
+  R.wheelOpen(); { const wv=d.getElementById('wheelov'); assert(!wv.hidden&&wv.querySelector('[data-w="ad"]'),'build 293: the ad spin stays'); assert(!wv.querySelector('[data-w="b1"],[data-w="b5"]'),'build 293: no paid spins on a portal'); } R.wheelClose();
   const g0=R.P.gems; R.Billing.buy('g550'); assert.equal(R.P.gems,g0,'a money call does nothing');
 });
 

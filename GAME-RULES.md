@@ -137,6 +137,18 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   chip the same size as a weapon chip, and the second slot opens a centred neon card (clear of the nav bar) with a slot picture and two choices side by side:
   Earn (beat level 15, progress bar, Play goes to the next level to beat) and Buy (800 gems or $6.99). Kept to a few words.
 
+## Boost wheel (Dec 24 2026, build 293)
+"Make the turret boost ad trap a wheel spin that you watch an ad or purchase spins for in game boost." and "It should be a tap, then fly over".
+Test: tests/wheel293.test.mjs.
+- The Battle screen's Boost wheel button opens the wheel over the screen. One spin per level: free for a rewarded ad (pass holders without the ad), or a
+  bought spin (1 for 15 gems, 5 for 60). The result is one boost for the next run, saved the moment the wheel is spun.
+- Slices and odds: Rapid fire, +20% turret fire rate, 30%. Heavy rounds, +20% turret damage, 25%. Thick hull, +25% base health, 20%. Head start, a card
+  pick at the start, 15%. Crystal haul, +25% crystals if you win, 8%. Revive token, paid at once, 2%. No slice is stronger than the old +20% boost it replaces.
+- Slices are drawn sized by their odds and the odds are listed under the wheel, so the odds are shown before any paid spin (randomized paid item).
+  Paid spins never show on portals (loot box rules); the ad spin stays.
+- Every run keeps the +20% turret fire rate it has had since build 184 (BASE_HASTE). The old boost never added anything (a coding slip left it on for every
+  run), and the levels are tuned with it, so it stays built in. The run log records the wheel boost (wb).
+
 ## Portal builds: no money items without a store (Dec 24 2026, build 287)
 "Build it" (a CrazyGames portal mode). `node build.mjs crazygames` (also y8, gamepix, kongregate) makes the portal bundle with PORTAL_STORE set. On a portal,
 when the portal's store is not available, every money item is gone and nothing leads to a dead end: no Gems tab or gem bundles, no premium pass tiers or pass

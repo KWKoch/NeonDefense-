@@ -48,3 +48,6 @@ jobs:
       # build 288: the loadout screen before each level, with the second slot as a plus
       - run: node tests/pre288.test.mjs
         if: success() || failure()
+      # build 293: the boost wheel (odds shown, one spin per level, no paid spins on portals)
+      - run: node tests/wheel293.test.mjs
+        if: success() || failure()

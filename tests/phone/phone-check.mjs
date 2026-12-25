@@ -416,6 +416,14 @@ async function runDevice(d, url, expectBuild) {
     await scr('fit-pre-level-slot2', () => { document.querySelector('#pre [data-p="s2"]').click(); });
     const pf2 = await preFit(); chk('loadout screen with the second slot sheet fits the screen', !pf2.err && !pf2.bad.length, JSON.stringify(pf2));
     await page.evaluate(() => __rr.preClose());
+    // build 293: the boost wheel flies over the Battle screen; every button and the odds list on screen
+    await scr('fit-wheel', () => { const R = __rr; R.P.wb = ''; R.P.spins = 2; R.UI.nav = 'battle'; R.renderArmory(); const b = document.querySelector('[data-act="wheel"]'); if (b) b.click(); });
+    const wf = await page.evaluate(() => { const o = document.getElementById('wheelov'); if (!o || o.hidden) return { err: 'wheel not shown' }; const bad = [];
+      for (const el of o.querySelectorAll('button, .wodds div')) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) bad.push((el.textContent || '').trim().slice(0, 16)); }
+      const c = o.querySelector('.wcard'); return { bad, scroll: c ? c.scrollHeight - c.clientHeight : -1 }; });
+    chk('boost wheel fits the screen with its odds', !wf.err && !wf.bad.length && wf.scroll <= 1, JSON.stringify(wf));
+    await page.evaluate(() => { __rr.P.wb = ''; __rr.wheelSpin(10); }); await page.waitForTimeout(3400); await shot(page, 'fit-wheel-result');
+    await page.evaluate(() => { __rr.wheelClose(); __rr.P.wb = ''; __rr.P.spins = 0; });
     await scr('fit-sheet-nova', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:s1nova'; __rr.renderArmory(); });
     await page.evaluate(() => { __rr.UI.gs = ''; __rr.renderArmory(); });
     await scr('08-command', () => { const b = document.querySelector('.wpn[data-tab="command"]'); if (b) b.click(); });

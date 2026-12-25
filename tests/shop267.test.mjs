@@ -38,5 +38,5 @@ await t('gem bundles show their bonus',()=>{ const h=show('gems'); assert(/\+9%/
 const words=x=>String(x).replace(/<[^>]*>/g,' ').trim().split(/\s+/).filter(Boolean).length;
 await t('tips are a few words with no numbers',()=>{ for(const k in R.COACH) for(const c of R.COACH[k]){ assert(words(c.x)<=6,k+': '+c.x); assert(!/\d/.test(c.x),k+': '+c.x); }
   for(const k of ['rock','dart','invader','chunk','swarm','shield','brute','boss','phantom','leech','tender','egg','regen','hatch','drop']){ assert(words(R.MOB[k].note)<=8,k); assert(!/\d/.test(R.MOB[k].note),k); } });
-await t('level select boost reads Turret boost',()=>{ R.toArmory(); R.UI.nav='battle'; R.UI.boost=false; R.renderArmory(); const b=d.querySelector('[data-act="boost"]'); assert(b,'boost button shown'); { assert(/Turret boost/.test(b.textContent)&&!/\d|%/.test(b.textContent),b.textContent); } });
+await t('level select boost reads Boost wheel (build 293, was Turret boost)',()=>{ R.toArmory(); R.UI.nav='battle'; R.P.wb=''; R.renderArmory(); const b=d.querySelector('[data-act="wheel"]'); assert(b,'wheel button shown'); { assert(/Boost wheel/.test(b.textContent)&&!/\d|%/.test(b.textContent),b.textContent); } });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);
