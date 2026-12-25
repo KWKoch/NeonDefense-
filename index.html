@@ -7795,8 +7795,8 @@ function crateHtml(){
   h+='</div></div>';
   const sel=String(UI.gs||'').indexOf('pk:')===0&&PACKS.find(x=>x.id===UI.gs.slice(3));
   if(sel){ const free=sel.id==='s'&&!(P.pk||{}).f;
-    h+=gSheet('<div class="pktsh"><b>'+sel.name+'</b><span class="pkts">Pick a crystal type</span><div class="pktr">'+CTYPES.map(t=>'<button type="button" class="btn pkt" data-pkt="'+t+'" style="--c:'+CT[t].color+'">'+ico('crystal',22)+'<b>+'+sel.cry+'</b><span>'+CT[t].name+'</span></button>').join('')+'</div>'
-      +'<span class="pkts">'+(free?'Free':ico('gem',12)+' '+sel.cost)+'</span></div>'); }
+    h+='<div class="gsheet s2g" role="dialog" aria-label="Pick a crystal type"><button class="tclose gsx" type="button" data-gsx="1" aria-label="Close">\u00d7</button>'+(<b>'+sel.name+'</b><span class="pkts">Pick a crystal type</span><div class="pktr">'+CTYPES.map(t=>'<button type="button" class="btn pkt" data-pkt="'+t+'" style="--c:'+CT[t].color+'">'+ico('crystal',22)+'<b>+'+sel.cry+'</b><span>'+CT[t].name+'</span></button>').join('')+'</div>'
+      +'<span class="pkts">'+(free?'Free':ico('gem',12)+' '+sel.cost)+'</span></div>')+'</div>'; }   /* centred, clear of the nav bar */
   return h;
 }
 function claim(k){
@@ -8925,10 +8925,10 @@ window.__rr={onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 294</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 295</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=294; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=295; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
