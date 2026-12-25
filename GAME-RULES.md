@@ -229,6 +229,11 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   movement without a click". On a PC the turret follows the mouse as it moves over the field, no click needed; a click still works. The mouse aiming tip
   reads "Move the mouse to slide." and its trainer shows MOVE. Phones keep drag or tap. Checked by the phone check's desktop PC run.
 
+- **Weapons in menus are artwork (Dec 25 2026, build 302).** "Also let's replace the icons for the weapons in the menu with actual artwork". The Arsenal weapon
+  tabs, the Battle screen's base defense line, the loadout chips and the loadout screen before a level draw each weapon the way the battle draws it (the turret
+  with its equipped skin), live, instead of the old line icons. Classic art matches battle exactly; Vector art on draws the same shapes as outlines with no fills.
+  Every menu still fits one screen. Tests: tests/wart301.test.mjs and the phone check (wart-* shots, both looks).
+
 - **Shop layout (Dec 24 2026, build 267).** "The crystals purchase is off the screen and needs scrolled to. Please evaluate standard shop designs and make sure
   that we utilize click psychology to make it useable". Every Shop tab fits on one row with nothing scrolling sideways, Crystals is the second tab (after the free
   Daily items), the tabs and crystal balances stay pinned at the top, and all three crystal crates show without scrolling on the Pixel 7 (phone check step 06e).
