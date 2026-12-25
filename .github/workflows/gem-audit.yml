@@ -1,0 +1,25 @@
+# Gem audit (Dec 25 2026): read-only. Works out where each save's gems came from with the game's own reward rules. Manual runs only.
+# Same keyless Google sign-in as Run log pull (runlog-reader, Firestore viewer only). Prints no ids, names or clock times.
+name: Gem audit
+on: { workflow_dispatch: {} }
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/765536504125/locations/global/workloadIdentityPools/github/providers/kwkoch-github
+          service_account: runlog-reader@neon-defense-71212.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save jsdom >/dev/null 2>&1
+      - env: { TOKEN: "${{ steps.auth.outputs.access_token }}" }
+        run: node .github/scripts/gem-audit.mjs
