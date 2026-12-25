@@ -4167,8 +4167,8 @@ const AIM={last:'',force:null,
 document.addEventListener('pointerdown',e=>{ if(e.pointerType) AIM.last=e.pointerType; },true);
 /* tips written for touch read "Tap"; a mouse player reads "Click" */
 const tapWord=x=>AIM.touch||typeof x!=='string'?x:x.replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click').replace(/\bTapping\b/g,'Clicking').replace(/\btapping\b/g,'clicking');
-const aimTip=()=>AIM.touch?'Drag, or tap a spot.':'Click where to slide.';   /* tips stay a few words (build 267 rule) */
-const aimHint=()=>AIM.touch?'Drag or tap to slide the turret. Your base defenses fire on their own.':'Click to slide the turret. Your base defenses fire on their own.';
+const aimTip=()=>AIM.touch?'Drag, or tap a spot.':'Move the mouse to slide.';   /* tips stay a few words (build 267 rule) */
+const aimHint=()=>AIM.touch?'Drag or tap to slide the turret. Your base defenses fire on their own.':'Move the mouse to slide the turret. Your base defenses fire on their own.';
 function dGround(g){ dGlow(g,'rgba(0,240,255,.35)',1,0); g.beginPath(); g.moveTo(0,134); g.lineTo(300,134); g.stroke(); }
 function dBurst(g,x,y,k,c){ if(k<=0||k>=1) return; g.save(); dGlow(g,c||DC.yel,1.6,10); g.globalAlpha=1-k; g.beginPath(); g.arc(x,y,4+k*26,0,6.2832); g.stroke(); g.beginPath(); g.arc(x,y,2+k*12,0,6.2832); g.stroke(); g.restore(); }
 function dReticle(g,x,y,c){ dGlow(g,c||DC.yel,1.4,8); g.beginPath(); g.arc(x,y,9,0,6.2832); g.moveTo(x-14,y); g.lineTo(x-5,y); g.moveTo(x+5,y); g.lineTo(x+14,y); g.moveTo(x,y-14); g.lineTo(x,y-5); g.moveTo(x,y+5); g.lineTo(x,y+14); g.stroke(); }
@@ -4181,12 +4181,12 @@ const DEMO={
     if(touch){ const T=t%8.2;
       if(T<4.1){ lab='DRAG'; fx=P0+80*Math.sin(T/4.1*6.2832); fy=84; press=true; tx=P0+80*Math.sin(Math.max(0,T-0.07)/4.1*6.2832); }
       else { lab='TAP'; const r=glide(0,T-4.1); tx=r[0]; tapK=r[1]; const i=taps.filter(q=>T-4.1>=q[0]).length-1; fx=i>=0?taps[i][1]:P0; fy=96; press=tapK>=0&&tapK<0.25; } }
-    else { const T=t%4.1; lab='CLICK'; const r=glide(0,T); tx=r[0]; tapK=r[1]; const i=taps.filter(q=>T>=q[0]).length-1; fx=i>=0?taps[i][1]:P0; fy=96; press=tapK>=0&&tapK<0.2; }
+    else { const T=t%4.1; lab='MOVE'; fx=P0+80*Math.sin(T/4.1*6.2832); fy=84; press=false; tx=P0+80*Math.sin(Math.max(0,T-0.07)/4.1*6.2832); }   /* build 298: a mouse steers by moving, no click */
     dGround(g); for(let j=0;j<4;j++){ const my=((t*16+j*34)%118)-6; dMob(g,98+j*62+8*Math.sin(t+j),my,j%2?DC.mg:DC.lime); }
     g.save(); for(let k=0;k<6;k++){ const f=(t*2.2+k/6)%1; dGlow(g,DC.cy,2,6); g.globalAlpha=1-f*0.5; g.beginPath(); g.arc(tx,134-24-f*120,1.8,0,6.2832); g.fill(); } g.restore();
     dTurret(g,tx,134,0);
     if(tapK>=0&&tapK<0.6){ g.save(); dGlow(g,DC.yel,1.4,8); g.globalAlpha=1-tapK/0.6; g.beginPath(); g.arc(fx,fy,6+tapK*30,0,6.2832); g.stroke(); g.restore(); }
-    if(lab==='DRAG'){ g.save(); dGlow(g,'rgba(255,225,74,.7)',1.2,4); const y=fy+16; g.beginPath(); g.moveTo(fx-16,y); g.lineTo(fx+16,y); g.moveTo(fx-12,y-3); g.lineTo(fx-16,y); g.lineTo(fx-12,y+3); g.moveTo(fx+12,y-3); g.lineTo(fx+16,y); g.lineTo(fx+12,y+3); g.stroke(); g.restore(); }
+    if(lab==='DRAG'||lab==='MOVE'){ g.save(); dGlow(g,'rgba(255,225,74,.7)',1.2,4); const y=fy+16; g.beginPath(); g.moveTo(fx-16,y); g.lineTo(fx+16,y); g.moveTo(fx-12,y-3); g.lineTo(fx-16,y); g.lineTo(fx-12,y+3); g.moveTo(fx+12,y-3); g.lineTo(fx+16,y); g.lineTo(fx+12,y+3); g.stroke(); g.restore(); }
     g.save(); g.globalAlpha=.35; dGlow(g,DC.cy,1,0); g.setLineDash([3,4]); g.beginPath(); g.moveTo(fx,fy); g.lineTo(fx,128); g.stroke(); g.restore();
     if(touch) dFinger(g,fx,fy,press,press||lab==='DRAG'?1:0.55); else dCursor(g,fx,fy,press);
     g.save(); g.shadowBlur=0; g.fillStyle=DC.yel; g.font='700 14px "Chakra Petch",monospace'; g.textAlign='left'; g.fillText(lab,10,22);
@@ -8764,12 +8764,14 @@ canvas.addEventListener('pointermove',e=>{
   const p=toWorld(e);
   if(lp&&Math.hypot(p.x-lp.q.x,p.y-lp.q.y)>26) lpClear();
   if(G.armed){ if(G.placing||e.pointerType==='mouse'){ G.ghost.x=p.x; G.ghost.y=p.y-(e.pointerType==='mouse'?0:70); G.ghost.show=true; } return; }
+  /* build 298 (Keith, Dec 25 2026: "When the game starts movement should be tied to mouse movement without a click"): a mouse steers just by moving */
+  if(e.pointerType==='mouse'){ input.x=p.x; input.active=true; return; }
   if(input.active) input.x=p.x;
 });
 canvas.addEventListener('pointerup',e=>{
   lpClear();
   if(G.armed&&G.placing){ commitArmed(); return; }
-  input.active=false;
+  input.active=e.pointerType==='mouse'&&G.state==='playing';   /* build 298: a mouse keeps steering after a click */
 });
 canvas.addEventListener('pointercancel',()=>{ lpClear(); input.active=false; G.placing=false; });
 canvas.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ input.active=false; if(!G.placing) G.ghost.show=false; } });
@@ -8938,10 +8940,10 @@ window.__rr={onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 297</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 298</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=297; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=298; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
