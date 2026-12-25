@@ -297,7 +297,7 @@ async function runDevice(d, url, expectBuild) {
       await showEnemyCard(page, 'chunk'); await page.waitForTimeout(400); await shot(page, '04t-new-enemy-splitter'); await closeEnemyCard(page); }
     // build BNUM (Keith, Dec 25 2026): a shield drone moving a mob shows a tractor beam pulling it, in both looks
     const tbStage = () => page.evaluate(() => { const R = __rr, G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.enemies.length = 0; G.bonus = null; G.parts.length = 0;
-      const d = R.spawn('shield', 300, 230, {}, true); d.vy = 3; d.vx = 0; const b = R.spawn('brute', 270, 184, { vx: 0, lead: d, ax: -30, ay: -46 }, true); const c = R.spawn('chunk', 330, 184, { vx: 0, lead: d, ax: 30, ay: -46 }, true);
+      const d = R.spawn('shield', 300, 230, {}, true); d.vy = 3; d.vx = 0; const b = R.spawn('brute', 268, 184, { vx: 0, lead: d, ax: -32, ay: -46 }, true); const c = R.spawn('chunk', 332, 184, { vx: 0, lead: d, ax: 32, ay: -46 }, true);
       return R.tractorPairs().length; });
     await page.evaluate(() => __rr.vecSet(true, false)); const tb1 = await tbStage(); await page.waitForTimeout(300); await shot(page, '04u-tractor-beam-vector');
     await page.evaluate(() => __rr.vecSet(false, false)); const tb2 = await tbStage(); await page.waitForTimeout(300); await shot(page, '04v-tractor-beam-classic');

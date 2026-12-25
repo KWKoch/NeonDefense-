@@ -5721,13 +5721,13 @@ function drawTractors(){
     const ax=d.x, ay=d.y+d.r*0.55, bx=m.x, by=m.y, L=Math.hypot(bx-ax,by-ay)||1, nx=-(by-ay)/L, ny=(bx-ax)/L, w0=5, w1=Math.max(8,m.r*1.05), c=d.color;
     const P=(u,s)=>{ const w=w0+(w1-w0)*u; return [ax+(bx-ax)*u+nx*w*s, ay+(by-ay)*u+ny*w*s]; };
     const a=P(0,-1), b=P(0,1), e1=P(1,1), e2=P(1,-1);
-    if(!vec){ const gr=ctx.createLinearGradient(ax,ay,bx,by); gr.addColorStop(0,c+'55'); gr.addColorStop(1,c+'14');
+    if(!vec){ const gr=ctx.createLinearGradient(ax,ay,bx,by); gr.addColorStop(0,c+'99'); gr.addColorStop(1,c+'26');
       ctx.fillStyle=gr; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(e1[0],e1[1]); ctx.lineTo(e2[0],e2[1]); ctx.closePath(); ctx.fill(); }
-    ctx.strokeStyle=c; ctx.globalAlpha=vec?0.75:0.4; ctx.lineWidth=vec?1.3:1; ctx.setLineDash(vec?[5,4]:[]); ctx.lineDashOffset=G.time*30;
+    ctx.strokeStyle=c; ctx.globalAlpha=vec?0.95:0.7; ctx.lineWidth=vec?1.7:1.4; ctx.setLineDash(vec?[5,4]:[]); ctx.lineDashOffset=G.time*30;
     ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(e2[0],e2[1]); ctx.moveTo(b[0],b[1]); ctx.lineTo(e1[0],e1[1]); ctx.stroke(); ctx.setLineDash([]);
-    ctx.lineWidth=vec?1.4:2;
-    for(let i=0;i<3;i++){ const u=1-((G.time*1.1+i/3)%1), p=P(u,-1), q=P(u,1); ctx.globalAlpha=(vec?0.9:0.6)*Math.sin(Math.PI*u); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }   /* bands travel toward the drone: pulling */
-    ctx.globalAlpha=0.9; ctx.fillStyle=c; ctx.beginPath(); ctx.arc(ax,ay,2.2,0,6.2832); ctx.fill();
+    ctx.lineWidth=vec?1.8:2.6; ctx.strokeStyle='#ffffff';
+    for(let i=0;i<3;i++){ const u=1-((G.time*1.1+i/3)%1), p=P(u,-1), q=P(u,1); ctx.globalAlpha=(vec?1:0.85)*Math.sin(Math.PI*u); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }   /* bands travel toward the drone: pulling */
+    ctx.globalAlpha=1; ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(ax,ay,3,0,6.2832); ctx.fill();
   }
   ctx.restore();
 }
@@ -6861,8 +6861,8 @@ function render(dt){
   }
   if(G.chips) for(const c of G.chips){ const k=c.life/c.max; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot); ctx.globalAlpha=Math.max(0,Math.min(1,k*1.6)); ctx.shadowBlur=0; ctx.fillStyle=c.color+'66'; ctx.strokeStyle=c.color; ctx.lineWidth=1.2; ctx.beginPath(); for(let i=0;i<5;i++){ const a=i*1.2566, q=c.s*(0.6+0.7*Math.abs(Math.sin(c.sd+i*2.3))); ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   drawVapor();
-  drawTractors();
   for(const e of G.enemies) drawEnemy(e);
+  drawTractors();   /* over the dome, so the beam reads */
   drawBonus();
   drawWarps();
   if(G.blobs){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; for(const b of G.blobs){ const k=b.t/b.life, e=1-Math.pow(1-k,2), r=b.r+(b.max-b.r)*e, a=Math.max(0,1-k); const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,r); g.addColorStop(0,'rgba(255,255,255,'+(0.95*a).toFixed(3)+')'); g.addColorStop(0.35,b.color+Math.round(a*200).toString(16).padStart(2,'0')); g.addColorStop(1,b.color+'00'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(b.x,b.y,r,0,6.2832); ctx.fill(); } ctx.restore(); }
