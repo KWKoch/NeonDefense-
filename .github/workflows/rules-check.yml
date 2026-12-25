@@ -53,3 +53,5 @@ jobs:
         if: success() || failure()
       - run: node tests/pieces_at_parent.test.mjs
         if: success() || failure()
+      - run: node tests/tractor.test.mjs
+        if: success() || failure()

@@ -295,6 +295,14 @@ async function runDevice(d, url, expectBuild) {
     chk('retro arcade field draws with Vector art on and off (formation, rock break, bonus courier)', rOn && rOk, 'retro ' + rOn + ', field ' + rOk);
     { const r = await enemyCardsFit(page); const [n, bad] = r.split('|'); chk('every new-enemy card fits its art inside the frame (' + n + ' mobs)', !bad, bad);
       await showEnemyCard(page, 'chunk'); await page.waitForTimeout(400); await shot(page, '04t-new-enemy-splitter'); await closeEnemyCard(page); }
+    // build BNUM (Keith, Dec 25 2026): a shield drone moving a mob shows a tractor beam pulling it, in both looks
+    const tbStage = () => page.evaluate(() => { const R = __rr, G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.enemies.length = 0; G.bonus = null; G.parts.length = 0;
+      const d = R.spawn('shield', 300, 230, {}, true); d.vy = 3; d.vx = 0; const b = R.spawn('brute', 270, 184, { vx: 0, lead: d, ax: -30, ay: -46 }, true); const c = R.spawn('chunk', 330, 184, { vx: 0, lead: d, ax: 30, ay: -46 }, true);
+      return R.tractorPairs().length; });
+    await page.evaluate(() => __rr.vecSet(true, false)); const tb1 = await tbStage(); await page.waitForTimeout(300); await shot(page, '04u-tractor-beam-vector');
+    await page.evaluate(() => __rr.vecSet(false, false)); const tb2 = await tbStage(); await page.waitForTimeout(300); await shot(page, '04v-tractor-beam-classic');
+    await page.evaluate(() => __rr.vecSet(true, false));
+    chk('shield drone shows a tractor beam to each mob it moves, vector and classic look', tb1 === 2 && tb2 === 2, tb1 + ' and ' + tb2 + ' beams');
     // build 255 (Keith, Dec 23 2026: "Still covering up the level name"): the intro sits on its own dark panel above shots and beams, with no WAVE line under it
     await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
     const intro = async () => page.evaluate(() => { const b = document.getElementById('banner'), cs = getComputedStyle(b), bg = cs.backgroundColor.match(/[\d.]+/g) || [];
