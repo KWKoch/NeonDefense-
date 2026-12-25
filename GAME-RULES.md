@@ -292,6 +292,9 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   their parent broke (never shifted into the taller field above the screen) and keep the parent's velocity, with the break's push added on top.
 - **Slow Splitters (Dec 25 2026, build 299).** "Also slow splitters and their asteroids down a ton." Splitter 26 -> 14 px/s. Medium rocks fall 20-28 px/s
   (was 40-60) and spread 24 sideways (was 48); small rocks fall 30-46 (was 66-102) and spread 36 (was 78), before each level's speed scaling.
+- **Burning mobs are easy to see (Dec 25 2026, build 304).** "Make the artwork for mobs that have ignite or burn, more pronounced so you can see it". Any mob
+  that is burning (Hot Shells, Incendiary rounds, laser Ignite, Wildfire) wears tall flickering flames over its top, a hot ring and rising embers, in both looks
+  (classic: filled flames; Vector art: flame outlines). Drawing only; burn damage is unchanged. The phone check shoots both looks.
 - **Tractor beams (Dec 25 2026, build 300).** "It's OK that shield drones change the movement pattern of a mob they are protecting, but let's show it as having a
   tractor beam pulling it". Any mob a shield drone moves (riding behind it, or its escorted mob while the drone pushes it clear of another drone) shows a beam from
   the drone's emitter, with bands travelling toward the drone. Classic look: a glowing cone; Vector art: outline edges and line bands. Movement is unchanged.
