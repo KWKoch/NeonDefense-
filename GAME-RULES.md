@@ -220,6 +220,11 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   press and firing straight up, never turning. Phones and the Android app: DRAG, then TAP ("Drag, or tap a spot."). Mouse: CLICK
   ("Click where to slide.", kept to a few words by the tips rule), since one click moves the turret and it stays put with nothing to hold; dragging still works. Test: tests/aim278.test.mjs.
 
+- **Mouse players get mouse tips; the start click stays out of the battle (Dec 25 2026, build 297).** "on pc the click to start the level seems to run from the
+  click. Also we need to determine if browser is being played on a pc, and if so give mouse control tutorial". The pointer the player actually presses with
+  decides the tips (a mouse reads "Click", touch reads "Tap"); before any press the Android app and coarse pointers count as touch. For a quarter second after
+  play starts or resumes the field ignores presses. Tests: tests/pc297.test.mjs and the phone check's desktop PC run.
+
 - **Shop layout (Dec 24 2026, build 267).** "The crystals purchase is off the screen and needs scrolled to. Please evaluate standard shop designs and make sure
   that we utilize click psychology to make it useable". Every Shop tab fits on one row with nothing scrolling sideways, Crystals is the second tab (after the free
   Daily items), the tabs and crystal balances stay pinned at the top, and all three crystal crates show without scrolling on the Pixel 7 (phone check step 06e).
