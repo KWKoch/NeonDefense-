@@ -1,4 +1,4 @@
-/* Build BNUM (Keith, Dec 25 2026: "It's OK that shield drones change the movement pattern of a mob they are protecting, but let's show it as having a tractor
+/* Build 300 (Keith, Dec 25 2026: "It's OK that shield drones change the movement pattern of a mob they are protecting, but let's show it as having a tractor
    beam pulling it"). Needs jsdom (npm i jsdom). Run: node tests/tractor.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';

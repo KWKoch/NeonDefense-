@@ -5704,7 +5704,7 @@ function shape(g,type,r,o){
   }
 }
 /* build 193: the shield is a bowl that projects down from the drone toward the base, with a faint cap over the mobs it covers behind it */
-/* build BNUM (Keith, Dec 25 2026: "It's OK that shield drones change the movement pattern of a mob they are protecting, but let's show it as having a tractor
+/* build 300 (Keith, Dec 25 2026: "It's OK that shield drones change the movement pattern of a mob they are protecting, but let's show it as having a tractor
    beam pulling it"): wherever a shield drone moves a mob (a mob riding behind it, or the escorted mob it pushes away from another drone), a beam runs from
    the drone's emitter to that mob, with bands travelling toward the drone. Normal look: a soft glowing cone. Vector art (VEC.on): outline edges and line bands only. */
 function tractorPairs(){
@@ -8988,10 +8988,10 @@ window.__rr={tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 299</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 300</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=299; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=300; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
