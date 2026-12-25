@@ -399,7 +399,7 @@ async function runDevice(d, url, expectBuild) {
         for (const t of times) { const c = document.createElement('canvas'); c.width = 600; c.height = 300; c.style.cssText = 'width:240px;height:120px;border:1px solid #234'; const g = c.getContext('2d'); g.scale(2, 2); R.DEMO.steer(g, t); o.appendChild(c); }
         document.body.appendChild(o); }, [touch, times]);
       await page.waitForTimeout(200); await shot(page, '03c-aim-trainer-' + mode);
-      await page.evaluate(() => { document.getElementById('aimstrip').remove(); __rr.AIM.touch = matchMedia('(pointer:coarse)').matches; });
+      await page.evaluate(() => { document.getElementById('aimstrip').remove(); __rr.AIM.touch = null; });
     }
     await scr('fit-sheet-mob', () => { __rr.UI.nav = 'codex'; __rr.UI.cx = 'mobs'; __rr.UI.gs = 'm:rock'; __rr.renderArmory(); });
     await scr('fit-sheet-skin', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:ember'; __rr.renderArmory(); });
@@ -519,16 +519,25 @@ async function runPc(url) {
   await page.waitForFunction(() => document.getElementById('gate').hidden, null, { timeout: 15000 }).catch(() => {});
   const skip = page.locator('#introov button', { hasText: 'Skip' }); if (await skip.isVisible().catch(() => false)) await skip.click();
   chk('PC: a mouse with no touch screen gets the mouse tips', await page.evaluate(() => __rr.AIM.touch === false), 'AIM.touch ' + await page.evaluate(() => __rr.AIM.touch));
-  // a returning player on the Battle screen, every tip already seen except the in-battle aiming tip
-  await page.evaluate(() => { const R = __rr; R.P.tut = { v2: 1, tour: 1, grab: 1, cmdrun: 1, gift: 1, gift2: 1 }; for (const k in R.COACH) if (k !== 'run') R.P.tut[k] = 1; R.P.prog = R.P.prog || {}; const c = document.getElementById('coach'); if (c) c.remove(); R.toArmory(); R.UI.nav = 'battle'; R.renderArmory(); });
-  await page.waitForTimeout(400);
-  await page.evaluate(() => { window.__ev = []; const cv = document.querySelector('canvas#c') || document.querySelector('canvas:not(#pv)'); for (const k of ['pointerdown', 'pointerup', 'click', 'pointermove']) document.getElementById('c') && document.getElementById('c').addEventListener(k, e => { if (k !== 'pointermove' || __ev.length < 40) __ev.push(k + '@' + Math.round(performance.now())); }, true); window.__t0 = 0; });
-  const btn = page.locator('#armory button[data-act="deploy"]').first(); const bb = await btn.boundingBox();
-  if (!bb) { chk('PC: Battle button found', false); await browser.close(); return { id: 'pc', label: 'Desktop PC', checks, shots, errors }; }
-  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.evaluate(() => { window.__t0 = performance.now(); }); await page.mouse.down(); await page.mouse.up();
-  const pre = await page.evaluate(() => !document.getElementById('pre').hidden); if (pre) { const go = page.locator('#pre [data-p="go"]'); const gb = await go.boundingBox(); await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await page.mouse.down(); await page.mouse.up(); }
-  const trace = await page.evaluate(() => new Promise(res => { const out = []; const t0 = performance.now(); const iv = setInterval(() => { const R = __rr, G = R.G; out.push(Math.round(performance.now() - t0) + 'ms ' + G.state + ' x' + Math.round(R.T.x) + (R.T.target ? ' aim' : '') + ' wave' + G.wave + ' t' + (G.waveT || 0).toFixed(2) + ' n' + G.enemies.length);
-    if (performance.now() - t0 > 1600) { clearInterval(iv); res(out); } }, 200); }));
+  // a fresh player clicks through the tour with the mouse, then clicks Battle; every click is a real mouse down and up
+  await page.evaluate(() => { window.__ev = []; const c = document.getElementById('c'); for (const k of ['pointerdown', 'pointerup', 'click']) c.addEventListener(k, e => __ev.push(k + '@' + Math.round(performance.now() - (window.__t0 || 0))), true); });
+  const mclick = async loc => { const b = await loc.boundingBox(); if (!b) return false; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(60); await page.mouse.down(); await page.waitForTimeout(80); await page.mouse.up(); return true; };
+  const steps = [];
+  for (let k = 0; k < 14; k++) {
+    const st = await page.evaluate(() => { const G = __rr.G, c = document.querySelector('#coach .ccard'); return { s: G.state, t: c ? (c.querySelector('h3') || {}).textContent : '', tap: !!document.querySelector('#coach.act'), pre: !document.getElementById('pre').hidden }; });
+    steps.push(st.s + (st.t ? ':' + st.t : '') + (st.pre ? ':loadout' : ''));
+    if (st.s === 'playing' || st.s === 'teach') break;
+    if (st.pre) { await mclick(page.locator('#pre [data-p="go"]')); await page.waitForTimeout(400); continue; }
+    if (st.t && !st.tap) { await mclick(page.locator('#coach button[data-c="next"]')); await page.waitForTimeout(400); continue; }
+    if (st.tap) { const sel = await page.evaluate(() => { const s = __rr.coachSt; const st = s && s.steps[s.i]; return st ? (st.ok || st.sel) : ''; }); const isGo = /deploy/.test(sel || '');
+      if (isGo) await page.evaluate(() => { window.__t0 = performance.now(); });
+      await mclick(page.locator(sel).first()); await page.waitForTimeout(isGo ? 50 : 400); if (isGo) break; continue; }
+    const d = page.locator('#armory [data-act="deploy"]').first(); await page.evaluate(() => { window.__t0 = performance.now(); }); await mclick(d); await page.waitForTimeout(50); break;
+  }
+  const trace = await page.evaluate(() => new Promise(res => { const out = []; const t0 = performance.now(); const iv = setInterval(() => { const R = __rr, G = R.G, c = document.querySelector('#coach .ccard');
+    out.push(Math.round(performance.now() - (window.__t0 || t0)) + 'ms ' + G.state + ' x' + Math.round(R.T.x) + ' wave' + G.wave + ' t' + (G.waveT || 0).toFixed(2) + ' mobs' + G.enemies.length + (c ? ' tip:' + ((c.querySelector('h3') || {}).textContent || '') : ''));
+    if (performance.now() - t0 > 2400) { clearInterval(iv); res(out); } }, 150); }));
+  console.log('  NOTE PC steps: ' + steps.join(' > '));
   await shot('01-level-start');
   console.log('  NOTE PC start trace: ' + trace.join(' | ') + ' ; canvas events: ' + (await page.evaluate(() => __ev.join(' ')) || 'none'));
   const tipT = await page.evaluate(() => { const h = document.querySelector('#coach .ccard'); return h ? h.textContent : ''; });

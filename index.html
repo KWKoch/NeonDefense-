@@ -4157,7 +4157,16 @@ function dFinger(g,x,y,press,a){ g.save(); g.globalAlpha=a==null?1:a; g.shadowBl
 function dCursor(g,x,y,press){ g.save(); g.shadowBlur=0; g.translate(x,y); if(press) g.scale(0.88,0.88); g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=1.2;
   g.beginPath(); g.moveTo(0,0); g.lineTo(0,15); g.lineTo(4,11.5); g.lineTo(7,18); g.lineTo(9.5,17); g.lineTo(6.5,10.5); g.lineTo(11.5,10.5); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 /* phones and the Android app aim by touch (drag, or tap a spot); a mouse aims by clicking a spot (a click moves the turret and it stays there, so nothing has to be held) */
-const AIM={touch:(()=>{ try{ return /NeonAPK\//.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } })()};
+/* build 297 (Keith, Dec 25 2026: "we need to determine if browser is being played on a pc, and if so give mouse control tutorial"): the device type is read
+   from the pointer the player actually uses (the last press on the page: mouse, or touch / pen). Before any press: the Android app and coarse pointers are
+   touch, everything else (a PC with a mouse) gets the mouse tips. Tests can force a mode by setting AIM.touch (null clears it). */
+const AIM={last:'',force:null,
+  get touch(){ if(this.force!=null) return this.force; if(this.last) return this.last!=='mouse';
+    try{ return /NeonAPK\//.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } },
+  set touch(v){ this.force=v==null?null:!!v; }};
+document.addEventListener('pointerdown',e=>{ if(e.pointerType) AIM.last=e.pointerType; },true);
+/* tips written for touch read "Tap"; a mouse player reads "Click" */
+const tapWord=x=>AIM.touch||typeof x!=='string'?x:x.replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click').replace(/\bTapping\b/g,'Clicking').replace(/\btapping\b/g,'clicking');
 const aimTip=()=>AIM.touch?'Drag, or tap a spot.':'Click where to slide.';   /* tips stay a few words (build 267 rule) */
 const aimHint=()=>AIM.touch?'Drag or tap to slide the turret. Your base defenses fire on their own.':'Click to slide the turret. Your base defenses fire on their own.';
 function dGround(g){ dGlow(g,'rgba(0,240,255,.35)',1,0); g.beginPath(); g.moveTo(0,134); g.lineTo(300,134); g.stroke(); }
@@ -4391,7 +4400,7 @@ function coachShow(){
   ov.classList.toggle('live',live); ov.classList.toggle('act',st.act==='tap');
   const last=s.i>=s.steps.length-1, card=ov.querySelector('.ccard'), wait=live&&st.done||st.act==='tap';
   const kick=live?'Try it':st.act==='tap'?'Your move':s.steps.length>1?'Step '+(s.i+1)+' of '+s.steps.length:'Tip';
-  card.innerHTML='<div class="ck">'+kick+'</div><h3>'+st.t+'</h3>'+(live?'':demoHtml(st.demo))+'<p>'+st.x+'</p>'
+  card.innerHTML='<div class="ck">'+kick+'</div><h3>'+st.t+'</h3>'+(live?'':demoHtml(st.demo))+'<p>'+tapWord(st.x)+'</p>'
     +(live&&!st.done?'<i class="cbar"><i></i></i>':'')
     +'<div class="cb">'+((last&&!wait)||st.noskip?'':'<button type="button" class="btn ghost" data-c="skip">Skip</button>')+(wait?'':'<button type="button" class="btn" data-c="next">'+(last?'Got it':'Next')+'</button>')+'</div>';
   st._t=0; CF.oz=st.fx==='ozone'?1:0;
