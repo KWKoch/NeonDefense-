@@ -42,7 +42,7 @@ await t('suggestions: a second base defense when affordable, a first card unlock
   assert.strictEqual(R.sugList().length, 0, 'nothing affordable yet');
   P.ce.pow = 40; P.slot2 = 0; P.st.ach = {}; P.xpl = 0; assert(!R.sugList().some(q => q.id === 'sugW2'), 'build 279: no second defense suggestion before the second slot opens');
   P.slot2 = 1; let s = R.sugList(); assert(s.some(q => q.id === 'sugW2'), 'second defense suggested'); assert(R.sugHtml().includes('data-sug="go:sugW2"'));
-  P.gems = 45; s = R.sugList(); assert(s.some(q => q.id === 'sugCU'), 'card unlock suggested at 40+ gems');
+  P.gems = 45 * R.GEMX; s = R.sugList(); assert(s.some(q => q.id === 'sugCU'), 'card unlock suggested once the cheapest unlock is affordable (build 301: x GEMX)');
   R.sugAct('no:sugW2'); assert(!R.sugList().some(q => q.id === 'sugW2'), 'Not now hides it');
   P.cu = { rico: 1 }; assert(!R.sugList().some(q => q.id === 'sugCU'), 'gone after the first unlock');
   P.wown.laser = 1; P.tut.sugW2 = 0; assert(!R.sugList().some(q => q.id === 'sugW2'), 'gone once a second defense is owned');

@@ -331,7 +331,7 @@ async function runDevice(d, url, expectBuild) {
     const s0 = sum(), got = R.awardCards(10, 20, 1, false), paid = Object.values(got).reduce((a, b) => a + b, 0); o.drops = paid >= 11 && sum() === s0 + paid;
     R.cryAdd('pow', 600); const u = R.UPS.find(x => x.tab === 'turret' && x.ty === 'pow'), lv0 = P.lv[u.id] || 0, c0 = R.cry('pow'), need = R.upCost(u, lv0);
     o.upgrade = R.buyUp(u.id) && R.cry('pow') === c0 - need && (P.lv[u.id] || 0) === lv0 + 1;
-    P.gems = Math.max(P.gems || 0, 200); R.UI.pt = 'frt'; const TY = ['pow', 'tmp', 'cap', 'frt'], tot = () => TY.reduce((a, t) => a + R.cry(t), 0), f0 = tot(), g0 = P.gems; R.openPack('m'); o.crate = tot() === f0 + 38 && P.gems === g0 - 150;
+    P.gems = Math.max(P.gems || 0, 200 * R.GEMX); R.UI.pt = 'frt'; const TY = ['pow', 'tmp', 'cap', 'frt'], tot = () => TY.reduce((a, t) => a + R.cry(t), 0), f0 = tot(), g0 = P.gems; R.openPack('m'); o.crate = tot() === f0 + 38 && P.gems === g0 - 150 * R.GEMX;
     const c = R.CMDS.find(x => x.id === 'rook'), r0 = c.tier | 0, pr = R.cmdPrice(c, -1, r0); o.mix = Object.keys(pr).map(t => t + ' ' + pr[t]).join(', ');
     if (!Object.keys(pr).length) {
       // test builds (testing site, local server) make commanders and ranks free since build 116; the store app still charges
@@ -459,7 +459,7 @@ async function runDevice(d, url, expectBuild) {
     await page.evaluate(() => { const R = __rr; if (R.loadout().includes('mortar')) R.toggleEquip('mortar'); }); await page.evaluate((on) => __rr.vecSet(on, false), vecWas);
     // build 293: the boost wheel flies over the Battle screen; every button and the odds list on screen
     // build 294: crates you can afford lit, the rest dimmed with their price and what's missing; a crate opens a crystal type pick
-    await scr('fit-crates-mixed', () => { const R = __rr; R.P.gems = 160; R.P.pk = { s: 0, m: 0, l: 0, f: 1 }; R.UI.gs = ''; R.UI.nav = 'shop'; R.UI.stab = 'crates'; R.renderArmory(); });
+    await scr('fit-crates-mixed', () => { const R = __rr; R.P.gems = 160 * R.GEMX; R.P.pk = { s: 0, m: 0, l: 0, f: 1 }; R.UI.gs = ''; R.UI.nav = 'shop'; R.UI.stab = 'crates'; R.renderArmory(); });
     await scr('fit-crates-type', () => { const b = document.querySelector('[data-pack="m"]'); if (b) b.click(); });
     chk('crate tap opens the crystal type pick', await page.evaluate(() => document.querySelectorAll('.gsheet [data-pkt]').length === 3));
     await page.evaluate(() => { __rr.UI.gs = ''; __rr.renderArmory(); });

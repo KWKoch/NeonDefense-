@@ -93,6 +93,16 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   you can find in the milky way". Build 259: Ruby (power), Diamond (speed), Olivine (range, size and capacity; the old Verdant and Aurum). Saved unspent Verdant
   moved into Olivine once. Internal ids stay pow, tmp, cap ('rch' reads as cap).
 
+## Gem prices are 3x (Dec 25 2026, build 301)
+"Or we could increase the cost of gem purchases to fit?" and "Just adjust the price per gem to fit, this way we can give out easy rewards still without
+jacking the economy up". Gem earn is unchanged (levels, stars, achievements, chest, ad gems). Every gem price is GEMX = 3 times what it was, and every
+real-money gem pack gives 3 times the gems for the same dollars (100/550/1200 became 300/1650/3600; the starter pack's 150 became 450), so a dollar still
+buys the same items. Set from the Dec 25 gem audit (Gem audit workflow): the first 14 levels paid about 250 gems in about an hour of battle, a full 250-gem
+skin. New prices: turret skins 360 / 750 / 1200 (Krampus 1500), round skins 180 / 360 / 600 (Coal 750), second slot 2400, crates 120 / 450 / 1350,
+card unlocks 120 / 240 / 360 / 600, card odds 90 / 180, full energy 60, wheel spins 45 for 1 and 180 for 5. Keep new gem prices on the same scale.
+Save rules: free gem rises are unchanged, so the 300-per-save and 1-per-second caps still hold for them. A paid pack over 300 gems (as the old 550 and
+1200 packs already were) can't pass the 300-per-save rule from the device, so real purchases need a server grant or a higher cap when billing goes in.
+
 ## Economy model (Dec 24 2026, build 277)
 Keith asked to "Evaluate weakness, especially in game loop and monetization", then answered the design review with
 "1 drop the 15 a day, 2 agreed, 3 agree ld, 4 agree, 5agree, 6 tell me more, 7 tell me more". Test: tests/model277.test.mjs.
@@ -123,12 +133,12 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   quarters of the base left (21: 16 of 18 wins with 77% left; 11: nearly every run with 85 to 95% left).
 - **Season skins on the pass.** Every season has its own pass-only round skin (premium tier 12) and turret skin (premium tier 24), next to the elite cards. Never sold.
   Season 2: Frost Shard and Aurora. Season 3: Ion Spark and Pulsar. Each new season needs its pair (vector art) added to SEASON_SK before it starts.
-- **Gems refill energy.** A full energy bar costs 20 gems, offered when there isn't enough energy to start. The rewarded-ad refill stays.
+- **Gems refill energy.** A full energy bar costs 20 gems (60 from build 301), offered when there isn't enough energy to start. The rewarded-ad refill stays.
 - **The second base defense slot (Dec 24 2026, build 286).** "Don't advertise the second slot at 10, and don't put it on the market. Allow clicks on the armory
   and show the two options there. The primary is beating lvl 15, or purchase. Minimize the tool tip" (replaces build 279's level 10 + Beachhead + 200 XP unlock).
   Until it opens a run takes the turret and one base defense (the mortar from level 2). It opens on beating level 15 in any world, with no announcement and no
   milestone on the win screen. It is not sold in the Shop: tapping the locked slot in the Arsenal opens a short sheet with the two ways in, beat level 15 (with
-  progress) or buy it for 800 gems or $6.99 (store billing; test account only until then).
+  progress) or buy it for 800 gems (2400 from build 301) or $6.99 (store billing; test account only until then).
   The economy model (tests/sim/lib.mjs) buys the second weapon after level 15, and the power curve was rewritten with it. With one weapon the average player
   model wins levels 10 to 15 as often as or more often than it did with two (the second weapon's price left less for upgrades), so no level was retuned.
 - **The loadout screen before each level (Dec 24 2026, build 288).** "The visual says lvl 15 on the second slot, which would stop players from clicking it.
@@ -138,13 +148,13 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   tapping it shows beat level 15 with progress and, where the store is on, the gem and money prices. Test: tests/pre288.test.mjs.
   Build 289 ("This visuals for the slot purchase sucks. Same with the alignment and prominence of the add plus sign"): the empty slot is a bright "+ Add"
   chip the same size as a weapon chip, and the second slot opens a centred neon card (clear of the nav bar) with a slot picture and two choices side by side:
-  Earn (beat level 15, progress bar, Play goes to the next level to beat) and Buy (800 gems or $6.99). Kept to a few words.
+  Earn (beat level 15, progress bar, Play goes to the next level to beat) and Buy (800 gems, 2400 from build 301, or $6.99). Kept to a few words.
 
 ## Boost wheel (Dec 24 2026, build 293)
 "Make the turret boost ad trap a wheel spin that you watch an ad or purchase spins for in game boost." and "It should be a tap, then fly over".
 Test: tests/wheel293.test.mjs.
 - The Battle screen's Boost wheel button opens the wheel over the screen. One spin per level: free for a rewarded ad (pass holders without the ad), or a
-  bought spin (1 for 15 gems, 5 for 60). The result is one boost for the next run, saved the moment the wheel is spun.
+  bought spin (1 for 15 gems, 5 for 60; 45 and 180 from build 301). The result is one boost for the next run, saved the moment the wheel is spun.
 - Slices and odds: Rapid fire, +20% turret fire rate, 30%. Heavy rounds, +20% turret damage, 25%. Thick hull, +25% base health, 20%. Head start, a card
   pick at the start, 15%. Crystal haul, +25% crystals if you win, 8%. Revive token, paid at once, 2%. No slice is stronger than the old +20% boost it replaces.
 - Slices are drawn sized by their odds and the odds are listed under the wheel, so the odds are shown before any paid spin (randomized paid item).
@@ -184,7 +194,7 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
 - Each season has three skin sources: a shop pair sold for gems only that season, the pass pair (premium tiers 12 and 24), and an achievement pair earned by
   reaching an endless wave that season. A skin's `sw` is its season; `ea` is the endless wave that earns it (never sold).
 - Shop and endless skins show and can be bought or earned only in their season. After it they leave the Shop, and anyone who owns them keeps and can equip them.
-- Winter (season 2, through Jan 2 2027 Pacific): Krampus turret 500 gems and Coal rounds 250 gems in the Shop; Aurora and Frost Shard on the pass;
+- Winter (season 2, through Jan 2 2027 Pacific): Krampus turret 500 gems and Coal rounds 250 gems in the Shop (1500 and 750 from build 301); Aurora and Frost Shard on the pass;
   Snowman turret and Snowball rounds for reaching wave 40 in endless (any world). The endless screen shows the goal until it is earned.
 - Folklore and generic looks only, never a trademarked character. Vector art on the VEC switch, inside the same turret and round footprint as every skin.
 
@@ -269,7 +279,7 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
 
 - **Classic monster skins (Dec 24 2026, build 283).** "Classic for now, and make their ammo themed too." Dracula (bat wings, high collar, fangs; Vampire Bat
   rounds), Frankenstein (stitched hull between galvanic coils; Galvanic Arc rounds) and Mummy (bandaged hull between obelisks; Scarab rounds), drawn from the
-  books and folklore, never from a film's designs. 250 gems a turret and 120 a round, like the other Epic turrets and mid rounds. Same size and hits as every
+  books and folklore, never from a film's designs. 250 gems a turret and 120 a round (750 and 360 from build 301), like the other Epic turrets and mid rounds. Same size and hits as every
   skin, on the Vector art switch. The Skins tab shows six to a row so it still fits one screen.
 
 - **Settings is a centred panel that fits the screen (Dec 24 2026, build 275).** "The settings opens up too big and the phones bottom controls interfere with its

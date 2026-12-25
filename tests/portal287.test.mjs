@@ -47,7 +47,7 @@ await t('store turns on: one-season pass, gem bundles and the slot money price a
   assert(R.storeOn()); assert(R.moneyLive());
   let h=shop('season'); assert(/data-sku="pass"/.test(h)); assert(!/data-sku="passm"|data-sku="passy"/.test(h)); assert(/data-tier="1:p"/.test(h),'premium tiers show');
   h=shop('gems'); assert(/data-sku="g550"/.test(h));
-  const g0=R.P.gems; R.Billing.buy('g550'); assert.deepEqual(paid,['g550']); assert.equal(R.P.gems,g0+550,'granted only through the portal store');
+  const g0=R.P.gems; R.Billing.buy('g550'); assert.deepEqual(paid,['g550']); assert.equal(R.P.gems,g0+550*R.GEMX,'granted only through the portal store (x GEMX, build 301)');
   R.P.slot2=0; R.UI.nav='arsenal'; R.UI.s2=1; R.renderArmory(); const s=R.loadoutHtml(); assert(/data-sku="slot2"/.test(s)&&/data-gem="slot2"/.test(s));
   delete w.Ads.storeAvailable; delete w.Ads.buy;
 });

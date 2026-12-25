@@ -48,8 +48,8 @@ await t('season skins: this season pays a round skin at premium tier 12 and a tu
 });
 
 await t('gems refill energy: a full bar for 20 gems, only when not full', async()=>{
-  R.P.en=3; R.P.gems=25; R.UI.elite=false; assert(/data-act="engem"/.test(R.battleHtml()),'offered when short');
-  assert(R.buyEnergy()); assert.equal(R.P.en,50); assert.equal(R.P.gems,5);
+  R.P.en=3; R.P.gems=20*R.GEMX+5; R.UI.elite=false; assert(/data-act="engem"/.test(R.battleHtml()),'offered when short');
+  assert(R.buyEnergy()); assert.equal(R.P.en,50); assert.equal(R.P.gems,5,'build 301: costs 20 x GEMX');
   assert(!R.buyEnergy(),'not when full'); R.P.en=0; assert(!R.buyEnergy(),'not without 20 gems'); assert.equal(R.P.en,0);
 });
 
@@ -63,13 +63,13 @@ await t('second slot (build 286): one base defense until level 15 is beaten; no 
 });
 
 await t('second slot (build 286): not in the Shop; tapping the locked slot shows beat level 15 or buy (800 gems or $6.99), short', async()=>{
-  R.P.slot2=0; R.P.prog.belt.best=12; assert.equal(R.slotMax(),1); assert.equal(R.COST.slot2,800); assert.equal(R.PRICES.slot2,'$6.99');
+  R.P.slot2=0; R.P.prog.belt.best=12; assert.equal(R.slotMax(),1); assert.equal(R.COST.slot2,800*R.GEMX,'build 301: x GEMX'); assert.equal(R.PRICES.slot2,'$6.99');
   R.UI.stab='gems'; assert(!/Second base defense slot/.test(R.shopHtml()),'gone from the Shop'); assert(!/data-gem="slot2"/.test(R.shopHtml()));
   R.UI.nav='arsenal'; R.renderArmory(); d.querySelector('[data-slot2]').click(); let h=R.loadoutHtml();
   assert(/Beat level 15/.test(h)&&/12\/15/.test(h)&&/data-gem="slot2"/.test(h)&&/\$6\.99/.test(h),'both ways in, with progress'); assert.equal(R.UI.nav,'arsenal','stays in the Arsenal');
   assert(h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().split(' ').length<=20,'short');
-  R.P.gems=799; R.buyGems('slot2'); assert.equal(R.slotMax(),1,'not enough gems');
-  R.P.gems=900; R.buyGems('slot2'); assert.equal(R.P.gems,100); assert.equal(R.slotMax(),2); assert(!/Beat level 15/.test(R.loadoutHtml()),'sheet closes once owned');
+  R.P.gems=800*R.GEMX-1; R.buyGems('slot2'); assert.equal(R.slotMax(),1,'not enough gems');
+  R.P.gems=800*R.GEMX+100; R.buyGems('slot2'); assert.equal(R.P.gems,100); assert.equal(R.slotMax(),2); assert(!/Beat level 15/.test(R.loadoutHtml()),'sheet closes once owned');
   R.buyGems('slot2'); assert.equal(R.P.gems,100,'cannot buy twice');
 });
 

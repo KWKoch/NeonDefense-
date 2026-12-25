@@ -57,8 +57,8 @@ await t('3. (build 291, replaces Double) bonus crystals after every win, 15% of 
 await t('4. a Shop crate pays every crystal as the type the player picked', async()=>{
   R.UI.stab='crates'; R.UI.gs='pk:m'; const h=R.shopHtml(); R.UI.gs=''; assert(/data-pkt="tmp"/.test(h)&&/data-pkt="pow"/.test(h)&&/data-pkt="cap"/.test(h),'three type buttons after picking a crate (build 294)');
   R.UI.ct='tmp';
-  R.P.pk={s:0,m:0,l:0,f:1}; R.P.gems=1000; const ce=R.P.ce, before={...ce}; R.openPack('m');
-  assert.equal(R.P.gems,850,'price unchanged'); assert.equal(R.P.ce.tmp-before.tmp,38,'all 38 are the picked type'); assert.equal(R.P.ce.pow,before.pow); assert.equal(R.P.ce.cap,before.cap);
+  R.P.pk={s:0,m:0,l:0,f:1}; R.P.gems=1000*R.GEMX; const ce=R.P.ce, before={...ce}; R.openPack('m');
+  assert.equal(R.P.gems,850*R.GEMX,'price x GEMX (build 301)'); assert.equal(R.P.ce.tmp-before.tmp,38,'all 38 are the picked type'); assert.equal(R.P.ce.pow,before.pow); assert.equal(R.P.ce.cap,before.cap);
   const o=d.getElementById('gainov'); if(o) o.remove();
   R.UI.ct='bogus'; R.openPack('s'); assert.equal(R.P.ce.pow-before.pow,9,'an unknown pick falls back to Ruby'); const o2=d.getElementById('gainov'); if(o2) o2.remove();
 });

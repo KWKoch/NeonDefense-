@@ -25,15 +25,15 @@ const show=()=>{ R.UI.nav='shop'; R.UI.stab='skins'; R.UI.gs=null; R.renderArmor
 const T=id=>R.SKT.find(x=>x.id===id), Rd=id=>R.SKR.find(x=>x.id===id);
 
 await t('winter set: Krampus 500 gems and Coal 250 gems sold in season 2; Snowman and Snowball earned at endless wave 40; Aurora and Frost Shard stay on the pass', async()=>{
-  assert.equal(R.seasonNo(),2); assert.deepEqual([T('w2krampus').price,T('w2krampus').sw,Rd('w2coal').price,Rd('w2coal').sw],[500,2,250,2]);
+  assert.equal(R.seasonNo(),2); assert.deepEqual([T('w2krampus').price,T('w2krampus').sw,Rd('w2coal').price,Rd('w2coal').sw],[500*R.GEMX,2,250*R.GEMX,2]);
   assert.deepEqual([T('w2snowman').ea,T('w2snowman').sw,Rd('w2snow').ea,Rd('w2snow').sw],[40,2,40,2]); assert.deepEqual(R.SEASON_SK[2],{t:'s2aurora',r:'s2frost'});
   const h=show(); for(const id of ['t:w2krampus','r:w2coal','t:w2snowman','r:w2snow','t:s2aurora','r:s2frost']) assert(h.includes('data-gs="s:'+id+'"'),id+' shows');
   assert(/Endless wave 40/.test(h)); assert.equal(R.swThru(2),'Jan 2','on sale through Jan 2 (the season ends at midnight Pacific)');
 });
 
 await t('Krampus can be bought with gems in its season; the endless skins cannot be bought', async()=>{
-  R.P.gems=1000; R.UI.gs='s:t:w2krampus'; R.renderArmory(); assert(/Winter only/.test(d.getElementById('content').innerHTML)); R.skinAct('buy:t:w2krampus'); assert(R.skinP().own.t.w2krampus); assert.equal(R.P.gems,500);
-  R.skinAct('buy:t:w2snowman'); R.skinAct('buy:r:w2snow'); assert(!R.skinP().own.t.w2snowman&&!R.skinP().own.r.w2snow); assert.equal(R.P.gems,500);
+  R.P.gems=1000*R.GEMX; R.UI.gs='s:t:w2krampus'; R.renderArmory(); assert(/Winter only/.test(d.getElementById('content').innerHTML)); R.skinAct('buy:t:w2krampus'); assert(R.skinP().own.t.w2krampus); assert.equal(R.P.gems,500*R.GEMX);
+  R.skinAct('buy:t:w2snowman'); R.skinAct('buy:r:w2snow'); assert(!R.skinP().own.t.w2snowman&&!R.skinP().own.r.w2snow); assert.equal(R.P.gems,500*R.GEMX);
   R.UI.gs='s:t:w2snowman'; R.renderArmory(); const h=d.getElementById('content').innerHTML; assert(/Reach wave 40 in Endless/.test(h)); assert(!/data-skin="buy:t:w2snowman"/.test(h));
 });
 

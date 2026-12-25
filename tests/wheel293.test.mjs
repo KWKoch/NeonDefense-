@@ -52,7 +52,7 @@ await t('a free spin (pass holder, no ad) lands one boost, then the wheel waits 
 });
 
 await t('bought spins cost gems and are used one per level; Revive token pays at once', async()=>{
-  R.P.wb=''; R.P.gems=100; R.wheelOpen(); tap('[data-w="b5"]'); assert.equal(R.P.spins,5); assert.equal(R.P.gems,40); tap('[data-w="b1"]'); assert.equal(R.P.spins,6); assert.equal(R.P.gems,25);
+  const X=R.GEMX; R.P.wb=''; R.P.gems=100*X; R.wheelOpen(); tap('[data-w="b5"]'); assert.equal(R.P.spins,5); assert.equal(R.P.gems,40*X); tap('[data-w="b1"]'); assert.equal(R.P.spins,6); assert.equal(R.P.gems,25*X);
   R.P.gems=0; tap('[data-w="b1"]'); assert.equal(R.P.spins,6,'not enough gems');
   tap('[data-w="use"]'); assert.equal(R.P.spins,5); assert(R.P.wb); await sleep(3300);
   R.P.wb=''; const r0=+R.P.rev||0; R.wheelSpin(99.5); assert.equal(R.P.wb,'rev'); assert.equal(R.P.rev,r0+1,'revive token at once'); await sleep(3300);
