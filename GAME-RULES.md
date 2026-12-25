@@ -67,8 +67,27 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     frozen damage, no shatter). Nothing under a shield dome is chilled or frozen until the dome pops. Frozen damage is 0.6x and the shatter hit 1x. Brittle stays.
   - Rail is the armor breaker: Armor Piercer 2x to 3.2x vs armored, elite and boss mobs, and the rail aims for lines with them first, so it takes the brute and the healer behind it.
     Second pass (build 266, Keith: "Second pass on rail"): slug 12 -> 18 damage, charge 3.8 -> 2.6 s, rest after a shot 1.2 -> 0.9 s, so rail wins brute level 17.
+    Targeting (Dec 25 2026, build 306): "The rail gun targeting needs to highly prioritize heavy mobs over fast movers. Turret can take fast movers. Rg should place
+    those on bottom of target list". Heavy mobs (armored, elite, boss, brute, splitter, brood sac, carrier) weigh 6x in its aim (was 2.5x); fast movers (dart,
+    swarmer, swarmling, phantom, latcher, fragment) count a tenth of a plain mob with no near-the-city bonus, even on elite levels.
   - Laser is the priority killer: it goes for healers, shield drones with a dome up and hydra cells first, and Ignite stops a burning mob from being healed or regrowing.
   - Numbers are first pass; check them with tests/sim/spend-meta.mjs (no one pair should win every band).
+- **Weapon talents are unique, not stat bumps (Dec 25 2026, build 306).** "Let's make sure the T2/T3 for base defense weapons have actual uniqueness like we did
+  for the turret." and "Also make sure to minimize the tool tips". Laser, cryo, rail and mortar hybrids and capstones change how the weapon plays; none raises a stat.
+  Tooltips stay a few words. Test: tests/talents306.test.mjs.
+  - Laser (his picks): Conflagration "ignites mobs within x of beam even if no contact" (30 px, half the Ignite burn); Refraction "adds beam splits at mob impact"
+    (2 nearest mobs within 140 px, 35% of the beam); Core Shot "procced kill shot for non tank mobs" (6% every 0.5 s on target, scaled by heat, never heavies,
+    bosses or domed mobs). Capstone Death Ray: at full heat, a lance along the whole line every 6 s.
+  - Cryo: Flash Freeze (each shatter takes 1 s off the recharge), Frost Field (frost for 3 s where a cloud was, slowing mobs in it), Absolute Zero (every 3rd cloud
+    freezes heavies for 1 s: the one exception to "heavies only chill"). His Cold Front, "triples size of cloud adds 5 sec cold dot", is named Polar Front because
+    Cold Front is already the cryo's burst size line.
+  - Rail ("Rail gun is good"): Capacitor Surge (a kill starts the next charge 30% done), Heavy Slug (the first mob hit is knocked 40 px back, not bosses),
+    Hunter Sight (aims at the toughest armored, elite or boss mob), Mass Driver (every 5th charged slug hits 3x; never wider).
+  - Mortar charges: "*must choose charge at load out screen (from purchased rounds available)". The three hybrids are charges; the loadout screen shows the owned
+    ones when the mortar is equipped and loads one per run (the first owned if none is picked). EM Rounds "add variable proc stun to mech targets" (35% chance,
+    0.5 to 1.5 s); Nutcracker "plasma charge that melts armor and shields" (hits land at least 1x through armor, 3x on shield domes, and the mob's armor is
+    melted for 4 s so every weapon lands at least 1x); Carpet Bomb "adds bomblets to each charge ... at 1/5 dmg" (6 bomblets). Capstone Siege Master: every 4th
+    shell drops 2 more down the lane toward the city.
 
 ## Retro arcade feel
 - **Our own feel, retro arcade (Dec 24 2026).** "keep our feel, and not look like a Galaxy D knockoff. It's just part of the inspiration, we also want to have

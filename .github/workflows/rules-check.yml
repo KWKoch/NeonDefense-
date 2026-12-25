@@ -58,3 +58,6 @@ jobs:
       # build 301: Hot Shells (mortar + laser card) must burn for real damage; a NaN burn made a group of Meteors unkillable in Keith's level 16 run
       - run: node tests/hotshells301.test.mjs
         if: success() || failure()
+      # build 306: base weapon talents change how each weapon plays; mortar charges are picked on the loadout screen
+      - run: node tests/talents306.test.mjs
+        if: success() || failure()
