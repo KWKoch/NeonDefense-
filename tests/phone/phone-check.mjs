@@ -531,7 +531,7 @@ async function runPc(url) {
     if (st.pre) { await mclick(page.locator('#pre [data-p="go"]')); await page.waitForTimeout(400); continue; }
     if (st.t && !st.tap) { await mclick(page.locator('#coach button[data-c="next"]')); await page.waitForTimeout(400); continue; }
     if (st.tap) { const sel = await page.evaluate(() => { const s = __rr.coachSt; const st = s && s.steps[s.i]; return st ? (st.ok || st.sel) : ''; }); const isGo = /deploy/.test(sel || '');
-      if (isGo) await page.evaluate(() => { window.__t0 = performance.now(); });
+      if (isGo) { await shot('00-deploy-tip-pc'); chk('PC: the tour says Click Battle, not Tap', /Click Battle/.test(await page.evaluate(() => document.querySelector('#coach .ccard').textContent))); await page.evaluate(() => { window.__t0 = performance.now(); }); }
       await mclick(page.locator(sel).first()); await page.waitForTimeout(isGo ? 50 : 400); if (isGo) break; continue; }
     const d = page.locator('#armory [data-act="deploy"]').first(); await page.evaluate(() => { window.__t0 = performance.now(); }); await mclick(d); await page.waitForTimeout(50); break;
   }
@@ -540,9 +540,13 @@ async function runPc(url) {
     if (performance.now() - t0 > 2400) { clearInterval(iv); res(out); } }, 150); }));
   console.log('  NOTE PC steps: ' + steps.join(' > '));
   await shot('01-level-start');
+  chk('PC: the click that starts the level never reaches the field (turret stays put, no field press)', trace.every(x => / x300 /.test(x)) && !(await page.evaluate(() => __ev.length)), trace[0] + ' ... ' + trace.at(-1));
+  // click through the in-battle tips with the mouse, then show the aiming tip as a PC player sees it
+  for (let k = 0; k < 4; k++) { const t = await page.evaluate(() => { const c = document.querySelector('#coach .ccard'); return c ? (c.querySelector('h3') || {}).textContent : ''; });
+    if (t === 'Move the turret') { await page.waitForTimeout(1500); await shot('02-aim-tip-pc'); chk('PC: the aiming tip tells a mouse player to click', /Click where to slide/.test(await page.evaluate(() => document.querySelector('#coach .ccard').textContent))); break; }
+    if (!t) break; await mclick(page.locator('#coach button[data-c="next"]')); await page.waitForTimeout(500); }
   console.log('  NOTE PC start trace: ' + trace.join(' | ') + ' ; canvas events: ' + (await page.evaluate(() => __ev.join(' ')) || 'none'));
   const tipT = await page.evaluate(() => { const h = document.querySelector('#coach .ccard'); return h ? h.textContent : ''; });
-  if (tipT) await shot('02-run-tip');
   chk('PC: no tip tells a mouse player to tap', !/\btap\b/i.test(tipT), tipT.slice(0, 140) || 'no tip up');
   await browser.close(); return { id: 'pc', label: 'Desktop PC', checks, shots, errors };
 }
