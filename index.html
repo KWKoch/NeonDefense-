@@ -3421,7 +3421,7 @@ function hurt(e,amt,kind,dot,floor,src){
   if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(e.lmT>G.time) amt*=bst('lmelt2')?1.5:1.3;   /* Laser Meltdown (Deep Meltdown: +50%) */
   if(e.rsT>G.time) amt*=bst('rshred2')?1.4:1.25;   /* Railgun Armor Shred (Deep Shred: +40%) */
-  amt*=linkMul(e,src,dot);   /* build 273 linked cards */
+  amt*=linkMul(e,src,dot,amt);   /* build 273 linked cards; build 301: pass the hit's damage (Hot Shells set mobs burning for NaN, so they could never die) */
   if(e.cy&&e.cy.t>0&&bst('cybrit')) amt*=1.4;   /* Cryo Brittle */
   if(src==='turret'){ if(tnHas('turret_pt')&&e.y>=LL_Y()) amt*=LL_X; if(tnHas('turret_tx')&&isEliteMob(e)) amt*=EH_X; }   /* Last Line, Elite Hunter */
   if(ROCKY[e.type]&&amt>0&&(!dot||Math.random()<0.05)) chip(e,dot?1:1+(Math.random()<0.6?1:0)+(amt>e.maxhp*0.25?2:0));
@@ -3460,7 +3460,7 @@ const MBURN_DUR=3, MBURN_X=0.1, RECHO_P=[0,0.2,0.3,0.4], RECHO_K=0.6, RECHO_T=0.
 const SPR_LOSS=0.85, XR_P=[0,0.2,0.3], XR_R=40, XR_X=0.5, IGN_CARD=0.15, RECST_P=0.5, AMMO_CHL=1.2, AMMO_IGN=0.15, AMMO_IGN_T=2, AMMO_SHRED=1.5, SPOT_T=3, SPOT_X=1.3, LINK_X=1.5, RUB_T=2, WILD_R=150, CHS_R=90;
 const xrP=()=>XR_P[bst('xr2')?2:1], xrR=()=>XR_R*(bst('xr2')?1.5:1);
 const coldOn=e=>e.frz>0||e.chl>0||!!(e.cy&&e.cy.t>0);
-function ignSet(e,d,t){ if(!e.ign) e.ign={dps:d,until:0,acc:0}; else e.ign.dps=Math.max(e.ign.dps,d); e.ign.until=Math.max(e.ign.until,G.time+t); }
+function ignSet(e,d,t){ if(!(d>0)||!isFinite(d)) return;   /* build 301: a burn with no real damage is never set (a NaN burn made mobs unkillable) */ if(!e.ign) e.ign={dps:d,until:0,acc:0}; else e.ign.dps=Math.max(e.ign.dps,d); e.ign.until=Math.max(e.ign.until,G.time+t); }
 function xrBoom(x,y,dmg,gen){   /* Blast Rounds: a small blast; with Chain Blast, a mob it kills blows up once more */
   const R=xrR(); fireball(x,y,R,C.orange,1); G.rings.push({x:x,y:y,r:4,max:R,life:0.25,t:0,color:C.orange});
   for(const o of G.enemies){ if(o.dead||o.type==='orb') continue; if(Math.hypot(o.x-x,o.y-y)<R+o.r*0.4){ hurt(o,dmg*XR_X,'b',false,0,'turret'); if(o.dead&&!gen&&bst('xr3')){ const ox=o.x, oy=o.y; G.delay.push({t:0.12,fn:()=>xrBoom(ox,oy,dmg,1)}); } } }
@@ -8988,10 +8988,10 @@ window.__rr={tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachE
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 300</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 301</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=300; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=301; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
