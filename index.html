@@ -5818,7 +5818,7 @@ function drawBonus(){
   ctx.globalAlpha=0.6; ctx.fillStyle=c+'88'; ctx.beginPath(); ctx.moveTo(-30,-3); ctx.lineTo(-30-10-6*bl,0); ctx.lineTo(-30,3); ctx.closePath(); ctx.fill();   /* engine */
   ctx.restore();
 }
-/* build 304 (Keith, Dec 25 2026: "Make the artwork for mobs that have ignite or burn, more pronounced so you can see it"): a burning mob
+/* build 305 (Keith, Dec 25 2026: "Make the artwork for mobs that have ignite or burn, more pronounced so you can see it"): a burning mob
    (any ignite: Hot Shells, Incendiary rounds, laser Ignite, Wildfire) wears tall flickering flames over its top, a hot ring and rising embers.
    Classic look: filled orange flames with yellow cores. Vector art (VEC.on): the same flames as orange and yellow outlines. Drawing only, damage unchanged. */
 const BURN_LOOK={n0:4,n1:8,h:1.35,col:'#ff5a00',core:'#ffd23a',ring:'#ff7a1a'};
@@ -5856,7 +5856,7 @@ function drawEnemy(e){
   shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:e.tn||0});
   ctx.restore();
   if(burn) entryBurn(e,true);
-  drawBurn(e);   /* build 304: burning mobs show flames */
+  drawBurn(e);   /* build 305: burning mobs show flames */
   if(e.vet){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.6; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+4,0,6.2832); ctx.stroke(); ctx.globalAlpha=0.45; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+8,0,6.2832); ctx.stroke(); ctx.restore(); }
   if(e.carry){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.4; ctx.setLineDash([4,5]); ctx.lineDashOffset=-G.time*20; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+13,0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=MOB[e.carry].color; for(let k=0;k<3;k++){ const a=G.time*2+k*2.094; ctx.beginPath(); ctx.arc(e.x+Math.cos(a)*(e.r+13),e.y+Math.sin(a)*(e.r+13),2.6,0,6.2832); ctx.fill(); } ctx.restore(); }
   if(e.jam&&!e.jd){ const ch=e.jc>0; ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=ch?2.6:1.3; ctx.globalAlpha=ch?0.55+0.45*Math.sin(G.time*22):0.7; ctx.setLineDash([3,4]); ctx.lineDashOffset=-G.time*30; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+(ch?8+14*(1.5-e.jc):6),0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
@@ -9217,10 +9217,10 @@ window.__rr={drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:s
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 304</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 305</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=304; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=305; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
