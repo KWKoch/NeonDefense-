@@ -107,6 +107,9 @@ Keith asked to "Evaluate weakness, especially in game loop and monetization", th
   player who takes it on every win has about 20% more power from level 13 on (15% more income), against about +69% income for build 277's Double on every
   first clear. The run log marks a bonus win (bc; older runs used db for Double).
   Build 292: "Don't show the exact crystal bonus, just say bonus crystals". The button reads Bonus crystals with no amount.
+- **Crates: pick a crate, then a type (Dec 24 2026, build 294).** "When I have enough gems it should color in available packs and then you choose the
+  crystal type". Crates the player can afford are lit; the rest are dimmed and show the price plus how many more gems are needed, and a tap says so. Tapping
+  a lit crate opens a short sheet with the three crystal types; that tap buys it.
 - **Crates pay the type you pick.** A Shop crate pays all of its crystals as the type the player picks (Ruby, Diamond or Olivine); counts and
   prices unchanged. Season pass reward crates still pay a mix.
 - **Shop cards can leave the pool.** A card bought in the Shop can be taken out of runs and put back at any time, so unlocks never thin out the

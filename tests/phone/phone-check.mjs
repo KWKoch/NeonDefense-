@@ -417,6 +417,11 @@ async function runDevice(d, url, expectBuild) {
     const pf2 = await preFit(); chk('loadout screen with the second slot sheet fits the screen', !pf2.err && !pf2.bad.length, JSON.stringify(pf2));
     await page.evaluate(() => __rr.preClose());
     // build 293: the boost wheel flies over the Battle screen; every button and the odds list on screen
+    // build 294: crates you can afford lit, the rest dimmed with their price and what's missing; a crate opens a crystal type pick
+    await scr('fit-crates-mixed', () => { const R = __rr; R.P.gems = 160; R.P.pk = { s: 0, m: 0, l: 0, f: 1 }; R.UI.gs = ''; R.UI.nav = 'shop'; R.UI.stab = 'crates'; R.renderArmory(); });
+    await scr('fit-crates-type', () => { const b = document.querySelector('[data-pack="m"]'); if (b) b.click(); });
+    chk('crate tap opens the crystal type pick', await page.evaluate(() => document.querySelectorAll('.gsheet [data-pkt]').length === 3));
+    await page.evaluate(() => { __rr.UI.gs = ''; __rr.renderArmory(); });
     await scr('fit-wheel', () => { const R = __rr; R.P.wb = ''; R.P.spins = 2; R.UI.nav = 'battle'; R.renderArmory(); const b = document.querySelector('[data-act="wheel"]'); if (b) b.click(); });
     const wf = await page.evaluate(() => { const o = document.getElementById('wheelov'); if (!o || o.hidden) return { err: 'wheel not shown' }; const bad = [];
       for (const el of o.querySelectorAll('button, .wodds div')) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) bad.push((el.textContent || '').trim().slice(0, 16)); }

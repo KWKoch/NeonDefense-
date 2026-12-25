@@ -1005,6 +1005,16 @@ body.vec #armory .pvwrap .btn.go.pvgo{border-color:#ff8cf0; box-shadow:0 0 22px 
 .crate .crp{margin-top:5px; align-self:stretch; display:flex; justify-content:center; align-items:center; gap:3px; padding:8px 2px; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--gemc) 45%,#14202c),color-mix(in srgb,var(--gemc) 15%,#03070b)); border:1px solid color-mix(in srgb,var(--gemc) 70%,#000); color:#fff; font-size:15px; text-shadow:0 1px 2px #000}
 .crate.free .crp{background:linear-gradient(180deg,#7dff9e,#1fbf55); border-color:#c6ffd5; color:#032a10; text-shadow:none}
 .crate:disabled{opacity:1}
+.crate.short{filter:grayscale(.85) brightness(.6); box-shadow:none; border-color:#2a333b}
+.crate .crneed{font-size:11px; font-weight:700; color:#ff8a9e; filter:none}
+.crate.short .crp{background:#0b0f14; border-color:#2a333b; color:var(--dim); font-size:12px; text-shadow:none}
+.crate.can:not(.free):not(.best){border-color:var(--cyan); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #04363d,0 0 16px -2px rgba(0,240,255,.55)}
+.pktsh{display:flex; flex-direction:column; align-items:center; gap:8px; padding:4px 2px 2px; text-align:center}
+.pktsh .pkts{font-size:12px; color:var(--dim); display:inline-flex; align-items:center; gap:4px}
+.pktr{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%}
+.pktr .pkt{display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; color:var(--c); background:color-mix(in srgb,var(--c) 14%,#000); border-color:var(--c); box-shadow:0 0 12px -2px color-mix(in srgb,var(--c) 60%,transparent); letter-spacing:.04em}
+.pktr .pkt b{font-size:18px; color:var(--fg)}
+.pktr .pkt span{font-size:11px}
 .crate:disabled .crp{background:#0b0f14; border-color:#2a333b; color:var(--dim); font-size:12px; text-shadow:none}
 .crate:disabled .crart,.crate:disabled .crv,.crate:disabled .vtag{opacity:.55}
 .vtag{position:absolute; top:0; left:50%; transform:translate(-50%,-50%); font-style:normal; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; padding:2px 8px; border-radius:999px; background:#0c2a33; color:#9ff3ff; border:1px solid #2fb6cc; pointer-events:none}
@@ -7748,12 +7758,12 @@ const PACKS=[
   {id:'l',name:'Heavy crate',cost:450,cry:125}
 ];
 const PACK_TW={pow:36,tmp:25,cap:39};   /* build 259: Olivine takes the old Verdant and Aurum shares */   /* crates from rewards spread like this: flatter than level drops (CW), so they fill the gaps levels leave */
-function openPack(id){
-  const pk=PACKS.find(x=>x.id===id); if(!pk) return; P.pk=P.pk||{s:0,m:0,l:0,f:0};
+function openPack(id,ty){
+  const pk=PACKS.find(x=>x.id===id); if(!pk) return; ty=CTYPES.indexOf(ty)>=0?ty:crT(); P.pk=P.pk||{s:0,m:0,l:0,f:0};
   const free=id==='s'&&!P.pk.f, cost=free?0:pk.cost;
   if((P.gems||0)<cost){ toast('You do not have enough gems. Play levels and claim daily rewards to earn more.'); return; }
   P.gems-=cost; if(free) P.pk.f=1;
-  const got={}; got[crT()]=pk.cry;   /* build 277: all of the crate's crystals are the type the player picked */
+  const got={}; got[ty]=pk.cry;   /* build 277: all of the crate's crystals are the type the player picked */
   cryAddMap(got);
   logEv('pack',id+(free?':free':'')); save(); Music.up(); showGain(pk.name,got);
 }
@@ -7769,19 +7779,25 @@ function showGain(title,got){
    Season pass reward crates still pay a mix. */
 const crT=()=>CTYPES.indexOf(UI.ct)>=0?UI.ct:'pow';
 function crateHtml(){
-  /* build 267: three big tiles side by side, bigger art for bigger crates, a value tag on each (from crystals per gem), the price on a pill,
-     and the gems still missing on a crate you can't afford yet. Prices and contents are unchanged. */
+  /* build 294 (Keith, Dec 24 2026: "When I go to buy a crystal pack I try to select the type and pack and it does nothing. When I have enough gems it should
+     color in available packs and then you choose the crystal type"): crates you can afford are lit in colour, the rest are dimmed and say how many gems are
+     missing when tapped (they used to be disabled while looking almost the same, so a tap did nothing). Tapping a lit crate opens a short sheet to pick the
+     crystal type, and that tap buys it. Prices and contents are unchanged. */
   const g=P.gems||0, tags=valTags(PACKS.map(pk=>[pk.cry,pk.cost]));
-  let h='<div class="card crcard" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">You pick the type</span></div>'
-    +'<div class="ctpick" role="group" aria-label="Crystal type">'+CTYPES.map(t=>'<button type="button" class="btn ctp'+(t===crT()?' on':'')+'" data-ctype="'+t+'" aria-pressed="'+(t===crT())+'" style="--c:'+CT[t].color+'">'+ico('crystal',13)+' '+CT[t].name+'</button>').join('')+'</div>'
+  let h='<div class="card crcard" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">Pick a crate, then a type</span></div>'
     +'<div class="crates">';
   PACKS.forEach((pk,i)=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost, short=Math.max(0,cost-g), tg=free?'Free':tags[i];
-    h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)" '+(short?'disabled':'')+' aria-label="'+pk.name+': '+pk.cry+' '+CT[crT()].name+' crystals for '+(free?'free':cost+' gems')+(tg&&!free?', '+tg:'')+'">'
+    h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+(short?' short':' can')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)"'+(short?' aria-disabled="true"':'')+' aria-label="'+pk.name+': '+pk.cry+' crystals for '+(free?'free':cost+' gems')+(short?', need '+short+' more gems':'')+(tg&&!free?', '+tg:'')+'">'
       +(tg?'<i class="vtag'+(free?' free':tg==='Best value'?' best':'')+'">'+tg+'</i>':'')
       +'<span class="crart">'+(VEC.on?cryArt([1,3,5][i]||3):Array.from({length:i+1},()=>ico('crystal',22+i*4)).join(''))+'</span>'
-      +'<span class="crv"><b>'+pk.cry+'</b> '+CT[crT()].name+'</span><span class="crn">'+pk.name+'</span>'
-      +'<span class="crp">'+(free?'Claim':short?'Need '+short+' '+ico('gem',12):ico('gem',13)+cost)+'</span></button>'; });
-  return h+'</div></div>';
+      +'<span class="crv"><b>'+pk.cry+'</b> crystals</span><span class="crn">'+pk.name+'</span>'
+      +'<span class="crp">'+(free?'Claim':ico('gem',13)+cost)+'</span>'+(short?'<span class="crneed">'+short+' more gems</span>':'')+'</button>'; });   /* build 294: the price, and plainly what is missing */
+  h+='</div></div>';
+  const sel=String(UI.gs||'').indexOf('pk:')===0&&PACKS.find(x=>x.id===UI.gs.slice(3));
+  if(sel){ const free=sel.id==='s'&&!(P.pk||{}).f;
+    h+=gSheet('<div class="pktsh"><b>'+sel.name+'</b><span class="pkts">Pick a crystal type</span><div class="pktr">'+CTYPES.map(t=>'<button type="button" class="btn pkt" data-pkt="'+t+'" style="--c:'+CT[t].color+'">'+ico('crystal',22)+'<b>+'+sel.cry+'</b><span>'+CT[t].name+'</span></button>').join('')+'</div>'
+      +'<span class="pkts">'+(free?'Free':ico('gem',12)+' '+sel.cost)+'</span></div>'); }
+  return h;
 }
 function claim(k){
   if(k==='chest'){ if(P.chestDay===today()) return; rewardFlow('daily_chest',()=>{ if(P.chestDay===today()) return; P.chestDay=today(); logEv('chest',''); const m=passActive()?2:1, g=8; P.gems+=g; spAdd(SP.chest); let txt='';
@@ -8328,6 +8344,7 @@ armoryEl.addEventListener('click',e=>{
   { const gs=e.target.closest('[data-gs]'); if(gs){ UI.gs=UI.gs===gs.dataset.gs?'':gs.dataset.gs; renderArmory(); return; } }
   if(UI.gs&&!e.target.closest('.gsheet,[data-orb]')){ const shown=!!armoryEl.querySelector('.gsheet'); UI.gs=''; if(shown){ renderArmory(); if(!e.target.closest('[data-nav],[data-stab],[data-cx],[data-rv]')) return; } }
   if(e.target.closest('[data-gsx]')){ UI.gs=''; UI.s2=0; renderArmory(); return; }
+  { const pt=e.target.closest('[data-pkt]'); if(pt&&String(UI.gs||'').indexOf('pk:')===0){ const id=UI.gs.slice(3); UI.gs=''; UI.ct=pt.dataset.pkt; openPack(id,pt.dataset.pkt); renderArmory(); return; } }   /* build 294: the type tap buys the crate */
   if(e.target.closest('[data-s2play]')){ UI.s2=0; UI.elite=false; UI.endless=0; P.sel=clamp((pw(P).best|0)+1,1,LEVELS); UI.nav='battle'; renderArmory(); return; }   /* build 289: Earn goes to the next level to beat */
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
@@ -8359,7 +8376,8 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.adgems){ adGems(); return; }
   if(t.dataset.slot2){ UI.s2=1; renderArmory(); return; }   /* build 286: the locked slot opens its own small sheet in the Arsenal */
   if(t.dataset.ctype){ if(CTYPES.indexOf(t.dataset.ctype)>=0) UI.ct=t.dataset.ctype; renderArmory(); return; }
-  if(t.dataset.pack){ openPack(t.dataset.pack); return; }
+  if(t.dataset.pack){ const pk=PACKS.find(x=>x.id===t.dataset.pack); if(!pk) return; const cost=pk.id==='s'&&!(P.pk||{}).f?0:pk.cost;   /* build 294: a crate first, then its type */
+    if((P.gems||0)<cost){ toast('You need '+(cost-(P.gems||0))+' more gems for the '+pk.name+'.'); return; } UI.gs='pk:'+pk.id; renderArmory(); return; }
   if(t.dataset.sku){ Billing.buy(t.dataset.sku); return; }
   if(t.dataset.claim){ claim(t.dataset.claim); return; }
   if(t.dataset.welcome){ claimWelcome(); return; }
@@ -8907,10 +8925,10 @@ window.__rr={onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 293</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 294</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=293; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=294; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
