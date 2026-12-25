@@ -5821,7 +5821,7 @@ function drawBonus(){
 /* build 304 (Keith, Dec 25 2026: "Make the artwork for mobs that have ignite or burn, more pronounced so you can see it"): a burning mob
    (any ignite: Hot Shells, Incendiary rounds, laser Ignite, Wildfire) wears tall flickering flames over its top, a hot ring and rising embers.
    Classic look: filled orange flames with yellow cores. Vector art (VEC.on): the same flames as orange and yellow outlines. Drawing only, damage unchanged. */
-const BURN_LOOK={n0:4,n1:8,h:1.05,col:'#ff5a00',core:'#ffd23a',ring:'#ff7a1a'};
+const BURN_LOOK={n0:4,n1:8,h:1.35,col:'#ff5a00',core:'#ffd23a',ring:'#ff7a1a'};
 function drawBurn(e){
   if(!ignBurning(e)) return;
   const r=e.r*(e.sc||1), t=G.time, ph=e.ph||0, vec=VEC.on, B=BURN_LOOK, N=Math.max(B.n0,Math.min(B.n1,Math.round(r/4)));
@@ -5830,7 +5830,7 @@ function drawBurn(e){
   const flame=(bx,by,w,h,sw)=>{ ctx.beginPath(); ctx.moveTo(bx-w,by); ctx.quadraticCurveTo(bx-w*0.7,by-h*0.55,bx+sw,by-h); ctx.quadraticCurveTo(bx+w*0.7,by-h*0.55,bx+w,by); ctx.closePath(); };
   for(let i=0;i<N;i++){
     const u=N>1?i/(N-1)-0.5:0, a=-1.5708+u*2.6, bx=Math.cos(a)*r*0.85, by=Math.sin(a)*r*0.85+r*0.15,
-      h=r*B.h*(1-Math.abs(u)*0.7)*(0.7+0.45*Math.abs(Math.sin(t*9+i*1.7+ph)))+6, w=Math.max(3,r*0.3), sw=Math.sin(t*7+i*2.3+ph)*w*0.6;
+      h=r*B.h*(1-Math.abs(u)*0.7)*(0.7+0.45*Math.abs(Math.sin(t*9+i*1.7+ph)))+10, w=Math.max(4,r*0.32), sw=Math.sin(t*7+i*2.3+ph)*w*0.6;
     flame(bx,by,w,h,sw);
     if(vec){ ctx.globalAlpha=0.95; ctx.strokeStyle=B.col; ctx.lineWidth=2; ctx.stroke(); }
     else { ctx.globalAlpha=0.8; ctx.fillStyle=B.col; ctx.fill(); }
