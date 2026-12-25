@@ -5711,7 +5711,7 @@ function tractorPairs(){
   const out=[];
   for(const e of G.enemies){ if(e.dead) continue;
     if(e.lead&&e.lead.type==='shield'&&!e.lead.dead) out.push([e.lead,e]);
-    if(e.tbD&&!e.tbD.dead&&G.time-(e.tbT||-9)<0.25) out.push([e.tbD,e]); }
+    if(e.tbD&&!e.tbD.dead&&e.tbT!=null&&G.time-e.tbT<0.25) out.push([e.tbD,e]); }
   return out.filter(([d,m])=>Math.hypot(m.x-d.x,m.y-d.y)<BUB_R*1.6);
 }
 function drawTractors(){
