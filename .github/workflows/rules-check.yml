@@ -51,3 +51,5 @@ jobs:
       # build 293: the boost wheel (odds shown, one spin per level, no paid spins on portals)
       - run: node tests/wheel293.test.mjs
         if: success() || failure()
+      - run: node tests/pieces_at_parent.test.mjs
+        if: success() || failure()
