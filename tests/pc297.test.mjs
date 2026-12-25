@@ -21,7 +21,7 @@ let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot(true), R=w.__rr, d=w.document;
 await t('before any press a phone gets touch tips',()=>{ assert.equal(R.AIM.touch,true); assert.equal(R.tapWord('Tap Battle to start.'),'Tap Battle to start.'); });
 await t('a mouse press switches to mouse tips: Tap reads Click, and the aiming tip says click',()=>{ press(w,d.body,'mouse'); assert.equal(R.AIM.touch,false);
-  assert.equal(R.tapWord('Tap Battle to start.'),'Click Battle to start.'); assert.equal(R.tapWord('Tap it when it glows.'),'Click it when it glows.'); assert(/^Click/.test(R.aimTip())); });
+  assert.equal(R.tapWord('Tap Battle to start.'),'Click Battle to start.'); assert.equal(R.tapWord('Tap it when it glows.'),'Click it when it glows.'); assert(/^Move the mouse/.test(R.aimTip())); });
 await t('a touch press switches back',()=>{ press(w,d.body,'touch'); assert.equal(R.AIM.touch,true); assert(/Drag, or tap/.test(R.aimTip())); });
 await t('a PC with a fine pointer gets mouse tips before any press',async()=>{ const w2=await boot(false); assert.equal(w2.__rr.AIM.touch,false); });
 await t('the field ignores presses for a quarter second after play starts',async()=>{ R.startLevel(1,'belt',false); const G=R.G; G.teachQ=[]; const o=d.getElementById('teachov'); if(o) o.remove(); G.state='playing';

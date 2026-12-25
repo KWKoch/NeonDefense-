@@ -21,13 +21,13 @@ const frame=(R,t)=>{ const r=recCtx(); R.DEMO.steer(r.ctx,t); const tr=r.calls.f
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const ph=await boot(true), web=await boot(false);
 await t('phone: the tip names both ways to aim, and the field hint matches',()=>{ assert.equal(ph.__rr.AIM.touch,true); assert(/Drag, or tap a spot/.test(ph.__rr.aimTip())); });
-await t('web: a mouse is told to click a spot',()=>{ assert.equal(web.__rr.AIM.touch,false); assert(/^Click where to slide/.test(web.__rr.aimTip())); });
+await t('web: a mouse is told to move it (build 298)',()=>{ assert.equal(web.__rr.AIM.touch,false); assert(/^Move the mouse to slide/.test(web.__rr.aimTip())); });
 await t('the turret slides: it moves sideways over the loop and stays on the ground line',()=>{
   for(const w of [ph,web]){ const xs=[]; for(let k=0;k<40;k++){ const f=frame(w.__rr,k*0.2); assert(typeof f.x==='number','turret drawn at '+k); xs.push(f.x); }
     assert(Math.max(...xs)-Math.min(...xs)>120,'slides across the field: '+Math.min(...xs)+'..'+Math.max(...xs)); } });
 await t('the turret never turns (no aiming angle)',()=>{ for(const w of [ph,web]) for(let k=0;k<20;k++){ const r=recCtx(); w.__rr.DEMO.steer(r.ctx,k*0.4);
   const i=r.calls.findIndex(c=>c[0]==='T'&&c[2]===127); const after=r.calls.slice(i+1,i+8).filter(c=>c[0]==='R'&&Math.abs(c[1])>1e-6); assert.equal(after.length,0,'turret rotated at t='+k*0.4); } });
-await t('phone shows DRAG then TAP; web shows CLICK',()=>{ const a=frame(ph.__rr,1).labels, b=frame(ph.__rr,6).labels, c=frame(web.__rr,1).labels;
-  assert(a.includes('DRAG')&&a.includes('or TAP'),a.join()); assert(b.includes('TAP')&&b.includes('or DRAG'),b.join()); assert(c.includes('CLICK')&&!c.includes('DRAG'),c.join()); });
+await t('phone shows DRAG then TAP; web shows MOVE (build 298)',()=>{ const a=frame(ph.__rr,1).labels, b=frame(ph.__rr,6).labels, c=frame(web.__rr,1).labels;
+  assert(a.includes('DRAG')&&a.includes('or TAP'),a.join()); assert(b.includes('TAP')&&b.includes('or DRAG'),b.join()); assert(c.includes('MOVE')&&!c.includes('DRAG')&&!c.includes('CLICK'),c.join()); });
 await t('a tap: the turret glides to the tapped spot and holds there',()=>{ const R=ph.__rr; assert(Math.abs(frame(R,4.1+1.4).x-70)<1,'holds at the first tap'); assert(Math.abs(frame(R,4.1+2.7).x-230)<1,'holds at the second tap'); });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

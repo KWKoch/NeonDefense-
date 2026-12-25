@@ -543,9 +543,16 @@ async function runPc(url) {
   chk('PC: the click that starts the level never reaches the field (turret stays put, no field press)', trace.every(x => / x300 /.test(x)) && !(await page.evaluate(() => __ev.length)), trace[0] + ' ... ' + trace.at(-1));
   // click through the in-battle tips with the mouse, then show the aiming tip as a PC player sees it
   for (let k = 0; k < 4; k++) { const t = await page.evaluate(() => { const c = document.querySelector('#coach .ccard'); return c ? (c.querySelector('h3') || {}).textContent : ''; });
-    if (t === 'Move the turret') { await page.waitForTimeout(1500); await shot('02-aim-tip-pc'); chk('PC: the aiming tip tells a mouse player to click', /Click where to slide/.test(await page.evaluate(() => document.querySelector('#coach .ccard').textContent))); break; }
+    if (t === 'Move the turret') { await page.waitForTimeout(1500); await shot('02-aim-tip-pc'); chk('PC: the aiming tip tells a mouse player to move the mouse', /Move the mouse to slide/.test(await page.evaluate(() => document.querySelector('#coach .ccard').textContent))); break; }
     if (!t) break; await mclick(page.locator('#coach button[data-c="next"]')); await page.waitForTimeout(500); }
   console.log('  NOTE PC start trace: ' + trace.join(' | ') + ' ; canvas events: ' + (await page.evaluate(() => __ev.join(' ')) || 'none'));
+  // build 298 (Keith: "When the game starts movement should be tied to mouse movement without a click"): close the tip, then only move the mouse
+  { const g = page.locator('#coach button[data-c="next"]'); if (await g.isVisible().catch(() => false)) await mclick(g); }
+  await page.waitForFunction(() => __rr.G.state === 'playing', null, { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(400);
+  const cb = await page.locator('#c').boundingBox(); const follow = [];
+  for (const fx of [0.15, 0.85]) { await page.mouse.move(cb.x + cb.width * fx, cb.y + cb.height * 0.5, { steps: 6 }); await page.waitForTimeout(700); follow.push(await page.evaluate(() => Math.round(__rr.T.x))); }
+  await shot('03-mouse-steers');
+  chk('PC: the turret follows the mouse with no click', follow[0] < 220 && follow[1] > 380 && !(await page.evaluate(() => __ev.some(x => /pointerdown/.test(x)))), 'turret x ' + follow.join(' then ') + ' (field 600 wide)');
   const tipT = await page.evaluate(() => { const h = document.querySelector('#coach .ccard'); return h ? h.textContent : ''; });
   chk('PC: no tip tells a mouse player to tap', !/\btap\b/i.test(tipT), tipT.slice(0, 140) || 'no tip up');
   await browser.close(); return { id: 'pc', label: 'Desktop PC', checks, shots, errors };
