@@ -452,6 +452,19 @@ async function runDevice(d, url, expectBuild) {
     await shot(page, '12-guide-mortar');
     chk('level 1 clear leads into the guided mortar unlock', gd.need === 'mortar' && gd.coach === 'gmortar' && gd.step === 0, JSON.stringify(gd));
   }
+  // Dec 25 2026 (a new player's first level 1 run never ended): play a whole level 1 on a fresh account in the real browser, the game's AI aiming,
+  // stepping the battle in chunks with real frames drawn in between, and check it ends with no script error
+  { const e0 = errors.length;
+    await page.evaluate(() => { const R = __rr; R.P = R.newP(); const P = R.P; P.intro = 1; P.tut = { v2: 1, tour: 1, run: 1 }; R.MAN.ai = true; R.startLevel(1, 'belt', false);
+      const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
+    let st = null; const end = Date.now() + 120000;
+    while (Date.now() < end) {
+      st = await page.evaluate(() => { const R = __rr, G = R.G; for (let i = 0; i < 300 && G.state !== 'won' && G.state !== 'over'; i++) {
+          if (G.state === 'cards') { R.pickCard(0); continue; } if (G.state !== 'playing') { const o = document.getElementById('teachov'); if (o) o.remove(); G.teachQ = []; G.state = 'playing'; }
+          R.update(1 / 30); } return { state: G.state, wave: G.wave, NW: G.NW }; });
+      if (st.state === 'won' || st.state === 'over') break; await page.waitForTimeout(60); }
+    await page.waitForTimeout(400); await shot(page, '13-level1-end');
+    chk('a fresh player\'s level 1 plays to the end in the real browser with no script error', !!st && (st.state === 'won' || st.state === 'over') && errors.length === e0, JSON.stringify(st) + ' ' + errors.slice(e0, e0 + 3).join(' | ')); }
   chk('no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
   return { id: d.id, label: d.label, build, checks, shots, errors };
