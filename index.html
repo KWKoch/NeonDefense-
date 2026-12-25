@@ -5447,7 +5447,7 @@ const SKT=[
   {id:'s1nova',name:'Nova',color:'#38ffd2',r:3,price:0,ss:1,look:{hull:'crown',brl:'rail',side:'fins',fx:'halo'}},   /* build 239: Season 1 premium tier 30 only, never sold */
   /* build 279 (Keith, Dec 24 2026, picked season skins on the pass): each season has its own pass-only turret skin (premium tier 24) and round skin (premium tier 12). Never sold. */
   {id:'s2aurora',name:'Aurora',color:'#7affc8',r:3,price:0,ss:2,look:{hull:'dome',brl:'twin',side:'wings',fx:'pulse'}},
-  {id:'s3pulsar',name:'Pulsar',color:'#ff9df5',r:3,price:0,ss:3,look:{hull:'spire',brl:'coil',side:'pods',fx:'rings'}},
+  /* build 308 (Keith: "kill pulsar"): the Season 3 Pulsar skin is removed; tier 24 of that pass gives its usual reward. */
   /* build 283 (Keith, Dec 24 2026: "Classic for now, and make their ammo themed too"): the classic monsters, drawn from the books and folklore
      (Stoker's Dracula, Shelley's creature, the Egyptian mummy), not from any film's designs. Each has a matching round skin. */
   {id:'dracula',name:'Dracula',color:'#ff2b4a',r:2,price:250,mon:'bat',look:{hull:'spire',brl:'rail',side:'wings',fx:'sparks'}},
@@ -5455,7 +5455,7 @@ const SKT=[
   {id:'mummy',name:'Mummy',color:'#ffd27a',r:2,price:250,mon:'scarab',look:{hull:'wedge',brl:'twin',side:'fins',fx:'runes'}},
   /* build 284 (Keith, Dec 24 2026: "We can also do seasonal adds that are purchase / pass /achievement based", then "Build the winter set"):
      sw: the season a skin belongs to. It shows and can be bought or earned only in that season, and stays owned after. ea: earned by reaching that endless wave, never sold. */
-  {id:'w2krampus',name:'Krampus',color:'#ff4a3d',r:3,price:500,sw:2,look:{hull:'spire',brl:'cannon',side:'wings',fx:'sparks'}},
+  /* build 308 (Keith: "kill Krampus"): the Krampus skin is removed; its Coal round stays in the winter shop. */
   {id:'w2snowman',name:'Snowman',color:'#e6f4ff',r:2,price:0,sw:2,ea:40,look:{hull:'dome',brl:'twin',side:'orbs',fx:'pulse'}}
 ];
 const SKR=[
@@ -5476,7 +5476,7 @@ const SKR=[
   {id:'w2snow',name:'Snowball',color:'#f2f8ff',st:'ball',price:0,sw:2,ea:40}   /* build 284: winter endless pair with Snowman */
 ];
 for(const x of SKT.concat(SKR)) x.price=(x.price||0)*GEMX;   /* build 303: gem prices x GEMX */
-const SEASON_SK={2:{t:'s2aurora',r:'s2frost'},3:{t:'s3pulsar',r:'s3spark'}};   /* build 279: each season's pass skins; add the next season's pair (with its art) before it starts */
+const SEASON_SK={2:{t:'s2aurora',r:'s2frost'},3:{r:'s3spark'}};   /* build 308: no Season 3 turret skin (Pulsar removed) */   /* build 279: each season's pass skins; add the next season's pair (with its art) before it starts */
 const skSeen=(x,kind)=>!(x.ss>seasonNo())&&!(x.ss&&!storeOn()&&!(kind&&skinOwned(kind,x.id)))&&(!x.sw||x.sw===seasonNo()||!!(kind&&skinOwned(kind,x.id)));   /* a season's skins show in the Shop once that season has started; build 284: a seasonal shop or endless skin shows only in its season, or once owned */
 const swThru=n=>new Date(seasonEnd(n)-1).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Los_Angeles'});   /* last day a season's own skins can be bought or earned */
 /* build 284: this season's endless skins, granted the first time a run reaches their wave. Returns the names granted now. */
@@ -6772,6 +6772,64 @@ const SKP={
     const sc=Math.sin(t*3)*2.5; P.part(g2=>{ g2.beginPath(); g2.moveTo(-13,11); g2.quadraticCurveTo(0,17,13,11); g2.lineTo(13,15); g2.quadraticCurveTo(0,21,-13,15); g2.closePath(); },'230,50,60',11,19);
     P.part(tsPoly([6,15,11,15,15+sc,25,10+sc,25]),'230,50,60',15,25); }
 };
+/* build 308 (Keith, Dec 25 2026, picking from the concept sheets: "Ember C, Glacier none redo, Volt V, Phantom A, Bastion C, Reaper B, Nova B, Aurora A, kill pulsar,
+   Dracula C, Frankenstein C, Mummy A, kill Krampus, Snowman B", then "Volt C"): the picked concepts replace the build 304 art. Phantom, Aurora, Mummy and Solar keep theirs. */
+Object.assign(SKP,{
+  /* Plasma Globe (Keith: "Volt C"): a glass plasma ball on a metal base, live arcs reaching from its core to the glass. */
+  volt:P=>{ const {g,t,rgb}=P, st=Math.floor(t*10);
+   P.barrels('coil'); P.body(tsPoly([-14,19,-10,11,10,11,14,19]),11,19,'90,100,110');
+   const glob=vArc(0,-2,15); glob(g); g.fillStyle=P.vec?'rgba(182,255,58,.08)':'rgba(30,40,60,.55)'; g.fill();
+   g.save(); glob(g); g.clip(); g.globalCompositeOperation='lighter'; g.shadowColor='rgb('+rgb+')'; g.shadowBlur=6;
+   for(let k=0;k<4;k++){ const a=k*1.57+t*.8+tsFr(st+k)*.6; g.strokeStyle='rgba(230,255,180,.9)'; g.lineWidth=1; g.beginPath(); g.moveTo(0,-2); for(let s=1;s<=4;s++){ const r=s*3.6; g.lineTo(Math.cos(a)*r+(tsFr(st*3+k*7+s)-.5)*4,-2+Math.sin(a)*r+(tsFr(st*5+k+s)-.5)*4); } g.stroke(); } g.restore();
+   vLine(g,'220,255,170',glob,1.2,.9); tsGlow(g,0,-2,8,rgb,.9); P.mark(vArc(0,-2,2.2),'255,255,255',0,-2,6);
+   g.fillStyle='rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(-6,-9,3,5,-.6,0,6.2832); g.fill(); },
+  /* Phoenix: a fire bird, two feathered flame wings sweeping up from a beaked body. */
+  ember:P=>{ const {g,t}=P, fl=Math.sin(t*4)*2;
+   for(const sg of [-1,1]) for(let k=0;k<3;k++){ const ox=(8+k*7)*sg, tip=-22+k*9+fl*(k%2?1:-1);
+     P.part(g2=>{ g2.beginPath(); g2.moveTo(6*sg,10-k*2); g2.quadraticCurveTo((ox+10*sg),4-k*3,(ox+16*sg),tip); g2.quadraticCurveTo((ox+4*sg),0,4*sg,14-k*2); g2.closePath(); },k===2?'255,90,30':k===1?'255,150,40':'255,210,80',tip,14); }
+   P.barrels('cannon');
+   P.body(g2=>{ g2.beginPath(); g2.moveTo(0,-14); g2.quadraticCurveTo(13,-4,11,17); g2.lineTo(-11,17); g2.quadraticCurveTo(-13,-4,0,-14); g2.closePath(); },-14,17,'120,60,30');
+   P.mark(tsPoly([0,-8,4,-3,0,-1,-4,-3]),'255,220,120',0,-4,8); P.mark(vArc(0,7,3.2),'255,170,60',0,7,12); },
+  /* Tower Shield: a big steel heater shield with a bold chevron and rivets round the rim. */
+  bastion:P=>{ const {g}=P;
+   P.barrels('twin');
+   const sh=g2=>{ g2.beginPath(); g2.moveTo(-17,-12); g2.lineTo(17,-12); g2.lineTo(17,2); g2.quadraticCurveTo(15,16,0,24); g2.quadraticCurveTo(-15,16,-17,2); g2.closePath(); };
+   P.body(sh,-12,24,'190,200,212','mid');
+   P.part(tsPoly([-15,4,0,-6,15,4,15,10,0,0,-15,10]),'60,110,220',-6,10);
+   for(const [x,y] of [[-14,-9],[14,-9],[-14,4],[14,4],[0,20]]) P.mark(vArc(x,y,1),'230,235,240',x,y,2,.9); },
+  /* Skull: a grinning skull, deep sockets with pink embers and a row of teeth. */
+  reaper:P=>{ const {g,t,rgb}=P;
+   P.barrels('rail');
+   const sk=g2=>{ g2.beginPath(); g2.moveTo(-9,18); g2.lineTo(-10,10); g2.quadraticCurveTo(-17,6,-16,-4); g2.quadraticCurveTo(-15,-18,0,-18); g2.quadraticCurveTo(15,-18,16,-4); g2.quadraticCurveTo(17,6,10,10); g2.lineTo(9,18); g2.closePath(); };
+   P.body(sk,-18,18,'225,215,230','light');
+   for(const sx of [-6,6]){ P.hole(g2=>{ g2.beginPath(); g2.ellipse(sx,-2,4.6,5,0,0,6.2832); }); tsGlow(g,sx,-1,5,rgb,.9); }
+   P.hole(tsPoly([0,4,2,8,-2,8]));
+   for(let k=0;k<5;k++) P.hole(tsPoly([-7.5+k*3,11,-5.5+k*3,11,-5.5+k*3,16,-7.5+k*3,16]),.85); },
+  /* Supernova: the body is a bright eight-point star whose spikes pulse like a heartbeat. */
+  nova:P=>{ const {g,t,rgb}=P, s=1+.12*Math.sin(t*3);
+   P.barrels('rail'); const pts=[]; for(let k=0;k<16;k++){ const a=k*.3927-1.5708, r=k%2?8:(k%4?15:20)*s; pts.push(Math.cos(a)*r,4+Math.sin(a)*r); }
+   tsGlow(g,0,4,30,rgb,.5); P.body(tsPoly(pts),-16,24,'120,255,220','light'); P.mark(vArc(0,4,4),'255,255,255',0,4,12); },
+  /* Bat Wings: a dark body spreading two great bat wings with red membranes. */
+  dracula:P=>{ const {g,t}=P, fl=Math.sin(t*3)*3;
+   for(const sg of [-1,1]) P.part(g2=>{ g2.beginPath(); g2.moveTo(8*sg,-6); g2.lineTo(20*sg,-18+fl); g2.lineTo(36*sg,-10+fl); g2.quadraticCurveTo(32*sg,-4,30*sg,2+fl*.5); g2.quadraticCurveTo(25*sg,-1,22*sg,6); g2.quadraticCurveTo(17*sg,2,12*sg,10); g2.closePath(); },'190,20,40',-18,10);
+   P.barrels('rail'); P.body(tsPoly([-11,17,-13,0,-6,-12,0,-6,6,-12,13,0,11,17]),-12,17,'45,15,25');
+   for(const sx of [-3,3]) P.mark(vArc(sx,2,1.4),'255,60,80',sx,2,5); for(const sx of [-2,2]) P.mark(tsPoly([sx-.8,9,sx+.8,9,sx,12]),'255,255,255',sx,10,2,.9); },
+  /* Patchwork: a body sewn from mismatched green patches, heavy stitches, big bolts, one bright eye. */
+  frank:P=>{ const {g,t,rgb}=P;
+   for(const sg of [-1,1]){ P.part(tsPoly(tsMir([15,6,25,6,25,12,15,12],sg)),'160,170,180',6,12); P.part(tsPoly(tsMir([25,3,29,3,29,15,25,15],sg)),'200,210,220',3,15); }
+   P.barrels('twin');
+   const hull=tsPoly([-16,18,-16,-8,16,-8,16,18]); P.body(hull,-8,18,'100,160,95','mid');
+   g.save(); hull(g); g.clip(); P.part(tsPoly([-17,-9,2,-9,-3,6,-17,4]),'80,130,80',-9,6); P.part(tsPoly([4,4,17,2,17,19,8,19]),'130,190,110',2,19); g.restore();
+   g.strokeStyle=P.vec?'rgba('+rgb+',.9)':'rgba(20,30,20,.9)'; g.lineWidth=1.2; for(const s of [[2,-9,-3,6],[-3,6,-17,4],[4,4,17,2],[4,4,8,19]]){ g.beginPath(); g.moveTo(s[0],s[1]); g.lineTo(s[2],s[3]); g.stroke(); const n=4; for(let q=1;q<n;q++){ const x=s[0]+(s[2]-s[0])*q/n, y=s[1]+(s[3]-s[1])*q/n; g.beginPath(); g.moveTo(x-1.6,y-1.6); g.lineTo(x+1.6,y+1.6); g.stroke(); } }
+   P.mark(vArc(-8,-2,2.4),'230,255,200',-8,-2,8); },
+  /* Top Hat: a two-ball snowman in a black top hat with a red band, coal buttons, stick arms. */
+  snowman:P=>{ const {g,t}=P;
+   P.body(vArc(0,13,11),2,24,'225,238,255','light'); const coal=(x,y,r)=>{ if(P.vec) P.mark(vArc(x,y,r),'255,255,255',x,y,3,1); else P.hole(vArc(x,y,r),.95); }; for(const y of [9,14,19]) coal(0,y,1.3);
+   P.barrels('twin');
+   P.body(vArc(0,-4,8.5),-12,5,'225,238,255','light'); for(const sx of [-3,3]) coal(sx,-6,1.2); P.part(tsPoly([0,-4,7,-2.5,0,-1]),'255,140,40',-4,-1);
+   P.body(tsPoly([-10,-11,10,-11,10,-13,-10,-13]),-13,-11,'30,30,40'); P.body(tsPoly([-6.5,-13,6.5,-13,6.5,-25,-6.5,-25]),-25,-13,'30,30,40'); P.part(tsPoly([-6.5,-15,6.5,-15,6.5,-17.5,-6.5,-17.5]),'230,50,60',-17.5,-15);
+   for(const sg of [-1,1]){ const a=Math.sin(t*1.5+sg)*.1; g.save(); g.translate(10*sg,10); g.rotate(a*sg); P.part(tsPoly([0,-1,20*sg,-9,20*sg,-7.6,0,1]),'140,100,60',-9,1); g.restore(); } },
+});
 const SKP_ID={s1nova:'nova',s2aurora:'aurora',s3pulsar:'pulsar',w2krampus:'krampus',w2snowman:'snowman'};
 const skpOf=id=>SKP[SKP_ID[id]||id];
 function skPrem(g,o,rgb,t,r,rr,hot){ const f=skpOf(o.id.slice(3)); g.save(); g.lineJoin='round'; g.lineCap='round'; f(pmP(g,o,rgb,t,hot)); g.restore(); }

@@ -265,6 +265,12 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   Classic art: shaded solid parts. Vector art: the same shapes as a dark body with one clean neon edge. Same footprint, barrels and hits; the old painters
   stay in code. Test: tests/skins304.test.mjs.
 
+- **Turret skins from Keith's concept picks (Dec 25 2026, build 308).** "Ember C, Glacier none redo, Volt V, Phantom A, Bastion C, Reaper B, Nova B, Aurora A,
+  kill pulsar, Dracula C, Frankenstein C, Mummy A, kill Krampus, Snowman B", then "Volt C". Ember is a Phoenix, Volt a Plasma Globe, Bastion a Tower Shield,
+  Reaper a Skull, Nova a Supernova, Dracula has Bat Wings, Frankenstein is Patchwork, the Snowman wears a Top Hat; Phantom, Aurora, Mummy and Solar keep
+  their build 304/307 art. Pulsar (Season 3 pass skin) and Krampus (winter shop skin) are removed; Season 3 tier 24 gives its usual reward and the Coal round
+  stays in the winter shop. Glacier waits on new concepts. Concept sheets: neon-defense/shots/skin-concepts-*.jpg.
+
 - **Skin hints must read at card size (Dec 25 2026, build 307).** Keith on the Aurora skin: "What is this supposed to be?" Aurora is now a rippling curtain
   of light (green into teal and violet) above the turret; Dracula wears a bat with fangs, Frankenstein a jagged hair fringe, the Mummy clear wrap bands and two
   eyes, and the Vector Snowman shows its eyes. Shop previews show one barrel so the theme reads at card size; battle draws the real barrel count.

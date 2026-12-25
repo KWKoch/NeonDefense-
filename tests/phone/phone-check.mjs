@@ -288,7 +288,7 @@ async function runDevice(d, url, expectBuild) {
       const tx = R.T.x, ty = 560; for (let i = 0; i < 9; i++) { const a = -1.5708 + (i - 4) * 0.16, d = 90 + (i % 3) * 120; G.bullets.push({ x: tx + Math.cos(a) * d, y: ty + Math.sin(a) * d, vx: Math.cos(a) * 18, vy: Math.sin(a) * 18, dmg: 1, pierce: 0, hits: [], sp: 0 }); }
       const a2 = document.getElementById('achToast'); if (a2) a2.style.display = 'none'; return R.VEC.on && !!R.SKV[tid] && !!R.RV[rid]; }, [tid, rid]);
     let skOk = true; const skE0 = errors.length;
-    for (const [tid, rid] of [['solar', 'prism'], ['reaper', 'star'], ['volt', 'plasma'], ['glacier', 'comet'], ['ember', 'crimson'], ['phantom', 'violet'], ['bastion', 'toxic'], ['dracula', 'bat'], ['frank', 'galv'], ['mummy', 'scarab'], ['w2krampus', 'w2coal'], ['w2snowman', 'w2snow']]) {
+    for (const [tid, rid] of [['solar', 'prism'], ['reaper', 'star'], ['volt', 'plasma'], ['glacier', 'comet'], ['ember', 'crimson'], ['phantom', 'violet'], ['bastion', 'toxic'], ['dracula', 'bat'], ['frank', 'galv'], ['mummy', 'scarab'], ['s1nova', 'w2coal'], ['w2snowman', 'w2snow']]) {
       skOk = (await skinField(tid, rid)) && skOk; await page.waitForTimeout(160); await shot(page, '04t-skins-' + tid + '-' + rid); }
     await page.evaluate(() => { const k = __rr.skinP(); k.t = 'std'; k.r = 'std'; __rr.G.bullets.length = 0; });
     chk('every vector turret skin and round shape draws in battle', skOk && errors.length === skE0, 'drawn ' + skOk + (errors.length > skE0 ? ', ' + errors.slice(skE0).join(' | ') : ''));
@@ -440,7 +440,7 @@ async function runDevice(d, url, expectBuild) {
     await scr('fit-sheet-skin', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:ember'; __rr.renderArmory(); });
     await scr('fit-sheet-round', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:r:prism'; __rr.renderArmory(); });
     for (const k of ['t:dracula', 't:frank', 't:mummy', 'r:bat']) await scr('fit-sheet-' + k.replace(':', '-'), "__rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:" + k + "'; __rr.renderArmory();");
-    await scr('fit-sheet-krampus', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:t:w2krampus'; __rr.renderArmory(); });   // build 284: winter shop skin, with its season line
+    await scr('fit-sheet-coal', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:r:w2coal'; __rr.renderArmory(); });   // build 308: Krampus removed (Keith), its Coal round stays   // build 284: winter shop skin, with its season line
     await scr('fit-sheet-slot2', () => { const P = __rr.P; P.slot2 = 0; __rr.UI.gs = ''; __rr.UI.nav = 'arsenal'; __rr.UI.s2 = 1; __rr.renderArmory(); });   // build 286: the locked slot's two ways in
     await page.evaluate(() => { __rr.UI.s2 = 0; });
     // build 288: the loadout screen before a level, with the locked second slot as a plus, then its level 15 / price sheet; Start and every button on screen
