@@ -550,9 +550,11 @@ async function runPc(url) {
   { const g = page.locator('#coach button[data-c="next"]'); if (await g.isVisible().catch(() => false)) await mclick(g); }
   await page.waitForFunction(() => __rr.G.state === 'playing', null, { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(400);
   const cb = await page.locator('#c').boundingBox(); const follow = [];
-  for (const fx of [0.15, 0.85]) { await page.mouse.move(cb.x + cb.width * fx, cb.y + cb.height * 0.5, { steps: 6 }); await page.waitForTimeout(700); follow.push(await page.evaluate(() => Math.round(__rr.T.x))); }
+  const clearCards = async () => { for (let k = 0; k < 4; k++) { const b = page.locator('#teachov .tcard button, #coach button[data-c="next"]').first(); if (!(await b.isVisible().catch(() => false))) break; await mclick(b); await page.waitForTimeout(400); } };
+  for (const fx of [0.15, 0.85]) { await clearCards(); await page.mouse.move(cb.x + cb.width * fx, cb.y + cb.height * 0.5, { steps: 6 }); await page.waitForTimeout(700);
+    follow.push(await page.evaluate(() => Math.round(__rr.T.x)) + (await page.evaluate(() => __rr.G.state === 'playing') ? '' : '(' + await page.evaluate(() => __rr.G.state) + ')')); }
   await shot('03-mouse-steers');
-  chk('PC: the turret follows the mouse with no click', follow[0] < 220 && follow[1] > 380 && !(await page.evaluate(() => __ev.some(x => /pointerdown/.test(x)))), 'turret x ' + follow.join(' then ') + ' (field 600 wide)');
+  chk('PC: the turret follows the mouse with no click', parseInt(follow[0]) < 220 && parseInt(follow[1]) > 380 && /^\d+$/.test(follow[1]) && !(await page.evaluate(() => __ev.some(x => /pointerdown/.test(x)))), 'turret x ' + follow.join(' then ') + ' (field 600 wide)');
   const tipT = await page.evaluate(() => { const h = document.querySelector('#coach .ccard'); return h ? h.textContent : ''; });
   chk('PC: no tip tells a mouse player to tap', !/\btap\b/i.test(tipT), tipT.slice(0, 140) || 'no tip up');
   await browser.close(); return { id: 'pc', label: 'Desktop PC', checks, shots, errors };
