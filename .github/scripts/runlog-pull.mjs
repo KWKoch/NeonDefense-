@@ -4,15 +4,19 @@
 const T=process.env.TOKEN, P=process.env.PROJECT||'neon-defense-71212';
 const B=`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/users`;
 let docs=[], pt='';
-do { const r=await fetch(B+'?pageSize=300&mask.fieldPaths=data'+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:{Authorization:'Bearer '+T}});
+do { const r=await fetch(B+'?pageSize=300&mask.fieldPaths=data&mask.fieldPaths=updated'+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:{Authorization:'Bearer '+T}});
   if(!r.ok){ console.log('Firestore read failed: HTTP '+r.status+' '+(await r.text()).slice(0,300)); process.exit(1); }
   const j=await r.json(); docs=docs.concat(j.documents||[]); pt=j.nextPageToken||''; } while(pt);
 const players=[];
 const diag=[];
 for(const d of docs){ let rl=[], s={}, raw=((d.fields||{}).data||{}).stringValue; try{ s=JSON.parse(raw||'{}'); rl=Array.isArray(s.rl)?s.rl:[]; }catch(e){ s={bad:1}; } if(rl.length) players.push(rl);
   const best=Object.values(s.prog||{}).reduce((a,q)=>Math.max(a,+(q&&q.best)||0),0);
-  diag.push(`SAVE data ${raw?raw.length:'none ('+Object.keys(d.fields||{}).join('/')+')'} chars, build ${+s.build||0}, lvx ${s.lvx??'-'}, best level ${best}, rl ${Array.isArray(s.rl)?s.rl.length:'missing'}${s.bad?' (did not parse)':''}`); }
-diag.sort().forEach(l=>console.log(l));   /* Dec 24 2026: shape of each save (no ids), to see why a run log is missing */
+  /* Dec 25 2026: how long ago the save last changed (minutes, no clock time) and its newest game events, to tell a crash (no run end) from a finished run */
+  const upd=+(((d.fields||{}).updated||{}).integerValue||0), ago=upd?Math.round((Date.now()-upd)/60000):null;
+  const ev=Array.isArray(s.ledger)?s.ledger.slice(-4).map(x=>String(x.k||'')+(x.d?':'+String(x.d).slice(0,24):'')).join(' | '):'-';
+  const lastRun=rl.length?rl[rl.length-1]:null;
+  diag.push({ago:ago??1e9,line:`SAVE last saved ${ago===null?'?':ago+' min'} ago, data ${raw?raw.length:'none ('+Object.keys(d.fields||{}).join('/')+')'} chars, best level ${best}, intro ${s.intro?1:0}, tutorial ${JSON.stringify(s.tut||{})}, runs ${Array.isArray(s.rl)?s.rl.length:'none'}${lastRun?' (last: build '+lastRun.b+' level '+lastRun.n+' '+lastRun.r+' wave '+lastRun.wv+'/'+lastRun.nw+')':''}, events ${ev}${s.bad?' (did not parse)':''}`}); }
+diag.sort((x,y)=>x.ago-y.ago).forEach(l=>console.log(l.line));   /* Dec 24 2026: shape of each save (no ids), to see why a run log is missing */
 players.sort((a,b)=>b.length-a.length);
 const keep=r=>{ const o={}; for(const k of ['b','w','n','e','r','wv','nw','s','hp','md','wd','lo','lv','tn','c','rv','tw','hl','rg','hn']) if(k in r) o[k]=r[k]; return o; };
 const since=+(process.env.SINCE_BUILD||0);
