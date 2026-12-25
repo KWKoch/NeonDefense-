@@ -24,16 +24,16 @@ R.P.prog={belt:{best:25,sel:5,perf:{},eclr:{},stars:{}}}; R.P.world='belt'; R.P.
 const show=()=>{ R.UI.nav='shop'; R.UI.stab='skins'; R.UI.gs=null; R.renderArmory(); return d.getElementById('content').innerHTML; };
 const T=id=>R.SKT.find(x=>x.id===id), Rd=id=>R.SKR.find(x=>x.id===id);
 
-await t('winter set: Krampus 500 gems and Coal 250 gems sold in season 2; Snowman and Snowball earned at endless wave 40; Aurora and Frost Shard stay on the pass', async()=>{
-  assert.equal(R.seasonNo(),2); assert.deepEqual([T('w2krampus').price,T('w2krampus').sw,Rd('w2coal').price,Rd('w2coal').sw],[500*R.GEMX,2,250*R.GEMX,2]);
+await t('winter set: Coal 250 gems sold in season 2 (Krampus removed in build 308, Keith: "kill Krampus"); Snowman and Snowball earned at endless wave 40; Aurora and Frost Shard stay on the pass', async()=>{
+  assert.equal(R.seasonNo(),2); assert(!T('w2krampus'),'Krampus removed'); assert.deepEqual([Rd('w2coal').price,Rd('w2coal').sw],[250*R.GEMX,2]);
   assert.deepEqual([T('w2snowman').ea,T('w2snowman').sw,Rd('w2snow').ea,Rd('w2snow').sw],[40,2,40,2]); assert.deepEqual(R.SEASON_SK[2],{t:'s2aurora',r:'s2frost'});
-  const h=show(); for(const id of ['t:w2krampus','r:w2coal','t:w2snowman','r:w2snow','t:s2aurora','r:s2frost']) assert(h.includes('data-gs="s:'+id+'"'),id+' shows');
+  const h=show(); for(const id of ['r:w2coal','t:w2snowman','r:w2snow','t:s2aurora','r:s2frost']) assert(h.includes('data-gs="s:'+id+'"'),id+' shows');
   assert(/Endless wave 40/.test(h)); assert.equal(R.swThru(2),'Jan 2','on sale through Jan 2 (the season ends at midnight Pacific)');
 });
 
-await t('Krampus can be bought with gems in its season; the endless skins cannot be bought', async()=>{
-  R.P.gems=1000*R.GEMX; R.UI.gs='s:t:w2krampus'; R.renderArmory(); assert(/Winter only/.test(d.getElementById('content').innerHTML)); R.skinAct('buy:t:w2krampus'); assert(R.skinP().own.t.w2krampus); assert.equal(R.P.gems,500*R.GEMX);
-  R.skinAct('buy:t:w2snowman'); R.skinAct('buy:r:w2snow'); assert(!R.skinP().own.t.w2snowman&&!R.skinP().own.r.w2snow); assert.equal(R.P.gems,500*R.GEMX);
+await t('Coal can be bought with gems in its season; the endless skins cannot be bought', async()=>{
+  R.P.gems=1000*R.GEMX; R.UI.gs='s:r:w2coal'; R.renderArmory(); assert(/Winter only/.test(d.getElementById('content').innerHTML)); R.skinAct('buy:r:w2coal'); assert(R.skinP().own.r.w2coal); assert.equal(R.P.gems,750*R.GEMX);
+  R.skinAct('buy:t:w2snowman'); R.skinAct('buy:r:w2snow'); assert(!R.skinP().own.t.w2snowman&&!R.skinP().own.r.w2snow); assert.equal(R.P.gems,750*R.GEMX);
   R.UI.gs='s:t:w2snowman'; R.renderArmory(); const h=d.getElementById('content').innerHTML; assert(/Reach wave 40 in Endless/.test(h)); assert(!/data-skin="buy:t:w2snowman"/.test(h));
 });
 
@@ -52,15 +52,15 @@ await t('a short run grants nothing; the run-over check also counts a run that e
   R.P.en=50; R.tryEndless(); R.G.state='playing'; R.G.wave=41; R.G.hp=0; R.gameOver(); assert(R.skinP().own.t.w2snowman&&R.skinP().own.r.w2snow);
 });
 
-await t('after the season: Krampus and Coal leave the Shop unless owned, owned ones stay; endless wave 40 no longer grants the winter pair', async()=>{
+await t('after the season: winter skins leave the Shop unless owned, owned ones stay; endless wave 40 no longer grants the winter pair', async()=>{
   delete R.skinP().own.t.w2snowman; delete R.skinP().own.r.w2snow; now=S0+65*DAY; assert.equal(R.seasonNo(),3);
-  const h=show(); assert(h.includes('data-gs="s:t:w2krampus"'),'owned Krampus stays'); assert(!h.includes('data-gs="s:r:w2coal"'),'unbought Coal gone'); assert(!h.includes('s:t:w2snowman'),'unearned Snowman gone');
-  R.P.gems=1000; R.skinAct('buy:r:w2coal'); assert(!R.skinP().own.r.w2coal); assert.equal(R.P.gems,1000);
+  const h=show(); assert(h.includes('data-gs="s:r:w2coal"'),'owned Coal stays'); assert(!h.includes('s:t:w2snowman'),'unearned Snowman gone');
+  R.P.gems=1000; R.skinAct('buy:t:w2snowman'); assert(!R.skinP().own.t.w2snowman); assert.equal(R.P.gems,1000);
   assert.deepEqual(R.seasonEA(60),[]); R.UI.endless=true; assert(!/Winter goal/.test(R.battleHtml()));
-  R.skinAct('eq:t:w2krampus'); assert.equal(R.skinP().t,'w2krampus','still equips');
+  R.skinAct('eq:r:w2coal'); assert.equal(R.skinP().r,'w2coal','still equips');
 });
 
 await t('every winter skin has its own vector art inside the turret and round footprint', async()=>{
-  for(const id of ['w2krampus','w2snowman']) assert(R.SKV[id],id); for(const id of ['w2coal','w2snow']) assert(R.RV[id],id);
+  for(const id of ['w2snowman']) assert(R.SKV[id],id); for(const id of ['w2coal','w2snow']) assert(R.RV[id],id);
 });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

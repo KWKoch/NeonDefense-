@@ -29,7 +29,7 @@ await t('no store: no money item anywhere and no dead end', async()=>{
   let h=shop('daily'); assert(!/data-stab="gems"/.test(h),'no Gems tab'); assert(R.shopTabs().every(x=>x[0]!=='gems'));
   R.UI.stab='gems'; R.renderArmory(); assert(!/data-sku=/.test(d.getElementById('content').innerHTML),'asking for the Gems tab falls back to another tab');
   h=shop('season'); assert(!/data-sku=|paythree|Premium/.test(h),'no premium tiers or pass buttons'); assert(/data-tier="1:f"/.test(h),'the free track is there'); assert(!/data-tier="1:p"/.test(h));
-  h=shop('skins'); assert(!/s:t:s2aurora|s:r:s2frost/.test(h),'pass-only skins hidden'); assert(/s:t:w2krampus/.test(h)||R.seasonNo()!==2,'gem skins stay');
+  h=shop('skins'); assert(!/s:t:s2aurora|s:r:s2frost/.test(h),'pass-only skins hidden'); assert(/s:r:w2coal/.test(h)||R.seasonNo()!==2,'gem skins stay');
   R.P.slot2=0; R.P.prog={belt:{best:7,sel:1,perf:{},eclr:{},stars:{}}}; R.UI.nav='arsenal'; R.UI.s2=1; R.renderArmory(); const s=R.loadoutHtml();
   assert(/Beat level 15/.test(s)); assert(!/data-gem="slot2"|data-sku="slot2"|or buy/.test(s),'level 15 is the only way in');
   R.P.wown={mortar:1}; R.P.en=99; R.UI.nav='battle'; R.preOpen(5,false); const pr=d.getElementById('pre'); assert(!pr.hidden); pr.querySelector('[data-p="s2"]').click();
