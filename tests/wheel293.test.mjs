@@ -31,7 +31,7 @@ await t('odds add to 100, every slice is listed with its odds, slices are sized 
   R.toArmory(); R.UI.nav='battle'; R.renderArmory(); d.querySelector('[data-act="wheel"]').click(); assert(!wo().hidden,'flies over the Battle screen'); assert.equal(R.G.state,'armory');
   const h=wo().innerHTML; for(const x of R.WHEEL) assert(new RegExp(x.name+'[\\s\\S]*?'+x.p+'%').test(h),x.id+' odds shown');
   let a=0; for(const x of R.WHEEL){ const b=a+x.p*3.6; assert(h.includes(x.c+' '+a+'deg '+b+'deg'),x.id+' slice size'); a=b; }
-  const c={}; for(let i=0;i<10000;i++){ const id=R.wheelPick(); c[id]=(c[id]||0)+1; } for(const x of R.WHEEL) assert(Math.abs(c[x.id]/100-x.p)<1.5,x.id+' drawn at its odds: '+c[x.id]);
+  const c={}; for(let i=0;i<10000;i++){ const id=R.wheelPick(i/100); c[id]=(c[id]||0)+1; } for(const x of R.WHEEL) assert.equal(c[x.id],x.p*100,x.id+' covers exactly its odds of the draw');
 });
 
 await t('every run keeps its built-in +20% fire rate; the boost adds only on the run it was won for', async()=>{
