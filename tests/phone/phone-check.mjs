@@ -504,6 +504,38 @@ for (const d of DEVICES.filter(x => (!only || x.id === only) && (iphoneOn || x.b
   try { results.push(await runDevice(d, url, expectBuild)); }
   catch (e) { console.log('  FAIL crashed: ' + e.message.split('\n')[0]); results.push({ id: d.id, label: d.label, checks: [{ name: 'run finished', pass: false, info: e.message.split('\n')[0] }], shots: [], errors: [] }); }
 }
+// build 297 (Keith, Dec 25 2026: "on pc the click to start the level seems to run from the click. Also we need to determine if browser is being played on a pc,
+// and if so give mouse control tutorial"): a desktop Chrome with a mouse and no touch screen starts a level with a real mouse click
+if (!only || only === 'pc') { console.log('\nDesktop PC (Chrome, mouse)'); try { results.push(await runPc(url)); } catch (e) { console.log('  FAIL crashed: ' + e.message.split('\n')[0]); results.push({ id: 'pc', label: 'Desktop PC', checks: [{ name: 'run finished', pass: false, info: e.message.split('\n')[0] }], shots: [], errors: [] }); } }
+async function runPc(url) {
+  const checks = [], shots = [], errors = []; const dir = path.join(OUT, 'pc'); fs.mkdirSync(dir, { recursive: true });
+  const chk = (name, pass, info) => { checks.push({ name, pass, info }); console.log(`  ${pass ? 'PASS' : 'FAIL'} ${name}${info ? ' (' + info + ')' : ''}`); };
+  const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false, serviceWorkers: 'block', locale: 'en-US' });
+  await ctx.addInitScript(() => { window.__forceTeach = true; try { localStorage.setItem('nd-signed-in', '1'); } catch (e) {} });
+  await ctx.route('**/*', r => BLOCK.some(rx => rx.test(r.request().url())) ? r.abort() : r.continue());
+  const page = await ctx.newPage(); page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  const shot = async name => { const f = path.join(dir, name + '.png'); await page.screenshot({ path: f }); shots.push(path.relative(OUT, f)); if (process.env.PHONE_LOG_SHOTS) { const j = await page.screenshot({ type: 'jpeg', quality: 40 }); console.log(`SHOT pc/${name} ${j.toString('base64')}`); } };
+  await page.goto(url, { waitUntil: 'load', timeout: 45000 }); await page.waitForFunction(() => window.__rr && window.__rr.G, null, { timeout: 30000 });
+  await page.waitForFunction(() => document.getElementById('gate').hidden, null, { timeout: 15000 }).catch(() => {});
+  const skip = page.locator('#introov button', { hasText: 'Skip' }); if (await skip.isVisible().catch(() => false)) await skip.click();
+  chk('PC: a mouse with no touch screen gets the mouse tips', await page.evaluate(() => __rr.AIM.touch === false), 'AIM.touch ' + await page.evaluate(() => __rr.AIM.touch));
+  // a returning player on the Battle screen, every tip already seen except the in-battle aiming tip
+  await page.evaluate(() => { const R = __rr; R.P.tut = { v2: 1, tour: 1, grab: 1, cmdrun: 1, gift: 1, gift2: 1 }; for (const k in R.COACH) if (k !== 'run') R.P.tut[k] = 1; R.P.prog = R.P.prog || {}; const c = document.getElementById('coach'); if (c) c.remove(); R.toArmory(); R.UI.nav = 'battle'; R.renderArmory(); });
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { window.__ev = []; const cv = document.querySelector('canvas#c') || document.querySelector('canvas:not(#pv)'); for (const k of ['pointerdown', 'pointerup', 'click', 'pointermove']) document.getElementById('c') && document.getElementById('c').addEventListener(k, e => { if (k !== 'pointermove' || __ev.length < 40) __ev.push(k + '@' + Math.round(performance.now())); }, true); window.__t0 = 0; });
+  const btn = page.locator('#armory button[data-act="deploy"]').first(); const bb = await btn.boundingBox();
+  if (!bb) { chk('PC: Battle button found', false); await browser.close(); return { id: 'pc', label: 'Desktop PC', checks, shots, errors }; }
+  await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.evaluate(() => { window.__t0 = performance.now(); }); await page.mouse.down(); await page.mouse.up();
+  const pre = await page.evaluate(() => !document.getElementById('pre').hidden); if (pre) { const go = page.locator('#pre [data-p="go"]'); const gb = await go.boundingBox(); await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await page.mouse.down(); await page.mouse.up(); }
+  const trace = await page.evaluate(() => new Promise(res => { const out = []; const t0 = performance.now(); const iv = setInterval(() => { const R = __rr, G = R.G; out.push(Math.round(performance.now() - t0) + 'ms ' + G.state + ' x' + Math.round(R.T.x) + (R.T.target ? ' aim' : '') + ' wave' + G.wave + ' t' + (G.waveT || 0).toFixed(2) + ' n' + G.enemies.length);
+    if (performance.now() - t0 > 1600) { clearInterval(iv); res(out); } }, 200); }));
+  await shot('01-level-start');
+  console.log('  NOTE PC start trace: ' + trace.join(' | ') + ' ; canvas events: ' + (await page.evaluate(() => __ev.join(' ')) || 'none'));
+  const tipT = await page.evaluate(() => { const h = document.querySelector('#coach .ccard'); return h ? h.textContent : ''; });
+  if (tipT) await shot('02-run-tip');
+  chk('PC: no tip tells a mouse player to tap', !/\btap\b/i.test(tipT), tipT.slice(0, 140) || 'no tip up');
+  await browser.close(); return { id: 'pc', label: 'Desktop PC', checks, shots, errors };
+}
 if (server) server.srv.close();
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ url, expectBuild, at: new Date().toISOString(), results }, null, 2));
 const failed = results.flatMap(r => r.checks.filter(c => c.pass === false).map(c => `${r.label}: ${c.name}${c.info ? ' (' + c.info + ')' : ''}`));
