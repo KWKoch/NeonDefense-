@@ -523,6 +523,7 @@ async function runPc(url) {
   await page.evaluate(() => { window.__ev = []; const c = document.getElementById('c'); for (const k of ['pointerdown', 'pointerup', 'click']) c.addEventListener(k, e => __ev.push(k + '@' + Math.round(performance.now() - (window.__t0 || 0))), true); });
   const mclick = async loc => { const b = await loc.boundingBox(); if (!b) return false; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(60); await page.mouse.down(); await page.waitForTimeout(80); await page.mouse.up(); return true; };
   const steps = [];
+  await page.waitForFunction(() => document.querySelector('#coach .ccard'), null, { timeout: 6000 }).catch(() => {}); await page.waitForTimeout(500);
   for (let k = 0; k < 14; k++) {
     const st = await page.evaluate(() => { const G = __rr.G, c = document.querySelector('#coach .ccard'); return { s: G.state, t: c ? (c.querySelector('h3') || {}).textContent : '', tap: !!document.querySelector('#coach.act'), pre: !document.getElementById('pre').hidden }; });
     steps.push(st.s + (st.t ? ':' + st.t : '') + (st.pre ? ':loadout' : ''));
