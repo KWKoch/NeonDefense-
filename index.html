@@ -1515,7 +1515,7 @@ let WAVEHP=0.1, CRK=1, HPK=6.0, MOBN=18, MOBF=3.2, HPG=1.07, HPA=0, POOL0=55, PO
 const n1=v=>v<10?v.toFixed(1):String(Math.round(v));
 const CHAIN_JUMP=0.5;   /* arcs that jump on from the first target hit for half of what they did before */
 const CHAIN_DMG=0.375, CHAIN_SPD=0.75;   /* chain lightning nerfs: damage is 75% x 50% of the original, firing is 25% slower */
-/* build 301 (Keith, Dec 25 2026: "Or we could increase the cost of gem purchases to fit?", "Just adjust the price per gem to fit, this way we can give out
+/* build 303 (Keith, Dec 25 2026: "Or we could increase the cost of gem purchases to fit?", "Just adjust the price per gem to fit, this way we can give out
    easy rewards still without jacking the economy up"): every gem price is GEMX times what it was and every real-money gem pack gives GEMX times the gems,
    so a dollar buys the same items and free gem earn (unchanged) goes GEMX times slower. Set from the Dec 25 gem audit: about 250 gems from the first 14
    levels (about an hour of battle) bought a 250-gem skin; at 3x that skin is 750. Gem rewards (levels, stars, achievements, chest, ads) are not scaled. */
@@ -5399,7 +5399,7 @@ const SKR=[
   {id:'w2coal',name:'Coal',color:'#ff8a3d',st:'ball',price:250,sw:2},          /* build 284: winter shop pair with Krampus */
   {id:'w2snow',name:'Snowball',color:'#f2f8ff',st:'ball',price:0,sw:2,ea:40}   /* build 284: winter endless pair with Snowman */
 ];
-for(const x of SKT.concat(SKR)) x.price=(x.price||0)*GEMX;   /* build 301: gem prices x GEMX */
+for(const x of SKT.concat(SKR)) x.price=(x.price||0)*GEMX;   /* build 303: gem prices x GEMX */
 const SEASON_SK={2:{t:'s2aurora',r:'s2frost'},3:{t:'s3pulsar',r:'s3spark'}};   /* build 279: each season's pass skins; add the next season's pair (with its art) before it starts */
 const skSeen=(x,kind)=>!(x.ss>seasonNo())&&!(x.ss&&!storeOn()&&!(kind&&skinOwned(kind,x.id)))&&(!x.sw||x.sw===seasonNo()||!!(kind&&skinOwned(kind,x.id)));   /* a season's skins show in the Shop once that season has started; build 284: a seasonal shop or endless skin shows only in its season, or once owned */
 const swThru=n=>new Date(seasonEnd(n)-1).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Los_Angeles'});   /* last day a season's own skins can be bought or earned */
@@ -9017,10 +9017,10 @@ window.__rr={wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractor
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 302</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 303</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=302; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=303; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
