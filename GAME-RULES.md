@@ -239,6 +239,13 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   movement without a click". On a PC the turret follows the mouse as it moves over the field, no click needed; a click still works. The mouse aiming tip
   reads "Move the mouse to slide." and its trainer shows MOVE. Phones keep drag or tap. Checked by the phone check's desktop PC run.
 
+- **Turret skins are clean with theme hints (Dec 25 2026, build 304; replaces the build 274 vector skins and the build 216 classic skin painters).** "Also take a
+  look at turret skin designs. The lines are beyond basic and distract from the theme. If you can't give better art, then use minimalist hints at the themes".
+  Each turret skin is one solid turret with a few strong hints of its theme (a silhouette, one signature shape, the theme colour), with no busy line work:
+  e.g. Dracula's tall red-lined collar and medallion, Frankenstein's flat head and neck bolts, Krampus's horns, the Snowman's carrot nose and scarf.
+  Classic art: shaded solid parts. Vector art: the same shapes as a dark body with one clean neon edge. Same footprint, barrels and hits; the old painters
+  stay in code. Test: tests/skins304.test.mjs.
+
 - **Weapons in menus are artwork (Dec 25 2026, build 302).** "Also let's replace the icons for the weapons in the menu with actual artwork". The Arsenal weapon
   tabs, the Battle screen's base defense line, the loadout chips and the loadout screen before a level draw each weapon the way the battle draws it (the turret
   with its equipped skin), live, instead of the old line icons. Classic art matches battle exactly; Vector art on draws the same shapes as outlines with no fills.
