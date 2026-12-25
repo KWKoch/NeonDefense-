@@ -265,6 +265,10 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   Classic art: shaded solid parts. Vector art: the same shapes as a dark body with one clean neon edge. Same footprint, barrels and hits; the old painters
   stay in code. Test: tests/skins304.test.mjs.
 
+- **Skin hints must read at card size (Dec 25 2026, build 307).** Keith on the Aurora skin: "What is this supposed to be?" Aurora is now a rippling curtain
+  of light (green into teal and violet) above the turret; Dracula wears a bat with fangs, Frankenstein a jagged hair fringe, the Mummy clear wrap bands and two
+  eyes, and the Vector Snowman shows its eyes. Shop previews show one barrel so the theme reads at card size; battle draws the real barrel count.
+
 - **Weapons in menus are artwork (Dec 25 2026, build 302).** "Also let's replace the icons for the weapons in the menu with actual artwork". The Arsenal weapon
   tabs, the Battle screen's base defense line, the loadout chips and the loadout screen before a level draw each weapon the way the battle draws it (the turret
   with its equipped skin), live, instead of the old line icons. Classic art matches battle exactly; Vector art on draws the same shapes as outlines with no fills.

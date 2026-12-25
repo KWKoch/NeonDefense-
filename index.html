@@ -6709,8 +6709,15 @@ const SKP={
     const s=1+.12*Math.sin(t*4); P.mark(tsPoly([0,6-7*s,1.6,4.4,7*s,6,1.6,7.6,0,6+7*s,-1.6,7.6,-7*s,6,-1.6,4.4]),'240,255,250',0,6,13+P.hot*4); },
   /* Aurora: a dome under one soft ribbon of northern light. */
   aurora(P){ const {g,t,rgb}=P;
-    const band=g2=>{ g2.beginPath(); for(let i=0;i<=10;i++){ const x=-38+i*7.6, y=-36+Math.sin(t*1.2+i*.6)*4; g2[i?'lineTo':'moveTo'](x,y); } for(let i=10;i>=0;i--){ const x=-38+i*7.6, y=-25+Math.sin(t*1.2+i*.6+.8)*3; g2.lineTo(x,y); } g2.closePath(); };
-    if(P.vec) vLine(g,rgb,band,1,.55); else { band(g); g.fillStyle=tsLin(g,-38,0,38,0,[[0,'rgba('+rgb+',0)'],[.3,'rgba('+rgb+',.42)'],[.7,'rgba(170,120,255,.36)'],[1,'rgba(170,120,255,0)']]); g.fill(); }
+    /* build 307 (Keith asked what the flat band was): a curtain of northern light, soft vertical rays that ripple and shimmer, green into teal into violet */
+    const C3=[[80,255,140],[60,230,230],[190,110,255]], mixc=u=>{ const k=u<.5?u*2:(u-.5)*2, a=C3[u<.5?0:1], b=C3[u<.5?1:2]; return a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(','); };
+    g.save(); g.globalCompositeOperation='lighter';
+    for(let i=0;i<15;i++){ const u=i/14, x=-34+u*68+Math.sin(t*1.1+u*7)*3.5, top=-50+Math.sin(t*1.3+u*5.5)*5+Math.sin(t*.6+u*11)*1.5, len=22+10*(.5+.5*Math.sin(t*2.3+i*1.9)),
+        fade=.35+.65*Math.sin(u*3.1416), a=(.6+.35*(.5+.5*Math.sin(t*3+i*2.2)))*fade, c=mixc(u), gr=g.createLinearGradient(0,top,0,top+len);
+      gr.addColorStop(0,'rgba('+c+',0)'); gr.addColorStop(.25,'rgba('+c+','+a.toFixed(3)+')'); gr.addColorStop(.6,'rgba('+c+','+(a*.6).toFixed(3)+')'); gr.addColorStop(1,'rgba('+c+',0)');
+      if(P.vec){ g.strokeStyle=gr; g.lineWidth=2.4; g.beginPath(); g.moveTo(x,top); g.lineTo(x+1.5,top+len); g.stroke(); }
+      else { g.fillStyle=gr; g.beginPath(); g.moveTo(x-3,top); g.lineTo(x+3,top); g.lineTo(x+4.6,top+len); g.lineTo(x-1.4,top+len); g.closePath(); g.fill(); } }
+    g.restore();
     for(const sg of [-1,1]) P.part(tsPoly(tsMir([15,17,20,5,28,8,24,17],sg)),rgb,5,17,.9);
     P.barrels('twin');
     P.body(pmDome(17,6,-17),-11,17);
@@ -6728,15 +6735,15 @@ const SKP={
     for(const sg of [-1,1]){ P.body(tsPoly(tsMir([5,-2,22,-25,27,-4,19,10],sg)),-25,10,'60,10,20'); P.part(tsPoly(tsMir([8,-2,21,-20,23,-5,17,6],sg)),'210,20,45',-20,6); }
     P.barrels('rail');
     P.body(tsPoly([-13,17,-16,2,-9,-11,0,-4,9,-11,16,2,13,17]),-11,17,'50,12,24');
-    P.mark(vArc(0,7,4.2),'255,40,70',0,7,11+P.hot*4,.85+.15*Math.sin(t*2));
-    if(!P.vec){ g.strokeStyle='rgba(255,210,120,.9)'; g.lineWidth=1; g.beginPath(); g.arc(0,7,5,0,6.2832); g.stroke(); } },
+    const fl=Math.sin(t*5)*1.2; P.mark(tsPoly([0,4,2,2.6,3.2,4,7,1+fl,10,5,7,6,5.5,8.5,3,7,0,10,-3,7,-5.5,8.5,-7,6,-10,5,-7,1+fl,-3.2,4,-2,2.6]),'255,40,70',0,6,12+P.hot*4,.9+.1*Math.sin(t*2));
+    for(const sx of [-2.2,2.2]) P.mark(tsPoly([sx-.9,12.5,sx+.9,12.5,sx,15.5]),'255,255,255',sx,13,3,.9); },
   /* Frankenstein: the creature's flat-topped head with dark hair, a single stitched scar and a bolt in each side of the neck. */
   frank(P){ const {g,t,rgb}=P, st=Math.floor(t*8);
     for(const sg of [-1,1]){ P.part(tsPoly(tsMir([15,8,24,8,24,13,15,13],sg)),'150,160,175',8,13); P.part(tsPoly(tsMir([24,5.5,27,5.5,27,15.5,24,15.5],sg)),'190,200,215',5,16);
       if(tsFr(st*1.7+sg)>.55) tsGlow(g,27.5*sg,10.5,7,rgb,.9); }
     P.barrels('twin');
     const head=tsPoly([-16,17,-16,-6,-12,-10,12,-10,16,-6,16,17]); P.body(head,-10,17,'110,175,105','mid');
-    g.save(); head(g); g.clip(); g.fillStyle=P.vec?'rgba('+rgb+',.25)':'rgba(10,14,12,.95)'; g.fillRect(-17,-11,34,7.5); g.restore();
+    g.save(); head(g); g.clip(); const hair=tsPoly([-17,-11,17,-11,17,-2,13,-5,9,-1,5,-4,1,0,-3,-4,-7,-1,-11,-5,-14,-1,-17,-4]); hair(g); g.fillStyle=P.vec?'rgba('+rgb+',.45)':'rgba(10,14,12,.97)'; g.fill(); g.restore();
     g.strokeStyle=P.vec?'rgba('+rgb+',.9)':'rgba(20,30,20,.85)'; g.lineWidth=1.1; g.beginPath(); g.moveTo(-11,6); g.lineTo(-1,3); g.stroke();
     for(const q of [.2,.5,.8]){ const x=-11+10*q, y=6-3*q; g.beginPath(); g.moveTo(x-.8,y-2.2); g.lineTo(x+.8,y+2.2); g.stroke(); }
     tsGlow(g,0,10,10+P.hot*5,rgb,.35); },
@@ -6745,9 +6752,9 @@ const SKP={
     P.part(g2=>{ g2.beginPath(); g2.moveTo(12,6); g2.bezierCurveTo(20,9+sw*2,18,15,24+sw*3,21); g2.lineTo(21+sw*3,23); g2.bezierCurveTo(15,17,17,12,11,10); g2.closePath(); },'235,220,180',6,23,.95);
     P.barrels('twin');
     const hull=tsPoly([-13,17,-15,-2,-9,-13,9,-13,15,-2,13,17]); P.body(hull,-13,17,'215,195,150','mid');
-    g.save(); hull(g); g.clip(); for(let k=0;k<4;k++){ const y=-13+k*8; const b=tsPoly([-18,y+3,18,y-2,18,y+2,-18,y+7]); b(g); g.fillStyle=P.vec?'rgba('+rgb+',.12)':'rgba(255,245,220,'+(k%2?.18:.1)+')'; g.fill(); } g.restore();
-    P.hole(tsPoly([-9,-1,9,-3,9,2,-9,4]));
-    P.mark(vArc(3.5,0,1.6),rgb,3.5,0,7,.8+.2*Math.sin(t*3)); },
+    g.save(); hull(g); g.clip(); for(let k=0;k<5;k++){ const y=-14+k*7.5; g.strokeStyle=P.vec?'rgba('+rgb+',.75)':'rgba(70,50,20,.75)'; g.lineWidth=1.3; g.beginPath(); g.moveTo(-18,y+(k%2?5:2)); g.lineTo(18,y+(k%2?-1:3)); g.stroke(); } g.restore();
+    P.hole(tsPoly([-10,-3,10,-5,10,1.5,-10,3]));
+    for(const sx of [-4,4]) P.mark(vArc(sx,-1,1.7),rgb,sx,-1,7,.8+.2*Math.sin(t*3+sx)); },
   /* Krampus: a dark head with two big curling goat horns and narrow golden eyes. */
   krampus(P){ const {g,t}=P;
     for(const sg of [-1,1]) P.part(g2=>{ g2.beginPath(); g2.moveTo(7*sg,-9); g2.bezierCurveTo(22*sg,-14,34*sg,-26,26*sg,-38); g2.bezierCurveTo(30*sg,-27,20*sg,-20,4*sg,-14); g2.closePath(); },'225,205,175',-38,-9);
@@ -6759,7 +6766,8 @@ const SKP={
     for(let k=0;k<5;k++){ const ph=(t*.25+k/5)%1, x=(tsFr(k*7.3+Math.floor(t*.25+k/5))-.5)*70+Math.sin(t*1.5+k)*3; tsGlow(g,x,-40+ph*70,2.2,'255,255,255',.7*(1-Math.abs(ph-.5)*1.8)); }
     P.barrels('twin');
     P.body(vArc(0,4,14),-10,18,'225,238,255','light');
-    for(const sx of [-5,4]) P.hole(vArc(sx,0,1.6),.95);
+    if(P.vec){ vArc(0,4,14)(g); g.fillStyle='rgba(255,255,255,.13)'; g.fill(); for(const sx of [-5,4]) P.mark(vArc(sx,0,1.7),'255,255,255',sx,0,4,1); }
+    else for(const sx of [-5,4]) P.hole(vArc(sx,0,1.9),.95);
     P.part(tsPoly([0,3,10,5,0,7]),'255,140,40',3,7);
     const sc=Math.sin(t*3)*2.5; P.part(g2=>{ g2.beginPath(); g2.moveTo(-13,11); g2.quadraticCurveTo(0,17,13,11); g2.lineTo(13,15); g2.quadraticCurveTo(0,21,-13,15); g2.closePath(); },'230,50,60',11,19);
     P.part(tsPoly([6,15,11,15,15+sc,25,10+sc,25]),'230,50,60',15,25); }
@@ -6800,7 +6808,7 @@ function skinPrev(cv,t){
   const sk=SKT.find(x=>x.id===id); if(!sk) return; const pulse=Math.max(0,Math.sin(t*2.2));
   g.setTransform(sc,0,0,sc,cv.width/2,cv.height*.66);
   if(!sk.look){ paintStock(g,{t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,n:1,k:1}); return; }   /* build 216: the default turret as a run draws it, not an arc and a line */
-  paintTurret(g,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,over:0,n:1+Math.min(2,sk.r||0),sh:.55+.45*Math.sin(t*1.2)**2,flash:0,a1:false,a2:false,c1:0});
+  paintTurret(g,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:t,hot:pulse>.9?.8:0,recoil:pulse>.9?.8:0,over:0,n:1,sh:.55+.45*Math.sin(t*1.2)**2,flash:0,a1:false,a2:false,c1:0});   /* build 307: one barrel in the shop so each skin's theme reads at card size; battle draws the real barrels */
 }
 /* ================= base defenses: animated machines standing on the base =================
    Each equipped base defense is drawn as a working machine (spinning, sliding and pulsing parts) and its shots start from it. */
@@ -9297,10 +9305,10 @@ Object.assign(window.__rr,{TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoH
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 306</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 307</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=306; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=307; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
