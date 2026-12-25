@@ -45,6 +45,21 @@ function serve() {
   return new Promise(r => srv.listen(0, '127.0.0.1', () => r({ srv, url: `http://127.0.0.1:${srv.address().port}/` })));
 }
 
+// build BNUM (Keith, Dec 25 2026: "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too zoomed to fit"):
+// open every new-enemy card in turn and check its art leaves the 3 px border of its frame empty and is not blank
+async function enemyCardsFit(page) {
+  return page.evaluate(async () => { const R = __rr, G = R.G, bad = [], types = Object.keys(R.MOB).filter(k => R.MOB[k].spawn || k === 'boss' || k === 'drop');
+    const close = () => { const b = document.querySelector('#teachov .tcard button'); if (b) { b.disabled = false; b.click(); } const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; };
+    for (const k of types) { close(); G.teachQ = [{ kind: 'mob', type: k }]; R.openTeach(); await new Promise(r => setTimeout(r, 260));
+      const cv = document.getElementById('tpic'); if (!cv) { bad.push(k + ': no art'); continue; }
+      const W = cv.width, d = cv.getContext('2d').getImageData(0, 0, W, W).data; let edge = 0, any = 0;
+      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { any++; if (x < 3 || y < 3 || x >= W - 3 || y >= W - 3) edge++; }
+      if (!any) bad.push(k + ': blank'); else if (edge) bad.push(k + ': touches the frame (' + edge + ' px)'); }
+    close(); return types.length + '|' + bad.join('; '); });
+}
+const showEnemyCard = (page, k) => page.evaluate(k => { const R = __rr, G = R.G; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.teachQ = [{ kind: 'mob', type: k }]; R.openTeach(); }, k);
+const closeEnemyCard = page => page.evaluate(() => { const b = document.querySelector('#teachov .tcard button'); if (b) { b.disabled = false; b.click(); } const o = document.getElementById('teachov'); if (o) o.remove(); __rr.G.state = 'playing'; });
+
 async function runDevice(d, url, expectBuild) {
   const checks = []; const shots = []; const errors = [];
   const chk = (name, pass, info = '') => { checks.push({ name, pass: !!pass, info: String(info) }); console.log(`  ${pass ? 'PASS' : 'FAIL'} ${name}${info ? ' (' + info + ')' : ''}`); };
@@ -278,6 +293,8 @@ async function runDevice(d, url, expectBuild) {
     await page.evaluate(() => { const k = __rr.skinP(); k.t = 'std'; k.r = 'std'; __rr.G.bullets.length = 0; });
     chk('every vector turret skin and round shape draws in battle', skOk && errors.length === skE0, 'drawn ' + skOk + (errors.length > skE0 ? ', ' + errors.slice(skE0).join(' | ') : ''));
     chk('retro arcade field draws with Vector art on and off (formation, rock break, bonus courier)', rOn && rOk, 'retro ' + rOn + ', field ' + rOk);
+    { const r = await enemyCardsFit(page); const [n, bad] = r.split('|'); chk('every new-enemy card fits its art inside the frame (' + n + ' mobs)', !bad, bad);
+      await showEnemyCard(page, 'chunk'); await page.waitForTimeout(400); await shot(page, '04t-new-enemy-splitter'); await closeEnemyCard(page); }
     // build 255 (Keith, Dec 23 2026: "Still covering up the level name"): the intro sits on its own dark panel above shots and beams, with no WAVE line under it
     await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });
     const intro = async () => page.evaluate(() => { const b = document.getElementById('banner'), cs = getComputedStyle(b), bg = cs.backgroundColor.match(/[\d.]+/g) || [];
@@ -554,6 +571,8 @@ async function runPc(url) {
   for (const fx of [0.15, 0.85]) { await clearCards(); await page.mouse.move(cb.x + cb.width * fx, cb.y + cb.height * 0.5, { steps: 6 }); await page.waitForTimeout(700);
     follow.push(await page.evaluate(() => Math.round(__rr.T.x)) + (await page.evaluate(() => __rr.G.state === 'playing') ? '' : '(' + await page.evaluate(() => __rr.G.state) + ')')); }
   await shot('03-mouse-steers');
+  { const r = await enemyCardsFit(page); const [n, bad] = r.split('|'); chk('PC: every new-enemy card fits its art inside the frame (' + n + ' mobs)', !bad, bad);
+    await showEnemyCard(page, 'chunk'); await page.waitForTimeout(400); await shot('03b-new-enemy-splitter-pc'); await closeEnemyCard(page); }
   chk('PC: the turret follows the mouse with no click', parseInt(follow[0]) < 220 && parseInt(follow[1]) > 380 && /^\d+$/.test(follow[1]) && !(await page.evaluate(() => __ev.some(x => /pointerdown/.test(x)))), 'turret x ' + follow.join(' then ') + ' (field 600 wide)');
   const tipT = await page.evaluate(() => { const h = document.querySelector('#coach .ccard'); return h ? h.textContent : ''; });
   chk('PC: no tip tells a mouse player to tap', !/\btap\b/i.test(tipT), tipT.slice(0, 140) || 'no tip up');

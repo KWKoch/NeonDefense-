@@ -272,6 +272,10 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   navigation buttons, and every control is reachable without scrolling (phone check: "Settings is centred and every button sits inside the safe area").
   Any new pop-up panel follows the same rule.
 
+- **New-enemy art fits its frame (Dec 25 2026, build BNUM).** "Make sure that new enemy announcement artwork fits inside the space provided. The splitter is too
+  zoomed to fit". Each new-enemy card sizes the mob by what it really draws (teachExt measures it off screen), never by its hit radius alone. The phone check
+  opens every new-enemy card on the Pixel 7 and on PC and fails if any art touches the frame.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs` and `node tests/retro271.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
