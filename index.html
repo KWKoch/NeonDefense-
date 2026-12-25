@@ -1378,7 +1378,7 @@ const MOB={
   small:  {name:'Fragment',    r:10, hp:1,  vy:62,  val:2,  dmg:4,  color:C.violet,  res:{k:1,  b:1,  e:1  }, bounty:0, unlock:7,  spawn:false, note:'Splitter debris.'},
   dart:   {name:'Dart',        r:13, hp:1.2,vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Fast. Shrugs off blasts.'},
   invader:{name:'Invader',     r:14, hp:3,  vy:0,   val:8,  dmg:7,  color:C.lime,   res:{k:1,  b:.7, e:1.5}, bounty:1, unlock:5,  spawn:true,  note:'Marches in rows. Weak to energy.'},
-  chunk:  {name:'Splitter',    r:28, hp:12, vy:26,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Splits apart. Weak to blasts.'},
+  chunk:  {name:'Splitter',    r:28, hp:12, vy:14,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Splits apart. Weak to blasts.'},
   swarm:  {name:'Swarmer',     r:8,  hp:0.6,vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Tiny packs. Weak to blasts.'},
   orb:    {name:'Plasma orb',  r:8,  hp:1,  vy:130, val:1,  dmg:8,  color:C.yellow, res:{k:1.5,b:1,  e:.2 }, bounty:0, unlock:10, spawn:false, note:'Mothership ammo. Immune to energy.'},
   shield: {name:'Shield drone',r:17, hp:7,  vy:40,  val:12, dmg:10, color:C.blue,   res:{k:.4, b:.8, e:1.8}, bounty:3, unlock:13, spawn:true,  note:'Domes the mobs behind it. Energy pops it.'},
@@ -3314,15 +3314,17 @@ const KID_HP=0.1, KID_ADD=2;   /* build 203: halved from a fifth; build 207: +2 
 const MID_HP=0.75, MID_R=16;
 /* build BNUM (Keith, Dec 25 2026: "make sure that splitter asteroids spawn from the point of the mob ... Just make sure physics is being respected"):
    pieces appear exactly where the rock broke (spawn's at flag: no shift into the taller field above the screen) and keep the rock's own velocity,
-   with the break's push added on top. */
+   with the break's push added on top.
+   Same build (Keith: "slow splitters and their asteroids down a ton"): Splitter 26 -> 14 px/s; medium rocks fall 20-28 (was 40-60) and spread 24 sideways (was 48);
+   small rocks fall 30-46 (was 66-102) and spread 36 (was 78), before each level's speed scaling. */
 const pieceY=e=>e.oz?e.y:Math.min(e.y,OZ_Y-10);
 function splitKids(e){
   const F=Math.max(2,Math.round(e.maxhp*KID_HP))+KID_ADD, hp=Math.max(2,Math.round(F*MID_HP));
-  for(const k of [-1,1]){ const c=spawn('small',e.x+k*16,pieceY(e),{vx:(e.vx||0)+k*48+rnd(-8,8),vy:Math.max(0,e.vy||0)+rnd(14,34)*G.spS,cr:0,color:e.color,kid:1,brk:1,r:MID_R},true); c.hp=c.maxhp=hp; }
+  for(const k of [-1,1]){ const c=spawn('small',e.x+k*16,pieceY(e),{vx:(e.vx||0)+k*24+rnd(-4,4),vy:Math.max(0,e.vy||0)+rnd(6,14)*G.spS,cr:0,color:e.color,kid:1,brk:1,r:MID_R},true); c.hp=c.maxhp=hp; }
 }
 function splitMid(e){
   const hp=Math.max(1,Math.round(e.maxhp*0.5));
-  for(const k of [-1,1]){ const c=spawn('small',e.x+k*9,pieceY(e),{vx:(e.vx||0)+k*78+rnd(-10,10),vy:Math.max(0,e.vy||0)+rnd(26,42)*G.spS,cr:0,color:e.color,kid:1},true); c.hp=c.maxhp=hp; }
+  for(const k of [-1,1]){ const c=spawn('small',e.x+k*9,pieceY(e),{vx:(e.vx||0)+k*36+rnd(-5,5),vy:Math.max(0,e.vy||0)+rnd(10,18)*G.spS,cr:0,color:e.color,kid:1},true); c.hp=c.maxhp=hp; }
 }
 /* build 239 Chain Reaction: a kill blows up for 15% of the mob's max health within 60 px. Kills made by the blast do not blow up again. */
 function chainBoom(e){ const d=e.maxhp*ECH_X; G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:ECH_R,life:0.35,t:0,color:'#ff9a3c'});
