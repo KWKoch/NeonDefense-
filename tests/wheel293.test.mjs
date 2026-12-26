@@ -45,8 +45,9 @@ await t('every run keeps its built-in +20% fire rate; the boost adds only on the
 
 await t('a free spin (pass holder, no ad) lands one boost, then the wheel waits for the next level', async()=>{
   R.P.pass=Date.now()+864e5; R.P.wb=''; R.wheelOpen(); tap('[data-w="ad"]'); assert(R.P.wb&&R.WHEELBY[R.P.wb],'boost saved at once');
-  if(R.P.wb==='rev'){ R.P.wb=''; R.wheelOpen(); tap('[data-w="ad"]'); }
-  await sleep(3300); assert(/Ready for your next level/.test(wo().innerHTML)); assert(!wo().querySelector('[data-w="ad"]'),'one spin per level');
+  if(R.P.wb==='rev'){ await sleep(3300); R.P.wb=''; R.wheelOpen(); tap('[data-w="ad"]'); }   /* a Revive token spins again once the first turn ends (the wheel ignores taps mid-turn) */
+  for(let i=0;i<40&&!/Ready for your next level/.test(wo().innerHTML);i++) await sleep(200);   /* the turn's 3.1 s timer can run late on a busy CI runner */
+  assert(/Ready for your next level/.test(wo().innerHTML)); assert(!wo().querySelector('[data-w="ad"]'),'one spin per level');
   tap('[data-w="x"]'); assert(wo().hidden); assert(/ready/.test(d.querySelector('[data-act="wheel"]').textContent));
   R.P.pass=0;
 });
