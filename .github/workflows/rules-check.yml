@@ -68,5 +68,6 @@ jobs:
         if: success() || failure()
       - run: node tests/bosses309.test.mjs
         if: success() || failure()
-      - run: node tests/world2_309.test.mjs
+      # build 313: one world of 80 levels, the Brood and infested mobs (world 2's test was removed with world 2)
+      - run: node tests/brood313.test.mjs
         if: success() || failure()
