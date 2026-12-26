@@ -209,7 +209,7 @@ async function runDevice(d, url, expectBuild) {
       await clearTips(page, 500);
     }
     // build 204: the cryo cloud draws as drifting mist, and the shatter tick flashes blue-white (screenshots for review)
-    const cyOk = await page.evaluate(() => { try { const R = __rr, G = R.G; if (G.state !== 'playing') return 'state ' + G.state; G.tools.cryo = true;
+    const cyOk = await page.evaluate(() => { try { const R = __rr, G = R.G; if (G.state !== 'playing') return 'state ' + G.state; G.tools.cryo = true; R.P.seen = R.P.seen || {}; R.P.seen.rock = 1;   /* build 320: level 1 opens on invaders now, so the first rock would pop its new-enemy card and pause the field */
       for (let i = 0; i < 6; i++) { const e = R.spawn('rock', 260 + (i % 3) * 40, 360 + (i / 3 | 0) * 40, { cr: 0 }); e.vy = 0; e.vx = 0; e.hp = e.maxhp = 1e6; }
       R.cryoHit(300, 380); return G.cyc.length ? '' : 'no cloud'; } catch (e) { return e.message; } });
     if (!cyOk) { await page.waitForTimeout(700); await shot(page, '04c-cryo-cloud');
