@@ -28,10 +28,11 @@ t('only the Meteor Belt is in the world list; the placeholder worlds stay in the
   assert.strictEqual(R.WORLDS.map(x=>x.id).join(','),'belt');
   assert.strictEqual(T.ALL.map(x=>x.id).join(','),'belt,nebula,armada,rift,void');
 });
-t('worlds screen shows the one shipped world and names no hidden world',()=>{
-  R.UI.nav='worlds'; R.renderArmory(); const wl=w.document.querySelector('.wlist'); assert(wl,'worlds screen shown');
-  assert.strictEqual(w.document.querySelectorAll('.wcard').length,1);
-  assert(!/Swarm Nebula|Iron Armada|Plasma Rift|Void Gate/.test(wl.textContent));
+t('no Worlds tab (build 316, Keith: "Remove the world\'s tab"); the Belt\'s name stays at the top as a plain label and no hidden world is named',()=>{
+  R.UI.nav='battle'; R.renderArmory(); const d=w.document;
+  assert(!d.querySelector('[data-nav="worlds"]'),'no Worlds tab or link'); assert.strictEqual(d.querySelectorAll('.nav button').length,4);
+  const chip=d.querySelector('.topbar .wchip'); assert(chip&&chip.tagName==='SPAN'&&/Meteor Belt/.test(chip.textContent),'world name label');
+  assert(!/Swarm Nebula|Iron Armada|Plasma Rift|Void Gate/.test(d.getElementById('armory').textContent));
 });
 t('a save made in a hidden world loads into the Belt and keeps that world\'s progress',()=>{
   const save=JSON.stringify({world:'nebula',own:{belt:true,nebula:true},prog:{belt:{best:25,sel:25,stars:{1:7}},nebula:{best:4,sel:4,stars:{1:3}}},lv:{},gems:0});

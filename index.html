@@ -4913,7 +4913,7 @@ const COACH={
 /* counters the live prompts watch */
 const CF={hold:0,fire:0,cmd:0,oz:0};
 let coachSt=null, coachQ=[], coachIv=0;
-const NAV_TIPS=['arsenal','codex','shop','worlds'];
+const NAV_TIPS=['arsenal','codex','shop'];   /* build 316: no Worlds tab */
 /* players who saw the old menu tour (tour set before v2) skip the per-menu tips */
 function coachSeen(id){ const t=P.tut||{}; if(t[id]) return true; return id.slice(0,4)==='nav_'&&!!(t.navOld||(t.tour&&!t.v2)); }
 function coachMark(id){ P.tut=P.tut||{}; if(id==='tour'&&!P.tut.tour) P.tut.v2=1; P.tut[id]=1; try{ save(); }catch(e){} }
@@ -8450,7 +8450,7 @@ const BANNER_SLOT='';
 /* build 249: the old placeholder box is gone. With ADS_SIMULATED on in ads.js (testing site and APK) both banners show rotating test ads with real-ad timing;
    otherwise a banner shows only once BANNER_SLOT holds a real ad unit, and ?adban=demo shows a plain box for layout checks. */
 const simAds=()=>!!(window.Ads&&Ads.sim===true);
-const BANNER_NAVS=['arsenal','codex','shop','worlds'];
+const BANNER_NAVS=['arsenal','codex','shop'];
 const BANNER_GAP=60000;   /* build 252: every banner ad stays up at least 60 s before a tab change can replace it */
 let adBan=null, adNav='', adAt=0;
 const bannerAny=()=>!!(simAds()||BANNER_SLOT||/[?&]adban=demo/.test(location.search));
@@ -8997,7 +8997,9 @@ function levelMobs(n){ return profileFor(curWorld(),n,UI.elite).roster; }
 /* the four crystal balances, shown on the screens that spend them */
 const cryStrip=()=>'<div class="crys" aria-label="Crystals">'+CTYPES.map(t=>'<span class="cy" style="--c:'+CT[t].color+'" title="'+CT[t].name+' crystals">'+ico('crystal',15)+'<b>'+cry(t)+'</b><small>'+CT[t].name+'</small></span>').join('')+'</div>';
 const TABICO={skins:'gem',command:'bolt',turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',laser:'laser',cryo:'cryo',saw:'saw',rail:'rail',mortar:'mortar'};
-const NAVS=[['arsenal','Arsenal','pow'],['codex','Codex','eye'],['battle','Battle','aim'],['shop','Shop','gem'],['worlds','Worlds','world']];
+/* build 316 (Keith, Dec 26 2026: "Remove the world's tab since we aren't doing that anymore"): one world of 80 levels, so the Worlds tab and its screen are gone;
+   the world's name stays at the top as a plain label. */
+const NAVS=[['arsenal','Arsenal','pow'],['codex','Codex','eye'],['battle','Battle','aim'],['shop','Shop','gem']];
 function fillEnergy(){
   enTick(); const cost=UI.elite&&UI.nav==='battle'?EN_COST*2:EN_COST, nx=enNext();
   const box=$('enBox'); if(box) box.innerHTML=ico('bolt',16)+P.en+'/'+EN_MAX+(P.en>=EN_MAX?'':'<small>'+fmtT(nx)+'</small>');
@@ -9360,25 +9362,13 @@ function bestiaryHtml(){
   });
   return h+'</div>'+sheet;
 }
-function worldsHtml(){
-  let h='<div class="wlist">';
-  WORLDS.forEach(wd=>{
-    const wi=WORLDS.indexOf(wd), own=worldOpen(wi), pr=P.prog[wd.id]||{best:0}, active=P.world===wd.id, uw=uwFor(wd);
-    const sig=(wd.sig&&wd.sig.length?wd.sig:Object.keys(uw).filter(k=>MOB[k]&&MOB[k].spawn).slice(0,4));
-    h+='<div class="wcard'+(active?' on':'')+'" style="--wc:'+wd.color+'"><div class="wh"><span class="wi">'+ico('world',22)+'</span><div class="wt"><b>'+wd.name+'</b><span>'+wd.sub+'</span></div>'+(own?'':'<span class="wlock">'+ico('lock',20)+'</span>')+'</div>'
-      +'<div class="wm">'+sig.map(k=>'<canvas width="120" height="120" data-t="'+k+'" data-w="'+wd.id+'" aria-label="'+skinName(wd.id,k)+'"></canvas>').join('')
-      +'<span class="pr" title="Levels cleared">'+pr.best+'/'+LEVELS+'</span><span class="pr" title="Stars">'+ico('pow',12)+starsOfWorld(wd.id)+'/'+LEVELS*3+'</span></div>'
-      +'<div class="wa">'+(active?'<span class="act">'+ico('aim',16)+'Active</span>':own?'<button class="btn sm" data-world="'+wd.id+'" type="button" style="--c:'+wd.color+'">Enter</button>':'<span class="act" style="color:var(--dim)">'+ico('lock',14)+'Clear level '+LEVELS+' and earn '+ECON.gate+' stars in '+WORLDS[wi-1].name+', elite clears count '+ECON.eliteStar+' ('+Math.min(ECON.gate,gateStars(WORLDS[wi-1].id))+'/'+ECON.gate+')</span>')+'</div></div>';
-  });
-  return h+'</div>';
-}
 let lastNav='';
 function renderArmory(){
   enTick(); if(G.state!=='playing') applySkin(P.world);
   const wd=curWorld(), keepEl=armoryEl.querySelector('.content'), keep=keepEl?keepEl.scrollTop:0;
   P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS));
-  let body=UI.nav==='arsenal'?arsenalHtml():UI.nav==='codex'?codexHtml():UI.nav==='worlds'?worldsHtml():UI.nav==='shop'?shopHtml():battleHtml();
-  const h='<div class="topbar"><button class="wchip" type="button" data-nav="worlds" style="--wc:'+wd.color+'" aria-label="Worlds"><span class="dot">'+ico('world',14)+'</span><span class="nm">'+wd.name+'</span></button><span class="sp"></span>'
+  let body=UI.nav==='arsenal'?arsenalHtml():UI.nav==='codex'?codexHtml():UI.nav==='shop'?shopHtml():battleHtml();
+  const h='<div class="topbar"><span class="wchip" style="--wc:'+wd.color+'"><span class="dot">'+ico('world',14)+'</span><span class="nm">'+wd.name+'</span></span><span class="sp"></span>'
     +'<span class="pill" title="Gems" style="color:var(--gemc)">'+ico('gem',16)+(P.gems||0)+'</span><span class="pill" id="enBox" title="Energy"></span><button class="gear" id="gearBtn" type="button" data-orb="1" aria-label="Settings" aria-haspopup="dialog" aria-expanded="'+(orbOpen?'true':'false')+'">'+ico('cog',18)+'</button></div>'
     +'<div class="content'+(UI.nav==='arsenal'||UI.nav==='battle'?' fit':'')+'" id="content">'+body+'</div>'
     +'<nav class="nav" aria-label="Menu">'+NAVS.map(a=>'<button type="button" '+'data-nav="'+a[0]+'" '+(UI.nav===a[0]?'aria-current="page"':'')+'>'+ico(a[2],22)+'<span class="nl">'+a[1]+'</span>'+(a[0]==='shop'&&giftReady()?'<i class="nbd" aria-label="Gift waiting"></i>':'')+'</button>').join('')+'</nav>';
@@ -10098,10 +10088,10 @@ Object.assign(window.__rr,{bossInit:bossInit,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestSha
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 315</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 316</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=315; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=316; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

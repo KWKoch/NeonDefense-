@@ -95,6 +95,10 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 316: no Worlds tab (Dec 26 2026)
+Keith: "Remove the world's tab since we aren't doing that anymore". The menu has four tabs (Arsenal, Codex, Battle, Shop); the Worlds screen is gone. The
+world's name at the top of the menu stays as a plain label (it used to open the Worlds tab). Checks: tests/one_world.test.mjs.
+
 ## Build 315: beetles and wasps land and attack (Dec 26 2026)
 Keith: "With them being biological I like that change (them diving at the city), but let's make some of them actually attack the city instead of committing
 suicide", then "Build it". A Brood crust beetle or wasp that reaches the city lands on a rooftop just above the turret's barrels (BM.perchUp 40 px above the
