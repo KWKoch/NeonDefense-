@@ -2918,7 +2918,7 @@ function buildWave(n,w){
   if(boss&&last){
     const mega=n===LEVELS;
     const bk=bossKind(G.wd&&G.wd.id,n);   /* build 309: one boss per boss level */
-    add(1.2,()=>{ G.boss=spawn('boss',W/2,-100,{mega:mega,bk:bk,r:mega?84:bk==='car'?62:56,cr:Math.round((mega?150:50)*G.bm*1.5)}); say(bk?BOSS_NAME[bk]:mega?'Mega boss':skinName(G.wd.id,'boss'),bk?(G.elite?'Elite: '+BOSS_ELITE[bk]+'.':'It fights in three phases, each harder than the last.'):mega?'Level '+n+' finale':'Destroy it.'); });
+    add(1.2,()=>{ G.boss=spawn('boss',W/2,-100,{mega:mega,bk:bk,r:mega?84:bk==='car'?62:56,cr:Math.round((mega?150:50)*G.bm*1.5)}); if(!bk) say(mega?'Mega boss':skinName(G.wd.id,'boss'),mega?'Level '+n+' finale':'Destroy it.');   /* build 323: named bosses arrive without a tip */ });
     return {ev:ev,span:9999,elite:true};
   }
   const elite=w%5===0&&!last, span=dl<=10?10+0.5*dl:15+Math.min(5,dl*0.1);
@@ -3332,7 +3332,7 @@ function spawn(type,x,y,o,at){
   if(TOPX>0&&y<=-10&&!at) y-=TOPX;   /* enter from the top of the taller field (at: a warp-in, which lands exactly where it was drawn) */
   const crowd=o&&o.cr===0?1:crowdOf(n);   /* wave mobs come in smaller, tougher squads; mobs spawned by other mobs (hatchlings, fragments, cargo, boss launches) keep the old scale */
   let hp=Math.max(1,Math.round(d.hp*G.hpS*(G.wFac||1)*HPK/mobnG(n)*(crowd<1?(G.wHpK||1):1)*(G.mutHp||1)*earlyHp(n)*(type==='leech'?LCH_HP:1)*(!G.elite&&LVMOB[n]&&LVMOB[n][type]||1)));
-  { const bk=fac==='b'&&BRD[type], sk=bk?'brood:'+bk:skinKey(type); if(!P.seen[sk]){ P.seen[sk]=1; persistSeen(); if(d.spawn||type==='boss'||type==='drop'||bk) queueTeach(bk?{kind:'mob',type:type,brood:bk}:{kind:'mob',type:type}); } }
+  { const bk=fac==='b'&&BRD[type], sk=bk?'brood:'+bk:skinKey(type); if(!P.seen[sk]){ P.seen[sk]=1; persistSeen(); if(d.spawn||(type==='boss'&&!(o&&o.bk))||type==='drop'||bk) queueTeach(bk?{kind:'mob',type:type,brood:bk}:{kind:'mob',type:type}); } }
   if(type==='boss'){ const tier=dn/10; hp=Math.round(140*(o&&o.bk?G.hpS/(G.elite?ELITE_HP(G.n):(G.band||1))*(G.elite?(ELITE_BOSS_XK[o.bk]||ELITE_BOSS_X):1):G.hpS)*(1+dn/25)*(o&&o.mega?2.5:1)*(o&&o.bk?BOSS_HPX[o.bk]:1)); o=Object.assign({bt:tier,bd:3,bo:5},o); }   /* build 309: the new bosses' health is BOSS_HPX and leaves out the level's band, so a fight's length is set on its own */
   if(type==='orb') hp=1;
   if(dn>=45&&type==='hatch') hp=Math.max(1,Math.round(hp*0.1));   /* larvae are swarm fodder; at full level scaling 14 of them were each a tank */
@@ -3454,6 +3454,10 @@ const BOSS_HOME=Math.round(H*0.4), BOSS_PH_X=0.25, BOSS_FP=0.1, BOSS_FP_X=1.5, P
 const BOSS_DROP_VY=+((GROUND-BOSS_HOME)/(GROUND-200)).toFixed(2), DREAD_PLATE_STEP=0.1, DREAD_CORE_K=1.15, CMD_DIVE={every:8,down:0.6,across:2,up:0.6,dmg:1.5,drop:0.4}, PRISM_BEAM={every:7,dur:2.6,w:56};
 const flakK=()=>G.flakT>0?FLAK_K:1;   /* the Dreadnought's flak slows the turret's turning */
 const PRISM_K={pk:'k',pb:'b',pe:'e'}, PRISM_LOW=0.25, PRISM_HIGH=1.3, CMD_SHIELD_N=4, CMD_ESC_CAP=12, CAR_BAY_HP=0.12, DREAD_GEN_HP=0.07, DREAD_PLATE_K=[0.3,0.5,0.7,0.9];
+/* build 323 (Keith, Dec 26 2026: "The tool tips on the boss suck. Delete them and let them figure it out as they go"): bosses show no words. Their callouts
+   and narration lines go through these two and are off; the phase changes keep their flash, ring, shake and pause. */
+const BOSS_TIPS=false;
+const bossTip=(x,y,t,c)=>{ if(BOSS_TIPS) float(x,y,t,c); }, bossSay=(a,b)=>{ if(BOSS_TIPS) say(a,b); };
 function bossInit(e){
   e.st=0; e.stT=1e9; e.wind=BOSS_WIND; e.ph=0; e.fp=0; e.q=0; e.ab={}; e.parts=[]; e.pc=0; e.altT=e.bk==='prism'?PRISM_ROT[G.elite?1:0]:SOV_ALT[G.elite?1:0];
   if(e.bk==='car'||e.bk==='hive') for(const s of [-1,1]) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP);
@@ -3481,15 +3485,15 @@ function bossDR(B){
 }
 function bossStance(B,why){   /* build 321: the stance follows the phase */
   const L=BOSS_ST[B.bk]; B.st=Math.min(L.length-1,B.ph); B.wind=BOSS_WIND; const k=L[B.st]; B.stName=BOSS_STNAME[k]; bossEnter(B,k);
-  float(B.x,B.y+B.r+20,B.stName.toUpperCase(),B.color); say(BOSS_NAME[B.bk],why||B.stName+'.'); G.shake=Math.max(G.shake||0,4);
+  bossTip(B.x,B.y+B.r+20,B.stName.toUpperCase(),B.color); bossSay(BOSS_NAME[B.bk],why||B.stName+'.'); G.shake=Math.max(G.shake||0,4);
   G.rings.push({x:B.x,y:B.y,r:B.r*0.6,max:B.r*2.4,life:0.7,t:0,color:'#ffffff'}); G.rings.push({x:B.x,y:B.y,r:B.r*0.6,max:B.r*2,life:0.6,t:0,color:B.color}); B.flash=1;
 }
 /* what each phase sets up as it starts (build 321) */
 function bossEnter(B,k){
   if(B.bk==='sov') G.sovM=SOV_M[k];
-  if(k==='pshard'){ const ord=['k','b','e']; [-190,0,190].forEach((ax,i)=>{ const p=bossPart(B,'gen',ax,ax?40:B.r+50,PRISM_SHARD_HP); p.color=KIND[ord[i]].color; p.so=i; }); float(B.x,B.y+B.r+70,'BREAK THE SHARDS LEFT TO RIGHT','#ffffff'); }
-  if(k==='creep'&&B.bk==='car'){ for(const s of [-1,1]) if(!bossParts(B,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(B,'bay',s*(B.r+26),B.r*0.2,CAR_BAY_HP); float(B.x,B.y-B.r-12,'BAYS REGROWN',C.red); }
-  if((k==='barrage'||k==='burst')&&isDrd(B)){ B.plates=0; B.res.k=DREAD_CORE_K; armorBreak(B,12); float(B.x,B.y-B.r-12,'CORE OPEN',C.steel); }
+  if(k==='pshard'){ const ord=['k','b','e']; [-190,0,190].forEach((ax,i)=>{ const p=bossPart(B,'gen',ax,ax?40:B.r+50,PRISM_SHARD_HP); p.color=KIND[ord[i]].color; p.so=i; }); bossTip(B.x,B.y+B.r+70,'BREAK THE SHARDS LEFT TO RIGHT','#ffffff'); }
+  if(k==='creep'&&B.bk==='car'){ for(const s of [-1,1]) if(!bossParts(B,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(B,'bay',s*(B.r+26),B.r*0.2,CAR_BAY_HP); bossTip(B.x,B.y-B.r-12,'BAYS REGROWN',C.red); }
+  if((k==='barrage'||k==='burst')&&isDrd(B)){ B.plates=0; B.res.k=DREAD_CORE_K; armorBreak(B,12); bossTip(B.x,B.y-B.r-12,'CORE OPEN',C.steel); }
   if(k==='burst'){ for(let i=0;i<3;i++) spawn('egg',clamp(B.x+(i-1)*70,30,W-30),B.y+B.r+20,{cr:0}); for(let i=0;i<8;i++) spawn('swarm',clamp(B.x+rnd(-90,90),20,W-20),B.y+B.r,{cr:0}); }
 }
 function prismSet(B,k){ const kk=PRISM_K[k]; B.res=Object.assign({},B.res,{k:PRISM_HIGH,b:PRISM_HIGH,e:PRISM_HIGH}); B.res[kk]=PRISM_LOW; B.color=KIND[kk].color; }   /* the Warden resists one damage kind at a time, shown by its colour */
@@ -3520,22 +3524,22 @@ function bossAI(e,d){
     const dD=Math.max(0,OZ_Y-e.r*0.8-home), dS=dD/0.9;   /* lunges and rams stop at the line */
     if(e.y<e.r-TOPX) e.y+=e.vy*d*3; else if(e.dv>0){ e.dv-=d; e.y+=(e.dv>0.9?dS:-dS)*d; } else if(e.y<home-2) e.y+=Math.max(e.vy,40)*d*2.5; else e.y=e.bk==='lev'||e.bk==='sov'?home:Math.max(home,e.y-60*d);
   }
-  if(!e.armed&&e.y>=-TOPX){ e.armed=1; float(e.x,e.y+e.r+16,'WEAPONS HOT',e.color); }
+  if(!e.armed&&e.y>=-TOPX){ e.armed=1; bossTip(e.x,e.y+e.r+16,'WEAPONS HOT',e.color); }
   if(!e.armed) return;
   /* build 321: phases by health (thirds; the Hauler at half), each one a new stance */
   const nph=BOSS_ST[e.bk].length, ph=Math.min(nph-1,Math.floor(nph*(1-e.hp/e.maxhp)));
   if(e.bk==='haul'){ const q=Math.min(3,Math.floor(4*(1-e.hp/e.maxhp))); while(q>e.q){ e.q++; if(e.q===1) haulBreak(e); else if(e.rk>0) haulDrop(e,e.q===2?3:2); } }   /* build 322: the rock cracks at 75%, then the Hauler drops it at half health (an elite drops a second at 25%) */
   if(ph>e.ph){ e.ph=ph;
     bossStance(e,'Phase '+(ph+1)+': '+BOSS_STNAME[BOSS_ST[e.bk][Math.min(nph-1,ph)]]+'.'); }
-  if(isDrd(e)){ const lost=Math.min(3,Math.floor((1-e.hp/e.maxhp)/DREAD_PLATE_STEP)); if(lost>(e.plLost|0)){ e.plLost=lost; if(e.plates>0){ e.plates--; e.res.k=DREAD_PLATE_K[3-e.plates]; armorBreak(e,7); float(e.x,e.y-e.r-12,'PLATE DOWN',C.steel); } } }   /* build 321: its plates come off in phase 1 */
-  if(!e.fp&&e.hp<e.maxhp*BOSS_FP){ e.fp=1; e.wind=0.8; float(e.x,e.y-e.r-24,'FINAL PUSH','#ffffff'); say(BOSS_NAME[e.bk],'Final push: it throws everything it has.'); G.shake=Math.max(G.shake||0,6); G.rings.push({x:e.x,y:e.y,r:e.r,max:e.r*3,life:0.8,t:0,color:'#ffffff'}); }
-  if(G.elite&&isDrd(e)&&e.bk==='dread'&&!e.ab.regrow&&e.hp<e.maxhp*0.5&&e.plates<3&&k!=='barrage'){ e.ab.regrow=1; e.plates=Math.min(3,e.plates+1); e.res.k=DREAD_PLATE_K[3-e.plates]; float(e.x,e.y-e.r-30,'PLATES REGROW',C.red); }
+  if(isDrd(e)){ const lost=Math.min(3,Math.floor((1-e.hp/e.maxhp)/DREAD_PLATE_STEP)); if(lost>(e.plLost|0)){ e.plLost=lost; if(e.plates>0){ e.plates--; e.res.k=DREAD_PLATE_K[3-e.plates]; armorBreak(e,7); bossTip(e.x,e.y-e.r-12,'PLATE DOWN',C.steel); } } }   /* build 321: its plates come off in phase 1 */
+  if(!e.fp&&e.hp<e.maxhp*BOSS_FP){ e.fp=1; e.wind=0.8; bossTip(e.x,e.y-e.r-24,'FINAL PUSH','#ffffff'); bossSay(BOSS_NAME[e.bk],'Final push: it throws everything it has.'); G.shake=Math.max(G.shake||0,6); G.rings.push({x:e.x,y:e.y,r:e.r,max:e.r*3,life:0.8,t:0,color:'#ffffff'}); }
+  if(G.elite&&isDrd(e)&&e.bk==='dread'&&!e.ab.regrow&&e.hp<e.maxhp*0.5&&e.plates<3&&k!=='barrage'){ e.ab.regrow=1; e.plates=Math.min(3,e.plates+1); e.res.k=DREAD_PLATE_K[3-e.plates]; bossTip(e.x,e.y-e.r-30,'PLATES REGROW',C.red); }
   /* the Warden's colour keeps turning all fight; the Sovereign's second phase swaps food and harvest */
   e.altT-=d;
-  if(e.bk==='prism'&&e.altT<=0){ e.altT=PRISM_ROT[G.elite?1:0]; e.pc=(e.pc+1)%3; prismSet(e,['pk','pb','pe'][e.pc]); float(e.x,e.y-e.r-12,'SHIFTS: '+({k:'BULLETS',b:'BLASTS',e:'HEAT'})[PRISM_K[['pk','pb','pe'][e.pc]]]+' GLANCE OFF',e.color); }
-  if(e.bk==='sov'&&k==='sfeed'&&e.altT<=0){ e.altT=SOV_ALT[G.elite?1:0]; G.sovM=G.sovM==='food'?'harvest':'food'; float(e.x,e.y+e.r+20,G.sovM==='food'?'FEEDING FRENZY':'BIOMASS BLOOM',e.color); }
+  if(e.bk==='prism'&&e.altT<=0){ e.altT=PRISM_ROT[G.elite?1:0]; e.pc=(e.pc+1)%3; prismSet(e,['pk','pb','pe'][e.pc]); bossTip(e.x,e.y-e.r-12,'SHIFTS: '+({k:'BULLETS',b:'BLASTS',e:'HEAT'})[PRISM_K[['pk','pb','pe'][e.pc]]]+' GLANCE OFF',e.color); }
+  if(e.bk==='sov'&&k==='sfeed'&&e.altT<=0){ e.altT=SOV_ALT[G.elite?1:0]; G.sovM=G.sovM==='food'?'harvest':'food'; bossTip(e.x,e.y+e.r+20,G.sovM==='food'?'FEEDING FRENZY':'BIOMASS BLOOM',e.color); }
   if(e.bk==='prism'&&k==='pshard'){ const sh=bossParts(e,'gen').sort((a,b)=>a.so-b.so); sh.forEach((p,i)=>{ p.res=Object.assign({},p.res,i?{k:0.1,b:0.1,e:0.1}:{k:1,b:1,e:1}); p.lit=i?0:1; });
-    if(!sh.length&&!e.ab.shDone){ e.ab.shDone=1; float(e.x,e.y+e.r+20,'SHARDS BROKEN','#ffffff'); armorBreak(e,8,true); } }
+    if(!sh.length&&!e.ab.shDone){ e.ab.shDone=1; bossTip(e.x,e.y+e.r+20,'SHARDS BROKEN','#ffffff'); armorBreak(e,8,true); } }
   if(G.pbeam&&G.pbeam.B===e){ const b=G.pbeam; b.t+=d; b.x=b.x0+(b.x1-b.x0)*Math.min(1,b.t/b.dur); if(b.t>=b.dur) G.pbeam=null; }
   if(e.wind>0){ e.wind-=d; return; }
   const hot=(1+BOSS_PH_X*e.ph)*(e.fp?BOSS_FP_X:1)/(BOSS_PRESS[e.bk]||1), el=G.elite?0.8:1;   /* BOSS_PRESS: a long fight attacks less often */
@@ -3549,11 +3553,11 @@ function bossAct(e,d,k,esc,el){
     if(G.elite&&esc>=CMD_SHIELD_N&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+e.maxhp*0.004*d);   /* elite: the escort shield repairs the hull */
     if(k==='march'){ if(e.t1<=0){ e.t1=9*el; if(esc<CMD_ESC_CAP) bossFormation(e,4,2); } if(e.t2<=0){ e.t2=4.4*el; bossShoot(e,'orb',2); } }
     if(k==='volley'){ if(e.t1<=0){ e.t1=2.2*el; bossShoot(e,'dart',5,44); } if(e.t2<=0){ e.t2=4.4*el; bossShoot(e,'orb',3); } if(e.t3<=0){ e.t3=12*el; if(esc<CMD_ESC_CAP) bossFormation(e,3,1); } }
-    if(k==='dive'){ if(e.t4<=0&&!e.dvS){ e.t4=CMD_DIVE.every*el; e.dvS={t:0,y0:e.y,dir:e.x<W/2?1:-1,dr:0}; float(e.x,e.y+e.r+20,'DIVE SWEEP','#ffffff'); }
+    if(k==='dive'){ if(e.t4<=0&&!e.dvS){ e.t4=CMD_DIVE.every*el; e.dvS={t:0,y0:e.y,dir:e.x<W/2?1:-1,dr:0}; bossTip(e.x,e.y+e.r+20,'DIVE SWEEP','#ffffff'); }
       if(!e.dvS&&e.t2<=0){ e.t2=3.6*el; bossShoot(e,'dart',3,50); } }
   }
   if(e.bk==='car'){
-    if(G.elite&&!e.ab.rebuilt&&bossParts(e,'bay').length<2){ e.ab.rbT=(e.ab.rbT||30)-d; if(e.ab.rbT<=0){ e.ab.rebuilt=1; for(const s of [-1,1]) if(!bossParts(e,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP); float(e.x,e.y-e.r-12,'BAYS REBUILT',C.red); } }
+    if(G.elite&&!e.ab.rebuilt&&bossParts(e,'bay').length<2){ e.ab.rbT=(e.ab.rbT||30)-d; if(e.ab.rbT<=0){ e.ab.rebuilt=1; for(const s of [-1,1]) if(!bossParts(e,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP); bossTip(e.x,e.y-e.r-12,'BAYS REBUILT',C.red); } }
     const bays=bossParts(e,'bay'), from=bays.length?bays:[e];
     const beam=(b,o)=>{ if(o&&b!==e){ o.tbD=b; o.tbS=1.4; } };   /* tractor beams lower each squad from its bay */
     for(const o of G.enemies) if(o.tbS>0&&!o.dead){ o.tbS-=d; if(o.tbD&&!o.tbD.dead){ o.tbT=G.time; o.y-=(o.vy||0)*d*0.5; } }
@@ -3563,33 +3567,33 @@ function bossAct(e,d,k,esc,el){
     if(e.t2<=0){ e.t2=5*el; bossShoot(e,'orb',bays.length?2:4); }
   }
   if(e.bk==='lev'){
-    if(e.shed>0){ e.shed-=d; if(e.shed<=0){ e.hp=Math.min(e.maxhp,e.hp+e.maxhp*0.01); float(e.x,e.y-e.r-10,'NEW SKIN',e.color); armorBreak(e,6,true); } }
+    if(e.shed>0){ e.shed-=d; if(e.shed<=0){ e.hp=Math.min(e.maxhp,e.hp+e.maxhp*0.01); bossTip(e.x,e.y-e.r-10,'NEW SKIN',e.color); armorBreak(e,6,true); } }
     if(e.t1<=0){ e.t1=(k==='coil'?4.5:7)*el; for(let i=0;i<(k==='coil'?6:3);i++) spawn('swarm',clamp(e.x+rnd(-60,60),20,W-20),e.y+e.r,{cr:0}); }
-    if(k==='lunge'&&e.t4<=0&&!(e.dv>0)){ e.t4=7*el; e.dv=1.8; float(e.x,e.y+e.r+16,'LUNGE','#ffffff'); for(let i=0;i<(G.elite?2:1);i++) spawn('leech',clamp(e.x+rnd(-30,30),20,W-20),e.y+e.r,{cr:0}); }
-    if(k==='shed'&&e.t4<=0&&!(e.shed>0)){ e.t4=G.elite?14:20; e.shed=4; float(e.x,e.y-e.r-10,'SPLITTING INTO EELS','#ffffff'); armorBreak(e,6,true); for(let i=0;i<(G.elite?4:3);i++) spawn('leech',clamp(e.x+(i-1)*60,20,W-20),e.y+e.r,{cr:0}); }
+    if(k==='lunge'&&e.t4<=0&&!(e.dv>0)){ e.t4=7*el; e.dv=1.8; bossTip(e.x,e.y+e.r+16,'LUNGE','#ffffff'); for(let i=0;i<(G.elite?2:1);i++) spawn('leech',clamp(e.x+rnd(-30,30),20,W-20),e.y+e.r,{cr:0}); }
+    if(k==='shed'&&e.t4<=0&&!(e.shed>0)){ e.t4=G.elite?14:20; e.shed=4; bossTip(e.x,e.y-e.r-10,'SPLITTING INTO EELS','#ffffff'); armorBreak(e,6,true); for(let i=0;i<(G.elite?4:3);i++) spawn('leech',clamp(e.x+(i-1)*60,20,W-20),e.y+e.r,{cr:0}); }
     if(e.t2<=0){ e.t2=4.8*el; bossShoot(e,'orb',3); }
   }
   if(e.bk==='hive'){
-    if(G.elite&&!e.ab.rebuilt&&bossParts(e,'bay').length<2){ e.ab.rbT=(e.ab.rbT||30)-d; if(e.ab.rbT<=0){ e.ab.rebuilt=1; for(const s of [-1,1]) if(!bossParts(e,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP); float(e.x,e.y-e.r-12,'SACS REGROWN',C.red); } }
+    if(G.elite&&!e.ab.rebuilt&&bossParts(e,'bay').length<2){ e.ab.rbT=(e.ab.rbT||30)-d; if(e.ab.rbT<=0){ e.ab.rebuilt=1; for(const s of [-1,1]) if(!bossParts(e,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP); bossTip(e.x,e.y-e.r-12,'SACS REGROWN',C.red); } }
     const sacs=bossParts(e,'bay'), from=sacs.length?sacs:[e];
     if(k==='brood'&&e.t1<=0){ e.t1=8*el; for(const b of from) spawn('egg',b.x,b.y+24,{cr:0}); }
     if(k==='nurse'){ if(e.t1<=0){ e.t1=9*el; for(const b of from) if(G.enemies.filter(o=>!o.dead&&o.bossDrop).length<HEAL_BOSS_LIVE) spawn('tender',b.x,b.y+30,{cr:0,bossDrop:1}); } if(e.t3<=0){ e.t3=10*el; for(const b of from) spawn('egg',b.x,b.y+24,{cr:0}); } }
     if(k==='flood'){ if(e.t1<=0){ e.t1=4*el; for(let i=0;i<8;i++) spawn('swarm',clamp(e.x+rnd(-80,80),20,W-20),e.y+e.r,{cr:0}); }
-      if(e.t4<=0){ e.t4=14*el; for(let i=0;i<5;i++) spawn('egg',60+i*(W-120)/4,e.y+e.r+40,{cr:0}); float(W/2,e.y+e.r+70,'EGG WALL','#c6ff7a'); } }
+      if(e.t4<=0){ e.t4=14*el; for(let i=0;i<5;i++) spawn('egg',60+i*(W-120)/4,e.y+e.r+40,{cr:0}); bossTip(W/2,e.y+e.r+70,'EGG WALL','#c6ff7a'); } }
     if(e.t2<=0){ e.t2=5*el; bossShoot(e,'orb',sacs.length?2:4); }
   }
   if(e.bk==='prism'){
     if(k==='prot'){ if(e.t1<=0){ e.t1=10*el; if(bossEsc(e).length<8) bossFormation(e,4,2); } if(e.t3<=0){ e.t3=3*el; bossShoot(e,'dart',2,60); } }
     if(k==='pshard'&&e.t1<=0){ e.t1=3*el; bossShoot(e,'dart',3,60); }
-    if(k==='pbeam'){ if(e.t4<=0&&!G.pbeam){ e.t4=PRISM_BEAM.every*el; const r=Math.random()<0.5; G.pbeam={B:e,x0:r?20:W-20,x1:r?W-20:20,x:r?20:W-20,t:0,dur:PRISM_BEAM.dur}; float(e.x,e.y+e.r+20,'PRISM BEAM','#ffffff'); }
+    if(k==='pbeam'){ if(e.t4<=0&&!G.pbeam){ e.t4=PRISM_BEAM.every*el; const r=Math.random()<0.5; G.pbeam={B:e,x0:r?20:W-20,x1:r?W-20:20,x:r?20:W-20,t:0,dur:PRISM_BEAM.dur}; bossTip(e.x,e.y+e.r+20,'PRISM BEAM','#ffffff'); }
       if(e.t1<=0){ e.t1=3*el; bossShoot(e,'dart',3,60); } }
     if(e.t2<=0){ e.t2=4.4*el; bossShoot(e,'orb',5); }
   }
   if(e.bk==='haul'){   /* Rock Hauler: a tug towing a huge meteor; the rock breaks big, medium, small as the fight goes on */
-    if(G.elite&&!e.ab.hook&&e.rk===0&&e.q>=2&&e.hp<e.maxhp*HAUL_ELITE_HOOK){ e.ab.hook=1; e.rk=2; float(e.x,e.y-e.r-12,'FRESH ROCK HOOKED',C.red); }
+    if(G.elite&&!e.ab.hook&&e.rk===0&&e.q>=2&&e.hp<e.maxhp*HAUL_ELITE_HOOK){ e.ab.hook=1; e.rk=2; bossTip(e.x,e.y-e.r-12,'FRESH ROCK HOOKED',C.red); }
     const ry=e.y+e.r*1.5;
     if(k==='haul'&&e.t1<=0){ e.t1=5*el; for(let i=0;i<Math.max(1,e.rk);i++) spawn('small',clamp(e.x+rnd(-40,40),20,W-20),ry,{vx:rnd(-30,30),cr:0}); }
-    if(k==='fling'){ if(e.t1<=0){ e.t1=4.5*el; spawn(e.rk>0?'rock':'small',clamp(e.x,30,W-30),ry,{vx:rnd(-40,40),cr:0}); } if(e.t4<=0&&!(e.dv>0)){ e.t4=7*el; e.dv=1.8; float(e.x,e.y+e.r+16,'RAMMING RUN','#ffffff'); } }
+    if(k==='fling'){ if(e.t1<=0){ e.t1=4.5*el; spawn(e.rk>0?'rock':'small',clamp(e.x,30,W-30),ry,{vx:rnd(-40,40),cr:0}); } if(e.t4<=0&&!(e.dv>0)){ e.t4=7*el; e.dv=1.8; bossTip(e.x,e.y+e.r+16,'RAMMING RUN','#ffffff'); } }
     if(e.t2<=0){ e.t2=5*el; bossShoot(e,'dart',2,50); }
   }
   if(e.bk==='sov'){   /* Ring Sovereign: each phase brings Brood mechanics, with the creatures they need */
@@ -3600,12 +3604,12 @@ function bossAct(e,d,k,esc,el){
     if(e.t2<=0){ e.t2=5*el; bossShoot(e,'orb',3); }
   }
   if(e.bk==='idr'&&e.plates<3&&(e.rgN|0)<(G.elite?IDR_REGROW[1]:IDR_REGROW[0])){   /* plates regrow unless the hull is burning */
-    if(ignBurning(e)) e.rgT=0; else { e.rgT=(e.rgT||0)+d; if(e.rgT>=(G.elite?IDR_REGROW_T[1]:IDR_REGROW_T[0])){ e.rgT=0; e.rgN=(e.rgN|0)+1; e.plates++; e.res.k=DREAD_PLATE_K[3-e.plates]; float(e.x,e.y-e.r-30,'PLATE REGROWN: BURN IT','#c6ff7a'); } } }
+    if(ignBurning(e)) e.rgT=0; else { e.rgT=(e.rgT||0)+d; if(e.rgT>=(G.elite?IDR_REGROW_T[1]:IDR_REGROW_T[0])){ e.rgT=0; e.rgN=(e.rgN|0)+1; e.plates++; e.res.k=DREAD_PLATE_K[3-e.plates]; bossTip(e.x,e.y-e.r-30,'PLATE REGROWN: BURN IT','#c6ff7a'); } } }
   if(isDrd(e)){
     const side=n=>{ for(let i=0;i<n;i++) spawn('swarm',30+i*(W-60)/(n-1),e.y+e.r*0.6,{cr:0}); G.shake=Math.max(G.shake||0,3); burst(e.x,e.y,'#ffb347',20,260); };   /* a broadside: a row of drones across the whole width (darts were too deadly in a row) */
-    if(k==='bulwark'){ if(!bossParts(e,'gen').length&&e.t1<=0){ e.t1=G.elite?14:20; bossPart(e,'gen',0,e.r+30,DREAD_GEN_HP); float(e.x,e.y+e.r+40,'SHIELD CORE',C.blue); } if(e.t2<=0){ e.t2=3.6*el; bossShoot(e,'orb',5); } }
+    if(k==='bulwark'){ if(!bossParts(e,'gen').length&&e.t1<=0){ e.t1=G.elite?14:20; bossPart(e,'gen',0,e.r+30,DREAD_GEN_HP); bossTip(e.x,e.y+e.r+40,'SHIELD CORE',C.blue); } if(e.t2<=0){ e.t2=3.6*el; bossShoot(e,'orb',5); } }
     if(k==='swarm'){ if(e.t1<=0){ e.t1=5*el; for(let i=0;i<8;i++) spawn('swarm',clamp(e.x+rnd(-70,70),20,W-20),e.y+e.r,{cr:0}); if(e.bk==='idr') spawn('egg',e.x,e.y+e.r+20,{cr:0}); }
-      if(e.t4<=0){ e.t4=8*el; G.flakT=FLAK_T; float(T.x,TY()-70,'FLAK: TURRET SLOWED','#ffb347'); burst(T.x,TY()-30,'#ffb347',14,180); } }
+      if(e.t4<=0){ e.t4=8*el; G.flakT=FLAK_T; bossTip(T.x,TY()-70,'FLAK: TURRET SLOWED','#ffb347'); burst(T.x,TY()-30,'#ffb347',14,180); } }
     if(k==='barrage'){ if(e.t1<=0){ e.t1=2.5*el; bossShoot(e,'dart',2,90); } if(e.t4<=0){ e.t4=16*el; side(6); } if(e.t2<=0){ e.t2=6*el; bossShoot(e,'orb',7); spawn('chunk',e.x+(Math.random()<0.5?-1:1)*e.r,e.y+e.r,{cr:0}); } }
     if(k==='burst'){ if(e.t1<=0){ e.t1=6*el; spawn('egg',clamp(e.x+rnd(-60,60),30,W-30),e.y+e.r+20,{cr:0}); for(let i=0;i<6;i++) spawn('swarm',clamp(e.x+rnd(-80,80),20,W-20),e.y+e.r,{cr:0}); } if(e.t4<=0){ e.t4=16*el; side(6); } }
   }
@@ -3617,19 +3621,19 @@ function bossAct(e,d,k,esc,el){
 function haulDrop(e,gen){ e.rk=0; armorBreak(e,10,true); burst(e.x,e.y+e.r*1.5,C.steel,26,260); G.shake=Math.max(G.shake||0,8);
   const c=spawn('chunk',clamp(e.x,60,W-60),e.y+e.r*1.6,{cr:0,gr:gen,r:gen===3?HAUL_GIANT_R:Math.round(HAUL_GIANT_R*0.78)},true);
   c.hp=c.maxhp=Math.max(10,Math.round(e.maxhp*HAUL_GIANT_HP*(gen===3?1:0.6))); c.vy=Math.max(10,(c.vy||14)*0.9); c.vx=0;
-  float(e.x,e.y+e.r*2.4,'ROCK DROPPED: BREAK IT UP','#ffffff'); say(BOSS_NAME.haul,'It dropped the big rock. Break it up before it lands.'); }
+  bossTip(e.x,e.y+e.r*2.4,'ROCK DROPPED: BREAK IT UP','#ffffff'); bossSay(BOSS_NAME.haul,'It dropped the big rock. Break it up before it lands.'); }
 function giantSplit(e){ const g=e.gr|0, n=g===3?3:2, y=pieceY(e); G.shake=Math.max(G.shake||0,g+2); burst(e.x,e.y,C.steel,10+g*6,220);
   for(let i=0;i<n;i++){ const k=n===3?i-1:(i?1:-1);
     if(g>=2){ const c=spawn('chunk',clamp(e.x+k*e.r*0.7,20,W-20),y,{cr:0,gr:g-1,r:Math.max(14,Math.round(e.r*0.68)),vx:(e.vx||0)+k*30+rnd(-6,6)},true); c.hp=c.maxhp=Math.max(3,Math.round(e.maxhp*0.42)); c.vy=Math.max(10,e.vy||14)+rnd(4,10)*G.spS; }
     else { const c=spawn('small',clamp(e.x+k*12,20,W-20),y,{cr:0,kid:1,vx:(e.vx||0)+k*36+rnd(-5,5),vy:Math.max(0,e.vy||0)+rnd(10,18)*G.spS},true); c.hp=c.maxhp=Math.max(1,Math.round(e.maxhp*0.4)); } }
-  float(e.x,e.y-e.r-8,g===3?'SPLIT: 3 BIG ROCKS':g===2?'SPLIT':'SHATTERED',C.steel); }
+  bossTip(e.x,e.y-e.r-8,g===3?'SPLIT: 3 BIG ROCKS':g===2?'SPLIT':'SHATTERED',C.steel); }
 function haulBreak(e){ if(!(e.rk>0)) return; e.rk--; armorBreak(e,8); burst(e.x,e.y+e.r*1.5,C.steel,18,220); G.shake=Math.max(G.shake||0,6);
   for(let i=0;i<e.rk+1;i++) spawn(e.rk>=1?'rock':'small',clamp(e.x+rnd(-60,60),30,W-30),e.y+e.r*1.5,{vx:rnd(-50,50),cr:0});
-  float(e.x,e.y+e.r*2.2,e.rk===2?'ROCK BREAKS: BIG':e.rk===1?'ROCK BREAKS: MEDIUM':'ROCK SHATTERED',C.steel); }
+  bossTip(e.x,e.y+e.r*2.2,e.rk===2?'ROCK BREAKS: BIG':e.rk===1?'ROCK BREAKS: MEDIUM':'ROCK SHATTERED',C.steel); }
 /* rail hits crack the Leviathan's armored head and the Dreadnought's plates (Dec 26 2026 ideas: "an armored head the rail can crack", "armor plates the rail breaks") */
 function bossRail(e,amt){
-  if(e.bk==='lev'&&e.helm){ e.helmHp-=amt; if(e.helmHp<=0){ e.helm=0; e.res=Object.assign({},e.res,{k:1}); armorBreak(e,8); float(e.x,e.y-e.r-12,'HEAD CRACKED',C.steel); } }
-  if(isDrd(e)&&e.plates>0){ e.plK=(e.plK||0)+amt; if(e.plK>=e.maxhp*DREAD_RAIL_PLATE){ e.plK=0; e.plates--; e.res.k=DREAD_PLATE_K[3-e.plates]; armorBreak(e,7); float(e.x,e.y-e.r-12,'PLATE CRACKED',C.steel); } }
+  if(e.bk==='lev'&&e.helm){ e.helmHp-=amt; if(e.helmHp<=0){ e.helm=0; e.res=Object.assign({},e.res,{k:1}); armorBreak(e,8); bossTip(e.x,e.y-e.r-12,'HEAD CRACKED',C.steel); } }
+  if(isDrd(e)&&e.plates>0){ e.plK=(e.plK||0)+amt; if(e.plK>=e.maxhp*DREAD_RAIL_PLATE){ e.plK=0; e.plates--; e.res.k=DREAD_PLATE_K[3-e.plates]; armorBreak(e,7); bossTip(e.x,e.y-e.r-12,'PLATE CRACKED',C.steel); } }
 }
 function partFollow(e){ const B=e.host; if(!B||B.dead){ if(!e.dead) killEnemy(e,false); return; } e.x=B.x+e.ax; e.y=B.y+e.ay; e.vx=B.vx||0; e.vy=0; }
 /* armor breaks (Keith, Dec 26 2026: "Make all armor breaks visible animations and leave debris", then "Visual only"): plates crack off and tumble out,
@@ -3643,6 +3647,11 @@ function armorBreak(e,n,quiet){
   if(!quiet) float(e.x,e.y-e.r-8,'ARMOR CRACKED','#e8f1f7');
 }
 /* build 321: the Warden's prism beam, a ring on the shard to break next, and a glow on a diving Commander */
+/* build 323: the victory banner over the field during the victory moment */
+function drawVic(){ if(!(G.vic>0)||G.state!=='playing') return; const u=1-G.vic/(G.vicT0||1), a=Math.min(1,u*4)*Math.min(1,G.vic*3), boss=isBoss(G.n,G.wd.id);
+  ctx.save(); ctx.globalAlpha=a; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='700 '+(boss?46:38)+'px "Chakra Petch", monospace';
+  ctx.shadowColor=C.cyan; ctx.shadowBlur=22; ctx.fillStyle='#ffffff'; const y=OZ_Y*0.55-(1-Math.min(1,u*4))*20; ctx.fillText(boss?'BOSS DOWN':'LEVEL CLEAR',W/2,y);
+  ctx.shadowBlur=0; ctx.font='600 15px "Chakra Petch", monospace'; ctx.fillStyle=C.cyan; ctx.fillText(G.elite?'ELITE '+G.n:'LEVEL '+G.n,W/2,y+(boss?40:34)); ctx.restore(); }
 function drawBossFx(dt){
   const B=G.boss; if(!B||B.dead) return; ctx.save();
   if(G.pbeam){ const b=G.pbeam, w=PRISM_BEAM.w, y0=B.y; const gr=ctx.createLinearGradient(b.x-w/2,0,b.x+w/2,0); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(0.5,'rgba(255,255,255,.55)'); gr.addColorStop(1,'rgba(255,255,255,0)');
@@ -3942,7 +3951,7 @@ function killEnemy(e,reward,src){
   if(e.dead) return; e.dead=true; explode(e);
   if(e.brood==='sac') sporeAt(e.x,e.y);   /* build 314: a spore sac bursts into a cloud */
   if(e.type==='brute'||e.type==='drop'||e.host) armorBreak(e,e.host?6:4,true);
-  if(e.host&&e.host.bk==='hive'&&!e.host.dead&&e.host.armed) float(e.host.x,e.host.y-e.host.r-12,'EGG SAC BURST','#c6ff7a');   /* build 321: phases now follow its health */
+  if(e.host&&e.host.bk==='hive'&&!e.host.dead&&e.host.armed) bossTip(e.host.x,e.host.y-e.host.r-12,'EGG SAC BURST','#c6ff7a');   /* build 321: phases now follow its health */
   if(e.bk==='sov') G.sovM=null;
   if(reward) w2Kill(e);   /* build 309: armored hulls leave plates (visual only) */
   if(reward){
@@ -6249,13 +6258,14 @@ function updateBullets(dt){
 function update(dt){
   G.time+=dt;
   if(G.state!=='playing') return;
+  if(G.vic>0){ G.vic-=dt; G.pickQ=0; if(G.vic<=0){ G.vic=0; win(); return; } }
   if(G.pickQ>0){ openCards(); return; }
   if(G.rl) G.rl.s+=dt;
   G.waveT+=dt/(TUNE.stretch*(DL(G.n)>=11||G.n<=3?1:0.85)); if(G.tag) G.tag.t+=dt;   /* levels 4-10 release their waves a little faster; 1-3 keep the full spacing */
   while(G.events.length&&G.events[0].t<=G.waveT) G.events.shift().fn();
   if(!G.events.length){
     const alive=G.enemies.some(e=>!e.dead)||G.warps.length>0;
-    if(G.wave>=G.NW){ if(!alive){ win(); return; } }
+    if(G.wave>=G.NW){ if(!alive){ if(!G.vic) vicStart(); return; } }   /* build 323: a victory moment on the field first, then the win */
     else {
       if(G.nextT===null&&(!alive||G.waveT>G.span)) G.nextT=alive?0.1:(DL(G.n)<=10?0.4:1.0);
       if(G.nextT!==null){ G.nextT-=dt; if(G.nextT<=0) startWave(G.wave+1); }
@@ -7955,7 +7965,7 @@ function render(dt){
   }
   if(stWid()==='belt') drawBelt();
   drawAtmos(); drawOzone(); drawGround(pulse);
-  bgDim(dt); drawDebris(dt); drawBossFx(dt);   /* build 309: armor debris lies under the mobs */
+  bgDim(dt); drawDebris(dt); drawBossFx(dt); drawVic();   /* build 309: armor debris lies under the mobs */
   if(G.state==='playing'||G.state==='paused'||G.state==='shop'||G.state==='cards'||G.state==='teach'){
     for(const f of G.fires) drawFire(f);
     for(const f of G.fields) drawField(f,false);
@@ -8030,7 +8040,7 @@ function render(dt){
     const b=G.boss; ctx.strokeStyle=C.red; ctx.lineWidth=1.5; ctx.strokeRect(150,14,300,10);
     ctx.fillStyle=C.red; ctx.fillRect(152,16,296*Math.max(0,b.hp/b.maxhp),6);
     if(b.bk){ ctx.fillStyle='rgba(0,0,0,.8)'; for(const q of [0.25,0.5,0.75]) ctx.fillRect(150+300*q-1,14,2,10);   /* build 309: phase marks, tactic, shield */
-      ctx.font='600 12px "Chakra Petch", monospace'; ctx.textAlign='center'; ctx.fillStyle=b.wind>0?'#ffffff':'rgba(255,255,255,.75)'; ctx.fillText(BOSS_NAME[b.bk]+' \u00b7 '+(b.stName||''),W/2,38);
+      ctx.font='600 12px "Chakra Petch", monospace'; ctx.textAlign='center'; ctx.fillStyle=b.wind>0?'#ffffff':'rgba(255,255,255,.75)'; ctx.fillText(BOSS_NAME[b.bk],W/2,38);
       if(bossDR(b)<1){ ctx.strokeStyle=C.cyan; ctx.strokeRect(148,12,304,14); } }
   }
 }
@@ -8231,7 +8241,7 @@ function startLevel(n,world,elite){
   G.n=n; G.band=(G.wd.bal&&G.wd.bal[n])||LVBAL[n]||1; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):G.band)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DX(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0; G.endless=!!G.endlessNext; G.endlessNext=false; G.eaGot=[]; if(G.endless){ G.elite=false; UI.elite=false; G.NW=ENDLESS_NW; }   /* build 280 */
   G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0)*wbX('hull'); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart(); rlStart(); if(G.wb) G.rl.wb=G.wb;   /* run log: the wheel boost this run had (wb) */
-  lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.pbeam=null; G.flakT=0; G.debris=[]; G.sovM=null; G.sunT=0; G.sunW=undefined; G.spores=[]; G.mites=[]; G.miteHeatT=0; G.pods=0; G.bio=[]; G.bioN=0; G.bioK=0; G.w2hp=undefined; G.shY=undefined; G.carA=0; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
+  lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.pbeam=null; G.flakT=0; G.vic=0; G.vcont=null; G.debris=[]; G.sovM=null; G.sunT=0; G.sunW=undefined; G.spores=[]; G.mites=[]; G.miteHeatT=0; G.pods=0; G.bio=[]; G.bioN=0; G.bioK=0; G.w2hp=undefined; G.shY=undefined; G.carA=0; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?MUTX.armHp:pf.mut==='dense'?MUTX.denseHp:pf.mut==='swift'?MUTX.swiftHp:1)*(pf.mut2==='swift'?MUTX.swiftHp:1)*(!G.elite&&pf.mut?(MUTX.lvHp[n]||1):1); G.mutSp=(pf.mut==='swift'?MUTX.swiftSp:1)*(pf.mut2==='swift'?MUTX.swiftSp:1); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
@@ -8263,6 +8273,11 @@ function featN(){ const pr=pw(P), best=Math.min(LEVELS,(pr&&pr.best)||0); if(bes
   const d=today(), f=P.fts; if(f&&f.day===d&&f.w===P.world&&f.n>=1&&f.n<=best) return f.n;
   const q=d.split('-').map(Number); let h=((q[0]*372+q[1]*31+q[2])*2654435761+(P.world||'').length*97)>>>0; h=(h^(h>>>15))>>>0; h=Math.imul(h,2246822519)>>>0;
   const n=1+h%best; P.fts={day:d,w:P.world,n:n}; return n; }
+/* build 323 (Keith, Dec 26 2026: "make sure on boss levels there's at least a victory screen before the interstitial. It just ended with the last shot and then
+   boom interstitial. It was jarring. We still need separation between the rewarded ad"): the last kill starts a victory moment on the field (VIC_T seconds,
+   VIC_BOSS on a boss level) with a big banner while the explosions play out; then the win. */
+const VIC_T=1.8, VIC_BOSS=3;
+function vicStart(){ G.vic=isBoss(G.n,G.wd.id)?VIC_BOSS:VIC_T; G.vicT0=G.vic; G.eshots=[]; G.pickQ=0; if(G.boss) G.boss=null; G.shake=Math.max(G.shake||0,isBoss(G.n,G.wd.id)?8:2); }
 function win(){
   Ads.gameplayStop(); G.adDue=istCount();   /* build 252: every fifth win gets one full-screen ad; build 276: it shows before the results, not when leaving them */
   G.state='won'; G.armed=null; achCheck(true); Music.win();
@@ -8294,7 +8309,13 @@ function win(){
   /* build 276 (Keith, Dec 24 2026): "When the interstitial hits every five levels, it needs to trigger before the end of level summary where the reward ad is".
      The fifth win's full-screen ad plays first; the results (with the rewarded Double button) open when it closes, so no ad ever follows a rewarded ad. */
   const showRes=()=>{ if(G.state!=='won') return; overlay.innerHTML=h; overlay.hidden=false; focusFirst(); };
-  if(G.adDue&&!passActive()){ G.adDue=false; overlay.hidden=true; Ads.interstitial('level_end',showRes); } else { G.adDue=false; showRes(); }
+  /* build 323: on an ad win, a victory card comes first (the title, the story line and the base left, no buttons but Continue); Continue plays the
+     full-screen ad, and the results with the rewarded Double button open when it closes. The two ads never share a screen and the win is always seen first. */
+  if(G.adDue&&!passActive()){ G.adDue=false;
+    overlay.innerHTML='<div class="ovb vicc"><h1>'+(last?'Installment clear':(el?'Elite ':'Level ')+G.n+' clear')+'</h1>'+(tx?'<p class="sub">'+tx+'</p>':'')
+      +'<div class="stat1"><span style="color:var(--red)">'+ico('heart',16)+Math.round(frac*100)+'%</span></div></div><div class="ovf"><button class="btn big" data-o="vcont" type="button" style="width:100%">Continue</button><p class="note" style="text-align:center;color:var(--dim)">A short ad plays next, then your rewards.</p></div>';
+    overlay.hidden=false; focusFirst(); G.vcont=()=>{ G.vcont=null; overlay.hidden=true; Ads.interstitial('level_end',showRes); };
+  } else { G.adDue=false; showRes(); }
 }
 /* ================= loss progress ("you got closer"): a lost run still pays crystals, the upgrade currency, so the defeat screen shows how far
    this run carried the player toward their next upgrade or weapon. Reads the live balances only and adds no save field. */
@@ -8395,6 +8416,7 @@ overlay.addEventListener('click',e=>{
   ovAct(b,o);
 });
 function ovAct(b,o){
+  if(o==='vcont'){ if(G.vcont) G.vcont(); return; }   /* build 323 */
   if(o==='resume') togglePause();
   else if(o==='quit'){ Music.resume(); rlEnd('quit'); save(); toArmory(); }
   else if(o==='armory') toArmory();
@@ -10192,15 +10214,15 @@ requestAnimationFrame(frame);
 /* test hook for headless checks */
 regTester();
 window.__rr={coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
-Object.assign(window.__rr,{bossInit:bossInit,haulDrop:haulDrop,giantSplit:giantSplit,HAUL_GIANT_HP:HAUL_GIANT_HP,bossEnter:bossEnter,W:W,BOSS_HOME:BOSS_HOME,PRISM_BEAM:PRISM_BEAM,CMD_DIVE:CMD_DIVE,BOSS_FP:BOSS_FP,flakK:flakK,PRISM_ROT:PRISM_ROT,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
+Object.assign(window.__rr,{bossInit:bossInit,BOSS_NAME:BOSS_NAME,haulDrop:haulDrop,giantSplit:giantSplit,HAUL_GIANT_HP:HAUL_GIANT_HP,bossEnter:bossEnter,W:W,BOSS_HOME:BOSS_HOME,PRISM_BEAM:PRISM_BEAM,CMD_DIVE:CMD_DIVE,BOSS_FP:BOSS_FP,flakK:flakK,PRISM_ROT:PRISM_ROT,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 322</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 323</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=322; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=323; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

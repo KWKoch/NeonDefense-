@@ -57,4 +57,10 @@ await t('an elite Hauler hooks a fresh rock after the drop and drops it too (bui
   const G=bossFight(5,'belt',true); const b=G.boss; tick(6); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.rk,0); b.hp=b.maxhp*0.35; tick(2); assert(b.rk>0,'hooked');
   b.hp=b.maxhp*0.2; tick(0.1); assert.equal(b.rk,0); assert(G.enemies.some(e=>!e.dead&&e.type==='chunk'&&e.gr===2),'second drop');
 });
+await t('build 323: bosses show no tips: no narration, no callouts, no stance name on the health bar, no new-enemy card', async()=>{
+  for(const lv of [5,10,20,40,50,80]){ const G=bossFight(lv,'belt'); const b=G.boss; const ban=w.document.getElementById('banner'); if(ban) ban.innerHTML='';
+    G.floats.length=0; tick(6); for(const f of [0.6,0.3,0.08]){ b.hp=b.maxhp*f; tick(2.5); } b.wind=0; b.t4=0; tick(1);
+    const words=G.floats.map(x=>String(x.text)).filter(x=>/WEAPONS HOT|FINAL PUSH|PHASE|DIVE|PRISM|LUNGE|RAMMING|EGG|FLAK|SHIFTS|SHARD|ROCK|PLATE|CORE|SPLIT|BAYS|SACS|SKIN|EELS|MARCH|VOLLEY|SWARM|BROADSIDE|ECLIPSE|FEEDING|BIOMASS|MOLT|HAUL|FLING|BURST|SHIELD CORE/.test(x)); assert.deepEqual(words,[],b.bk+' callouts');
+    assert(!ban||!new RegExp(R.BOSS_NAME?R.BOSS_NAME[b.bk]:'@@').test(ban.textContent),b.bk+' narration'); assert(!(G.teachQ||[]).some(q=>q.type==='boss'),'no boss card'); }
+});
 console.log('All '+n+' passed'); process.exit(0);

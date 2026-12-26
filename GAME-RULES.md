@@ -95,6 +95,22 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 323: no boss tips; the win before any ad (Dec 26 2026)
+Keith: "Rock hauler was great. The tool tips on the boss suck. Delete them and let them figure it out as they go. Also, make sure on boss levels there's at
+least a victory screen before the interstitial. It just ended with the last shot and then boom interstitial. It was jarring. We still need separation between
+the rewarded ad...so figure that out".
+- **Rock Hauler:** unchanged.
+- **No boss tips (BOSS_TIPS off):** named bosses show no narration (the arrival line, phase lines, the final push and the Hauler's drop line), no callouts on
+  the field (stance names, dive, beam, flak, shards, plates, rocks and the rest), no stance name on the boss health bar (the name stays), and no new-enemy card
+  for the boss. Phase changes keep their flash, rings, shake and 1.5 s pause. Generic hit feedback that every mob shows (ARMOR CRACKED, RESIST) stays.
+- **Victory moment:** the last kill no longer ends the run on the spot. The field plays on for 1.8 s (3 s on a boss level) with a LEVEL CLEAR or BOSS DOWN
+  banner while the explosions finish; enemy shots are cleared and no level-up cards open. Then the win.
+- **Ad order on every fifth win:** 1) the victory moment on the field; 2) a victory card (title, story line, base health left) with one button, Continue, and a
+  line saying a short ad plays next; 3) the full-screen ad; 4) the results with drops, stars and the rewarded Double button. The two ads never share a screen
+  and a tap separates them. On other wins the results open straight after the victory moment. Kept: every fifth win, never on a loss, never for pass holders,
+  never when leaving the results, simulated on testing.
+- Checks: tests/inter252.test.mjs (victory card, then the ad, then the results; the victory moment); tests/boss321.test.mjs (no boss tips).
+
 ## Build 322: short upgrade lines priced like the damage line; the Rock Hauler drops its rock (Dec 26 2026)
 Keith: "Cost of low step upgrades needs to match the commiserate steps cost in other lines so pierce level two needs to be in the fourities or fifties? Third
 step should be hundred or multi hundred?" He picked option 2 ("Build option 2"): one rule for every weapon. Then: "Does the rock hauler actually drop the rock?

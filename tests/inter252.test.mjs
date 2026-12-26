@@ -28,14 +28,19 @@ const winOnce=()=>{ const G=play(w,5); R.win(); assert.equal(G.state,'won'); ret
 const leave=o=>{ const b=d.querySelector('[data-o="'+o+'"]'); assert(b,'button '+o); b.click(); };
 await t('no ad for the first four wins', async()=>{ R.P.adw=0; for(let i=0;i<4;i++){ winOnce(); leave('armory'); assert(!d.getElementById('simrw'),'win '+(i+1)); assert.equal(R.G.state,'armory'); } });
 await t('a loss does not count', async()=>{ const G=play(w,5); G.hp=0; R.gameOver(); assert.equal(G.state,'over'); assert.equal(R.P.adw,4); });
-await t('build 276: the fifth win plays its full-screen ad before the results, and the results (with the rewarded Double) open after it closes', async()=>{
-  winOnce(); const el=d.getElementById('simrw'); assert(el&&el.classList.contains('inter'),'ad shown at the win'); assert(/Test ad/.test(el.textContent));
+await t('build 323: the fifth win shows a victory card first; Continue plays the full-screen ad; the results (with the rewarded Double) open after it closes', async()=>{
+  winOnce(); assert(!d.getElementById('simrw'),'no ad on the last shot'); const ov0=d.getElementById('overlay'); assert(!ov0.hidden&&/clear/i.test(ov0.textContent),'victory card first');
+  assert(!d.querySelector('#overlay .dbl'),'no rewarded button on the victory card'); leave('vcont'); const el=d.getElementById('simrw'); assert(el&&el.classList.contains('inter'),'ad shown at the win'); assert(/Test ad/.test(el.textContent));
   const ov=d.getElementById('overlay'); assert(ov.hidden||!d.querySelector('#overlay .dbl'),'results wait for the ad'); assert.equal(R.G.state,'won');
   const x=el.querySelector('.rw-x'); assert(x.hidden,'no close at first'); off+=6000; await sleep(300); assert(!x.hidden,'close after 5 s'); x.click();
   assert(!d.getElementById('simrw')); assert(!ov.hidden,'results open after the ad'); assert(d.querySelector('#overlay .dbl'),'the rewarded bonus button is on the results');
   leave('next'); assert(!d.getElementById('simrw'),'no ad when leaving the results'); assert.equal(R.G.state,'playing','next level started'); assert.equal(R.G.n,6);
 });
-await t('build 276: leaving any win screen never shows a full-screen ad', async()=>{ R.P.adw=4; winOnce(); const el=d.getElementById('simrw'); off+=6000; await sleep(300); el.querySelector('.rw-x').click(); leave('armory'); assert(!d.getElementById('simrw')); R.P.adw=5; });
+await t('build 276: leaving any win screen never shows a full-screen ad', async()=>{ R.P.adw=4; winOnce(); leave('vcont'); const el=d.getElementById('simrw'); off+=6000; await sleep(300); el.querySelector('.rw-x').click(); leave('armory'); assert(!d.getElementById('simrw')); R.P.adw=5; });
 await t('the sixth win shows none', async()=>{ winOnce(); leave('armory'); assert(!d.getElementById('simrw')); });
 await t('season pass holders never see one', async()=>{ R.P.pass=Date.now()+86400000; R.P.adw=4; winOnce(); leave('armory'); assert(!d.getElementById('simrw')); assert.equal(R.P.adw,4,'not counted'); R.P.pass=0; });
-assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);
+assert.deepEqual(errs,[]); await t('build 323: the last kill plays a victory moment on the field before the win (longer on a boss level)', async()=>{
+  R.P.adw=0; for(const [lv,boss] of [[6,false],[10,true]]){ const G=play(w,lv); G.wave=G.NW; G.events=[]; G.nextT=null; R.update(1/30); assert.equal(G.state,'playing','held on the field'); assert(G.vic>0,'victory moment');
+    const t0=G.vic; assert(boss?t0>=2.5:t0<2.5); for(let i=0;i<Math.ceil(t0*30)+3&&G.state==='playing';i++) R.update(1/30); assert.equal(G.state,'won','then the win'); leave('armory'); }
+});
+console.log('All '+n+' passed'); process.exit(0);
