@@ -39,4 +39,8 @@ await t('ring shadows only on their levels, and the world draws without errors',
   for(const k of [1,5,10,12,16,20,25]){ lvl(k); R.startWave(1); for(let i=0;i<20*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); if(i%6===0) R.render(1/30); } }
   assert.deepEqual(errs,[]);
 });
+await t('for testing, world 2 opens once world 1 level 20 is cleared (temporary, Keith Dec 26 2026)', async()=>{
+  assert.equal(R.W2_TEST_OPEN,20); R.P.prog={belt:{best:19,sel:19,perf:{},eclr:{},stars:{}}}; assert(!R.worldOpen(1),'closed at 19');
+  R.P.prog.belt.best=20; assert(R.worldOpen(1),'open at 20');
+});
 console.log('All '+n+' passed'); process.exit(0);

@@ -45,7 +45,8 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Barrels are cards (Dec 24 2026, build 273).** "Do the proposed card lines and weapon purchase and upgrade lines" (this replaces the Dec 22 "Keep the second barrel").
   Barrels come only from the Spread Shot card (+1 barrel, every round 15% weaker; Spread Shot+ removes the cost). World 1 still tops out at three barrels in all
   (his Dec 22 cap). The Extra Barrels upgrade left the menu; saved levels stay in the save, unread.
-  Build 309 (Dec 26 2026, "Take turns"): Spread Shot barrels take turns firing (one round a shot, a wider spread), and Spread Shot+ adds 15% round damage per extra barrel.
+  Build 309 (Dec 26 2026, "Take turns") made Spread Shot barrels take turns; the same night Keith said "revert turret to synchronized shots instead of
+  alternating", so from build 310 every barrel fires each shot again, with Spread Shot's 15% per-round cost per pick and Spread Shot+ removing it, as before 309.
 - **Card lines (Dec 24 2026, build 273).** Same request. Every weapon has power and speed cards, a more-shots card, two three-card lines (an opener, a bigger
   version, a payoff) that can both be taken (no more either/or evolves), and linked cards that need a partner weapon (turret ammo types: Cryo, Ignite, Shred,
   Spotter Rounds). Ricochet is retired; the turret's explosive line is Blast Rounds, Mega Blast, Chain Blast. Bunker Buster is out (the rail is the armor
@@ -158,7 +159,9 @@ Numbers Keith left open use the defaults below; each is marked "default" and can
   mechanics besides the always-on pair, breathers only the pair, ring shadows never with molting (W2MECH). World 2 continues world 1's curve: its waves are as
   crowded as world 1's level n+12 and as long as level n+8 (defaults), and its health bands (W2BAL) are a first pass from the sims for a player who finished
   world 1 and 10 elite levels with two base defenses (that player is far stronger than world 1's level 25 asks, so world 2's early levels carry high bands;
-  levels 1-4 are capped to stay easy as the world's opening). World 2 ships on testing (SHIP_WORLDS 2); production stays at one world until
+  levels 1-4 are capped to stay easy as the world's opening). World 2 ships on testing (SHIP_WORLDS 2). TEMPORARY, testing only (Keith, Dec 26 2026:
+  "For now unlock world two at lvl 20 so I can test"): world 2 opens once world 1's level 20 is cleared (W2_TEST_OPEN 20); set it to 0 before production,
+  where the real gate is level 25 plus 50 gate stars. World 2 is balanced for a player past 10 elite levels, so it plays much harder at level 20 gear. Production stays at one world until
   Keith says.
 
 ## Retro arcade feel
