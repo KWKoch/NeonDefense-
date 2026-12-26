@@ -237,9 +237,10 @@ async function runDevice(d, url, expectBuild) {
     const shOk = await page.evaluate(() => { try { const R = __rr, G = R.G; G.teachQ = []; const ms = [];
       for (const [ty, x] of [['dart', 140], ['brute', 300], ['shield', 460]]) { const e = R.spawn(ty, x, R.ozY(x) - 30, { cr: 0 }); e.hp = e.maxhp = 1e7; ms.push(e); }
       window.__ships = ms; return ''; } catch (e) { return e.message; } });
-    const clearTeach = () => page.evaluate(() => { const G = __rr.G; G.teachQ = []; if (G.state === 'playing') G.pickQ = 0; const to = document.getElementById('teachov'); if (to) to.remove(); if (G.state === 'teach') G.state = 'playing'; });
-    for (let i = 0; i < 12; i++) { await clearTeach(); await page.waitForTimeout(300); }
+    const clearTeach = () => page.evaluate(() => { const G = __rr.G; G.teachQ = []; if (G.state === 'playing') G.pickQ = 0; const to = document.getElementById('teachov'); if (to) to.remove(); if (G.state === 'teach') G.state = 'playing'; if (G.state === 'cards' && __rr.pickCard) __rr.pickCard(0); if (__rr.coachNow && __rr.coachNow()) __rr.coachEnd(); });   /* build 323: a level-up panel or the first-run walkthrough's last card (build 318) can open mid-wait and freeze the ships (flaky 'parked' count) */
+    for (let i = 0; i < 16; i++) { await clearTeach(); await page.waitForTimeout(300); }
     const shPk = await page.evaluate(() => { const ms = window.__ships || []; return ms.filter(e => !e.dead && e.park && e.y < __rr.ozY(e.x)).length; });
+    const shSt = await page.evaluate(() => { const G = __rr.G; return G.state + ' w' + G.wave + '/' + G.NW + ' ' + (window.__ships || []).map(e => e.type + (e.dead ? ' dead' : '') + (e.park ? ' parked' : '') + ' y' + Math.round(e.y) + '/' + Math.round(__rr.ozY(e.x))).join(', '); });
     await shot(page, '04i-ships-firing');
     await page.evaluate(() => { for (const e of (window.__ships || [])) e.dead = true; __rr.G.enemies = __rr.G.enemies.filter(e => !e.dead); __rr.G.eshots = []; });
     await clearTeach();
@@ -247,7 +248,7 @@ async function runDevice(d, url, expectBuild) {
       await page.locator('#shop .pk').first().tap({ timeout: 4000 }).catch(() => {});
       await page.waitForFunction(() => __rr.G.state !== 'cards', null, { timeout: 3000 }).catch(() => {});
     }
-    chk('spaceships stop above the ozone and fire', !shOk && shPk >= 2, shOk || ('parked ' + shPk));
+    chk('spaceships stop above the ozone and fire', !shOk && shPk >= 2, shOk || ('parked ' + shPk + ' (' + shSt + ')'));
     // build 231: every base defense goes for the mob closest to the ozone, even mid-field (Keith's level 18 screenshot): laser must leave a ship near the top
     const fcErr = await page.evaluate(() => { try { const R = __rr, G = R.G; G.enemies = G.enemies.filter(e => e.dead); G.bullets = []; G.eshots = [];
       const mk = (ty, x, y) => { const e = R.spawn(ty, x, y, { cr: 0 }); e.hp = e.maxhp = 1e7; e.vy = 0; e.vx = 0; return e; };
