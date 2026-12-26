@@ -19,7 +19,7 @@ async function boot(store){
   return dom.window;
 }
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:12,sel:12}},gems:0,intro:1},o));
+const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:12,sel:12}},gems:0,intro:1,xpl:5000,slot2:1,lvx:3},o));   /* build 309: weapons need an account level too */
 await t('chain is shelved, and the laser and cryo gun are in play',async()=>{
   const w=await boot({}), R=w.__rr;
   assert(R.SHELVED.includes('chain')); assert(!R.WCTL.includes('chain')&&R.WCTL.includes('laser')&&R.WCTL.includes('cryo'));
@@ -27,7 +27,7 @@ await t('chain is shelved, and the laser and cryo gun are in play',async()=>{
 });
 await t('a new player buys the laser for 50 and the cryo gun for 35',async()=>{
   const w=await boot({}), R=w.__rr;
-  assert(!R.wOwned('laser')&&!R.wOwned('cryo'));
+  assert(!R.wOwned('laser')&&!R.wOwned('cryo')); R.P.xpl=5000;   /* build 309: account level too */
   R.cryAdd('pow',49); assert(!R.buyWeapon('laser')); R.cryAdd('pow',1); assert(R.buyWeapon('laser')); assert(R.wOwned('laser'));
   R.cryAdd('pow',34); assert(!R.buyWeapon('cryo')); R.cryAdd('pow',1); assert(R.buyWeapon('cryo')); assert(R.wOwned('cryo'));
 });
@@ -52,7 +52,7 @@ await t('a shield drone covers itself and nearby mobs, and the laser does normal
   const d=R2.spawn('shield',200,300), m=R2.spawn('grunt'in R2.MOB?'grunt':Object.keys(R2.MOB).find(k=>k!=='shield'&&k!=='boss'&&k!=='orb'),200,240);
   assert(d&&m&&d.bub>0,'drone has a shield'); G.drones=G.enemies.filter(e=>e.type==='shield'&&!e.dead&&e.bub>0);
   assert.strictEqual(R2.guardOf(d),d,'the drone is under its own shield'); assert.strictEqual(R2.guardOf(m),d,'a mob behind it is covered');
-  const b0=d.bub; R2.hurt(m,5,'e',true,0,'laser'); assert(d.bub<b0,'laser hits on a covered mob go into the shield first');
+  const b0=d.bub; R2.hurt(m,b0+1,'e',true,0,'laser');   /* build 309: hit hard enough to pop the dome (its size follows the level's mob count) */ assert(d.bub<b0,'laser hits on a covered mob go into the shield first');
   R2.render(1/30); R2.cryoHit(200,280); assert(d.cy&&m.cy,'the cryo burst chills both'); R2.render(1/30);
 });
 await t('shield drones stay a small minority: a hard cap per wave and at most three on the field at once',async()=>{

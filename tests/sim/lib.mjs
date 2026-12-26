@@ -17,23 +17,29 @@ export async function boot(){
   return {w,R};
 }
 /* What a player who first-clears every level up to n-1 can afford going into n, with income scaled by f.
-   Level 1 buys the mortar, then the second weapon w2 (build 273: barrels are in-run cards now, not bought), then the cheapest upgrade line that fits, repeatedly. */
-const CVAL=[1,4,12,40], CT=['pow','tmp','cap'], CW={pow:46,tmp:26,cap:28}, cty=t=>t==='rch'?'cap':t,   /* build 259 three crystals: Ruby pow, Diamond tmp, Olivine cap (old rch lines spend Olivine) */ HIDE=['cjmp','mortmax','fwid','sspd','lwid','barrels','cyfrz'],   /* build 273: same as the game's UP_HIDE (barrels and Long Freeze moved to cards, Pierce back) */ PRICE={mortar:15,laser:50,cryo:35,rail:35};
+   Build 309 (Keith, Dec 26 2026, "Build all of tonight's updates"): one base defense slot until the first elite clear, so on normal levels the player has the
+   turret and ONE base defense. Level 1 buys the mortar (the guided start). Once the account level opens the chosen weapon w2 (WACCT) and it is affordable, the
+   player buys it and equips it in place of the mortar. Account XP is modelled as XP_PER_CLEAR per first clear (10 for the clear + about two new stars;
+   an assumption until real runs on this build come in). Then the cheapest upgrade line that fits is bought, repeatedly, for the turret and the equipped weapon;
+   bias {line:factor} makes a line look factor times as cheap (the turret-first player favours the turret's lines). */
+const CVAL=[1,4,12,40], CT=['pow','tmp','cap'], CW={pow:46,tmp:26,cap:28}, cty=t=>t==='rch'?'cap':t||'cap',   /* build 259 three crystals: Ruby pow, Diamond tmp, Olivine cap (old rch lines spend Olivine) */ HIDE=['cjmp','mortmax','fwid','sspd','lwid','barrels','cyfrz'],   /* build 273: same as the game's UP_HIDE (barrels and Long Freeze moved to cards, Pierce back) */ PRICE={mortar:15,laser:50,cryo:35,rail:35};
+const XP_PER_CLEAR=20;
 export function econ(R){
   const DL=n=>n<=5?n:5+(n-5)*2.25;
   const topRar=n0=>{ const n=DL(n0), w=[100,n<3?0:20+1.5*n,n<10?0:8+1.6*(n-10),n<20?0:3+1.0*(n-20)]; let t=0; for(let i=0;i<4;i++) if(w[i]>0) t=i; return t; };
   const income=n=>{ const tot=(R.winDrops?R.winDrops(n,0.85,false,false):R.dropCount(n,0.85,false,false))*R.dropVal(n,false)+(R.isBoss(n)?2*CVAL[topRar(n)]:0), o={}; for(const t of CT) o[t]=tot*CW[t]/100; if(n<=5){ o.pow+=2*4/9; o.tmp+=2*3/9; o.cap+=2*2/9; } return o; };
-  const lines=own=>R.UPS.filter(u=>HIDE.indexOf(u.id)<0&&(u.tab==='turret'||own.indexOf(u.tab)>=0));
-  function loadoutFor(n,f,w2,bias){   /* bias {line:factor}: a line looks factor times as cheap when choosing what to buy (a player who favours it) */
-    const c={pow:0,tmp:0,cap:0}, lv={}, own=[]; const all=()=>c.pow+c.tmp+c.cap, L=id=>lv[id]||0;
+  const lines=eq=>R.UPS.filter(u=>HIDE.indexOf(u.id)<0&&(u.tab==='turret'||eq===u.tab));
+  const acct=xp=>{ let L=1; while(L<60&&xp>=R.ACCT_XP(L+1)) L++; return L; };
+  function loadoutFor(n,f,w2,bias){
+    const c={pow:0,tmp:0,cap:0}, lv={}, own=[]; let eq=null; const all=()=>c.pow+c.tmp+c.cap, L=id=>lv[id]||0;
     const spendAny=p=>{ let left=p; for(const t of CT.slice().sort((a,b)=>c[b]-c[a])){ const d=Math.min(left,c[t]); c[t]-=d; left-=d; if(left<=0) break; } };
     for(let k=1;k<n;k++){
       const g=income(k); for(const t of CT) c[t]+=g[t]*f;
-      if(k===1){ if(all()<PRICE.mortar) c.pow+=PRICE.mortar-all(); spendAny(PRICE.mortar); own.push('mortar'); }
-      if(k>=16&&own.length<2&&w2){   /* build 286: the second base defense slot opens after beating level 15 (build 279 had level 10) */ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); } else continue; }
-      for(;;){ let best=null,bc=1e9; for(const u of lines(own)){ if(L(u.id)>=u.max) continue; const p=R.upCost(u,L(u.id)); const q=p/((bias&&bias[u.id])||1); if(c[cty(u.ty)]>=p&&q<bc){ best=u; bc=q; } } if(!best) break; c[cty(best.ty)]-=R.upCost(best,L(best.id)); lv[best.id]=L(best.id)+1; }
+      if(k===1){ if(all()<PRICE.mortar) c.pow+=PRICE.mortar-all(); spendAny(PRICE.mortar); own.push('mortar'); eq='mortar'; }
+      if(w2&&w2!=='mortar'&&own.indexOf(w2)<0&&acct(XP_PER_CLEAR*k)>=(R.WACCT[w2]||1)){ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); eq=w2; } else continue; }   /* save up for it once it opens */
+      for(;;){ let best=null,bc=1e9; for(const u of lines(eq)){ if(L(u.id)>=u.max) continue; const p=R.upCost(u,L(u.id)); const q=p/((bias&&bias[u.id])||1); if(c[cty(u.ty)]>=p&&q<bc){ best=u; bc=q; } } if(!best) break; c[cty(best.ty)]-=R.upCost(best,L(best.id)); lv[best.id]=L(best.id)+1; }
     }
-    return {lv,own};
+    return {lv,own:eq?[eq]:[],owned:own};
   }
   /* power rating: turret plus each owned weapon's damage output from its stat formulas (weights measured in sims of levels 3-16, build 239) */
   const WT={turret:0.47,mortar:1.5,cryo:2.74,rail:0.74,laser:0.56};

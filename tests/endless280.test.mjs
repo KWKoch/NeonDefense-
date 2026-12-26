@@ -17,12 +17,12 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
 await new Promise(r=>setTimeout(r,200));
 const w=dom.window, R=w.__rr, d=w.document; assert(R,'game loaded: '+errs.join(' | '));
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-R.P.prog={belt:{best:20,sel:5,perf:{},eclr:{},stars:{}}}; R.P.world='belt'; R.P.en=50; R.P.slot2=1;
+R.P.prog={belt:{best:19,sel:5,perf:{},eclr:{},stars:{}}}; R.P.world='belt'; R.P.en=50; R.P.slot2=1;
 
-await t('closed until the world\'s last level is cleared', async()=>{ assert(!R.endlessOpen()); assert(!/data-mode="x"/.test(R.battleHtml())); assert(!R.tryEndless()); });
+await t('closed until level 20 is beaten (build 309, was level 25)', async()=>{ assert(!R.endlessOpen()); assert(!/data-mode="x"/.test(R.battleHtml())); assert(!R.tryEndless()); });
 
-await t('open after level 25: a third mode, the best and the leaderboard with each pilot\'s turret skin', async()=>{
-  R.P.prog.belt.best=25; assert(R.endlessOpen()); R.UI.endless=false; assert(/data-mode="x"/.test(R.battleHtml()));
+await t('open after level 20: a third mode, the best and the leaderboard with each pilot\'s turret skin', async()=>{
+  R.P.prog.belt.best=20; assert(R.endlessOpen()); R.UI.endless=false; assert(/data-mode="x"/.test(R.battleHtml()));
   R.UI.endless=true; R.LB.w=''; let h=R.battleHtml(); assert(/<h1>Endless<\/h1>/.test(h)); assert(/Loading/.test(h));
   R.LB.w='belt'; R.LB.rows=await w.RRcloud.lbTop('belt',10); h=R.battleHtml(); assert(/Ana B\./.test(h)&&/data-sk="ember"/.test(h),'skin beside the name'); assert(/lbr me/.test(h),'your row marked'); assert(/data-sk="std"/.test(h),'unknown skin falls back to Standard');
   assert.equal(R.lbName(),'Keith K.');
@@ -34,13 +34,13 @@ await t('a run: level 24\'s mix, no wave count, energy spent, health climbs past
   R.startWave(per); const a=G.wFac; R.startWave(per+10); const b=G.wFac; assert(b>a*(1+0.1*10/(1+0.1*(per-1)))*2,'climbs faster than a level');
 });
 
-await t('the base falls: run over, best saved, capped pay, no revive or Double, posted to the leaderboard with the turret skin', async()=>{
+await t('the base falls: run over, best saved, no crystals or gems (build 309: the weekly league pays), no revive or Double, posted to the leaderboard with the turret skin', async()=>{
   const G=R.G; G.teachQ=[]; G.state='playing'; G.wave=31; const g0=R.P.gems; R.skinP().t='ember'; G.hp=0; R.gameOver();
-  assert.equal(G.state,'over'); assert.equal(R.P.eb.belt,30); assert.equal(R.G.lastGems,6,'1 gem per 5 waves'); const ov=d.getElementById('overlay').innerHTML;
+  assert.equal(G.state,'over'); assert.equal(R.P.eb.belt,30); assert.equal(R.G.lastGems,0,'no gems per run'); assert.deepEqual(JSON.parse(JSON.stringify(R.G.lastGot)),{},'no crystals'); const ov=d.getElementById('overlay').innerHTML;
   assert(/Endless run over/.test(ov)&&/New best/.test(ov)&&/data-o="endless"/.test(ov)); assert(!/data-o="revive"|data-o="double"|data-o="bonus"/.test(ov));
   await new Promise(r=>setTimeout(r,20)); assert.equal(posts.length,1); assert.deepEqual([posts[0][0],posts[0][1].score,posts[0][1].sk,posts[0][1].name],['belt',30,'ember','Keith K.']);
   R.P.en=50; R.tryEndless(); R.G.state='playing'; R.G.wave=11; R.G.hp=0; R.gameOver(); await new Promise(r=>setTimeout(r,20)); assert.equal(posts.length,1,'a lower run is not posted'); assert.equal(R.P.eb.belt,30);
-  R.P.en=50; R.tryEndless(); R.G.state='playing'; R.G.wave=200; const g1=R.P.gems; R.G.hp=0; R.gameOver(); assert.equal(R.G.lastGems,10,'gems capped at 10');
+  R.P.en=50; R.tryEndless(); R.G.state='playing'; R.G.wave=200; const g1=R.P.gems; R.G.hp=0; R.gameOver(); assert.equal(R.G.lastGems,0,'still no gems');
 });
 
 await t('a normal level after an endless run is a normal level again', async()=>{ R.P.en=50; R.UI.endless=false; assert(R.tryStart(5,false)); assert(!R.G.endless); assert.equal(R.G.NW,R.waveCount(5)); });

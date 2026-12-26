@@ -23,14 +23,14 @@ const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({'neon-defense-v1':save({prog:{belt:{best:21,sel:5}}})}); const R=w.__rr;
 const u=R.UPS.find(x=>x.id==='rwid');
-await t('the line is Armor Piercer, not Wide Bore', async()=>{ assert.equal(u.name,'Armor Piercer'); assert.equal(u.max,12);   /* build 264: twice the steps */ assert(/x vs armored, elite and boss mobs/.test(u.txt(0)),u.txt(0)); });
-await t('bonus goes from 2x to 3.2x (build 265, was 1.5x to 2.4x)', async()=>{ assert(Math.abs(R.ST.rwid(0)-2)<1e-9); assert(Math.abs(R.ST.rwid(12)-3.2)<1e-9); });
+await t('the line is Armor Piercer, not Wide Bore', async()=>{ assert.equal(u.name,'Armor Piercer'); assert.equal(u.max,24);   /* build 264: twice the steps; build 309: twice again */ assert(/x vs armored, elite and boss mobs/.test(u.txt(0)),u.txt(0)); });
+await t('bonus goes from 2x to 3.2x (build 265, was 1.5x to 2.4x)', async()=>{ assert(Math.abs(R.ST.rwid(0)-2)<1e-9); assert(Math.abs(R.ST.rwid(24)-3.2)<1e-9); });
 await t('levels raise the armored hit, not the slug width', async()=>{
-  const w0=(R.P.lv.rwid=0, R.railW()), h0=R.railHeavyX(); R.P.lv.rwid=12; const w6=R.railW(), h6=R.railHeavyX(); R.P.lv.rwid=0;
+  const w0=(R.P.lv.rwid=0, R.railW()), h0=R.railHeavyX(); R.P.lv.rwid=24; const w6=R.railW(), h6=R.railHeavyX(); R.P.lv.rwid=0;
   assert.equal(w0,w6,'width unchanged'); assert(h6>h0+0.8,'bonus '+h0+' -> '+h6);
 });
 await t('a brute takes the Armor Piercer bonus from the slug', async()=>{
-  const w2=await boot({'rave-rampart-v5':save({}),'nd_loadout_v1':JSON.stringify(['rail'])}), R2=w2.__rr; R2.P.lv.rwid=12;
+  const w2=await boot({'rave-rampart-v5':save({}),'nd_loadout_v1':JSON.stringify(['rail'])}), R2=w2.__rr; R2.P.lv.rwid=24;
   R2.MAN.ai=false; R2.startLevel(3,'belt',false); const G=R2.G; G.teachQ=[]; const o=w2.document.getElementById('teachov'); if(o) o.remove();
   G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; G.railT=1e9;
   const piv=R2.defPos('rail'), tough=R2.spawn('brute',piv.x,380,{vx:0}); tough.res={k:0.5,b:1.5,e:0.7}; tough.hp=tough.maxhp=1e6; tough.vet=0;
@@ -39,7 +39,7 @@ await t('a brute takes the Armor Piercer bonus from the slug', async()=>{
   const dt=1e6-tough.hp; assert(Math.abs(dt-dmg*3.2)<1e-6,'took '+dt+' vs '+dmg*3.2);   /* build 265: 3.2x at max */
 });
 await t('no widening for the railgun anywhere: fixed slug, no Wide Slug card, Gauss Cannon only hits harder', async()=>{
-  assert.equal(R.railW(),15); R.P.lv.rwid=12; assert.equal(R.railW(),15); R.P.lv.rwid=0;
+  assert.equal(R.railW(),15); R.P.lv.rwid=24; assert.equal(R.railW(),15); R.P.lv.rwid=0;
   assert(!R.CARDBY.rwide,'Wide Slug card gone'); assert(!/wide/i.test(R.CARDBY.rult.txt(1)),R.CARDBY.rult.txt(1));
   assert(!R.CARDS.some(c=>c.w==='rail'&&/width|wider/i.test(c.txt?c.txt(1):c.desc||'')),'no rail card mentions width');
 });

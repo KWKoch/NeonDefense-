@@ -8,10 +8,10 @@ import fs from 'fs';
 import { REPO, boot, econ } from './lib.mjs';
 export async function curve(){
   const B=await boot(); if(!B) return null; const {R}=B, E=econ(R);
-  const A=JSON.parse(fs.readFileSync(REPO+'/tests/sim/players.json','utf8')).average, f=A.income||1.7, CAREFUL=1.2;
-  const out={about:'Target power by level (game power rating). average: first clears at income x'+f+'; careful: x'+(f*CAREFUL).toFixed(2)+'. By second weapon beside the mortar; target = the mean of the three.',levels:{}};
+  const A=JSON.parse(fs.readFileSync(REPO+'/tests/sim/players.json','utf8')).average, f=A.income||1.7, CAREFUL=1.2, bias=A.bias||null;   /* build 309: turret-first spending */
+  const out={about:'Target power by level (game power rating). average: first clears at income x'+f+'; careful: x'+(f*CAREFUL).toFixed(2)+'. By the base defense chosen once the account level allows it (one slot until elite; the mortar before that); target = the mean of the three.',levels:{}};
   for(let n=1;n<=25;n++){ const row={}; let sa=0, sc=0;
-    for(const w2 of ['rail','laser','cryo']){ const a=E.loadoutFor(n,f,w2), c=E.loadoutFor(n,f*CAREFUL,w2); const pa=E.power(a.lv,a.own), pc=E.power(c.lv,c.own); row[w2]=[pa,pc]; sa+=pa; sc+=pc; }
+    for(const w2 of ['rail','laser','cryo']){ const a=E.loadoutFor(n,f,w2,bias), c=E.loadoutFor(n,f*CAREFUL,w2,bias); const pa=E.power(a.lv,a.own), pc=E.power(c.lv,c.own); row[w2]=[pa,pc]; sa+=pa; sc+=pc; }
     out.levels[n]={average:Math.round(sa/3),careful:Math.round(sc/3),byWeapon:row}; }
   return out;
 }

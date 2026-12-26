@@ -61,3 +61,12 @@ jobs:
       # build 306: base weapon talents change how each weapon plays; mortar charges are picked on the loadout screen
       - run: node tests/talents306.test.mjs
         if: success() || failure()
+      # build 309: tonight's design (Keith, Dec 26 2026): economy, weekly league, bosses, world 2
+      - run: node tests/econ309.test.mjs
+        if: success() || failure()
+      - run: node tests/league309.test.mjs
+        if: success() || failure()
+      - run: node tests/bosses309.test.mjs
+        if: success() || failure()
+      - run: node tests/world2_309.test.mjs
+        if: success() || failure()

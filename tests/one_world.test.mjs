@@ -1,4 +1,5 @@
 /* One world ships (build 192, Keith Dec 14 2026: "Just one world"): only the Meteor Belt is playable or shown, on the site, the app and the portals.
+   Build 309 (Keith, Dec 26 2026: "Build all of tonight's updates", which includes world 2): the Belt and the Rime Rings ship on testing; the old placeholder worlds stay hidden.
    The hidden worlds stay in saves: their progress is kept and saved back, their awards still exist, and a save that was in a hidden world lands in the Belt.
    Needs the jsdom package (npm i jsdom). Run: node tests/one_world.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
@@ -23,13 +24,13 @@ assert(w.__rr&&w.__t,'game loaded');
 const R=w.__rr, T=w.__t;
 let n=0; const t=(name,fn)=>{ fn(); n++; console.log('PASS',name); };
 
-t('only the Meteor Belt is in the world list; all five worlds stay in the code',()=>{
-  assert.strictEqual(R.WORLDS.map(x=>x.id).join(','),'belt');
-  assert.strictEqual(T.ALL.map(x=>x.id).join(','),'belt,nebula,armada,rift,void');
+t('only the Meteor Belt and the Rime Rings are in the world list; the placeholder worlds stay in the code',()=>{
+  assert.strictEqual(R.WORLDS.map(x=>x.id).join(','),'belt,rime');
+  assert.strictEqual(T.ALL.map(x=>x.id).join(','),'belt,rime,nebula,armada,rift,void');
 });
-t('worlds screen shows one card and names no hidden world',()=>{
+t('worlds screen shows the two shipped worlds and names no hidden world',()=>{
   R.UI.nav='worlds'; R.renderArmory(); const wl=w.document.querySelector('.wlist'); assert(wl,'worlds screen shown');
-  assert.strictEqual(w.document.querySelectorAll('.wcard').length,1);
+  assert.strictEqual(w.document.querySelectorAll('.wcard').length,2);
   assert(!/Swarm Nebula|Iron Armada|Plasma Rift|Void Gate/.test(wl.textContent));
 });
 t('a save made in a hidden world loads into the Belt and keeps that world\'s progress',()=>{
@@ -39,10 +40,10 @@ t('a save made in a hidden world loads into the Belt and keeps that world\'s pro
   assert.strictEqual(P.prog.nebula.best,4,'hidden world progress kept'); assert.strictEqual(P.prog.belt.best,25);
   const out=JSON.parse(JSON.stringify(P)); assert.strictEqual(out.prog.nebula.best,4,'hidden world progress is saved back');
 });
-t('awards for hidden worlds still exist (earned ones keep their Command Points) but the Awards count shows the Belt only',()=>{
-  const all=T.achList(); assert(all.some(d=>d.wid==='nebula'),'hidden world awards kept'); const belt=all.filter(d=>d.wid==='belt').length;
+t('awards for hidden worlds still exist (earned ones keep their Command Points) but the Awards count shows the shipped worlds only',()=>{
+  const all=T.achList(); assert(all.some(d=>d.wid==='nebula'),'hidden world awards kept'); const belt=all.filter(d=>d.wid==='belt'||d.wid==='rime').length;   /* build 309: the shipped worlds */
   R.UI.cx='awards'; const h=T.codexHtml(); const m=/Awards <small>(\d+)\/(\d+)<\/small>/.exec(h); assert(m,'awards tab count shown');
-  assert.strictEqual(+m[2],belt,'total counts Belt awards only');
+  assert.strictEqual(+m[2],belt,'total counts shipped worlds\' awards only');
 });
 t('the Belt\'s star screen and the worlds tip say more worlds are coming instead of "last world"',()=>{
   assert(/WORLDS_HIDDEN\?'More worlds are on the way\.'/.test(src)); assert(/nav_worlds:\[\{t:'Worlds',x:WORLDS_HIDDEN\?/.test(src));

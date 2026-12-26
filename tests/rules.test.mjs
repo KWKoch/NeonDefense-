@@ -3,9 +3,13 @@
    2. On every normal level, the health a twist adds is no more than its softened effect (catches a new multiplier anywhere in the code path).
    3. Dec 20 2026, Keith: twists must not exceed the average player's power. Dec 23 2026: healing and self-repair may give back at most a fifth of the damage dealt. The average player (tests/sim/players.json, tuned from real runs)
       plays each level it has real gear for: it must win at least 8 of 10 runs.
+   4. Dec 26 2026, Keith ("Build all of tonight's updates", the turret-first retune): levels are tuned for the turret-first average player on the model's gear
+      (tests/sim/lib.mjs econ, players.json bias). Checked levels and their bands, 10 runs per base defense choice: easy levels 3-5 win at least 9 in 10;
+      normal levels win at least 6 in 10 (target about 3 in 4 with half the base or more left); breathers 11 and 21 at least 8 in 10; soft walls 10, 15, 20
+      between 3 and 8 in 10 (target about half); the hard wall 25 between 1 and 5 in 10 (target about 1 in 4). The wide bands allow for 30-run noise.
    Needs jsdom (npm i jsdom). Run: node tests/rules.test.mjs */
 import { execFileSync } from 'child_process'; import fs from 'fs'; import assert from 'assert';
-import { REPO, boot, play } from './sim/lib.mjs';
+import { REPO, boot, play, econ } from './sim/lib.mjs';
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 await t('static twist limits', async()=>{ execFileSync(process.execPath,[REPO+'/tests/rules-static.mjs',REPO],{stdio:'pipe'}); });
 const B=await boot(); if(!B){ console.log('SKIP the rest: jsdom is not installed (npm i jsdom)'); process.exit(0); }
@@ -25,6 +29,15 @@ for(const lvl of Object.keys(A.gear||{})){ const g=A.gear[lvl];
     assert(share<=0.2,`level ${lvl}: healing and self-repair give back ${Math.round(share*100)}% of the damage dealt (more than a fifth). Twist effect and squad design come first (GAME-RULES.md): fix the squads, not the band value.`);
     const wins=out.filter(o=>o.won).length; console.log(`  level ${lvl}: ${wins}/10 wins, waves ${out.map(o=>o.wave).join(',')}`);
     assert(wins>=8,`level ${lvl}: the average player won ${wins}/10 (needs 8). Lower its LVBAL band value or the twist, never add twist health.`);
+  });
+}
+const E=econ(R), BAND=n=>n<=5?['easy',0.9,1]:n===11||n===21?['breather',0.8,1]:(n===10||n===15||n===20)?['soft wall',0.3,0.8]:n===25?['hard wall',0.1,0.5]:['normal',0.6,1];
+for(const lvl of [4,7,10,11,13,15,18,20,21,23,25]){ const [kind,lo,hi]=BAND(lvl);
+  await t(`level ${lvl} (${kind}) plays in its band for the turret-first average player`, async()=>{
+    const seen=new Set(), gears=[]; for(const w2 of ['laser','cryo','rail']){ const g=E.loadoutFor(lvl,A.income,w2,A.bias); const k=JSON.stringify(g.lv)+g.own; if(!seen.has(k)){ seen.add(k); gears.push(g); } }
+    let wins=0, tot=0; const per=[]; for(const g of gears){ let ww=0; for(let s=1;s<=10;s++){ const o=play(w,R,lvl,g.lv,g.own,s,A,false); tot++; if(o.won){ wins++; ww++; } } per.push(g.own[0]+' '+ww+'/10'); }
+    const wr=wins/tot; console.log(`  level ${lvl}: ${wins}/${tot} wins (${per.join(', ')})`);
+    assert(wr>=lo-1e-9&&wr<=hi+1e-9,`level ${lvl} (${kind}): the turret-first average player won ${wins}/${tot}; its band is ${Math.round(lo*100)}% to ${Math.round(hi*100)}%. Retune its LVBAL band value (GAME-RULES.md, build 309 retune).`);
   });
 }
 console.log('All '+n+' passed'); process.exit(0);

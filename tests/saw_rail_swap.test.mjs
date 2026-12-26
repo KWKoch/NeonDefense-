@@ -21,14 +21,14 @@ async function boot(store){
   return dom.window;
 }
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:12,sel:12}},gems:0,intro:1},o));
+const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:12,sel:12}},gems:0,intro:1,xpl:5000,slot2:1,lvx:3},o));   /* build 309: weapons need an account level too */
 await t('the saw and the field are shelved and the railgun is in play',async()=>{
   const w=await boot({}), R=w.__rr;
   assert.deepStrictEqual([...R.SHELVED],['mine','field','chain','saw']); assert([...R.TABS].some(x=>x.id==='rail')&&![...R.TABS].some(x=>x.id==='saw'||x.id==='field')); assert(R.WCTL.includes('rail')&&!R.WCTL.includes('saw'));
 });
 await t('a new player does not own the railgun and can buy it for 35 crystals',async()=>{
   const w=await boot({}), R=w.__rr;
-  assert(!R.wOwned('rail')); R.cryAdd('pow',34); assert(!R.buyWeapon('rail'),'34 crystals is not enough'); R.cryAdd('pow',1); assert(R.buyWeapon('rail')); assert(R.wOwned('rail')); assert.deepStrictEqual([...R.loadout()],['rail']);
+  assert(!R.wOwned('rail')); R.P.xpl=5000; R.cryAdd('pow',34); assert(!R.buyWeapon('rail'),'34 crystals is not enough'); R.cryAdd('pow',1); assert(R.buyWeapon('rail')); assert(R.wOwned('rail')); assert.deepStrictEqual([...R.loadout()],['rail']);
 });
 await t('a saw owner gets the railgun, equipped in the saw slot',async()=>{
   const w=await boot({'rave-rampart-v5':save({wown:{mortar:1,saw:1}}),'nd_loadout_v1':JSON.stringify(['saw','mortar'])}), R=w.__rr;

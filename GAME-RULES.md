@@ -17,11 +17,13 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Level 19 is tuned to his real gear (Dec 23 2026).** "We are pretty maxed out on most weapons and still failing on 19", then he picked "Retune 19".
   Level 19's band value comes from the average player with his real level 19 gear (laser + rail), the same way level 18 was set (build 260). Levels 20 to 25 were left as they were.
   Build 273 scaled every level with the power curve (see "Levels follow the power curve"); level 18 was retuned to his real gear again (0.9).
+  Superseded by the build 309 retune (Dec 26 2026): every band follows the turret-first average player now; his real level 18 and 19 gear stays as a check that it still wins.
 - **Every level beatable on his real gear (Dec 23 2026).** "can we actually look at all levels to make sure they are beatable?", then he picked "Levels only".
   Healers stay directly behind brutes (his pick).
 - **Levels 20 to 25 curve (Dec 23 2026).** "8 feels like a huge over correction. Let's go to 1.4 adjust the rest to match that curve". Level 20's band value is 1.4,
   and 21 to 25 keep the same shape scaled to it (build 262: 21 3.5, 22 2.8, 23 2.8, 24 1.4, 25 1.05). The Rules check plays a level only once his real gear for it is in
   tests/sim/players.json (18 and 19 for now).
+  Superseded by the build 309 retune (Dec 26 2026).
 - **Twist effect and squad design come first (Dec 23 2026).** "Please make twist effect and squad design primary design considerations". Before a level's
   toughness is tuned, read its settings and measure what its twist and squads do in play (tests/sim/level-report.mjs). Fix a twist or squad that dominates;
   never lower toughness to hide it. Healing and self-repair may give back at most a fifth of the damage dealt (the Rules check fails above that).
@@ -43,6 +45,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Barrels are cards (Dec 24 2026, build 273).** "Do the proposed card lines and weapon purchase and upgrade lines" (this replaces the Dec 22 "Keep the second barrel").
   Barrels come only from the Spread Shot card (+1 barrel, every round 15% weaker; Spread Shot+ removes the cost). World 1 still tops out at three barrels in all
   (his Dec 22 cap). The Extra Barrels upgrade left the menu; saved levels stay in the save, unread.
+  Build 309 (Dec 26 2026, "Take turns"): Spread Shot barrels take turns firing (one round a shot, a wider spread), and Spread Shot+ adds 15% round damage per extra barrel.
 - **Card lines (Dec 24 2026, build 273).** Same request. Every weapon has power and speed cards, a more-shots card, two three-card lines (an opener, a bigger
   version, a payoff) that can both be taken (no more either/or evolves), and linked cards that need a partner weapon (turret ammo types: Cryo, Ignite, Shred,
   Spotter Rounds). Ricochet is retired; the turret's explosive line is Blast Rounds, Mega Blast, Chain Blast. Bunker Buster is out (the rail is the armor
@@ -51,7 +54,8 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Levels follow the power curve (Dec 24 2026, build 273).** "Redo the power curve of all levels so that it matches the power rating of the average player".
   With barrels in cards the average player's bought power fell, so each level's band (LVBAL) is its build 262 value times new power / old power at that
   level (tests/sim/power-curve.json, about 0.8 to 0.87). Level 18 stays tuned to his real gear (0.9, where it wins 10 of 10).
-- **One world (Dec 15 2026).** Meteor Belt only for now.
+  Build 309 (Dec 26 2026): the curve and every band were refit after the economy and slot changes (see Build 309 below).
+- **One world (Dec 15 2026).** Meteor Belt only for now. Superseded on testing by build 309 (Dec 26 2026): the Belt and the Rime Rings ship there.
 - **Laser Ignite (Dec 23 2026).** "Quick lock for laser sucks". It became Ignite, "an additional burn dot": it burns "Not after, during, but it can stay for the
   duration of a few damage tics if the laser moves" (build 257). The lock time between targets is fixed.
 - **No Snap Lock (Dec 23 2026).** "Remove snap lock in run". Its in-run slot is Residual Heat (his pick): the beam keeps part of its heat on a new target (build 258).
@@ -88,6 +92,74 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     0.5 to 1.5 s); Nutcracker "plasma charge that melts armor and shields" (hits land at least 1x through armor, 3x on shield domes, and the mob's armor is
     melted for 4 s so every weapon lands at least 1x); Carpet Bomb "adds bomblets to each charge ... at 1/5 dmg" (6 bomblets). Capstone Siege Master: every 4th
     shell drops 2 more down the lane toward the city.
+
+
+## Build 309: tonight's design (Dec 26 2026)
+Keith, Dec 25-26 2026, after a long design talk: "Build all of tonight's updates". Testing branch only (APK and site); production only by pull request.
+Numbers Keith left open use the defaults below; each is marked "default" and can be changed.
+- **Difficulty for the turret-first player.** "the ease of it" vs challenge: levels are tuned for a turret-first average player (tests/sim/players.json bias:
+  the turret's Damage and Rapid Fire lines look 3x as cheap, from his runs where the turret did 51-99% of the damage). Levels 1-5 stay easy (wins 19 of 20,
+  80%+ base left); levels 6-9, 12-14, 16-19 and 22-24 about 3 in 4 first-try wins with half the base or more left; breathers 11 and 21 about 9 in 10 with 75%+;
+  soft walls 10, 15 and 20 about half on a first try, beatable with play, the counter weapon, cards or a boost and never needing a revive; the hard wall 25 about
+  1 in 4 on a first try, needing upgrades from a few replays. Hard elite walls should take a free player about 5 replays (30-40 min) ("About 5"); crates are
+  sized to skip that. Checked by tests/rules.test.mjs.
+- **One base defense until elite.** "we cap base defense slots to one until elite". The second slot is earned with the first elite clear; "Early buy for second
+  slot opens at 20" (gems or money, from beating level 19 any world). "the one slot open makes choosing the right support weapon more important" and "Cards can
+  help with bad load out choices".
+- **Weapon access by account level and crystals.** "align somewhat with the account level for weapon access along with crystals". The account level comes from
+  lifetime Rampart XP (first clears, elite clears, stars, replays, daily chest; never resets). Defaults: level L needs 18(L-1)(1+0.03(L-1)) XP; mortar 1,
+  laser 6, cryo 9, rail 12 (rail opens before the brute levels).
+- **Longer lines, less income.** "we again double the weapons progression steps and reduce income per level". Every smooth upgrade line has twice the steps
+  again at half the gain each (lines counting whole things, like Pierce, keep theirs); saves carry over at double, same power (P.lvx 3). Defaults: income per
+  level x0.85; per-step price follows level/steps (same top power costs twice the crystals). World 1 lines max out during elite ("lvl 1 lines get maxed in elite").
+- **Elite levels refit (default, first pass).** Elite trims fit the turret-first player with two base defenses after the first elite clear: about half of first tries win;
+  elite 5 and 10 are hard walls won about half the time after 5 replays' upgrades. Elite 1 is set by hand under elite 2 (the model plays it with two base defenses,
+  the real one has one). Elite 11 to 25 keep the old elite 10 trim until they are refit. Trims 2.5 / 5.4 / 2.5 / 1.16 / 1.68 / 0.39 / 0.28 / 0.17 / 0.19 / 0.075, then 0.24.
+- **Elite counts.** "Just crystals, but make the economy respect the walls. We want some grinding or buying to happen." Default: elite clears pay 2.2x a normal
+  clear (was 1.6x). Replays of one level and mode pay in full 3 times a day, then half, a quarter, never under a quarter (default); the featured level is exempt.
+- **Crates sized to the walls.** Default: a crate holds at least its fixed amount, or 0.4 / 1.6 / 5 replays of the player's frontier (highest open elite level,
+  else the next normal level), so the Heavy crate skips about one hard wall. Season pass crates follow the same size.
+- **Talent tiers 2 and 3 move to world 2.** "Maybe we leave T2 and T3 for the second world". Tier 1 trunks carry world 1; hybrids and capstones open once a second
+  world is unlocked. Owned skills keep working.
+- **Shop cards locked behind elite or endless.** "Make the shop cards have some locked to endless or elite level clears in addition to gems." Defaults: the four
+  Ultimates need 5 elite clears, the four Evolutions need wave 15 in endless, then their gems. League rank never locks power.
+- **Endless and the weekly league.** "endless opens at 20", "endless doesn't reward crystals, it's a week end reward of gems boosts or boxes", "reward based on
+  percentile of finish. Have to finish in top 65 pct", "Rewards can grow based on amount of players too", "Promotion tiers", "make the league look busy with AI
+  players", "Keep bots, but make them very beatable". Endless opens after beating level 20 (level 24's mix) and pays no crystals or gems per run (Season XP and
+  endless skins stay). The week runs Monday to Monday UTC. Defaults: tiers Bronze, Silver, Gold, Platinum, Diamond (marks 12 / 20 / 30 / 42 / 58 waves); top 65%
+  of real players earn gems growing with rank (top place 60 / 90 / 130 / 180 / 250 gems by tier at a full pool), the top 10% add a damage boost, the top 3 a crate;
+  the pool is full at 30 real players and 30% of full with one; top 20% of real players who reach the tier's mark move up, a week with no runs moves down.
+  AI pilots fill the group to 30, are marked AI, sit under the tier's mark, and never count toward percentiles or reward places (Play's Deceptive Behavior
+  policy: "Developers must not attempt to deceive users"). Settlement is simulated on the device on testing; real weekly payouts need a server-side
+  settlement (Cloud Function) and Keith's go-ahead.
+- **A boss per boss level.** "we need different bosses for each boss level", "boss hp much higher so it takes longer to defeat", "Elite bosses are same but with
+  added capabilities", "the boss strat rotates not the loadout", "3 to 4 min". World 1: level 10 Formation Commander (escorts shield it, it speeds up as they
+  fall), level 20 Hive Carrier (two launch bays halve the damage it takes until they fall), level 25 Core Dreadnought (armor plates crack off each quarter,
+  a shield core the laser hunts, swarm launches). World 2: level 10 Ring Leviathan, level 20 Hive Mother, level 25 Prism Warden (resistance rotates mid-fight,
+  shown by its colour: "Rotate mid-fight"). Each boss rotates among three tactics every 38 s and at each quarter of its health, with a callout and a short
+  wind-up. Its health leaves out the level's band (BOSS_HPX) and its attack rate is calmed for the long fight (BOSS_PRESS), tuned so a fight lasts about two
+  to three and a half minutes at the average player's power (defaults: health x3.6 / 19 / 21.6 world 1, x75 / 100 / 62 world 2 over the old Mothership;
+  attacks 1 / 5 / 8 and 8 / 17 / 16 times slower). An elite boss is the same fight with 6x the health (default, elite players bring two base defenses). Elite abilities: Commander's escort shield repairs its hull; Carrier's bays rebuild once; Dreadnought's plates
+  regrow once at half health; Leviathan looses two eels a lunge and sheds faster; Hive Mother's sacs regrow once; Prism Warden turns every 20 s.
+  Rock Hauler was not placed (no boss level left for it).
+- **Armor breaks animate and leave debris.** "Make all armor breaks visible animations and leave debris", "Visual only". An armor-break effect starting on an
+  armored mob (Armor Shred, Shred Rounds, Rubble Shells, Nutcracker), boss plates and armored hulls dying throw plates that land and fade over 7 s (at most 40).
+- **Readability.** "Reduce level tool tips so we aren't just telling them what to use": mob notes, briefs, the level tip and the new-enemy card describe, never
+  prescribe; the Codex keeps the numbers. The background dims during waves. "We could simply nerf rate a ton so that upgrades don't end up being a laser line",
+  "Cards too": Rapid Fire's step is 0.96 (was 0.9) a full step and the Rapid Fire card 1.08 a stack (defaults). Level 1 opens with green Invaders in formation
+  ("lvl one mobs are the green guys in formation just like space Invaders, then add meteors").
+- **World 2.** "Frozen water world with gas rings (like Saturn) with visible twin suns", "stems with bulbous living areas and flying cars", "biological heavy mob
+  set", "diff universe", "All six". Working name Rime Rings until Keith names it. Indigo sky, thin ring arc, two small suns, an ice haze band, a frozen sea and a
+  stem city with pods; flying cars only between waves. Mobs (skins of the engine): Ring mites, Glide rays, Spore pods and their larvae, Lantern medusas, Crust
+  beetles (ice crust cracks off at half health), Tether eels. Cold-adapted (the cryo gun only slows them), weak to heat (laser and burns x1.3), burns spread
+  through packs, regrow unless burning. Mechanics: twin-sun warm/cold cycle (30 s each) and the living city (a clean wave grows a pod, +3% turret damage each, up
+  to 5) always on; molting from level 5 (a mob alive 10 s cocoons and comes out 1.6x); the food chain from 8 (beetles and eels eat mites, larvae and shards and
+  grow); biomass harvest from 12 (every 4th kill drops a blob, a turret round catches it, 5 release a heat bloom); ring shadows as a twist from 16. At most two
+  mechanics besides the always-on pair, breathers only the pair, ring shadows never with molting (W2MECH). World 2 continues world 1's curve: its waves are as
+  crowded as world 1's level n+12 and as long as level n+8 (defaults), and its health bands (W2BAL) are a first pass from the sims for a player who finished
+  world 1 and 10 elite levels with two base defenses (that player is far stronger than world 1's level 25 asks, so world 2's early levels carry high bands;
+  levels 1-4 are capped to stay easy as the world's opening). World 2 ships on testing (SHIP_WORLDS 2); production stays at one world until
+  Keith says.
 
 ## Retro arcade feel
 - **Our own feel, retro arcade (Dec 24 2026).** "keep our feel, and not look like a Galaxy D knockoff. It's just part of the inspiration, we also want to have
@@ -160,6 +232,7 @@ Keith picked "All but 5" from the design review's options (5 was dropping energy
   progress) or buy it for 800 gems (2400 from build 303) or $6.99 (store billing; test account only until then).
   The economy model (tests/sim/lib.mjs) buys the second weapon after level 15, and the power curve was rewritten with it. With one weapon the average player
   model wins levels 10 to 15 as often as or more often than it did with two (the second weapon's price left less for upgrades), so no level was retuned.
+  Superseded by build 309 (Dec 26 2026): one slot until the first elite clear; the early buy opens at level 20 (see Build 309 below).
 - **The loadout screen before each level (Dec 24 2026, build 288).** "The visual says lvl 15 on the second slot, which would stop players from clicking it.
   What if we did the whole load out prior to lvl load." and "Build it". Battle, Next, Retry and Endless open a loadout screen once the player owns a base
   defense weapon (before that there is nothing to pick and levels start straight away; with too little energy the refill shows as before). It keeps the last
@@ -197,6 +270,7 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   so an average player who just cleared level 25 lasts about 35 to 45 waves (sim). No revive, no bonus crystals, no full-screen ad. Costs a level's energy.
 - **Endless pay stays small.** A replay's crystals for each level's worth of waves (at most three levels' worth), 1 gem per 5 waves (at most 10), and a replay's Season XP
   per 5 waves (at most 30). Endless is past level 25, so it doesn't move the power curve.
+  Superseded by build 309 (Dec 26 2026): endless opens after beating level 20 and pays no crystals or gems; the weekly league pays (see Build 309 below).
 - **Leaderboard.** Each world's endless best waves, top 10, with each pilot's equipped turret skin beside the name (first name and last initial from the account).
   A run posts only when it beats the player's own best. The Firestore rule change that allows the skin (field sk) was published on Dec 24 2026
   (Keith: "Publish the rule"); the console's live rules match firestore.rules. If a write with sk is ever refused, the game sends it again without the skin.
@@ -344,3 +418,8 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   The Rules check workflow runs both too.
 - `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win
   at least 8 of 10 runs on every level it has real gear for. The Rules check workflow runs it on every push to testing.
+  Build 309: it also plays checked levels on the turret-first average player's model gear and fails a level outside its band (easy, normal, breather,
+  soft wall, hard wall; see Build 309 above).
+- Build 309 tests (need jsdom): `tests/econ309.test.mjs` (steps, income, elite pay, replay drop-off, endless at 20, account level, talents in world 2, card
+  locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
+  `tests/world2_309.test.mjs` (world 2 rules and mechanics).

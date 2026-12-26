@@ -24,10 +24,10 @@ const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({'rave-rampart-v5':save({}),'nd_loadout_v1':JSON.stringify(['laser'])}); const R=w.__rr;
 const u=R.UPS.find(x=>x.id==='lret');
-await t('the line is Ignite, not Quick Lock', async()=>{ assert.equal(u.name,'Ignite'); assert.equal(u.max,16); assert(/40% of beam damage per second as a burn while the beam is on, lasting 3 ticks/.test(u.txt(16)),u.txt(16));   /* build 264: twice the steps */ });
-await t('levels raise the burn, not the lock time', async()=>{ R.P.lv.lret=0; const a=R.lasRet(), x0=R.ignX(); R.P.lv.lret=16; const b=R.lasRet(), x8=R.ignX(); assert.equal(a,b); assert.equal(x0,0); assert(Math.abs(x8-0.4)<1e-9); });
+await t('the line is Ignite, not Quick Lock', async()=>{ assert.equal(u.name,'Ignite'); assert.equal(u.max,32); assert(/40% of beam damage per second as a burn while the beam is on, lasting 3 ticks/.test(u.txt(32)),u.txt(32));   /* build 264: twice the steps */ });
+await t('levels raise the burn, not the lock time', async()=>{ R.P.lv.lret=0; const a=R.lasRet(), x0=R.ignX(); R.P.lv.lret=32; const b=R.lasRet(), x8=R.ignX(); assert.equal(a,b); assert.equal(x0,0); assert(Math.abs(x8-0.4)<1e-9); });
 await t('burns while the beam is on, then 3 more ticks after it moves', async()=>{
-  R.P.lv.lret=16; R.MAN.ai=false; R.startLevel(3,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove();
+  R.P.lv.lret=32; R.MAN.ai=false; R.startLevel(3,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove();
   G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9;
   const m=R.spawn('rock',200,300,{vx:0}); m.hp=m.maxhp=1e6; m.res={k:1,b:1,e:1}; m.vet=0;
   const b={e:m,t:0};

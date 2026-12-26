@@ -467,6 +467,11 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .pvtag.ft{color:#ffd84a; text-shadow:0 0 8px #ffd84a}   /* build 279: today's featured level */
 .mseg.m3 button{padding-left:10px; padding-right:10px}   /* build 280: Normal / Elite / Endless */
 .egoal{font-size:12px; color:#e6f4ff; text-align:center; margin:-4px 0 8px; line-height:1.3}
+.lg{margin:8px 0 10px; padding:8px 10px; border:1px solid color-mix(in srgb,var(--c) 55%,#000); border-radius:12px; background:color-mix(in srgb,var(--c) 8%,#02060a)}   /* build 309 weekly league */
+.lgh{display:flex; justify-content:space-between; align-items:baseline} .lgt{font-weight:700; color:var(--c); letter-spacing:.06em; text-transform:uppercase; font-size:13px} .lgw{font-size:11px; color:var(--dim)}
+.lgs{font-size:12px; color:var(--dim); margin:4px 0 6px} .lgs b{color:var(--fg); font-size:15px}
+.lgcl{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; margin:6px 0; padding:6px 8px; border-radius:10px; background:rgba(255,255,255,.05)}
+.lgl .lbr{grid-template-columns:22px 1fr auto} .aitag{font-style:normal; font-size:9px; padding:0 4px; margin-left:4px; border:1px solid var(--line); border-radius:6px; color:var(--dim)}
 .ebox{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0}
 .ebest{display:flex; align-items:baseline; gap:6px; color:#ffd84a}
 .ebest b{font-size:28px; color:#fff; font-variant-numeric:tabular-nums}
@@ -1380,20 +1385,22 @@ const KIND={k:{name:'Kinetic',color:C.cyan},b:{name:'Blast',color:C.orange},e:{n
 const MOB={
   rock:   {name:'Meteor',      r:19, hp:4,  vy:38,  val:6,  dmg:8,  color:C.orange, res:{k:1,  b:1,  e:1  }, bounty:1, unlock:1,  spawn:true,  note:'Hit it with anything.'},
   small:  {name:'Fragment',    r:10, hp:1,  vy:62,  val:2,  dmg:4,  color:C.violet,  res:{k:1,  b:1,  e:1  }, bounty:0, unlock:7,  spawn:false, note:'Splitter debris.'},
-  dart:   {name:'Dart',        r:13, hp:1.2,vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Fast. Shrugs off blasts.'},
-  invader:{name:'Invader',     r:14, hp:3,  vy:0,   val:8,  dmg:7,  color:C.lime,   res:{k:1,  b:.7, e:1.5}, bounty:1, unlock:5,  spawn:true,  note:'Marches in rows. Weak to energy.'},
-  chunk:  {name:'Splitter',    r:28, hp:12, vy:14,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Splits apart. Weak to blasts.'},
-  swarm:  {name:'Swarmer',     r:8,  hp:0.6,vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Tiny packs. Weak to blasts.'},
-  orb:    {name:'Plasma orb',  r:8,  hp:1,  vy:130, val:1,  dmg:8,  color:C.yellow, res:{k:1.5,b:1,  e:.2 }, bounty:0, unlock:10, spawn:false, note:'Mothership ammo. Immune to energy.'},
-  shield: {name:'Shield drone',r:17, hp:7,  vy:40,  val:12, dmg:10, color:C.blue,   res:{k:.4, b:.8, e:1.8}, bounty:3, unlock:13, spawn:true,  note:'Domes the mobs behind it. Energy pops it.'},
-  brute:  {name:'Brute',       r:30, hp:28, vy:22,  val:30, dmg:25, color:C.steel,  res:{k:.5, b:1.5,e:.7 }, bounty:6, unlock:18, spawn:true,  note:'Heavy armor. Use rail or blasts.'},
+  dart:   {name:'Dart',        r:13, hp:1.2,vy:92,  val:5,  dmg:6,  color:C.magenta,res:{k:1,  b:.5, e:1.6}, bounty:2, unlock:3,  spawn:true,  note:'Fast, and weaves as it falls.'},
+  invader:{name:'Invader',     r:14, hp:3,  vy:0,   val:8,  dmg:7,  color:C.lime,   res:{k:1,  b:.7, e:1.5}, bounty:1, unlock:5,  spawn:true,  note:'Marches in rows.'},
+  chunk:  {name:'Splitter',    r:28, hp:12, vy:14,  val:14, dmg:18, color:C.violet, res:{k:.6, b:1.5,e:.8 }, bounty:3, unlock:7,  spawn:true,  note:'Splits apart when it breaks.'},
+  swarm:  {name:'Swarmer',     r:8,  hp:0.6,vy:100, val:3,  dmg:3,  color:C.mint,   res:{k:1,  b:1.8,e:.7 }, bounty:1, unlock:9,  spawn:true,  note:'Comes in tiny packs.'},
+  orb:    {name:'Plasma orb',  r:8,  hp:1,  vy:130, val:1,  dmg:8,  color:C.yellow, res:{k:1.5,b:1,  e:.2 }, bounty:0, unlock:10, spawn:false, note:'Mothership ammo.'},
+  shield: {name:'Shield drone',r:17, hp:7,  vy:40,  val:12, dmg:10, color:C.blue,   res:{k:.4, b:.8, e:1.8}, bounty:3, unlock:13, spawn:true,  note:'Domes the mobs behind it.'},
+  brute:  {name:'Brute',       r:30, hp:28, vy:22,  val:30, dmg:25, color:C.steel,  res:{k:.5, b:1.5,e:.7 }, bounty:6, unlock:18, spawn:true,  note:'Heavy armor.'},
   boss:   {name:'Mothership',  r:56, hp:260,vy:14,  val:150,dmg:9999,color:C.red,    res:{k:.8, b:1.2,e:1.1}, bounty:50, unlock:10, spawn:false, note:'Boss. Launches darts and orbs.'}
   ,phantom:{name:'Phantom',     r:13, hp:3,  vy:55,  val:9,  dmg:7,  color:'#8fa8ff', res:{k:1.3,b:.5, e:1  }, bounty:2, unlock:15, spawn:true,  note:'Blinks side to side.'},
   leech:  {name:'Latcher',     r:12, hp:4,  vy:72,  val:10, dmg:8,  color:'#ff5c8a', res:{k:.8, b:1.2,e:1.5}, bounty:2, unlock:21, spawn:true,  note:'Latches on and drains the base.'},
-  tender: {name:'Hive tender', r:18, hp:9,  vy:28,  val:14, dmg:10, color:'#00ffc8', res:{k:.7, b:1.3,e:1.2}, bounty:3, unlock:28, spawn:true,  note:'Heals others. Kill it first.'},
-  egg:    {name:'Brood sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'Hatches swarmlings. Break it early.'},
-  regen:  {name:'Hydra cell',  r:20, hp:10, vy:30,  val:14, dmg:12, color:'#d58bff', res:{k:.6, b:1.3,e:1.4}, bounty:3, unlock:36, spawn:true,  regen:0.07, note:'Regrows. Use burst damage.'},
+  tender: {name:'Hive tender', r:18, hp:9,  vy:28,  val:14, dmg:10, color:'#00ffc8', res:{k:.7, b:1.3,e:1.2}, bounty:3, unlock:28, spawn:true,  note:'Heals the mobs around it.'},
+  egg:    {name:'Brood sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'Hatches swarmlings.'},
+  regen:  {name:'Hydra cell',  r:20, hp:10, vy:30,  val:14, dmg:12, color:'#d58bff', res:{k:.6, b:1.3,e:1.4}, bounty:3, unlock:36, spawn:true,  regen:0.07, note:'Regrows its health.'},
   hatch:  {name:'Swarmling',   r:7,  hp:0.6,vy:115, val:1,  dmg:3,  color:'#ffb36b', res:{k:1,  b:1.5,e:1  }, bounty:0, unlock:32, spawn:false, note:'Fast and fragile.'}
+  ,bay:    {name:'Launch bay',  r:20, hp:40, vy:0,   val:20, dmg:0,  color:'#ff9f1c',res:{k:.8, b:1.2,e:1.2}, bounty:4, unlock:99, spawn:false, note:'Hive Carrier part. Launches its squads.'}
+  ,gen:    {name:'Shield core', r:18, hp:30, vy:0,   val:20, dmg:0,  color:C.blue,   res:{k:.6, b:.9, e:1.6}, bounty:4, unlock:99, spawn:false, note:'Core Dreadnought part. Shields its hull.'}
   ,drop:   {name:'Carrier',     r:30, hp:36, vy:30,  val:40, dmg:20, color:'#ff9f1c',res:{k:.8, b:1.2,e:1.3}, bounty:6, unlock:99, spawn:false, note:'Elite. Drops mobs until destroyed.'}
 };
 /* Mob classes: the system behind strengths and weaknesses. */
@@ -1404,7 +1411,7 @@ const BOSSCOL=[C.red,C.magenta,C.violet,C.orange,C.cyan];
 /* Mob schedules are written in LEVELS (first level a mob can appear) and converted to global wave numbers. */
 const LV=o=>{ const r={}; for(const k in o){ let n=1; while(n<LEVELS&&DL(n)<o[k]) n++; r[k]=(n-1)*20+1; } return r; };   /* arrival levels written on the old 50-level curve, moved onto 25 levels */
 const LVN=o=>{ const r={}; for(const k in o) r[k]=(o[k]-1)*20+1; return r; };   /* arrival levels written directly in 25-level terms */
-const UW=LVN({rock:1,dart:2,swarm:4,invader:6,shield:8,phantom:11,chunk:13,leech:16,brute:17,tender:19,egg:21,regen:22});   /* the Belt's arrivals, one new mob every two or three levels (challenge cards) */
+const UW=LVN({invader:1,rock:2,dart:3,swarm:4,shield:8,phantom:11,chunk:13,leech:16,brute:17,tender:19,egg:21,regen:22});   /* the Belt's arrivals, one new mob every two or three levels (challenge cards) */
 const gpOf=(n,w)=>(n-1)*20+Math.round(w*20/waveCount(n));   /* progress through the game, 20 steps per level whatever the wave count */
 for(const k in UW) MOB[k].unlock=Math.ceil(UW[k]/20);
 
@@ -1510,8 +1517,12 @@ let ELITE_K=3.5, ELITE_TOP=2.2;
 /* build 186: per-level elite trim, tuned in the sim with players who cleared normal 25: elite 1 to 4 warm up, elite 5 is a real fight, and from
    elite 6 the trim falls because those levels bring more waves, more mob types and evolutions; health alone stops being the main threat.
    Elite 11 to 25 keep elite 10's trim and are not yet simmed. */
-const ELITE_TRIM=[0.75,1.1,1.1,1.2,2.6,0.95,0.75,0.5,0.38,0.35];
-const ELITE_HP=n=>ELITE_HP0(n)*ELITE_TRIM[Math.min(n,10)-1];
+/* build 309 (Keith, Dec 26 2026: elite pays just crystals, "make the economy respect the walls", a hard elite wall about 5 replays): elite trims refit to the
+   turret-first player with two base defenses after the first elite clear (tests/sim, first pass): about half of first tries win, elite 5 and 10 (and the
+   elite levels past 10 keep elite 10's old trim, 0.24, not yet refit) are hard walls won about half the time after 5 replays' upgrades. Elite 1 is set by hand below
+   elite 2, since the model plays it with two base defenses (the real elite 1 has one). Before: [0.75,1.1,1.1,1.2,2.6,0.95,0.75,0.5,0.38,0.35]. */
+const ELITE_TRIM=[2.5,5.4,2.5,1.16,1.68,0.39,0.28,0.17,0.19,0.075,0.24];   /* the last entry is elite 11 to 25 (elite 10 got its own entry in build 309, since its long boss fight sets it apart) */
+const ELITE_HP=n=>ELITE_HP0(n)*ELITE_TRIM[Math.min(n,ELITE_TRIM.length)-1];
 const ELITE_HP0=n=>{ const b=m=>hpScale(m)*LATE_HP(m); if(n<=5) return ELITE_K*b(n+20)/b(n); const t5=ELITE_K*b(25); return t5*Math.pow(ELITE_TOP,(n-5)/(LEVELS-5))/b(n); };
 let WAVEHP=0.1, CRK=1, HPK=6.0, MOBN=18, MOBF=3.2, HPG=1.07, HPA=0, POOL0=55, POOLG=1.145, COSTK=1;
 const n1=v=>v<10?v.toFixed(1):String(Math.round(v));
@@ -1524,7 +1535,7 @@ const CHAIN_DMG=0.375, CHAIN_SPD=0.75;   /* chain lightning nerfs: damage is 75%
 const GEMX=3;
 const EN_MAX=50, EN_COST=5, EN_REGEN=96*1000, EN_AD=5, EN_GEM=20*GEMX;   /* build 279 (Keith, Dec 24 2026, picked "Gems refill energy"): a full bar for EN_GEM gems */   /* 50 max, 5 per attempt (10 elite), ~8 min per attempt back, rewarded ad = +5 */
 const ST={
-  rate:l=>0.36*Math.pow(0.9,l), dmg:l=>Math.pow(1.18,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>125, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
+  rate:l=>0.36*Math.pow(RATE_STEP,l), dmg:l=>Math.pow(1.18,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>125, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
   mdmg:l=>8*Math.pow(1.18,l), mrad:l=>2*(48+l*8), mstock:l=>2+l, mrech:l=>5.6*Math.pow(0.88,l),
   fslow:l=>0.55-0.05*l, fdur:l=>5+l, fwid:l=>100+l*25, fdps:l=>1.2*Math.pow(1.2,l), frech:l=>9.8*Math.pow(0.9,l),
   cdmg:l=>5*Math.pow(1.18,l), cj:l=>3+l, ccool:l=>2.8*Math.pow(0.93,l), cfk:l=>1+l,
@@ -1539,8 +1550,17 @@ const fslowLv=l=>Math.min(6,Math.floor(l/4));
 /* build 264, Phase 1 of the balance plan (Keith, Dec 23 2026, picked "A, C, A" and then "Start Phase 1"): the short upgrade lines of the weapons in play
    get twice the steps at half the gain each, so the same top power takes twice as long to reach. Each formula reads half the level (slide follows Rapid Fire,
    since the turret's turn speed comes from that line). A save from before is carried over once at double the level, so every upgrade keeps its power (P.lvx). */
+/* build 309 (Keith, Dec 26 2026: "We could simply nerf rate a ton so that upgrades don't end up being a laser line", then "Cards too"): each Rapid Fire
+   step speeds the turret far less (0.9 -> RATE_STEP a full step), and the Rapid Fire card gives CARD_TRATE a stack instead of 1.25. */
+const RATE_STEP=0.96, CARD_TRATE=1.08;
 const LONG2=['rate','lret','lramp','cyrech','cyrad','cyfrz','rchg','rwid','mortrech','mortrad'];
 [...LONG2,'slide'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l/2); });
+/* build 309 (Keith, Dec 26 2026: "we again double the weapons progression steps and reduce income per level", then "Build all of tonight's updates"):
+   every live upgrade line that grows smoothly gets twice the steps again at half the gain each (long lines now read a quarter of the level). Lines that
+   count whole things (Pierce, mortar shells, beam width, barrels) keep their steps. The per-step price reads level/steps, so the same top power costs
+   STEP2_PRICE x twice the crystals it did. A save from before is carried over once at double the level, same power (P.lvx 3). */
+const STEP2=['dmg','rate','mortdmg','mortrech','mortrad','ldps','lret','lramp','cydps','cyrech','cyrad','cyfrz','rdmg','rchg','rwid'], STEP2_PRICE=1;
+[...STEP2,'slide'].forEach(k=>{ const f=ST[k]; ST[k]=l=>f(l/2); });
 /* The player steers the turret; mines, the rift field, chain lightning, the saw and the mortar are AI-controlled (any can be set to Manual, and a held drag still fires a hands-on shot). The multipliers below
    keep every one hitting harder and wider (MAN.d on damage, MAN.r on blast and size). MAN.ai is a test switch for the balance simulator, which lets the AI stand in for a player. */
 const MAN={d:1.6,r:1.25,ai:false};
@@ -1598,7 +1618,7 @@ const UPS=[
 /* build 264: the long lines' base length is twice the old one, and every line's cap rises by world (Keith's pick, "the way Extra Barrels does"): world 1 tops out at
    the base length, each later world opens WORLD_CAP more of it. Extra Barrels keeps its own world cap (BRL_LV_MAX). applyCaps runs whenever the world changes. */
 const WORLD_CAP=[1,1.5,2,2.5,3];
-UPS.forEach(u=>{ u.long=LONG2.indexOf(u.id)>=0; u.max0=u.long?u.max*2:u.max; });
+UPS.forEach(u=>{ u.long=LONG2.indexOf(u.id)>=0; u.sx=(u.long?2:1)*(STEP2.indexOf(u.id)>=0?2:1); u.max0=u.max*u.sx; });   /* build 309: u.sx = steps per old step */
 function applyCaps(wid){ const i=Math.max(0,ALL_WORLDS.findIndex(w=>w.id===wid)); for(const u of UPS){ if(u.id==='barrels') continue; u.max=Math.round(u.max0*(WORLD_CAP[i]||WORLD_CAP[WORLD_CAP.length-1])); } }
 /* Crystal elements. Ruby feeds damage, Diamond feeds speed, Olivine feeds range, size and capacity (build 259 merged Verdant and Aurum into Olivine and renamed all three). The internal ids (pow, tmp, rch, cap) are unchanged so saves stay compatible.
    Fortify (frt) is retired: it stays as a dormant, always-zero key so cloud saves still pass the save rules, but it is never dropped, shown or spent. */
@@ -1633,8 +1653,13 @@ const TOOLS={
 };
 /* Worlds: each one specialises mobs (uw = global wave a mob first appears), favoured weapons (bias on card odds) and look.
    World 1 is free. The other four are scaffolded and pay-gated (demo unlock for now). Each has its own 25 levels and progress. */
+/* build 309: world 2 continues world 1's curve: its waves are as crowded as world 1's level n+W2_SHIFT (cntF), and its health bands (first pass from the sims,
+   see GAME-RULES.md) set the rest; levels with no entry use 1 */
+const W2_SHIFT=12, W2_WSHIFT=8;
+const W2BAL={1:20,2:21,3:22,4:23,5:23,6:7,7:5.2,8:3.8,9:2.5,10:2.84,11:4.5,12:1.2,13:9.8,14:3.2,15:2.5,16:4.5,17:3.1,18:4.6,19:2.5,20:2,21:1.9,22:2.6,23:4,24:2.4,25:6.74};
 const WORLDS=[
   {id:'belt',  name:'Meteor Belt',  sub:'The Reavers are raiding Halcyon to steal its power.',                      color:C.cyan,   price:0,gate:0,      uw:null, sig:[],                    bias:{},                       hp:1},
+  {id:'rime',  name:'Rime Rings',   sub:'A frozen ocean world under bright rings and twin suns, where the Bloom drifts down from the rings to feed.',color:'#7fd8ff',price:1,uw:LVN({invader:1,swarm:2,rock:3,egg:5,leech:7,tender:9,brute:12}),sig:['swarm','invader'],bias:{laser:2,mortar:1.6},hp:1,bal:W2BAL,cntF:n=>(5.2+0.7*DL(n+W2_SHIFT))/(5.2+0.7*DL(n))},   /* build 309: Keith's world 2 (working name) */
   {id:'nebula',name:'Swarm Nebula', sub:'The Brood has built its nest here and attacks anything that comes close to its young.',           color:C.mint,   price:1,uw:LV({rock:1,swarm:2,dart:4,leech:6,regen:9,tender:12,phantom:15,egg:18,chunk:24,shield:30,invader:36,brute:42}),        sig:['swarm','dart'],      bias:{mine:2.2,laser:2,mortar:1.5}, hp:1.7},
   {id:'armada',name:'Iron Armada',  sub:'The Ironclad fleets gather here and build new hulls out of stolen steel.',color:C.steel,price:1,uw:LV({rock:1,shield:3,invader:5,brute:10,phantom:14,chunk:18,dart:22,tender:30,egg:36,leech:40}),      sig:['shield','invader','brute'], bias:{mortar:2.2,cryo:2,mine:1.5}, hp:2.5},
   {id:'rift',  name:'Plasma Rift',  sub:'The Wraiths live in a tear in space, where they feed on raw light.',color:C.violet, price:1,uw:LV({rock:1,dart:2,phantom:4,shield:7,swarm:10,invader:14,leech:20,regen:26,chunk:30,egg:36,tender:42}),     sig:['dart','shield'],     bias:{rail:2.2,turret:1.4,laser:1.5}, hp:3.5},
@@ -1643,7 +1668,7 @@ const WORLDS=[
 /* build 192 (Keith, Dec 14 2026: "Just one world"): only the first SHIP_WORLDS worlds ship, on the site, the app and the portals. The others are hidden,
    not shown locked. They stay in the code and in saves (progress is never dropped) and come back as updates by raising SHIP_WORLDS.
    ALL_WORLDS keeps every world for the awards list, so awards already earned and the Command Points they gave never drop. */
-const ALL_WORLDS=WORLDS.slice(), SHIP_WORLDS=1, WORLDS_HIDDEN=ALL_WORLDS.length>SHIP_WORLDS;
+const ALL_WORLDS=WORLDS.slice(), SHIP_WORLDS=2,   /* build 309 (testing): world 2 ships on testing; production stays at 1 until Keith approves */ WORLDS_HIDDEN=ALL_WORLDS.length>SHIP_WORLDS;
 WORLDS.length=Math.min(WORLDS.length,SHIP_WORLDS);
 const MUTS={warp:{name:'Warp storm',note:'Enemies warp in without warning.'},swift:{name:'Swift',note:'Enemies move faster but have less health.'},armored:{name:'Armored',note:'There are fewer enemies, but each one has more health.'},dense:{name:'Dense',note:'There are more enemies, but each one has less health.'},ionized:{name:'Ionized',note:'The air is full of static, which weakens energy damage.'},hardened:{name:'Hardened',note:'The plating on these enemies is thicker than it looks.'},bunkered:{name:'Bunkered',note:'These hulls were built to survive a lot of hits.'}};
 /* build 243 (Keith, Dec 20 2026: "Soften Ionized"): energy damage on Ionized levels goes from 40% to 70%. Level 8 is the only Ionized level on Meteor Belt, and its cut fell mostly on the cryo gun. */
@@ -1661,7 +1686,11 @@ const LVMOB={13:{chunk:0.75}};
 /* build 273 (Keith, Dec 24 2026: "Redo the power curve of all levels so that it matches the power rating of the average player"): barrels moved to cards, so the
    average player's bought power dropped (tests/sim/power-curve.json). Each level's band is its build 262 value times new power / old power at that level
    (about 0.8 to 0.87; level 3 uses level 4's ratio). Level 18 stays tuned to Keith's real gear (GAME-RULES.md): 0.9, where his gear wins 10 of 10 with the build 271 retro touches (1.0 won 7, 1.16 won 3). Was {3:1.4,4:1.4,5:1.4,6:0.6,7:0.65,8:0.85,9:1.1,10:0.72,13:1.2,14:3.25,15:1.7,16:3.5,17:1.8,18:1.45,19:1.2,20:1.4,21:3.5,22:2.8,23:2.8,24:1.4,25:1.05}. */
-const LVBAL={3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.76,10:0.61,11:0.5,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:0.9,19:0.99,20:1.13,21:2.34,22:2.24,23:2.28,24:1.12,25:0.86};
+/* build 309 retune (Keith, Dec 26 2026, "Build all of tonight's updates"): every band refit to the turret-first average player on the new economy and
+   one base defense (tests/sim/lib.mjs, power curve rewritten): levels 1-2 unchanged, 3-5 easy (wins 19 of 20, 80%+ base left), 6-9, 12-14, 16-19, 22-24 at
+   about 3 in 4 first-try wins with half the base or more left, breathers 11 and 21 at 9 in 10 with 75%+, soft walls 10, 15, 20 at about half, the hard wall
+   25 at about 1 in 4. Bands before: {3:1.21,4:1.21,5:1.22,6:0.53,7:0.59,8:0.72,9:0.76,10:0.61,11:0.5,12:0.82,13:0.95,14:2.77,15:1.44,16:2.75,17:1.46,18:0.9,19:0.99,20:1.13,21:2.34,22:2.24,23:2.28,24:1.12,25:0.86} */
+const LVBAL={1:1,2:1,3:0.45,4:0.64,5:0.41,6:0.2,7:0.2,8:0.14,9:0.36,10:0.14,11:0.35,12:0.23,13:0.38,14:0.32,15:0.25,16:0.47,17:0.16,18:0.16,19:0.23,20:0.21,21:0.27,22:0.7,23:0.58,24:0.25,25:0.43};
 /* build 279 (Keith, Dec 24 2026, picked breather levels): 11 and 21, the levels right after the two Motherships, are breathers, tuned easier on purpose
    (the one exception to "about half the base left", GAME-RULES.md). Average player at the power curve's gear (rail, laser and cryo loadouts, 18 runs each):
    11 at 0.85 won 2 in 3; at 0.5 it wins about 17 in 18 with 85-90% base left. 21 at 2.92 won 9 of 12 with 63% left; at 2.34 it wins 16 of 18 with 77% left. */
@@ -1697,7 +1726,7 @@ const DOCS={
 const CARGO=['swarm','dart','phantom','leech'], CARRIER=['brute','shield','chunk'];
 const CARGON={swarm:5,dart:3,phantom:2,leech:2};
 const THEME={rock:'Rock Field',dart:'Dart Run',swarm:'Swarm Tide',invader:'Fleet Advance',shield:'Shield Wall',phantom:'Phantom Raid',chunk:'Splitter Storm',brute:'Heavy Siege',leech:'Latcher Hunt',tender:'Hive Rising',egg:'Brood Nest',regen:'Hydra Pit'};
-const BRIEF={rock:'These are plain rocks with no tricks, so use them to get a feel for the rhythm.',dart:'These contacts are fast and weave from side to side, which makes them hard to hit.',swarm:'Packs of tiny ships will arrive in numbers too large to count.',invader:'A fleet is marching toward the city in tight formation.',shield:'Shield drones lead squads and cover the mobs behind them with a dome. Pop the drone or its dome first.',phantom:'These ships warp in and blink from place to place, so they rarely appear where you expect.',chunk:'This level has dense rock that splits into smaller pieces when it breaks.',brute:'Heavily plated ships are coming. They are slow but they keep advancing, so stop them before they reach the city.',leech:'Latchers latch on at the ozone layer and drain the base, healing as they feed, so kill them quickly.',tender:'Tenders heal everything near them, so kill them first.',egg:'Brood sacs hover over the field and hatch swarmlings, so break them early.',regen:'Hydra cells regrow quickly, so use burst damage instead of chipping away at them.'};
+const BRIEF={rock:'Meteors are falling through the Belt.',dart:'These contacts are fast and weave from side to side, which makes them hard to hit.',swarm:'Packs of tiny ships will arrive in numbers too large to count.',invader:'A fleet is marching toward the city in tight formation.',shield:'Shield drones lead squads and cover the mobs behind them with a dome.',phantom:'These ships warp in and blink from place to place, so they rarely appear where you expect.',chunk:'This level has dense rock that splits into smaller pieces when it breaks.',brute:'Heavily plated ships are coming. They are slow, and they keep advancing.',leech:'Latchers latch on at the ozone layer and drain the base, healing as they feed.',tender:'Tenders heal everything near them.',egg:'Brood sacs hover over the field and hatch swarmlings.',regen:'Hydra cells regrow quickly.'};
 const WORLD_INTRO={nebula:'Welcome to the Swarm Nebula. The Brood has built its nest here, around the Hive Bloom, and it will attack anything that comes near its young.',armada:'Welcome to the Iron Armada. The Ironclad fleets gather here and build their hulls from stolen steel. They are preparing for a larger attack.',rift:'Welcome to the Plasma Rift. The Wraiths live in a tear in space and feed on raw light, and they attack anything that crosses it.',void:'Welcome to the Void Gate. The Hollow guard the way through, and they were here long before anyone else. They do not want visitors.'};
 const STORY={
   intro:['Halcyon is the last city in the Belt that still has power. The Reavers have come to take it.','You are RAVE, the defense system that protects the Rampart. Keep the city alive for as long as you can.'],
@@ -1724,9 +1753,9 @@ function briefFor(wd,n,elite){
 /* The Meteor Belt's 25 levels (build 184), from the challenge cards. t: the level's challenge. r: its mobs, the featured one first.
    s: the third star, either hold share p of mob m above the ozone, or finish with at least sh of the base's health. */
 const BELT_PLAN={
- 1:{t:'Read the rhythm',r:['rock'],s:{m:'rock',p:0.95}},
- 2:{t:'Lead the target',r:['dart','rock'],s:{m:'dart',p:0.95}},
- 3:{t:'Crossfire',r:['dart','rock'],s:{m:'dart',p:1}},
+ 1:{t:'Invasion',r:['invader'],s:{m:'invader',p:0.95}},   /* build 309: the marching formations come first, meteors second */
+ 2:{t:'Meteor shower',r:['rock','invader'],s:{m:'rock',p:0.95}},
+ 3:{t:'Lead the target',r:['dart','rock','invader'],s:{m:'dart',p:0.95}},
  4:{t:'Swarm tide',r:['swarm','rock','dart'],s:{m:'swarm',p:0.95}},
  5:{t:'Cloud and flank',r:['swarm','dart','rock'],s:{sh:1}},
  6:{t:'Break the line',r:['invader','rock','swarm','dart'],s:{m:'invader',p:0.95}},
@@ -1757,7 +1786,7 @@ function profileFor(wd,n,elite){
   const uw=wd.uw||UW, NW=waveCount(n), g0=gpOf(n,1), g1=gpOf(n,NW), wi=Math.max(0,WORLDS.indexOf(wd));
   const rng=mulberry(n*3571+(wi+1)*977+(elite?55:0)+13);
   const avail=Object.keys(uw).filter(k=>MOB[k]&&MOB[k].spawn&&uw[k]<=g1);
-  const debut=avail.filter(k=>uw[k]>=g0&&uw[k]<=g1&&!(k==='rock'&&n>1));
+  const debut=avail.filter(k=>uw[k]>=g0&&uw[k]<=g1&&!(k==='rock'&&n>2));
   const dl=DL(n), plan=wd.id==='belt'&&BELT_PLAN[n];
   const size=plan?plan.r.length+(elite?1:0):Math.max(2,Math.min(5,2+Math.floor(dl/10)))+(elite?1:0);
   let roster=plan?plan.r.filter(k=>avail.indexOf(k)>=0):debut.slice();
@@ -1835,7 +1864,7 @@ const newPW=()=>({best:0,sel:1,perf:{},eclr:{},stars:{}});
 const newSt=()=>({v:1,enc:{},kill:{},leak:{},rz:{},hold:{},w:{},world:{},ach:{},pw:{}});
 function pw(o){ return o.prog[o.world]||(o.prog[o.world]=newPW()); }
 const newP=()=>{
-  const o={tn:{},rdm:{},ce:newCry(),cs:newCry(),lv:{},lvx:2,cm:{},gems:0,pass:0,starter:0,chestDay:'',passDay:'',adDay:'',adN:0,ledger:[],world:'belt',own:{belt:true},prog:{},seen:{},st:newSt(),pk:{s:0,m:0,l:0,f:0},intro:0,en:EN_MAX,enV:2,enT:Date.now(),tester:0,tw:0,prem:{},ss:null};
+  const o={tn:{},rdm:{},ce:newCry(),cs:newCry(),lv:{},lvx:3,cm:{},gems:0,pass:0,starter:0,chestDay:'',passDay:'',adDay:'',adN:0,ledger:[],world:'belt',own:{belt:true},prog:{},seen:{},st:newSt(),pk:{s:0,m:0,l:0,f:0},intro:0,en:EN_MAX,enV:2,enT:Date.now(),tester:0,tw:0,prem:{},ss:null};
   Object.defineProperty(o,'best',{get(){ return pw(o).best; },set(v){ pw(o).best=v; },enumerable:false});
   Object.defineProperty(o,'sel',{get(){ return pw(o).sel; },set(v){ pw(o).sel=v; },enumerable:false});
   return o;
@@ -1914,7 +1943,8 @@ function chainToLaser(){
 function hydrate(s){
     const o=JSON.parse(s); P.lv=o.lv||{};
     if(!(+o.lvx>=2)){ for(const id of LONG2) if(+P.lv[id]>0) P.lv[id]=Math.round(+P.lv[id]*2); }   /* build 264: long lines carried over once at double the level, same power */
-    P.lvx=2;
+    if(!(+o.lvx>=3)){ for(const id of STEP2) if(+P.lv[id]>0) P.lv[id]=Math.round(+P.lv[id]*2); }   /* build 309: doubled lines carried over once at double the level, same power */
+    P.lvx=3;
     P.en=(o.enV===2&&isFinite(+o.en))?Math.max(0,Math.min(EN_MAX,+o.en)):EN_MAX; P.enT=+o.enT||Date.now();
     if(o.prog){ for(const k in o.prog){ const q=o.prog[k]||{}; P.prog[k]={best:Math.min(LEVELS,+q.best||0),sel:Math.max(1,Math.min(LEVELS,+q.sel||1)),perf:cutLv(q.perf),eclr:cutLv(q.eclr),stars:cutLv(q.stars),bw:cutBw(q.bw),ff:cutBw(q.ff)}; } P.own=Object.assign({belt:true},o.own); if(WORLDS.some(w=>w.id===o.world)) P.world=o.world; }
     else P.prog.belt={best:+o.best||0,sel:+o.sel||1,perf:{},eclr:{}};
@@ -1964,8 +1994,15 @@ const wOwned0=w=>!!((P.wown&&P.wown[w])||UPS.some(u=>u.tab===w&&L(u.id)>0));
 /* while the field is shelved, owning the field means owning the saw (worked out on every check, so a cloud merge can never lose it) */
 const wOwned=w=>wOwned0(w)||(w==='saw'&&shelved('field')&&wOwned0('field'))||(w==='laser'&&shelved('chain')&&wOwned0('chain'))||(w==='rail'&&shelved('saw')&&(wOwned0('saw')||(shelved('field')&&wOwned0('field'))));
 function crySpendAny(n){ let left=n; for(const t of CTYPES.slice().sort((a,b)=>cry(b)-cry(a))){ if(left<=0) break; left-=crySpend(t,left); } return left<=0; }
+/* build 309 (Keith, Dec 26 2026: "align somewhat with the account level for weapon access along with crystals"): the account level grows from lifetime
+   Rampart XP (xpl: first clears, elite clears, stars, replays, daily chest; it never resets) and each weapon needs an account level as well as its crystals.
+   Thresholds: level L needs ACCT_XP(L) XP. Rail opens before the brute levels. */
+const WACCT={mortar:1,laser:6,cryo:9,rail:12}, ACCT_MAX=60;
+const ACCT_XP=L=>L<=1?0:Math.round(18*(L-1)*(1+0.03*(L-1)));
+function acctLv(){ const x=xpl(); let L=1; while(L<ACCT_MAX&&x>=ACCT_XP(L+1)) L++; return L; }
+const wAcctOk=w=>acctLv()>=(WACCT[w]||1);
 function buyWeapon(w){
-  if(!WPRICE[w]||wOwned(w)||cryAll()<WPRICE[w]) return false;
+  if(!WPRICE[w]||wOwned(w)||cryAll()<WPRICE[w]||!wAcctOk(w)) return false;
   crySpendAny(WPRICE[w]); P.wown=P.wown||{}; P.wown[w]=1;
   if(loadout().length<slotMax()) toggleEquip(w);
   save(); return true;
@@ -1986,8 +2023,13 @@ if(shelved('chain')&&LOAD.indexOf('chain')>=0){ const i=LOAD.indexOf('chain'); i
    The primary is beating lvl 15, or purchase. Minimize the tool tip"): the slot opens on beating level SLOT2_LV in any world, or by buying it from the locked
    slot in the Arsenal. No milestone on the win screen, no Shop card. SLOT2_XP is no longer used. */
 const SLOT2_LV=15, SLOT2_XP=0;
+/* build 309 (Keith, Dec 26 2026: "cap base defense slots to one until elite", then "Early buy for second slot opens at 20 in support of endless"): the slot is
+   earned by clearing any elite level; the gem or money buy is offered once level SLOT2_BUY_LV is beaten in any world. SLOT2_LV is no longer used. */
+const SLOT2_BUY_LV=20;
+const bestAny=()=>Math.max(0,...Object.keys(P.prog||{}).map(k=>(P.prog[k]||{}).best|0));
+const slot2BuyOk=()=>bestAny()>=SLOT2_BUY_LV;
 function xpl(){ if(!isFinite(+P.xpl)){ let v=0; for(const k in (P.prog||{})){ const q=P.prog[k]||{}; v+=SP.first*((q.best|0)+Object.keys(q.eclr||{}).length); for(const n in (q.stars||{})) v+=SP.star*popc(q.stars[n]|0); } P.xpl=v; } return +P.xpl; }
-const slot2Ach=()=>{ for(const k in (P.prog||{})) if(((P.prog[k]||{}).best|0)>=SLOT2_LV) return true; return false; };   /* build 286: level 15 beaten in any world */
+const slot2Ach=()=>{ for(const k in (P.prog||{})) if(Object.keys(((P.prog[k]||{}).eclr)||{}).some(n=>(P.prog[k].eclr||{})[n])) return true; return false; };   /* build 309: any elite level cleared */
 const slot2Earned=()=>slot2Ach();
 const slotMax=()=>(P.slot2||slot2Earned())?LOADMAX:1;
 const loadout=()=>LOAD.filter((w,i)=>EQW.indexOf(w)>=0&&!shelved(w)&&LOAD.indexOf(w)===i).slice(0,slotMax());
@@ -2149,11 +2191,17 @@ function tnRealTxt(n){
   return out.length?out.join('<br>'):tnEffTxt(n);
 }
 /* a trunk's milestone levels: up to four, spread over the line (a two-level line has two) */
-const tnThr=u=>{ const k=Math.min(4,u.max); return Array.from({length:k},(_,i)=>Math.ceil(u.max*(i+1)/k)); };
+/* build 309 (Keith, Dec 26 2026: "We would need to extend the t1 lines before getting to t2", then "I think visible changes"): lines of 24 steps or more
+   get six milestones (the middle one, which opens hybrids, stays at half the line). Each lit turret milestone shows as a small pip on the stock turret. */
+const tnThr=u=>{ const k=Math.min(u.max>=24?6:4,u.max); return Array.from({length:k},(_,i)=>Math.ceil(u.max*(i+1)/k)); };
+const turretMs=()=>{ let c=0; for(const id of ['dmg','rate','pierce']){ const u=UPS.find(x=>x.id===id); if(u) c+=tnThr(u).filter(t=>L(id)>=t).length; } return c; };
 /* build 215 (Keith, Dec 16 2026: "Make t2 level locked to 23"): the bonus skills (tier 2 hybrids; the capstone needs all three of them) open only once
    level TN_LV is reached in any world, which means level TN_LV-1 has been cleared. Skills already owned keep working. */
 const TN_LV=23;
-const tnLvOk=()=>Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=TN_LV-1);
+const tnLvOk=()=>tnW2Ok();
+/* build 309 (Keith, Dec 26 2026: "Maybe we leave T2 and T3 for the second world"): tier 2 (hybrids) and tier 3 (the capstone, which needs all hybrids) open only
+   once a second world is unlocked. Tier 1 trunks (the upgrade lines and their milestones) carry world 1. Skills already owned keep working. */
+const tnW2Ok=()=>Object.keys(P.own||{}).some(k=>k!=='belt'&&P.own[k])||Object.keys(P.prog||{}).some(k=>k!=='belt'&&((P.prog[k]||{}).best|0)>0);
 const tnNeed=u=>{ if(u.tn) return u.tn; const t=tnThr(u); return t[Math.ceil(t.length/2)-1]; };   /* build 253: u.tn overrides it (Extra Barrels: its full line, 3 barrels; it was level 3 of 5) */   /* the middle milestone, needed to open a hybrid */
 const tnTypes=(w,n)=>n.cap?['pow','tmp',UPS.find(u=>u.id===TREE[w].lines[2]).ty]:[UPS.find(u=>u.id===TREE[w].lines[n.a]).ty,UPS.find(u=>u.id===TREE[w].lines[n.b]).ty];
 const tnPrice=(t,cap,w)=>{ const n=cap?LEVELS:TN_LV, c=(UPC0+(UPC1-UPC0)*(DL(n)-1)/(DL(LEVELS)-1))*(cap?10:6)*typeClear(t,n)/DS(n); return Math.max(8,niceN(c)); };   /* crystals of one type for one hybrid (about six trunk levels' worth; the capstone about ten) */
@@ -2162,7 +2210,7 @@ function tnState(n){
   const cost=types.map(t=>({t:t,n:tnPrice(t,n.cap,n.w)}));
   let req=[], ok=true;
   if(n.cap){ T.nodes.filter(x=>!x.cap).forEach(x=>{ const got=tnOwned(x); req.push({txt:x.name,got:got}); if(!got) ok=false; }); }
-  else { const lv=tnLvOk(); req.push({txt:'Reach level '+TN_LV,got:lv}); if(!lv) ok=false;
+  else { const lv=tnLvOk(); req.push({txt:'Reach world 2',got:lv}); if(!lv) ok=false;
     [n.a,n.b].forEach(i=>{ const u=lines[i], need=tnNeed(u), got=L(u.id)>=need; req.push({txt:u.name+' level '+need,got:got}); if(!got) ok=false; }); }
   const afford=cost.every(c=>cry(c.t)>=c.n);
   return {cost:cost,req:req,open:ok,afford:afford,can:ok&&afford&&!tnOwned(n)};
@@ -2690,7 +2738,7 @@ const stars=[]; for(let i=0;i<130;i++) stars.push({x:Math.random()*W,y:Math.rand
 /* ================= level and wave generation ================= */
 /* Level length: short early levels so the first sessions end in a win, growing with the level. Boss levels add 4 waves; the last level has 30 (lengths follow the old 50-level curve through DL).
    L1 6 waves, L2-3 8, L4 9, L5 10, L6-20 12 to 15, L21-50 15 to 20. waveDens packs the saved waves into the ones that remain so a level keeps its weight. */
-const waveCount=n=>{ if(n===LEVELS) return 30; const d=DL(n), b=d<=1?6:d<=5?[0,6,8,8,9,10][d]:d<=20?12+Math.round((d-6)*3/14):15+Math.round((d-20)*5/30); return b+(isBoss(n)?4:0); };
+const waveCount=n=>{ if(n===LEVELS) return SKW===W2?32:30; const d=DL(SKW===W2?Math.min(LEVELS-1,n+W2_WSHIFT):n),   /* build 309: world 2's levels are as long as world 1's level n+W2_WSHIFT */ b=d<=1?6:d<=5?[0,6,8,8,9,10][d]:d<=20?12+Math.round((d-6)*3/14):15+Math.round((d-20)*5/30); return b+(isBoss(n)?4:0); };
 const waveDens=n=>n<=5?[0,0.55,0.8,0.9,1.0,1.15][n]:Math.max(1,Math.min(1.3,Math.pow(20/waveCount(n),0.7)));   /* levels 1-5 stay gentle: a new player aims by hand with an unupgraded turret */
 const earlyDamp=n=>n<=5?0.5+0.1*(n-1):1;
 const EHP=[0.55,0.65,0.9,1.05,1.1];
@@ -2780,13 +2828,14 @@ function buildWave(n,w){
   let paceNext=false; const ev=[], add=(t,fn)=>ev.push({t:t,fn:paceNext?paceD(fn,paceNext):fn});
   if(boss&&last){
     const mega=n===LEVELS;
-    add(1.2,()=>{ G.boss=spawn('boss',W/2,-100,{mega:mega,r:mega?84:56,cr:Math.round((mega?150:50)*G.bm*1.5)}); say(mega?'Mega boss':skinName(G.wd.id,'boss'),mega?'Level '+n+' finale':'Destroy it.'); });
+    const bk=bossKind(G.wd&&G.wd.id,n);   /* build 309: one boss per boss level */
+    add(1.2,()=>{ G.boss=spawn('boss',W/2,-100,{mega:mega,bk:bk,r:mega?84:bk==='car'?62:56,cr:Math.round((mega?150:50)*G.bm*1.5)}); say(bk?BOSS_NAME[bk]:mega?'Mega boss':skinName(G.wd.id,'boss'),bk?(G.elite?'Elite: '+BOSS_ELITE[bk]+'.':'It changes tactics as the fight goes on.'):mega?'Level '+n+' finale':'Destroy it.'); });
     return {ev:ev,span:9999,elite:true};
   }
   const elite=w%5===0&&!last, span=dl<=10?10+0.5*dl:15+Math.min(5,dl*0.1);
   if(n===1&&w===1){ for(let i=0;i<5;i++){ const t=0.8+i*2.6+R(0,0.8), x=R(60,W-60), vx=R(-10,10); add(t,()=>spawn('rock',x,-30,{vx:vx})); } return {ev:ev,span:span,elite:false}; }
   const prof=profileFor(G.wd,n,G.elite), mut=prof.mut;
-  let budget=waveBudget(n,w,elite)*mobnG(n)*LATE_CNT(n)*(G.elite?1.2:1)*(mut==='armored'?MUTX.armCnt:mut==='dense'?MUTX.denseCnt:1)*openRamp(n,w,NW);
+  let budget=waveBudget(n,w,elite)*mobnG(n)*LATE_CNT(n)*(G.wd&&G.wd.cntF&&!G.endless?G.wd.cntF(n):1)*(G.elite?1.2:1)*(mut==='armored'?MUTX.armCnt:mut==='dense'?MUTX.denseCnt:1)*openRamp(n,w,NW);
   const UWc=curUW(), sigs=(G.wd&&G.wd.sig)||[];
   let pool=prof.roster.filter(k=>UWc[k]!==undefined&&(UWc[k]<=gpOf(n,w)||(G.elite&&n>=5&&k==='invader')));   /* elite 5+ brings Gunner formations before invaders unlock on normal */
   if(!pool.length) pool=['rock'];
@@ -2807,7 +2856,7 @@ function buildWave(n,w){
      No one mob may make up more than SQ.one of the wave's bodies so far, and Darts plus Swarmers no more than SQ.fast, except on a rush level. */
   budget*=crowdOf(n)*waveShape(n,w,elite);
   const pool0=pool.slice();
-  if(!pool.some(k=>!SQ_FAST[k]&&k!=='invader')) pool=pool.concat('rock');   /* a roster of only fast movers and formations gets meteors to fill the gaps between squads */
+  if(n>1&&!pool.some(k=>!SQ_FAST[k]&&k!=='invader')) pool=pool.concat('rock');   /* a roster of only fast movers and formations gets meteors to fill the gaps between squads */
   const nb={}, has=k=>pool.indexOf(k)>=0, rush=isRush(G.wd,n,G.elite);
   /* build 194: shield drones are a hard minority. A wave gets at most dCap of them (1 before level 10, 2 from 10, 3 from 20), whatever the budget or caps allow,
      and they never fill the gaps when other mobs are capped. Their tougher shields are what makes them matter, not their numbers. */
@@ -2855,7 +2904,7 @@ function buildWave(n,w){
       }
     }
   }
-  let forms=0; const maxForms=Math.ceil((1+Math.floor(dl/25))*mobnG(n)/1.2);
+  let forms=0; const maxForms=n===1?2:Math.ceil((1+Math.floor(dl/25))*mobnG(n)/1.2);
   let guard=0;
   while(budget>0&&guard++<300){
     const cand=pool.filter(k=>k!=='tender'&&(k==='invader'?forms<maxForms&&okType(k):okType(k)));   /* build 263: healers only come from the healer plan above */
@@ -2864,8 +2913,8 @@ function buildWave(n,w){
     else { type=filler(); if(!type) break; }
     const t=0.5+(span*0.8)*Math.pow(rng(),0.9);
     if(type==='invader'){
-      const cols=fcols, rows=frows, c=cols*rows*1.5;
-      if(c>budget){ forms=maxForms; continue; }
+      const cols=fcols, rows=frows, c=n===1?Math.min(cols*rows*1.5,budget):cols*rows*1.5;   /* build 309: level 1 is formations only, one always fits */
+      if(c>budget||c<=0){ forms=maxForms; continue; }
       forms++; pay('invader',c,cols*rows); const sp=36+dl*0.7;
       add(t,()=>spawnFormation(cols,rows,sp,c));
       /* a Latcher pair often rides along behind a formation */
@@ -3195,7 +3244,7 @@ function spawn(type,x,y,o,at){
   const crowd=o&&o.cr===0?1:crowdOf(n);   /* wave mobs come in smaller, tougher squads; mobs spawned by other mobs (hatchlings, fragments, cargo, boss launches) keep the old scale */
   let hp=Math.max(1,Math.round(d.hp*G.hpS*(G.wFac||1)*HPK/mobnG(n)*(crowd<1?(G.wHpK||1):1)*(G.mutHp||1)*earlyHp(n)*(type==='leech'?LCH_HP:1)*(!G.elite&&LVMOB[n]&&LVMOB[n][type]||1)));
   { const sk=skinKey(type); if(!P.seen[sk]){ P.seen[sk]=1; persistSeen(); if(d.spawn||type==='boss'||type==='drop') queueTeach({kind:'mob',type:type}); } }
-  if(type==='boss'){ const tier=dn/10; hp=Math.round(140*G.hpS*(1+dn/25)*(o&&o.mega?2.5:1)); o=Object.assign({bt:tier,bd:3,bo:5},o); }
+  if(type==='boss'){ const tier=dn/10; hp=Math.round(140*(o&&o.bk?G.hpS/(G.elite?ELITE_HP(G.n):(G.band||1))*(G.elite?ELITE_BOSS_X:1):G.hpS)*(1+dn/25)*(o&&o.mega?2.5:1)*(o&&o.bk?BOSS_HPX[o.bk]:1)); o=Object.assign({bt:tier,bd:3,bo:5},o); }   /* build 309: the new bosses' health is BOSS_HPX and leaves out the level's band, so a fight's length is set on its own */
   if(type==='orb') hp=1;
   if(dn>=45&&type==='hatch') hp=Math.max(1,Math.round(hp*0.1));   /* larvae are swarm fodder; at full level scaling 14 of them were each a tank */
   if(dn>=45&&type==='egg') hp=Math.round(hp*0.7);
@@ -3209,6 +3258,7 @@ function spawn(type,x,y,o,at){
   G.pot+=e.cr; stSpawn(e);
   if(type==='tender'&&G.rl) G.rl.hn=(G.rl.hn||0)+1;   /* build 263: healers counted in the run log */
   if(type==='swarm'||type==='dart'||type==='invader'||type==='orb'||type==='boss') e.spin=0;
+  w2Spawn(e);   /* build 309: world 2's living mobs */
   G.enemies.push(e); return e;
 }
 function releaseCarry(e,mid){
@@ -3283,6 +3333,226 @@ function spawnFormation(cols,rows,speed,pts){
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const e=spawn('invader',f.ox+c*56,f.oy+r*50,{form:f,col:c,row:r}); e.hp=e.maxhp=hp; }
 }
 
+/* ================= bosses (build 309) =================
+   Keith, Dec 26 2026: "we need different bosses for each boss level", "boss hp much higher so it takes longer to defeat and feel like an accomplishment",
+   "Elite bosses are same but with added capabilities", "the boss strat rotates not the loadout", "3 to 4 min", armor breaks animated with visual-only debris.
+   World 1: level 10 Formation Commander, level 20 Hive Carrier, level 25 Core Dreadnought (the world boss). Each boss runs three stances and rotates between
+   them every BOSS_ROT seconds and at every quarter of its health (a callout and a short wind-up where it holds fire). Its health is BOSS_HPX[kind] times the
+   old Mothership's, so a normal fight lasts about three to four minutes at the average player's power. Elite bosses add one ability each (BOSS_ELITE).
+   Other worlds keep the Mothership until their bosses are built. */
+const BOSS_ROT=38, BOSS_WIND=1.5, BOSS_HPX={cmd:3.6,car:19,dread:21.6,lev:75,hive:100,prism:62}, BOSS_PRESS={cmd:1,car:5,dread:8,lev:8,hive:17,prism:16}, ELITE_BOSS_X=6;   /* an elite boss: the same fight with ELITE_BOSS_X its health (elite players bring two base defenses), plus its ability */
+const BOSS_OF={belt:{10:'cmd',20:'car',25:'dread'},rime:{10:'lev',20:'hive',25:'prism'}};   /* rime = world 2 (build 309) */
+const bossKind=(wid,n)=>((BOSS_OF[wid]||{})[n])||null;
+const BOSS_ST={cmd:['march','volley','dive'],car:['launch','mend','tow'],dread:['bulwark','swarm','barrage'],lev:['coil','lunge','shed'],hive:['brood','nurse','flood'],prism:['pk','pb','pe']};
+const BOSS_NAME={cmd:'Formation Commander',car:'Hive Carrier',dread:'Core Dreadnought',lev:'Ring Leviathan',hive:'Hive Mother',prism:'Prism Warden'};
+const BOSS_STNAME={march:'Escort march',volley:'Dart volleys',dive:'Dive attack',launch:'Launching squads',mend:'Mending squads',tow:'Towing meteors',bulwark:'Shield core up',swarm:'Swarm launch',barrage:'Full barrage',coil:'Coiling: mites pour out',lunge:'Lunging: eels let loose',shed:'Shedding its skin',brood:'Brood: spore pods drop',nurse:'Nursing: medusas heal',flood:'Mite flood',pk:'Prism: bullets glance off',pb:'Prism: blasts glance off',pe:'Prism: heat glances off'};
+const BOSS_ELITE={cmd:'Reinforcements: the escort shield repairs the hull',car:'Rebuilt bays: destroyed bays come back once',dread:'Overload: its plates regrow once at half health',lev:'Twin coils: each lunge looses two eels and it sheds faster',hive:'Regrown sacs: destroyed egg sacs grow back once',prism:'Fast facets: the resistance turns every 20 seconds'};
+const PRISM_K={pk:'k',pb:'b',pe:'e'}, PRISM_LOW=0.25, PRISM_HIGH=1.3, CMD_SHIELD_N=4, CMD_ESC_CAP=12, CAR_BAY_HP=0.12, DREAD_GEN_HP=0.07, DREAD_PLATE_K=[0.3,0.5,0.7,0.9];
+function bossInit(e){
+  e.st=0; e.stT=BOSS_ROT; e.wind=BOSS_WIND; e.ph=0; e.ab={}; e.parts=[];
+  if(e.bk==='car'||e.bk==='hive') for(const s of [-1,1]) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP);
+  if(e.bk==='prism') prismSet(e,'pk');
+  if(e.bk==='dread'){ e.plates=3; e.res=Object.assign({},e.res,{k:DREAD_PLATE_K[0]}); }
+  e.stName=BOSS_STNAME[BOSS_ST[e.bk][0]];
+}
+function bossPart(B,type,ax,ay,frac){ const p=spawn(type,B.x+ax,B.y+ay,{cr:0}); p.host=B; p.ax=ax; p.ay=ay; p.vy=0; p.vx=0; p.hp=p.maxhp=Math.max(4,Math.round(B.maxhp*frac)); B.parts.push(p); return p; }
+const bossParts=(B,type)=>(B.parts||[]).filter(p=>!p.dead&&(!type||p.type===type));
+const bossEsc=B=>G.enemies.filter(o=>!o.dead&&o.esc===B);
+/* damage the hull takes: escorts shield the Commander, live bays and the shield core shield the others */
+function bossDR(B){
+  if(B.bk==='cmd') return bossEsc(B).length>=CMD_SHIELD_N?0.35:1;
+  if(B.bk==='car'||B.bk==='hive') return 1-0.25*bossParts(B,'bay').length;
+  if(B.bk==='lev') return B.shed>0?0.3:1;
+  if(B.bk==='dread') return bossParts(B,'gen').length?0.3:1;
+  return 1;
+}
+function bossStance(B,why){
+  const L=BOSS_ST[B.bk]; B.st=(B.st+1)%L.length; B.stT=B.bk==='prism'&&G.elite?20:BOSS_ROT; if(B.bk==='prism') prismSet(B,L[B.st]); B.wind=BOSS_WIND; const k=L[B.st]; B.stName=BOSS_STNAME[k];
+  float(B.x,B.y+B.r+20,B.stName.toUpperCase(),B.color); say(BOSS_NAME[B.bk],why||B.stName+'.'); G.shake=Math.max(G.shake||0,4);
+  G.rings.push({x:B.x,y:B.y,r:B.r*0.6,max:B.r*2,life:0.6,t:0,color:B.color});
+}
+function prismSet(B,k){ const kk=PRISM_K[k]; B.res=Object.assign({},B.res,{k:PRISM_HIGH,b:PRISM_HIGH,e:PRISM_HIGH}); B.res[kk]=PRISM_LOW; B.color=KIND[kk].color; }   /* the Warden resists one damage kind at a time, shown by its colour */
+function bossFormation(B,cols,rows){ const before=new Set(G.enemies); spawnFormation(cols,rows,42); for(const o of G.enemies) if(!before.has(o)){ o.esc=B; if(G.elite&&B.bk==='cmd'){ o.vet=1; o.hp=o.maxhp=Math.round(o.hp*1.5); } } }
+function bossShoot(B,kind,n,spread){ for(let k=0;k<n;k++){ const off=(k-(n-1)/2); spawn(kind,clamp(B.x+off*(spread||34),20,W-20),B.y+B.r*0.6,{vx:off*30,cr:0,mo:kind==='orb'?1:0}); }
+  if(kind==='orb'){ G.rings.push({x:B.x,y:B.y+B.r*0.7,r:8,max:B.r*1.4,life:0.35,t:0,color:C.yellow}); burst(B.x,B.y+B.r*0.7,C.yellow,14,200); } }
+function bossAI(e,d){
+  if(!e.st&&e.st!==0) bossInit(e);
+  const esc=e.bk==='cmd'?bossEsc(e).length:0, sp=e.bk==='cmd'?1+0.6*(1-Math.min(CMD_ESC_CAP,esc)/CMD_ESC_CAP):e.bk==='car'?0.55:0.8;
+  e.sw=(e.sw||0)+d*0.6*sp; const amp=W/2-e.r-30-(e.bk==='car'?50:0); e.x=W/2+Math.sin(e.sw)*amp; e.vx=Math.cos(e.sw)*0.6*amp*sp;
+  const home=e.bk==='dread'||e.bk==='prism'?200:170;
+  if(e.y<e.r-TOPX) e.y+=e.vy*d*3; else if(e.dv>0){ e.dv-=d; e.y+=(e.dv>0.9?150:-150)*d; } else if(e.y<home) e.y+=e.vy*d*2.5; else e.y=Math.max(home,e.y-60*d);
+  if(!e.armed&&e.y>=-TOPX){ e.armed=1; float(e.x,e.y+e.r+16,'WEAPONS HOT',e.color); }
+  if(!e.armed) return;
+  /* health phases: each quarter lost rotates the strategy */
+  const ph=Math.min(3,Math.floor(4*(1-e.hp/e.maxhp)));
+  if(ph>e.ph){ e.ph=ph;
+    if(e.bk==='dread'&&e.plates>0){ e.plates--; e.res.k=DREAD_PLATE_K[3-e.plates]; armorBreak(e,7); float(e.x,e.y-e.r-12,'PLATE DOWN',C.steel); }
+    if(G.elite&&e.bk==='dread'&&ph===2&&!e.ab.regrow){ e.ab.regrow=1; e.plates=Math.min(3,e.plates+1); e.res.k=DREAD_PLATE_K[3-e.plates]; float(e.x,e.y-e.r-30,'PLATES REGROW',C.red); }
+    bossStance(e,'Phase '+(ph+1)+': '+BOSS_STNAME[BOSS_ST[e.bk][(e.st+1)%3]]+'.'); }
+  e.stT-=d; if(e.stT<=0) bossStance(e);
+  if(e.wind>0){ e.wind-=d; return; }
+  const k=BOSS_ST[e.bk][e.st], hot=(1+0.15*e.ph)/(BOSS_PRESS[e.bk]||1), el=G.elite?0.8:1;   /* BOSS_PRESS: a long fight attacks less often */
+  e.t1=(e.t1===undefined?1:e.t1)-d*hot; e.t2=(e.t2===undefined?2:e.t2)-d*hot;
+  if(e.bk==='cmd'){
+    if(G.elite&&esc>=CMD_SHIELD_N&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+e.maxhp*0.004*d);   /* elite: the escort shield repairs the hull */
+    if(k==='march'&&e.t1<=0){ e.t1=9*el; if(esc<CMD_ESC_CAP) bossFormation(e,4,2); }
+    if(k==='volley'){ if(e.t1<=0){ e.t1=2.2*el; bossShoot(e,'dart',3,40); } if(e.t2<=0){ e.t2=4.4*el; bossShoot(e,'orb',3); } }
+    if(k==='dive'&&e.t1<=0){ e.t1=7*el; e.dv=1.8; for(let i=0;i<5;i++) spawn('swarm',clamp(e.x+rnd(-50,50),20,W-20),e.y+e.r,{cr:0}); }
+  }
+  if(e.bk==='car'){
+    if(G.elite&&!e.ab.rebuilt&&bossParts(e,'bay').length<2){ e.ab.rbT=(e.ab.rbT||30)-d; if(e.ab.rbT<=0){ e.ab.rebuilt=1; for(const s of [-1,1]) if(!bossParts(e,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP); float(e.x,e.y-e.r-12,'BAYS REBUILT',C.red); } }
+    const bays=bossParts(e,'bay'), from=bays.length?bays:[e];
+    if(k==='launch'&&e.t1<=0){ e.t1=10*el; if(bossEsc(e).length<10) bossFormation(e,3,2); for(const b of from) spawn('dart',b.x,b.y+20,{cr:0}); }
+    if(k==='mend'&&e.t1<=0){ e.t1=8*el; for(const b of from){ if(G.enemies.filter(o=>!o.dead&&o.bossDrop).length<HEAL_BOSS_LIVE) spawn('tender',b.x,b.y+30,{cr:0,bossDrop:1}); spawn('swarm',b.x-12,b.y+40,{cr:0}); spawn('swarm',b.x+12,b.y+40,{cr:0}); } }
+    if(k==='tow'&&e.t1<=0){ e.t1=6*el; spawn('chunk',clamp(e.x+rnd(-60,60),30,W-30),e.y+e.r+10,{cr:0}); }
+    if(e.t2<=0){ e.t2=5*el; bossShoot(e,'orb',bays.length?2:4); }
+  }
+  if(e.bk==='lev'){
+    if(e.shed>0){ e.shed-=d; if(e.shed<=0){ e.hp=Math.min(e.maxhp,e.hp+e.maxhp*0.04); float(e.x,e.y-e.r-10,'NEW SKIN',e.color); armorBreak(e,6,true); } }
+    if(k==='coil'&&e.t1<=0){ e.t1=4.5*el; for(let i=0;i<6;i++) spawn('swarm',clamp(e.x+rnd(-60,60),20,W-20),e.y+e.r,{cr:0}); }
+    if(k==='lunge'&&e.t1<=0){ e.t1=7*el; e.dv=1.8; for(let i=0;i<(G.elite?2:1);i++) spawn('leech',clamp(e.x+rnd(-30,30),20,W-20),e.y+e.r,{cr:0}); }
+    if(k==='shed'&&e.t1<=0&&!(e.shed>0)){ e.t1=G.elite?10:14; e.shed=6; float(e.x,e.y-e.r-10,'SHEDDING','#ffffff'); }
+    if(e.t2<=0){ e.t2=4.8*el; bossShoot(e,'orb',3); }
+  }
+  if(e.bk==='hive'){
+    if(G.elite&&!e.ab.rebuilt&&bossParts(e,'bay').length<2){ e.ab.rbT=(e.ab.rbT||30)-d; if(e.ab.rbT<=0){ e.ab.rebuilt=1; for(const s of [-1,1]) if(!bossParts(e,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP); float(e.x,e.y-e.r-12,'SACS REGROWN',C.red); } }
+    const sacs=bossParts(e,'bay'), from=sacs.length?sacs:[e];
+    if(k==='brood'&&e.t1<=0){ e.t1=8*el; for(const b of from) spawn('egg',b.x,b.y+24,{cr:0}); }
+    if(k==='nurse'&&e.t1<=0){ e.t1=9*el; for(const b of from) if(G.enemies.filter(o=>!o.dead&&o.bossDrop).length<HEAL_BOSS_LIVE) spawn('tender',b.x,b.y+30,{cr:0,bossDrop:1}); }
+    if(k==='flood'&&e.t1<=0){ e.t1=4*el; for(let i=0;i<8;i++) spawn('swarm',clamp(e.x+rnd(-80,80),20,W-20),e.y+e.r,{cr:0}); }
+    if(e.t2<=0){ e.t2=5*el; bossShoot(e,'orb',sacs.length?2:4); }
+  }
+  if(e.bk==='prism'){
+    if(e.t1<=0){ e.t1=(k==='pk'?10:3)*el; if(k==='pk'){ if(bossEsc(e).length<8) bossFormation(e,4,2); } else bossShoot(e,'dart',k==='pb'?3:2,60); }
+    if(e.t2<=0){ e.t2=4.4*el; bossShoot(e,'orb',5); }
+  }
+  if(e.bk==='dread'){
+    if(k==='bulwark'){ if(!bossParts(e,'gen').length&&e.t1<=0){ e.t1=G.elite?14:20; bossPart(e,'gen',0,e.r+30,DREAD_GEN_HP); float(e.x,e.y+e.r+40,'SHIELD CORE',C.blue); } if(e.t2<=0){ e.t2=3.6*el; bossShoot(e,'orb',5); } }
+    if(k==='swarm'&&e.t1<=0){ e.t1=5*el; for(let i=0;i<8;i++) spawn('swarm',clamp(e.x+rnd(-70,70),20,W-20),e.y+e.r,{cr:0}); if(e.ph>=2) spawn('egg',e.x,e.y+e.r+20,{cr:0}); }
+    if(k==='barrage'){ if(e.t1<=0){ e.t1=2*el; bossShoot(e,'dart',2,90); } if(e.t2<=0){ e.t2=6*el; bossShoot(e,'orb',7); spawn('chunk',e.x+(Math.random()<0.5?-1:1)*e.r,e.y+e.r,{cr:0}); } }
+  }
+}
+/* parts ride on their boss and fall with it */
+function partFollow(e){ const B=e.host; if(!B||B.dead){ if(!e.dead) killEnemy(e,false); return; } e.x=B.x+e.ax; e.y=B.y+e.ay; e.vx=B.vx||0; e.vy=0; }
+/* armor breaks (Keith, Dec 26 2026: "Make all armor breaks visible animations and leave debris", then "Visual only"): plates crack off and tumble out,
+   then lie on the field as dim shards that fade over DEBRIS_T seconds. Purely visual: nothing hits them and they block nothing. */
+const DEBRIS_T=7, DEBRIS_MAX=40;
+function armorBreak(e,n,quiet){
+  if(!G.debris) G.debris=[]; const c=e.type==='boss'?C.steel:(e.color||C.steel);
+  for(let i=0;i<(n||4);i++){ const a=rnd(0,6.283), s=rnd(90,220); G.debris.push({x:e.x+Math.cos(a)*e.r*0.6,y:e.y+Math.sin(a)*e.r*0.6,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,rot:rnd(0,6.28),vr:rnd(-9,9),w:rnd(5,10)*(e.r>40?1.6:1),h:rnd(3,6)*(e.r>40?1.6:1),c:c,t:0,fall:rnd(0.45,0.8),gy:Math.min(GROUND-20,e.y+rnd(30,140))}); }
+  while(G.debris.length>DEBRIS_MAX) G.debris.shift();
+  G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:e.r*1.5,life:0.3,t:0,color:'#ffffff'}); burst(e.x,e.y,'#e8f1f7',8,180,0.8);
+  if(!quiet) float(e.x,e.y-e.r-8,'ARMOR CRACKED','#e8f1f7');
+}
+function drawDebris(dt){
+  const D=G.debris; if(!D||!D.length) return; ctx.save(); ctx.shadowBlur=0;
+  for(let i=D.length-1;i>=0;i--){ const p=D[i]; p.t+=dt;
+    if(p.t<p.fall){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=420*dt; p.rot+=p.vr*dt; if(p.y>p.gy) p.y=p.gy; }
+    const a=p.t<p.fall?1:Math.max(0,1-(p.t-p.fall)/DEBRIS_T); if(a<=0){ D.splice(i,1); continue; }
+    ctx.save(); ctx.globalAlpha=a*(p.t<p.fall?0.95:0.4); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.t<p.fall?p.c:'#5a6670'; ctx.strokeStyle=p.c;
+    ctx.beginPath(); ctx.moveTo(-p.w/2,-p.h/2); ctx.lineTo(p.w/2,-p.h*0.3); ctx.lineTo(p.w*0.35,p.h/2); ctx.lineTo(-p.w/2,p.h*0.4); ctx.closePath(); ctx.fill(); ctx.lineWidth=1; ctx.stroke(); ctx.restore(); }
+  ctx.restore(); }
+/* an armor-break effect starting on an armored mob shows a crack (shred, Rubble Shells, Nutcracker); armored mobs leave plates when they die */
+function armorHit(e,wasOn){ if(wasOn||e.dead) return; if((e.res&&e.res.k<1)||e.type==='boss') armorBreak(e,e.type==='boss'?5:3); }
+
+/* ================= world 2 (build 309) =================
+   Keith, Dec 26 2026: "Frozen water world with gas rings (like Saturn) with visible twin suns in background. Make adjustments to civilization on the planet to
+   match the world with diff building architecture (stems with bulbous living areas and flying cars)", "This will be a biological heavy mob set",
+   "Think diff functionalities too. We really want this to be a diff universe.", "All six", then "Build all of tonight's updates".
+   The world's mobs reuse the mob engine with their own names, warm colours (the world is cool), biological looks and rules:
+   cold-adapted (the cryo gun only slows them, no freeze or shatter), weak to heat (laser and burns), burns spread through packed groups, and they regrow
+   unless burning. Six world mechanics, introduced over the levels (W2MECH): the twin-sun cycle and the living city are always on; molting from level 5,
+   the food chain from 8, biomass harvest from 12, ring shadows as a twist from 16. At most the two always-on mechanics plus two others on a level,
+   breathers run only the always-on pair, and ring shadows never share a level with molting.
+   The world's name is a working name until Keith names it. Bosses: level 10 Ring Leviathan, level 20 Hive Mother, level 25 Prism Warden (resistance
+   rotates mid-fight). Its health bands (W2BAL) are a first pass from the sims; see GAME-RULES.md. */
+const W2='rime';
+const W2MECH={};
+(()=>{ const set=(a,b,m)=>{ for(let n=a;n<=b;n++) W2MECH[n]=m; };
+  set(1,4,[]); set(5,7,['molt']); set(8,9,['molt','food']); W2MECH[10]=['molt']; W2MECH[11]=[]; set(12,14,['food','harvest']); W2MECH[15]=['food'];
+  set(16,19,['shadow','harvest']); W2MECH[20]=['molt','food']; W2MECH[21]=[]; W2MECH[22]=['molt','food']; W2MECH[23]=['food','harvest']; W2MECH[24]=['shadow','food']; W2MECH[25]=['food','harvest']; })();
+const w2On=()=>stWid()===W2;
+const w2Has=k=>w2On()&&(W2MECH[G.n]||[]).indexOf(k)>=0;
+const W2_REGROW=0.025, W2_HEAT=1.3, W2_SUN_T=30, W2_SUN={warm:{sp:1.1,heat:1.25,regrow:0.6},cold:{sp:0.9,heat:0.85,regrow:1.5}}, W2_POD_MAX=5, W2_POD_X=0.03;
+const W2_SPREAD_R=46, W2_SPREAD_T=0.5, W2_MOLT_T=10, W2_MOLT_X=1.6, W2_PREY={swarm:1,hatch:1,rock:1}, W2_PRED={brute:1,leech:1}, W2_MEAL_X=1.25, W2_MEALS=3;
+const W2_BIO_N=4, W2_BIO_MAX=4, W2_BIO_FULL=5, W2_SHADOW={per:20,h:130};
+const W2BIO={swarm:1,invader:1,egg:1,hatch:1,tender:1,brute:1,leech:1,dart:1,regen:1,shield:1,phantom:1,chunk:1,small:1};
+/* the mob set, as skins of the engine's mobs. r = [kinetic, blast, energy (heat)] */
+const SKIN_RIME={
+  rock:{n:'Ice shard',c:'#ffb08a',r:[1,1.1,1.2],note:'A shard of ring ice knocked loose by the swarm.'},
+  swarm:{n:'Ring mite',c:'#ff9b52',r:[1,1.8,1.3],note:'Tiny ring dwellers that pour down in clouds.'},
+  invader:{n:'Glide ray',c:'#ff7a5c',r:[1,.8,1.4],note:'Rays that glide in tight rows across the ice.'},
+  egg:{n:'Spore pod',c:'#ffd35a',r:[.7,1.5,1.4],br:'Spore pods burst into mites, so break them early.',note:'A pod that drifts down and bursts into ring mites.'},
+  hatch:{n:'Mite larva',c:'#ffc27a',note:'Burst from a spore pod. Fast and fragile.'},
+  tender:{n:'Lantern medusa',c:'#ffe066',r:[.8,1.2,1.5],br:'Lantern medusas heal and shield what floats near them, so burn them first.',note:'A glowing jelly that heals the creatures around it.'},
+  brute:{n:'Crust beetle',c:'#e08a4a',r:[.5,1.4,1.3],br:'Crust beetles wear plates of ring ice that crack off.',note:'A heavy beetle armored in ice crust. The crust cracks off at half health.'},
+  leech:{n:'Tether eel',c:'#ff5c8a',r:[.8,1.2,1.4],br:'Tether eels latch on and drain the base, so kill them quickly.',note:'An eel that latches onto the turret and drains the base.'},
+  boss:{n:'Ring Leviathan',c:'#ff8a5c',r:[.8,1.2,1.3],note:'A ring serpent the size of a moon shard.'},
+  orb:{n:'Spit glob',c:'#ffd35a',note:'Spat by the world\u2019s great creatures.'},
+  dart:{n:'Frost dart',c:'#ffa36b',r:[1,.6,1.4],note:'A needle of ring ice flung by the Prism Warden.'},
+  bay:{n:'Egg sac',c:'#ffb347',note:'Hive Mother part. Releases her brood.'},
+  gen:{n:'Prism facet',c:'#bfe9ff',note:'Prism Warden part.'}};
+function w2Spawn(e){ if(!w2On()||!W2BIO[e.type]) return; e.w2=1; e.regen=Math.max(e.regen||0,W2_REGROW); if(e.type==='brute') e.crust=1; }
+function w2Res(e,kind,src){ if(!e.w2) return 1; let m=1; const heat=src==='laser'||src==='laser-ignite'; if(heat) m*=W2_HEAT*W2_SUN[G.sunW?'warm':'cold'].heat; return m; }
+function w2Cold(e){ return !!(e&&e.w2); }   /* cryo only slows world 2's cold-adapted mobs */
+/* the world tick: sun cycle, regrowth pace, spreading burns, molting, the food chain, biomass, ring shadows */
+function w2Tick(dt){
+  if(!w2On()||G.state!=='playing') return;
+  G.sunT=(G.sunT||0)+dt; const warm=Math.floor(G.sunT/W2_SUN_T)%2===0; if(warm!==G.sunW){ G.sunW=warm; if(G.sunT>1){ float(W/2,OZ_Y-110,warm?'TWIN SUNS: WARM':'TWIN SUNS: COLD',warm?'#ffb35c':'#9fe2ff'); } }
+  const S=W2_SUN[warm?'warm':'cold'];
+  G.w2sp=(G.w2sp||0)+dt;
+  const spread=G.w2sp>=W2_SPREAD_T; if(spread) G.w2sp=0;
+  const live=G.enemies.filter(e=>!e.dead&&e.w2);
+  for(const e of live){
+    e.regen=W2_REGROW*S.regrow;
+    if(e.crust&&e.hp<e.maxhp*0.5){ e.crust=0; e.res=Object.assign({},e.res,{k:Math.min(1,e.res.k*2)}); armorBreak(e,5); }   /* Crust beetle: the ice crust cracks off */
+    if(spread&&ignBurning(e)){ for(const o of live){ if(o===e||ignBurning(o)) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<W2_SPREAD_R+o.r){ ignSet(o,e.ign.dps*0.6,2); break; } } }
+    if(w2Has('molt')&&!e.molted&&e.type!=='boss'&&!e.host&&e.y>0){ e.mt=(e.mt||0)+dt; if(e.mt>=W2_MOLT_T&&e.hp>e.maxhp*0.4){ e.molted=1; e.coc=1.6; } }
+    if(e.coc>0){ e.coc-=dt; e.frz=Math.max(e.frz||0,0.1); if(e.coc<=0){ e.maxhp=Math.round(e.maxhp*W2_MOLT_X); e.hp=e.maxhp; e.r*=1.18; float(e.x,e.y-e.r-8,'MOLTED','#ffb35c'); armorBreak(e,4,true); } }
+    if(w2Has('food')&&W2_PRED[e.type]&&(e.meals|0)<W2_MEALS){ for(const o of live){ if(o.dead||!W2_PREY[o.type]) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<(e.r+o.r)*1.6){ o.dead=true; e.meals=(e.meals|0)+1; e.maxhp=Math.round(e.maxhp*W2_MEAL_X); e.hp=Math.min(e.maxhp,e.hp*W2_MEAL_X); e.r*=1.05; float(e.x,e.y-e.r-6,'FED','#ff7a5c'); burst(o.x,o.y,o.color,6,90); break; } } }
+  }
+  if(w2Has('harvest')&&G.bio){ for(let i=G.bio.length-1;i>=0;i--){ const b=G.bio[i]; b.t+=dt; b.y-=18*dt; b.x+=Math.sin(b.t*2+b.ph)*12*dt;
+      let got=false; for(const s of G.bullets){ if(Math.hypot(s.x-b.x,s.y-b.y)<14){ got=true; break; } }
+      if(got){ G.bio.splice(i,1); G.bioN=(G.bioN|0)+1; float(b.x,b.y,'+BIOMASS','#9dff6b'); if(G.bioN>=W2_BIO_FULL){ G.bioN=0; w2Bloom(); } } else if(b.t>9||b.y<-TOPX) G.bio.splice(i,1); } }
+  if(w2Has('shadow')){ G.shY=((G.time%W2_SHADOW.per)/W2_SHADOW.per)*(OZ_Y+120)-120; }
+}
+/* biomass: every W2_BIO_N-th kill drops a blob that drifts up; a turret round through it catches it; W2_BIO_FULL catches release a heat bloom */
+function w2Kill(e){ if(!w2Has('harvest')||!e.w2||e.host) return; G.bioK=(G.bioK|0)+1; if(G.bioK%W2_BIO_N) return; G.bio=G.bio||[]; if(G.bio.length<W2_BIO_MAX) G.bio.push({x:e.x,y:e.y,t:0,ph:Math.random()*6}); }
+function w2Bloom(){ const d=ST.dmg(L('dmg'))*2.5; float(W/2,OZ_Y-80,'HEAT BLOOM','#ffb35c'); G.rings.push({x:W/2,y:OZ_Y-120,r:20,max:W*0.7,life:0.7,t:0,color:'#ffb35c'});
+  for(const e of G.enemies) if(!e.dead&&e.type!=='orb') ignSet(e,d,3); }
+/* living city: each clean wave (no base damage) grows one pod on the stems, each adding a little turret damage for the rest of the run */
+function w2Wave(w){ if(!w2On()) return; if(w>1&&G.w2hp!==undefined&&G.hp>=G.w2hp-0.01&&(G.pods|0)<W2_POD_MAX){ G.pods=(G.pods|0)+1; float(W/2,GROUND-110,'THE CITY GROWS: +'+Math.round(100*W2_POD_X*G.pods)+'% TURRET DAMAGE','#9fe2ff'); } G.w2hp=G.hp; }
+const w2Shadowed=e=>w2Has('shadow')&&G.shY!==undefined&&e.y>G.shY&&e.y<G.shY+W2_SHADOW.h;
+function drawBio(){ if(!G.bio||!G.bio.length) return; ctx.save(); ctx.shadowBlur=8*sx; ctx.shadowColor='#9dff6b'; for(const b of G.bio){ ctx.fillStyle='rgba(157,255,107,.75)'; ctx.beginPath(); ctx.arc(b.x,b.y,6+Math.sin(b.t*5)*1.5,0,6.2832); ctx.fill(); } ctx.restore();
+  if(w2Has('harvest')){ ctx.save(); ctx.fillStyle='rgba(157,255,107,.85)'; ctx.font='600 12px "Chakra Petch", monospace'; ctx.textAlign='left'; ctx.fillText('BIOMASS '+(G.bioN|0)+'/'+W2_BIO_FULL,10,GROUND-18); ctx.restore(); } }
+function drawShadowBand(){ if(!w2Has('shadow')||G.shY===undefined) return; ctx.save(); const g=ctx.createLinearGradient(0,G.shY,0,G.shY+W2_SHADOW.h); g.addColorStop(0,'rgba(0,0,10,0)'); g.addColorStop(0.2,'rgba(0,0,12,.62)'); g.addColorStop(0.8,'rgba(0,0,12,.62)'); g.addColorStop(1,'rgba(0,0,10,0)'); ctx.fillStyle=g; ctx.fillRect(0,G.shY,W,W2_SHADOW.h); ctx.restore(); }
+/* the world's sky and city: indigo sky, a thin ring arc, two small suns, an ice haze band over the frozen sea, a city of stems with bulbous pods,
+   and flying cars that drift between waves only (moving background during a wave reads as enemies). Kept low-contrast so the warm mobs stand out. */
+function drawRime(pulse){
+  const t=G.time; ctx.save(); ctx.shadowBlur=0;
+  const sky=ctx.createLinearGradient(0,-TOPX,0,GROUND); sky.addColorStop(0,'rgba(18,20,60,.55)'); sky.addColorStop(0.6,'rgba(20,40,80,.35)'); sky.addColorStop(1,'rgba(40,90,130,.25)'); ctx.fillStyle=sky; ctx.fillRect(0,-TOPX,W,GROUND+TOPX);
+  const warm=!!G.sunW;
+  for(const [x,y,r,c] of [[W*0.82,40-TOPX*0.5,15,warm?'255,190,120':'210,230,255'],[W*0.9,70-TOPX*0.5,9,warm?'255,150,90':'180,210,255']]){ const g=ctx.createRadialGradient(x,y,0,x,y,r*3); g.addColorStop(0,'rgba('+c+',.9)'); g.addColorStop(0.3,'rgba('+c+',.35)'); g.addColorStop(1,'rgba('+c+',0)'); ctx.fillStyle=g; ctx.fillRect(x-r*3,y-r*3,r*6,r*6); }
+  ctx.strokeStyle='rgba(190,220,255,.16)'; ctx.lineWidth=7; ctx.beginPath(); ctx.ellipse(W*0.5,150-TOPX*0.3,W*0.75,46,-0.18,Math.PI*1.05,Math.PI*1.95); ctx.stroke();
+  ctx.strokeStyle='rgba(190,220,255,.08)'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(W*0.5,150-TOPX*0.3,W*0.82,54,-0.18,Math.PI*1.05,Math.PI*1.95); ctx.stroke();
+  const hz=ctx.createLinearGradient(0,OZ_Y-24,0,OZ_Y+22); hz.addColorStop(0,'rgba(150,220,255,0)'); hz.addColorStop(0.5,'rgba(170,230,255,.12)'); hz.addColorStop(1,'rgba(150,220,255,0)'); ctx.fillStyle=hz; ctx.fillRect(0,OZ_Y-24,W,46);
+  const sea=ctx.createLinearGradient(0,GROUND-60,0,H); sea.addColorStop(0,'rgba(120,190,230,.10)'); sea.addColorStop(1,'rgba(60,120,170,.28)'); ctx.fillStyle=sea; ctx.fillRect(0,GROUND-60,W,H-GROUND+60);
+  ctx.strokeStyle='rgba(200,235,255,.12)'; ctx.lineWidth=1; for(let i=0;i<9;i++){ const y=GROUND-48+i*7; ctx.beginPath(); ctx.moveTo((i*53)%W,y); ctx.lineTo((i*53)%W+80,y+2); ctx.stroke(); }
+  const alive=Math.ceil(G.hp/G.maxHp*12), base=H-6, pods=G.pods|0;
+  for(let i=0;i<12;i++){ const x=i*50+25, h=40+((i*37)%30), y=base-h;
+    if(RANK[i]>=alive){ ctx.strokeStyle='rgba(120,170,210,.35)'; ctx.beginPath(); ctx.moveTo(x-8,base); ctx.lineTo(x-2,base-10); ctx.lineTo(x+6,base-4); ctx.stroke(); continue; }
+    ctx.strokeStyle='rgba(150,215,255,.75)'; ctx.lineWidth=2.2; ctx.shadowColor='#7fd8ff'; ctx.shadowBlur=6*sx;
+    ctx.beginPath(); ctx.moveTo(x,base); ctx.quadraticCurveTo(x+Math.sin(i)*6,base-h*0.6,x,y+10); ctx.stroke();
+    const pr=9+(i%3)*3+(i<pods*2+2&&i%2===0?3:0); const g=ctx.createRadialGradient(x-pr*0.3,y-pr*0.3,1,x,y,pr); g.addColorStop(0,'rgba(200,240,255,.55)'); g.addColorStop(1,'rgba(90,160,210,.2)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y,pr*1.15,pr,0,0,6.2832); ctx.fill(); ctx.stroke(); ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,240,200,'+(0.35+0.25*Math.sin(t*1.3+i))+')'; ctx.fillRect(x-3,y-2,2,2); ctx.fillRect(x+2,y+1,2,2); }
+  const calm=G.state==='playing'&&!G.enemies.some(e=>!e.dead&&e.type!=='orb');
+  G.carA=Math.max(0,Math.min(1,(G.carA||0)+(calm?0.02:-0.05)));
+  if(G.carA>0){ ctx.globalAlpha=G.carA*0.7; ctx.fillStyle='rgba(220,245,255,.9)'; for(let k=0;k<3;k++){ const x=((t*(28+k*9)+k*210)%(W+80))-40, y=GROUND-90-k*26; ctx.beginPath(); ctx.ellipse(x,y,9,3,0,0,6.2832); ctx.fill(); ctx.fillRect(x-14,y,4,1); } ctx.globalAlpha=1; }
+  ctx.restore();
+}
+
+SKIN.rime=SKIN_RIME;
 /* ================= combat ================= */
 function burst(x,y,color,n,spd,sz){
   for(let i=0;i<n&&G.parts.length<500;i++){ const a=Math.random()*6.283,s=rnd(spd*0.3,spd); G.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(0.35,0.9),max:0.9,color:color,size:rnd(1.5,3.6)*(sz||1),tri:Math.random()<0.35}); }
@@ -3343,6 +3613,8 @@ function chainBoom(e){ const d=e.maxhp*ECH_X; G.rings.push({x:e.x,y:e.y,r:e.r*0.
   for(const o of G.enemies.slice()) if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=ECH_R+o.r) hurt(o,d,'b',false,0,'echain'); }
 function killEnemy(e,reward,src){
   if(e.dead) return; e.dead=true; explode(e);
+  if(e.type==='brute'||e.type==='drop'||e.host) armorBreak(e,e.host?6:4,true);
+  if(reward) w2Kill(e);   /* build 309: armored hulls leave plates (visual only) */
   if(reward){
     G.kills++; stResolve(e,true,src);
     if(src!=='echain'&&bst('echain')) chainBoom(e);
@@ -3429,7 +3701,9 @@ function hurt(e,amt,kind,dot,floor,src){
       if(gd.bub<=0) bubPop(gd); return; } }
   e.lh=G.time;
   if(src==='turret'){ const ap=bst('apr'); if(ap&&kind==='k') floor=Math.max(floor||0,APR_F[ap]); const gs=bst('gsl'); if(gs&&GSL_T[e.type]) amt*=1+GSL_X*gs; const ex=bst('exe'); if(ex&&e.hp<e.maxhp*EXE_HP) amt*=1+EXE_X*ex; }   /* build 231 turret damage mods */
-  amt*=boostMul(e); if(G.state==='playing'&&bst('eovd')&&G.waveT<OVD_T) amt*=1+OVD_X;   /* build 239: season boosts (real-time timers) and Overdrive */
+  amt*=boostMul(e); if(G.state==='playing'&&bst('eovd')&&G.waveT<OVD_T) amt*=1+OVD_X;
+  if(e.type==='boss'&&e.bk) amt*=bossDR(e);
+  if(e.w2) amt*=w2Res(e,kind,src); if(src==='turret'&&G.pods&&w2On()) amt*=1+W2_POD_X*G.pods;   /* build 309: world 2 heat weakness, city pods */   /* build 309: escorts, bays and the shield core shield the hull */   /* build 239: season boosts (real-time timers) and Overdrive */
   if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(e.lmT>G.time) amt*=bst('lmelt2')?1.5:1.3;   /* Laser Meltdown (Deep Meltdown: +50%) */
   if(e.rsT>G.time) amt*=bst('rshred2')?1.4:1.25;   /* Railgun Armor Shred (Deep Shred: +40%) */
@@ -3482,13 +3756,13 @@ function xrBoom(x,y,dmg,gen){   /* Blast Rounds: a small blast; with Chain Blast
 function ammoHit(e,dmg){   /* turret ammo cards */
   if(bst('amcy')&&!guardOf(e)) e.chl=Math.max(e.chl||0,AMMO_CHL);
   if(bst('amig')) ignSet(e,dmg*AMMO_IGN,AMMO_IGN_T);
-  if(bst('amsh')&&railHeavy(e)) e.rsT=Math.max(e.rsT||0,G.time+AMMO_SHRED);
+  if(bst('amsh')&&railHeavy(e)){ const on=e.rsT>G.time; e.rsT=Math.max(e.rsT||0,G.time+AMMO_SHRED); armorHit(e,on); }
   if(bst('amsp')) e.spT=G.time+SPOT_T;
 }
 function linkMul(e,src,dot,amt){   /* linked cards that change another weapon's hits */
   let m=1;
   if(src==='mortar'){ if(e.spT>G.time) m*=SPOT_X; if(bst('mshat')&&coldOn(e)) m*=LINK_X;
-    if(!dot){ if(bst('mhot')) ignSet(e,amt*AMMO_IGN,AMMO_IGN_T); if(bst('mrub')&&railHeavy(e)) e.rsT=Math.max(e.rsT||0,G.time+RUB_T); } }
+    if(!dot){ if(bst('mhot')) ignSet(e,amt*AMMO_IGN,AMMO_IGN_T); if(bst('mrub')&&railHeavy(e)){ const on=e.rsT>G.time; e.rsT=Math.max(e.rsT||0,G.time+RUB_T); armorHit(e,on); } } }
   else if(src==='rail'){ if(bst('rcold')&&coldOn(e)) m*=LINK_X; if(bst('rovl')&&ignBurning(e)) m*=LINK_X; }
   else if(src==='laser'){ if(bst('lthm')&&coldOn(e)) m*=LINK_X; }
   return m;
@@ -3560,12 +3834,14 @@ function fireMult(){
 function fire(target){
   const sup=G.superOn>0, n=barrelN(), pierce=L('pierce')+bst('pierce')+2*bst('deep')+(G.cm?G.cm.M.pierce+(G.cm.pierceT>0?G.cm.pierceN:0):0);
   const base=ST.dmg(L('dmg'))*Math.pow(CARD_PWR,bst('dmg'))*sprK()*(sup?1.5:1)*cmDmg()*fireMult()*wbX('dmg'), cc=Math.min(CRIT_CAP,G.cm?G.cm.M.crit:0), cx=CRIT_X, hot=hbOn();
-  const full=G.bullets.length>=BULLET_CAP, k=full?1:n;   /* too many rounds in the air: one round carries the whole volley */
-  for(let i=0;i<k;i++){
-    const a=full?0:(i-(n-1)/2)*BARREL_SPREAD, crit=Math.random()<cc, dmg=(crit?base*cx:base)*(full?n:1);
+  /* build 309 (Keith, Dec 26 2026, picked "Take turns"): barrels take turns. Each shot leaves one barrel, the next in turn, unless that barrel's lane
+     misses the target and another's meets it. Same shots a second, spread wider; no round is weakened by the extra barrels. */
+  const bi=pickBarrel(n,target), crit0=Math.random()<cc;
+  for(let i=bi;i<=bi;i++){
+    const a=(i-(n-1)/2)*BARREL_SPREAD, crit=crit0, dmg=crit?base*cx:base;
     G.bullets.push({x:T.x+Math.sin(a)*24,y:TY()-24,vx:Math.sin(a)*BS,vy:-Math.cos(a)*BS,dmg:dmg,pierce:pierce,pc:pierce>0&&!bst('sharp')?1:0,np:0,hits:[],target:target,sp:T.fsp||0,crit:crit?1:0,hot:hot?1:0,man:MAN.ai?0:1});
   }
-  T.cool=Math.max(COOL_MIN,ST.rate(L('rate'))*Math.pow(1/CARD_SPD,bst('rate'))/((G.cm?G.cm.M.rate:1)*turretHaste())); T.recoil=1; Music.shot();
+  T.cool=Math.max(COOL_MIN,ST.rate(L('rate'))*Math.pow(1/CARD_TRATE,bst('rate'))/((G.cm?G.cm.M.rate:1)*turretHaste())); T.recoil=1; Music.shot();
   if(!G.blobs) G.blobs=[]; if(G.blobs.length<40) G.blobs.push({x:T.x,y:TY()-34,r:3,max:9+2.5*n+1.2*L('dmg')+2*bq('dmg'),t:0,life:0.12,color:hot?'#ff6a2a':'#00f0ff'});
 }
 /* Would a shot fired from the turret's current x hit e? Checks every barrel's straight line against e's predicted position. */
@@ -3579,6 +3855,15 @@ function aimFor(e){
     if(best===null||Math.abs(nx-T.x)<Math.abs(best-T.x)) best=nx;
   }
   return clamp(best===null?e.x:best,24,W-24);
+}
+function laneHits(i,n,e,tol){
+  const sy=TY()-24, a=(i-(n-1)/2)*BARREL_SPREAD, sn=Math.sin(a), cs=Math.cos(a), t=(sy-e.y)/(cs*BS+(e.vy||0)); if(t<=0) return false;
+  return Math.abs(T.x+sn*24+sn*BS*t-(e.x+(e.vx||0)*t))<=tol;
+}
+function pickBarrel(n,e){
+  if(n<=1) return 0; const nx=((T.bi|0)+1)%n; let bi=nx;
+  if(e&&!e.dead){ const tol=e.r*0.85+2; if(!laneHits(nx,n,e,tol)){ for(let d=1;d<n;d++){ const j=(nx+d)%n; if(laneHits(j,n,e,tol)){ bi=j; break; } } } }
+  T.bi=bi; return bi;
 }
 function hitsFrom(e,loose){
   const n=barrelN(), sy=TY()-24, tol=(e.r*0.85+2)*(loose||1);
@@ -4891,7 +5176,7 @@ function cyPath(b,t){
 function cryoChill(e,k){
   if(guardOf(e)&&e.type!=='shield') return false;   /* build 265: a shield dome keeps the cold out until it pops */
   if(tnHas('cryo_tx')) e.cdot={dps:cyDps()*k,until:G.time+PF_T};   /* Polar Front cold burn */
-  if(CY_HEAVY[e.type]){ const f=cyFrz()*(e.type==='boss'?0.3:1), d=cyDps()*k; e.chl=Math.max(e.chl||0,f); e.cy={t:Math.max(e.cy&&e.cy.t>0?e.cy.t:0,f),dps:d,sh:0}; return true; }   /* build 265: heavies chill, no freeze, no shatter */
+  if(CY_HEAVY[e.type]||w2Cold(e)){ const f=cyFrz()*(e.type==='boss'?0.3:1), d=cyDps()*k; e.chl=Math.max(e.chl||0,f); e.cy={t:Math.max(e.cy&&e.cy.t>0?e.cy.t:0,f),dps:d,sh:0}; return true; }   /* build 265: heavies chill, no freeze, no shatter */
   freeze(e,cyFrz()); const d=cyDps()*k, f=Math.max(0.3,e.frz||cyFrz()), old=e.cy&&e.cy.t>0?e.cy.sh:0;
   e.cy={t:f,dps:d,sh:Math.max(old,d*f*CY_SHAT)}; if(e.clk) e.rev=1.5; return true;
 }
@@ -5103,7 +5388,7 @@ function railSlugStep(b,dt){
        the mobs under it further down the line take the slug directly. */
     const mult=gd?RAIL_DOME:railHeavy(e)?railHeavyX():1;
     b.n++; hurt(e,b.dmg*mult,'k',false,1,'rail');
-    if(b.n===1&&tnHas('rail_px')&&!e.dead&&e.type!=='boss'){ e.y=Math.max(30-TOPX,e.y-HS_D); e.flash=0.2; }   /* Heavy Slug */ if(bst('rshred')&&!e.dead) e.rsT=Math.max(e.rsT||0,G.time+(bst('rshred2')?5:3));   /* build 273 Deep Shred: 5 s */
+    if(b.n===1&&tnHas('rail_px')&&!e.dead&&e.type!=='boss'){ e.y=Math.max(30-TOPX,e.y-HS_D); e.flash=0.2; }   /* Heavy Slug */ if(bst('rshred')&&!e.dead){ const on=e.rsT>G.time; e.rsT=Math.max(e.rsT||0,G.time+(bst('rshred2')?5:3)); armorHit(e,on); }   /* build 273 Deep Shred: 5 s */
     if(b.echo&&bst('recst')&&!e.dead&&Math.random()<RECST_P){ freeze(e,RSTUN_T); float(e.x,e.y-e.r-6,'STUN','#cfe0ff'); }   /* build 273 Echo Stun */
     { const sl=bst('rstun'); if(sl&&!e.dead&&Math.random()*100<RSTUN_P[sl]){ freeze(e,RSTUN_T); float(e.x,e.y-e.r-6,'STUN','#cfe0ff'); } }   /* Stun Slug: freeze() holds the mob still; bosses get 30% of it */
     burst(e.x,e.y,mult>1?'#ffffff':C.blue,mult>1?9:5,mult>1?260:200); G.rings.push({x:e.x,y:e.y,r:4,max:mult>1?34:20,life:mult>1?0.32:0.25,t:0,color:mult>1?'#ffffff':'#cfe0ff'});
@@ -5178,7 +5463,7 @@ function mCh(){ const o=mChOwned(); return o.indexOf(P.mch)>=0?P.mch:(o[0]||'');
 function mortCharge(sh,R,dmg){
   const c=mCh(), x=sh.tx, y=sh.ty;
   if(c==='px'){ const d0=dmg*cmM('blast'); for(const e of G.enemies){ if(e.dead) continue; const d=Math.hypot(e.x-x,e.y-y), reach=R+e.r*0.5; if(d>reach) continue; const a=d0*(1-0.4*d/reach);
-      if(guardOf(e)) hurt(e,a*NUT_DOME,'b',false,1,'mortar'); else { e.ncT=G.time+NUT_T; hurt(e,a,'b',false,1,'mortar'); } }
+      if(guardOf(e)) hurt(e,a*NUT_DOME,'b',false,1,'mortar'); else { const on=e.ncT>G.time; e.ncT=G.time+NUT_T; armorHit(e,on); hurt(e,a,'b',false,1,'mortar'); } }
     G.rings.push({x:x,y:y,r:6,max:R*1.1,life:0.45,t:0,color:'#ff4fd8'}); return true; }
   blast(x,y,R,dmg,bst('mortbust')?1:0,'mortar');
   if(c==='pt'){ for(const e of G.enemies){ if(e.dead||guardOf(e)||MOB[e.type].cls!=='mech') continue; if(Math.hypot(e.x-x,e.y-y)>R+e.r*0.5) continue; if(Math.random()<EM_P){ freeze(e,rnd(EM_T0,EM_T1)); burst(e.x,e.y,'#7ad8ff',6,160); } }
@@ -5388,6 +5673,8 @@ function updateEnemies(dt){
       e.x=clamp(e.x,e.r,W-e.r); e.y+=e.vy*d; e.ht=(e.ht===undefined?0.6:e.ht)-d;
       if(e.ht<=0){ e.ht=1; let any=false; for(const o of G.enemies){ if(o.dead||o===e||o.type==='boss'||o.hp>=o.maxhp||ignBurning(o)) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<125){ const h=Math.min(o.maxhp-o.hp,o.maxhp*0.09); o.hp+=h; rlHeal(h); any=true; } } if(any) G.rings.push({x:e.x,y:e.y,r:10,max:125,life:0.45,t:0,color:e.color}); }
     }
+    else if(e.host) partFollow(e);   /* build 309: boss parts ride on their boss */
+    else if(e.type==='boss'&&e.bk) bossAI(e,d);
     else if(e.type==='boss'){
       const amp=W/2-e.r-30; e.x=W/2+Math.sin(e.t*0.6)*amp; e.vx=Math.cos(e.t*0.6)*0.6*amp;
       if(e.y<150) e.y+=e.vy*d*2.5; else if(e.y<290) e.y+=5*d;
@@ -5682,6 +5969,18 @@ function shape(g,type,r,o){
       L=len*r*(1+0.35*at-0.4*tn*Math.sign(x))*(0.75+0.25*Math.sin(o.t*(31+20*at)+k*2.3+sd)), bx=-tn*L*0.5;   /* turning: the plume trails out of the turn and the outside engine burns harder */
     const tear=(ww,ll,b)=>{ g.beginPath(); g.moveTo(X-ww,Y); g.quadraticCurveTo(X-ww*.9+b*.45,Y-ll*.55,X+b,Y-ll); g.quadraticCurveTo(X+ww*.9+b*.45,Y-ll*.55,X+ww,Y); g.quadraticCurveTo(X,Y+ww*.7,X-ww,Y); g.fill(); };
     g.fillStyle=o.color+'66'; tear(Wd,L,bx); g.fillStyle='rgba(255,255,255,.7)'; tear(Wd*.5,L*.55,bx*.55); };
+  if(o.w2&&type!=='boss'){   /* build 309: world 2's living mobs */
+    if(type==='swarm'){ g.rotate(Math.atan2(-o.vx,o.vy||1)); circ(0,0,r*.6,true); thin(); for(let k=0;k<3;k++){ const a=-.6+k*.6, w=Math.sin(o.t*14+k)*.15; line(r*.5,0,r*1.1,(a+w)*r); line(-r*.5,0,-r*1.1,(a-w)*r); } }
+    else if(type==='invader'){ const f=Math.sin(o.t*5+(o.col||0))*.12; g.beginPath(); g.moveTo(0,r*.8); g.quadraticCurveTo(r*1.3,r*(.1+f),r*1.15,-r*.3); g.quadraticCurveTo(r*.4,-r*.15,0,-r*.5); g.quadraticCurveTo(-r*.4,-r*.15,-r*1.15,-r*.3); g.quadraticCurveTo(-r*1.3,r*(.1+f),0,r*.8); g.fillStyle=grad(r); g.fill(); g.stroke(); thin(); line(0,-r*.5,0,-r*1.2); g.fillStyle=col; dot(-r*.25,r*.25,1.4); dot(r*.25,r*.25,1.4); }
+    else if(type==='egg'){ lump(r,9,0.15,true); thin(); g.fillStyle=col; for(let k=0;k<5;k++) dot(Math.cos(k*1.3)*r*.45,Math.sin(k*1.7)*r*.4,r*.1); }
+    else if(type==='hatch'||type==='dart'){ g.rotate(Math.atan2(-o.vx,o.vy||1)); g.beginPath(); g.moveTo(0,r); g.quadraticCurveTo(r,0,0,-r); g.quadraticCurveTo(-r,0,0,r); g.fillStyle=grad(r); g.fill(); g.stroke(); }
+    else if(type==='tender'){ g.beginPath(); g.arc(0,0,r*.85,Math.PI,0); g.quadraticCurveTo(0,r*.2,-r*.85,0); g.fillStyle=grad(r); g.fill(); g.stroke(); thin(); for(let k=-2;k<=2;k++){ g.beginPath(); g.moveTo(k*r*.3,r*.1); g.quadraticCurveTo(k*r*.3+Math.sin(o.t*4+k)*r*.25,r*.6,k*r*.3,r*1.1); g.stroke(); } g.fillStyle=col; dot(0,-r*.35,r*.14); }
+    else if(type==='brute'){ g.beginPath(); g.ellipse(0,0,r*.75,r,0,0,6.2832); g.fillStyle=grad(r); g.fill(); g.stroke(); thin(); line(0,-r,0,r); for(let k=0;k<3;k++){ line(-r*.75,-r*.4+k*r*.4,-r*1.05,-r*.2+k*r*.4); line(r*.75,-r*.4+k*r*.4,r*1.05,-r*.2+k*r*.4); }
+      if(o.ref&&o.ref.crust){ g.strokeStyle='#dff4ff'; g.globalAlpha=.8; for(let k=0;k<4;k++){ const a=k*1.57+.4; g.beginPath(); g.arc(0,0,r*.92,a,a+.9); g.stroke(); } g.globalAlpha=1; } }
+    else if(type==='leech'){ g.rotate(Math.atan2(-o.vx,o.vy||1)); for(let k=0;k<5;k++){ const yy=-k*r*.38, xx=Math.sin(o.t*8-k)*r*.3; circ(xx,yy,r*(.5-k*.07),k===0); } g.fillStyle=col; dot(0,r*.2,1.5); }
+    else { lump(r,8,0.2,true); }
+    if(o.ref&&o.ref.coc>0){ g.strokeStyle='#fff3d0'; g.globalAlpha=.85; g.setLineDash([2,3]); circ(0,0,r*1.15); g.setLineDash([]); g.globalAlpha=1; }
+    return; }
   switch(type){
     case 'rock': case 'small':
       g.rotate(o.rot); if(G.enemies.length>12) g.shadowBlur*=0.4; rock(r,type==='rock'&&G.enemies.length<=14);   /* crowded field: simpler rocks, less glow */
@@ -5774,7 +6073,55 @@ function shape(g,type,r,o){
     case 'hatch':
       g.rotate(Math.atan2(-o.vx*0.6,o.vy||1)); tri(0,r,-r*.85,-r*.8,r*.85,-r*.8,true); thin(); circ(0,-r*.1,r*.25); line(0,r*.8,0,-r*.5);
       break;
-    case 'boss':   /* Mothership: capital ship. Wedge hull, attached engine nacelles, bridge tower, launch bay at the nose, cyan reactor core */
+    case 'bay':   /* build 309: Hive Carrier launch bay, a hex pod with a door that opens */
+      { g.beginPath(); for(let k=0;k<6;k++){ const a=k*1.0472+0.5236; g.lineTo(Math.cos(a)*r,Math.sin(a)*r); } g.closePath(); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+        const op=0.25+0.2*Math.sin(o.t*3); g.beginPath(); g.rect(-r*.45,r*.15,r*.9,r*op); g.stroke(); line(-r*.6,-r*.2,r*.6,-r*.2); g.fillStyle=col; dot(0,-r*.45,1.6); }
+      break;
+    case 'gen':   /* build 309: Core Dreadnought shield core, a diamond with a spinning ring */
+      { g.beginPath(); g.moveTo(0,-r); g.lineTo(r*.75,0); g.lineTo(0,r); g.lineTo(-r*.75,0); g.closePath(); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+        g.save(); g.rotate(o.t*2); g.setLineDash([4,5]); g.beginPath(); g.arc(0,0,r*1.25,0,6.2832); g.stroke(); g.setLineDash([]); g.restore(); circ(0,0,r*.28+Math.sin(o.t*6)*1.5,true); }
+      break;
+    case 'boss':
+      if(o.bk==='cmd'){   /* build 309 Formation Commander: a giant marching alien of its own design, crown antennae, claws, a row of eyes; shield ring while escorts hold */
+        poly([[0,-.55],[.35,-.62],[.62,-.4],[.92,-.1],[1,.22],[.78,.2],[.72,.48],[.5,.32],[.34,.58],[0,.4]],true); thin();
+        poly([[.55,.32],[.72,.78],[.86,.86],[.74,.5]],true); line(-.2*r,-.55*r,-.38*r,-.95*r); line(.2*r,-.55*r,.38*r,-.95*r); circ(-.38*r,-.98*r,r*.07,true); circ(.38*r,-.98*r,r*.07,true);
+        g.fillStyle=col; for(let k=-2;k<=2;k++) dot(k*r*.22,-r*.12,r*.07*(1+0.2*Math.sin(o.t*5+k)));
+        g.globalAlpha=.55; line(-.6*r,.12*r,.6*r,.12*r); g.globalAlpha=1;
+        if(o.ref&&(o.st===0||bossEsc(o.ref).length>=CMD_SHIELD_N)){ g.strokeStyle=C.cyan; g.shadowColor=C.cyan; g.globalAlpha=bossEsc(o.ref).length>=CMD_SHIELD_N?0.8:0.25; g.setLineDash([6,6]); g.lineDashOffset=-o.t*20; circ(0,0,r*1.25); g.setLineDash([]); g.globalAlpha=1; }
+        break; }
+      if(o.bk==='car'){   /* build 309 Hive Carrier: a long carrier deck with a hive of cells down its spine and two bay sockets */
+        poly([[0,.72],[.38,.66],[.95,.36],[1.18,.05],[1.12,-.32],[.7,-.56],[.2,-.62],[0,-.62]],true); thin();
+        for(let k=-2;k<=2;k++){ const cx=k*r*.3, cy=-r*.05; g.beginPath(); for(let j=0;j<6;j++){ const a=j*1.0472; g.lineTo(cx+Math.cos(a)*r*.13,cy+Math.sin(a)*r*.13); } g.closePath(); g.stroke(); }
+        line(-.95*r,.3*r,.95*r,.3*r); for(const s2 of [-1,1]){ circ(s2*1.0*r,.1*r,r*.16); flame(s2*.5,-.6,.1,.4,s2+4); }
+        flame(0,-.62,.12,.45,6); g.fillStyle=col; for(let k=-4;k<=4;k++) dot(k*r*.2,r*.5,1.1);
+        break; }
+      if(o.bk==='lev'){   /* build 309 Ring Leviathan: a ring serpent, a head with a hooked jaw and a body of rings trailing in a wave */
+        for(let k=6;k>=1;k--){ const yy=-k*r*.32, xx=Math.sin(o.t*2.2-k*.7)*r*.35; g.globalAlpha=0.35+0.1*(6-k); circ(xx,yy,r*(.42-k*.03),true); } g.globalAlpha=1;
+        g.beginPath(); g.ellipse(0,0,r*.62,r*.5,0,0,6.2832); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+        g.beginPath(); g.moveTo(-r*.4,r*.3); g.quadraticCurveTo(0,r*(.9+.12*Math.sin(o.t*3)),r*.4,r*.3); g.stroke(); g.fillStyle=col; dot(-r*.22,-r*.05,r*.07); dot(r*.22,-r*.05,r*.07);
+        if(o.ref&&o.ref.shed>0){ g.globalAlpha=.6; g.setLineDash([3,4]); circ(0,0,r*.85); g.setLineDash([]); g.globalAlpha=1; }
+        break; }
+      if(o.bk==='hive'){   /* build 309 Hive Mother: a bulbous brood body with ribbed segments, legs and a glowing heart */
+        g.beginPath(); g.ellipse(0,-r*.1,r*.9,r*.7,0,0,6.2832); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+        for(let k=-2;k<=2;k++){ g.beginPath(); g.ellipse(k*r*.3,-r*.1,r*.12,r*.55,0,0,6.2832); g.stroke(); }
+        for(const s2 of [-1,1]) for(let k=0;k<3;k++){ const a=0.5+k*.35+Math.sin(o.t*3+k)*.08; line(s2*r*.6,r*.2,s2*r*(.6+.5*Math.cos(a)),r*(.2+.55*Math.sin(a))); }
+        g.fillStyle=col; dot(0,r*.15,r*(.14+.03*Math.sin(o.t*4)));
+        break; }
+      if(o.bk==='prism'){   /* build 309 Prism Warden: a crystal of facets in the colour of the damage it resists right now */
+        g.save(); g.rotate(Math.sin(o.t*.6)*.15); g.beginPath(); g.moveTo(0,-r); g.lineTo(r*.8,-r*.2); g.lineTo(r*.55,r*.8); g.lineTo(-r*.55,r*.8); g.lineTo(-r*.8,-r*.2); g.closePath(); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
+        line(0,-r,0,r*.8); line(-r*.8,-r*.2,r*.55,r*.8); line(r*.8,-r*.2,-r*.55,r*.8); g.restore();
+        g.globalAlpha=.5; g.setLineDash([5,6]); g.lineDashOffset=o.t*15; circ(0,0,r*1.2); g.setLineDash([]); g.globalAlpha=1;
+        break; }
+      if(o.bk==='dread'){   /* build 309 Core Dreadnought: a heavy octagon hull, its armor plates (they crack off each quarter) and a pulsing core */
+        poly([[0,-.82],[.42,-.82],[.82,-.42],[.82,.38],[.42,.78],[0,.78]],true); thin();
+        const pl=o.plates|0; g.lineWidth=o.lw*1.3;
+        if(pl>=1){ g.beginPath(); g.moveTo(-.5*r,.84*r); g.lineTo(.5*r,.84*r); g.lineTo(.36*r,1.02*r); g.lineTo(-.36*r,1.02*r); g.closePath(); g.fillStyle='rgba(223,234,242,.18)'; g.fill(); g.stroke(); }
+        if(pl>=2){ g.beginPath(); g.moveTo(-.9*r,-.36*r); g.lineTo(-1.04*r,-.24*r); g.lineTo(-1.04*r,.3*r); g.lineTo(-.9*r,.4*r); g.closePath(); g.fill(); g.stroke(); }
+        if(pl>=3){ g.beginPath(); g.moveTo(.9*r,-.36*r); g.lineTo(1.04*r,-.24*r); g.lineTo(1.04*r,.3*r); g.lineTo(.9*r,.4*r); g.closePath(); g.fill(); g.stroke(); }
+        thin(); for(let k=-1;k<=1;k++) flame(k*.36,-.82,.12,.5,k+7); line(-.6*r,-.3*r,.6*r,-.3*r); line(-.6*r,.3*r,.6*r,.3*r);
+        g.strokeStyle=o.flash>0?'#fff':C.cyan; g.shadowColor=C.cyan; g.shadowBlur=16*o.bs; circ(0,0,r*.3+Math.sin(o.t*(3+(o.ph|0)))*3,true); g.shadowBlur=0; circ(0,0,r*.12);
+        break; }
+      /* Mothership: capital ship. Wedge hull, attached engine nacelles, bridge tower, launch bay at the nose, cyan reactor core */
       poly([[0,.98],[.34,.42],[.78,-.3],[.98,-.62],[.6,-.62],[.46,-.78],[0,-.78]],true);
       g.shadowBlur=10*o.bs; g.beginPath(); g.rect(-r*1.24,-r*.72,r*.3,r*.98); g.rect(r*.94,-r*.72,r*.3,r*.98); g.fillStyle=grad(r); g.fill(); g.stroke();
       thin(); for(let k=-1;k<=1;k++) flame(k*.3,-.78,.1,.36,k+3); flame(-1.09,-.72,.12,.42,8); flame(1.09,-.72,.12,.42,9);
@@ -5871,6 +6218,7 @@ function bonusReset(n){ G.bonus=null; G.bonusT=(n>=3&&BONUS.p>0&&Math.random()<B
 function bonusSpawn(){ const d=Math.random()<0.5?1:-1; G.bonus={x:d>0?-50:W+50,y:BONUS.y-TOPX,vx:d*BONUS.v,t:0}; G.bonusT=-1; float(W/2,BONUS.y-TOPX+34,'BONUS',BONUS.col); Music.bonus(false); }
 function updateBonus(dt){
   if(G.bonusT>0&&!G.boss){ G.bonusT-=dt; if(G.bonusT<=0) bonusSpawn(); }
+  w2Tick(dt);   /* build 309: world 2 mechanics */
   const b=G.bonus; if(!b) return;
   b.t+=dt; b.x+=b.vx*dt; b.y=BONUS.y-TOPX+Math.sin(b.t*3)*4;
   if(b.x<-70||b.x>W+70){ G.bonus=null; return; }
@@ -5929,7 +6277,7 @@ function drawEnemy(e){
   ctx.save(); ctx.translate(e.x,e.y);
   if(TOPX>0&&e.type==='invader'&&e.y<30) ctx.globalAlpha=clamp((e.y+100)/130,0.12,1);   /* a formation fades in instead of popping into the taller field */
   if(ROCKY[e.type]){ const tg=0.55+0.45*Math.max(0,Math.min(1,e.hp/e.maxhp)); e.sc=e.sc===undefined?1:e.sc+(tg-e.sc)*0.25; ctx.scale(e.sc,e.sc); }
-  shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:e.tn||0});
+  shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:e.tn||0,bk:e.bk,st:e.st,plates:e.plates,ph:e.ph,ref:e,w2:e.w2});   /* build 309: boss kind, tactic, plates, world 2 look */
   ctx.restore();
   if(burn) entryBurn(e,true);
   drawBurn(e);   /* build 305: burning mobs show flames */
@@ -5984,6 +6332,17 @@ function drawBelt(){
     const f=fz(p[1]); if(f<=0) continue;
     ctx.globalAlpha=(0.11+0.15*r.z)*f; ctx.save(); ctx.translate(p[0],p[1]); ctx.rotate(r.rot+t*r.w); ctx.drawImage(img,-sz/2,-sz/2,sz,sz); ctx.restore(); }
   ctx.restore();
+}
+/* build 309 (Keith, Dec 26 2026: "it's already getting visually busy", the background dims while a wave is on): the stars, Belt, ozone band and city
+   sit under a dark veil of up to BG_DIM while mobs are on the field or still to come, and brighten again between waves. Everything the player
+   fights and fires is drawn after the veil, so it keeps its full brightness. */
+const BG_DIM=0.34;
+function bgDim(dt){
+  const live=G.state==='playing'&&(G.enemies.length>0||(G.events&&G.events.length>0));
+  G.bgd=G.bgd||0; const tg=live?BG_DIM:0; G.bgd+=(tg-G.bgd)*Math.min(1,(dt||0.016)*(live?1.6:0.9));
+  if(G.bgd<0.01) return;
+  ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.shadowBlur=0; ctx.globalAlpha=1; ctx.fillStyle='rgba(2,0,10,'+G.bgd.toFixed(3)+')';
+  ctx.fillRect(-60,-TOPX-60,W+120,H+TOPX+120); ctx.restore();
 }
 function drawAtmos(){
   const t=G.time, y0=OZ_Y, y1=GROUND;
@@ -7080,7 +7439,7 @@ function drawTurret(){
   { const sk=skinT(); if(sk.look){ ctx.save(); ctx.translate(T.x,TY());
     paintTurret(ctx,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:G.time,hot:T.recoil,recoil:T.recoil,over:0,n:BRL_SHOW,sh:G.shMax?Math.max(0,G.sh)/G.shMax:0,flash:G.shFlash,a1:false,a2:false,c1:0});
     ctx.restore(); return; } }
-  ctx.save(); ctx.translate(T.x,TY()); paintStock(ctx,{t:G.time,hot:Math.min(1,T.recoil),recoil:T.recoil,n:BRL_SHOW}); ctx.restore();
+  ctx.save(); ctx.translate(T.x,TY()); paintStock(ctx,{t:G.time,hot:Math.min(1,T.recoil),recoil:T.recoil,n:BRL_SHOW,ms:turretMs()}); ctx.restore();
 }
 /* build 216: the stock turret drawn on any canvas, so the menus and loading screens show the same turret as a run */
 function paintStock(g,o){
@@ -7112,6 +7471,7 @@ function paintStock(g,o){
   /* energy core */
   const cr=5+hot*1.5+Math.sin(t*5)*0.6, cg=g.createRadialGradient(0,6,0,0,6,cr*2); cg.addColorStop(0,'rgba(255,255,255,.95)'); cg.addColorStop(.35,'rgba('+rc+',.9)'); cg.addColorStop(1,'rgba('+rc+',0)');
   g.globalCompositeOperation='lighter'; g.fillStyle=cg; g.beginPath(); g.arc(0,6,cr*2,0,6.2832); g.fill(); g.globalCompositeOperation='source-over';
+  if(o.ms){ g.save(); g.globalCompositeOperation='lighter'; g.shadowBlur=0; const N=16; for(let m=0;m<Math.min(N,o.ms);m++){ const a=Math.PI*(0.15+0.7*m/(N-1)); g.fillStyle='rgba('+rc+',.85)'; g.beginPath(); g.arc(Math.cos(a)*24,Math.sin(a)*10+14,1.3,0,6.2832); g.fill(); } g.restore(); }   /* build 309: milestone pips */
   g.restore();
 }
 /* ---- build 216 (Keith, Dec 17 2026: "all loading screens and menu screens have game accurate art and not shapes") ----
@@ -7223,8 +7583,9 @@ function render(dt){
     ctx.fillStyle='rgba(170,215,255,'+(0.18+0.22*Math.sin(G.time*1.5+s.ph)+0.25*pulse)+')';
     ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.2832); ctx.fill();
   }
-  if(stWid()==='belt') drawBelt();
-  drawAtmos(); drawOzone(); drawGround(pulse);
+  if(stWid()==='belt') drawBelt(); else if(stWid()===W2) drawRime(pulse);   /* build 309: world 2 sky, sea and stem city */
+  if(stWid()!==W2) drawAtmos(); drawOzone(); if(stWid()!==W2) drawGround(pulse);
+  bgDim(dt); drawDebris(dt);   /* build 309: armor debris lies under the mobs */
   if(G.state==='playing'||G.state==='paused'||G.state==='shop'||G.state==='cards'||G.state==='teach'){
     for(const f of G.fires) drawFire(f);
     for(const f of G.fields) drawField(f,false);
@@ -7233,6 +7594,7 @@ function render(dt){
   if(G.chips) for(const c of G.chips){ const k=c.life/c.max; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot); ctx.globalAlpha=Math.max(0,Math.min(1,k*1.6)); ctx.shadowBlur=0; ctx.fillStyle=c.color+'66'; ctx.strokeStyle=c.color; ctx.lineWidth=1.2; ctx.beginPath(); for(let i=0;i<5;i++){ const a=i*1.2566, q=c.s*(0.6+0.7*Math.abs(Math.sin(c.sd+i*2.3))); ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   drawVapor();
   for(const e of G.enemies) drawEnemy(e);
+  if(stWid()===W2){ drawShadowBand(); drawBio(); }   /* build 309: ring shadows dim the mobs under them; biomass blobs */
   drawTractors();   /* over the dome, so the beam reads */
   drawBonus();
   drawWarps();
@@ -7296,6 +7658,9 @@ function render(dt){
   if(G.boss&&!G.boss.dead){
     const b=G.boss; ctx.strokeStyle=C.red; ctx.lineWidth=1.5; ctx.strokeRect(150,14,300,10);
     ctx.fillStyle=C.red; ctx.fillRect(152,16,296*Math.max(0,b.hp/b.maxhp),6);
+    if(b.bk){ ctx.fillStyle='rgba(0,0,0,.8)'; for(const q of [0.25,0.5,0.75]) ctx.fillRect(150+300*q-1,14,2,10);   /* build 309: phase marks, tactic, shield */
+      ctx.font='600 12px "Chakra Petch", monospace'; ctx.textAlign='center'; ctx.fillStyle=b.wind>0?'#ffffff':'rgba(255,255,255,.75)'; ctx.fillText(BOSS_NAME[b.bk]+' \u00b7 '+(b.stName||''),W/2,38);
+      if(bossDR(b)<1){ ctx.strokeStyle=C.cyan; ctx.strokeRect(148,12,304,14); } }
   }
 }
 
@@ -7427,6 +7792,7 @@ function startWave(w){
   if(G.endless&&w>1){ const got=seasonEA(w-1); if(got.length){ G.eaGot=(G.eaGot||[]).concat(got); float(W/2,OZ_Y-90,'NEW SKINS UNLOCKED','#e6f4ff'); } }   /* build 284 */
   if(bst('eovd')) float(W/2,OZ_Y-70,'OVERDRIVE','#ff5cf0');
   if(pickWave(w)) G.pickQ++;
+  w2Wave(w);   /* build 309: the living city grows on clean waves */
   const o=buildWave(G.n,w); G.events=o.ev; G.span=o.span; G.wHpK=o.hpk||1;
   const fin=w===G.NW;
   G.tag={t:0,color:o.elite?C.yellow:C.cyan,text:fin&&isBoss(G.n)?'FINAL WAVE':(o.elite?'ELITE WAVE ':'WAVE ')+w+(G.endless?'':' / '+G.NW)};
@@ -7491,10 +7857,10 @@ function startLevel(n,world,elite){
   playAdStart();
   G.wb=WHEELBY[P.wb]&&P.wb!=='rev'?P.wb:''; P.wb='';   /* build 293: the boost won on the wheel is used on this run */
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
-  G.n=n; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):(LVBAL[n]||1))*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0; G.endless=!!G.endlessNext; G.endlessNext=false; G.eaGot=[]; if(G.endless){ G.elite=false; UI.elite=false; G.NW=ENDLESS_NW; }   /* build 280 */
+  G.n=n; G.band=(G.wd.bal&&G.wd.bal[n])||LVBAL[n]||1; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):G.band)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DL(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0; G.endless=!!G.endlessNext; G.endlessNext=false; G.eaGot=[]; if(G.endless){ G.elite=false; UI.elite=false; G.NW=ENDLESS_NW; }   /* build 280 */
   G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0)*wbX('hull'); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart(); rlStart(); if(G.wb) G.rl.wb=G.wb;   /* run log: the wheel boost this run had (wb) */
-  lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
+  lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.debris=[]; G.sunT=0; G.sunW=undefined; G.pods=0; G.bio=[]; G.bioN=0; G.bioK=0; G.w2hp=undefined; G.shY=undefined; G.carA=0; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?MUTX.armHp:pf.mut==='dense'?MUTX.denseHp:pf.mut==='swift'?MUTX.swiftHp:1)*(pf.mut2==='swift'?MUTX.swiftHp:1)*(!G.elite&&pf.mut?(MUTX.lvHp[n]||1):1); G.mutSp=(pf.mut==='swift'?MUTX.swiftSp:1)*(pf.mut2==='swift'?MUTX.swiftSp:1); }
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
@@ -7531,7 +7897,8 @@ function win(){
   G.state='won'; G.armed=null; achCheck(true); Music.win();
   const pr=pw(P), el=G.elite, replay=el?!!pr.eclr[G.n]:G.n<=pr.best, frac=G.hp/G.maxHp, perfect=frac>=0.999, hadPerf=!!pr.perf[G.n];
   const feat=!el&&replay&&G.n===featN()&&P.ftd!==today(); if(feat){ P.ftd=today(); logEv('featured',G.n+' '+G.wd.id); }   /* build 279: today's featured level pays a first clear's crystals and season XP once a day */
-  const got=awardCards(winDrops(G.n,frac,replay&&!feat,el),G.n,Math.round(((isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0))*earlyX(G.n,el)),el);
+  const rkey=rpdKey(G.wd.id,G.n,el), rk=replay&&!feat?rpdK(rkey):1; if(replay&&!feat) rpdAdd(rkey);   /* build 309: replay drop-off */
+  const got=awardCards(winDrops(G.n,frac,replay&&!feat,el,rk),G.n,Math.round(((isBoss(G.n)?(replay?1:2):0)+(el&&!replay?1:0))*earlyX(G.n,el)),el);
   if(G.wb==='haul'){ for(const t in got) if(got[t]>0){ const a=Math.ceil(got[t]*WHEELBY.haul.x); cryAdd(t,a); got[t]+=a; } }   /* build 293: Crystal haul */
   const gem=replay?1:Math.max(2,Math.ceil((2+Math.floor(DL(G.n)/6)+(perfect?1:0))*(el?2:1)*DS(G.n))); P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=false;
   let sInfo=null; if(!el){ const q=pr.stars||(pr.stars={}), had=q[G.n]|0, sb=starBitsFor(G.run||{rz:{},hold:{}},starHold(G.n),(G.prof||{}).feat,(G.prof||{}).s3,frac); q[G.n]=had|sb; sInfo=starPay(sb&~had,had|sb,had); }
@@ -7749,8 +8116,15 @@ const dropVal=(n,el)=>{ const w=rarW(n,el), s=w[0]+w[1]+w[2]+w[3]; return (w[0]*
 /* build 240 (Keith, Dec 19 2026: "Raise early pay", from the power rating study: levels 6 to 12 needed 2 to 3 times the crystals first clears paid):
    winning a normal level from 1 to 11 pays 2.5 times the crystal drops, first clears and replays alike. Losses, elite levels and levels 12 and up are unchanged. */
 const EARLY_N=11, EARLY_X=2.5, earlyX=(n,el)=>!el&&n<=EARLY_N?EARLY_X:1;
-const winDrops=(n,frac,rep,el)=>Math.round(dropCount(n,frac,rep,el)*earlyX(n,el));
-const dropCount=(n,frac,rep,el)=>Math.max(1,Math.round((CDROP0+CDROPG*DL(n))*(rep?0.5:DS(n))*(el?1.6:1)*Math.max(0.4,frac)));
+const winDrops=(n,frac,rep,el,rk)=>Math.round(dropCount(n,frac,rep,el,rk)*earlyX(n,el));
+const dropCount=(n,frac,rep,el,rk)=>Math.max(1,Math.round((CDROP0+CDROPG*DL(n))*INCOME_K*(rep?0.5*(rk===undefined?1:rk):DS(n))*(el?ELITE_PAY:1)*Math.max(0.4,frac)));
+/* build 309 (Keith, Dec 26 2026, "Build all of tonight's updates"): crystal income per level cut to INCOME_K; elite clears pay ELITE_PAY times a normal clear
+   (was 1.6) so elite is the road to power; replays of the same level and mode pay in full RPD_FULL times a day, then half, a quarter... down to RPD_FLOOR of a
+   replay's pay (the featured level is exempt). The economy should make a hard wall cost some replays or a crate, not be farmed on an easy level. */
+const INCOME_K=0.85, ELITE_PAY=2.2, RPD_FULL=3, RPD_FLOOR=0.25;
+const rpdKey=(w,n,el)=>(w||P.world)+'|'+(el?'e':'n')+n;
+function rpdK(key){ const d=P.rpd; if(!d||d.day!==today()) return 1; const c=(d.n&&d.n[key])|0; return c<RPD_FULL?1:Math.max(RPD_FLOOR,Math.pow(0.5,c-RPD_FULL+1)); }
+function rpdAdd(key){ if(!P.rpd||P.rpd.day!==today()) P.rpd={day:today(),n:{}}; P.rpd.n=P.rpd.n||{}; P.rpd.n[key]=(P.rpd.n[key]|0)+1; }
 /* ================= gems, shop, rewarded ads, season pass ================= */
 /* account ledger: a short history of purchases, claims and clears, synced with the save and mirrored into the cloud profile */
 /* build 251 (Keith, Dec 21 2026: "Build it"): run log. One small summary per run, saved when the run ends (win, loss, quit, or the game being closed or put
@@ -7848,7 +8222,7 @@ const payBtns=(sku,done)=>'<div class="paytwo"><button class="btn big" type="but
 function buyGems(sku){
   if(!COST[sku]) return;
   if((P.gems||0)<COST[sku]){ toast('You do not have enough gems. Watch ads or play levels to earn more.'); return; }
-  if(sku==='pass'&&premActive()) return; if(sku==='slot2'&&slotMax()>=2) return; P.gems-=COST[sku]; grantSku(sku); Music.up(); toast(sku==='slot2'?'Second base defense slot unlocked':'Season '+seasonNo()+' premium unlocked'); }
+  if(sku==='pass'&&premActive()) return; if(sku==='slot2'&&(slotMax()>=2||!slot2BuyOk())) return; P.gems-=COST[sku]; grantSku(sku); Music.up(); toast(sku==='slot2'?'Second base defense slot unlocked':'Season '+seasonNo()+' premium unlocked'); }
 function adGems(){
   if(adLeft()<=0) return;
   const pay=()=>{ if(adLeft()<=0) return; if(P.adDay!==today()){ P.adDay=today(); P.adN=0; } P.adN++; P.gems=(P.gems||0)+AD_GEMS; logEv('adgems',''); save(); Music.up(); toast('+'+AD_GEMS+' gems'); renderArmory(); };
@@ -7857,7 +8231,7 @@ function adGems(){
 /* Test accounts: the owner's email can wipe its save and run the paid flows (starter pack, gem bundles) without being charged, to experience a brand-new player's path again and again. */
 const TEST_EMAILS=['keith.wyat.koch@gmail.com'];
 const isTestAcct=()=>!!(window.RRcloud&&RRcloud.user&&RRcloud.user.email&&TEST_EMAILS.indexOf(String(RRcloud.user.email).toLowerCase())>=0);
-const Billing={ready:false, buy(sku){ if(onPortal()){ if(storeOn()&&typeof Ads.buy==='function') Ads.buy(sku,()=>grantSku(sku)); return; }   /* build 287: the portal's own store */
+const Billing={ready:false, buy(sku){ if(sku==='slot2'&&!slot2BuyOk()) return; if(onPortal()){ if(storeOn()&&typeof Ads.buy==='function') Ads.buy(sku,()=>grantSku(sku)); return; }   /* build 287: the portal's own store */
   if(isTestAcct()){ grantSku(sku); toast('Test purchase: nothing was charged'); return; } if(PAID_SOON){ toast('Coming soon'); return; } if(Billing.ready&&Billing.native) return Billing.native(sku,()=>grantSku(sku)); toast('Store purchases open with the Android and iOS release. Nothing was charged.'); }};
 function grantSku(sku){
   if(sku==='g100') P.gems+=100*GEMX; else if(sku==='g550') P.gems+=550*GEMX; else if(sku==='g1200') P.gems+=1200*GEMX;   /* build 301: same dollars, GEMX times the gems */
@@ -8038,7 +8412,7 @@ function grantRw(r){
   if(r.card&&ELITE_C[r.card]){ P.cu=P.cu||{}; P.cu[r.card]=1; toast(CARDBY[r.card].name+' elite card added to your draws'); }
   if(r.skin){ const k=skinP(); k.own.t[r.skin]=1; toast((SKT.find(x=>x.id===r.skin)||{}).name+' turret skin unlocked'); }
   if(r.rskin){ const k=skinP(); k.own.r[r.rskin]=1; toast((SKR.find(x=>x.id===r.rskin)||{}).name+' round skin unlocked'); }
-  if(r.pack){ const pk=PACKS.find(x=>x.id===r.pack), m=spreadCry(pk.cry); cryAddMap(m); return {title:pk.name,got:m}; }
+  if(r.pack){ const pk=PACKS.find(x=>x.id===r.pack), m=spreadCry(packCry(pk)); cryAddMap(m); return {title:pk.name,got:m}; }
   return null;
 }
 /* ---- timed boosts. Kept in P.binv {id:count} until turned on in the Shop. An active boost ends at a real clock time (P.bact {id:end ms}), so it counts down
@@ -8170,13 +8544,19 @@ const PACKS=[
   {id:'m',name:'Supply crate',cost:150*GEMX,cry:38},
   {id:'l',name:'Heavy crate',cost:450*GEMX,cry:125}
 ];
+/* build 309 (Keith, Dec 26 2026: a hard elite wall should take a free player about 5 replays, "crates sized to skip that"): a crate holds at least its
+   fixed amount and grows with the player's frontier: CRATE_R replays of the frontier level (the highest elite level open, else the next normal level). */
+const CRATE_R={s:0.4,m:1.6,l:5};
+function frontier(){ const pr=pw(P)||{best:0,perf:{},eclr:{}}; let e=0; for(let n=1;n<=LEVELS;n++) if(pr.perf&&pr.perf[n]) e=n; return e>0?{n:e,el:true}:{n:Math.min(LEVELS,(pr.best|0)+1),el:false}; }
+const replayCry=(n,el)=>Math.round(dropCount(n,1,true,el)*earlyX(n,el)*dropVal(n,el));
+const packCry=pk=>{ const f=frontier(); return Math.max(pk.cry,Math.round((CRATE_R[pk.id]||0)*replayCry(f.n,f.el))); };
 const PACK_TW={pow:36,tmp:25,cap:39};   /* build 259: Olivine takes the old Verdant and Aurum shares */   /* crates from rewards spread like this: flatter than level drops (CW), so they fill the gaps levels leave */
 function openPack(id,ty){
   const pk=PACKS.find(x=>x.id===id); if(!pk) return; ty=CTYPES.indexOf(ty)>=0?ty:crT(); P.pk=P.pk||{s:0,m:0,l:0,f:0};
   const free=id==='s'&&!P.pk.f, cost=free?0:pk.cost;
   if((P.gems||0)<cost){ toast('You do not have enough gems. Play levels and claim daily rewards to earn more.'); return; }
   P.gems-=cost; if(free) P.pk.f=1;
-  const got={}; got[ty]=pk.cry;   /* build 277: all of the crate's crystals are the type the player picked */
+  const got={}; got[ty]=packCry(pk);   /* build 277: all of the crate's crystals are the type the player picked; build 309: size follows the frontier */
   cryAddMap(got);
   logEv('pack',id+(free?':free':'')); save(); Music.up(); showGain(pk.name,got);
 }
@@ -8196,19 +8576,19 @@ function crateHtml(){
      color in available packs and then you choose the crystal type"): crates you can afford are lit in colour, the rest are dimmed and say how many gems are
      missing when tapped (they used to be disabled while looking almost the same, so a tap did nothing). Tapping a lit crate opens a short sheet to pick the
      crystal type, and that tap buys it. Prices and contents are unchanged. */
-  const g=P.gems||0, tags=valTags(PACKS.map(pk=>[pk.cry,pk.cost]));
+  const g=P.gems||0, tags=valTags(PACKS.map(pk=>[packCry(pk),pk.cost]));
   let h='<div class="card crcard" style="--c:var(--cyan)"><div class="ct"><span class="cn">Crystal crates</span><span class="chip" style="--c:var(--cyan)">Pick a crate, then a type</span></div>'
     +'<div class="crates">';
   PACKS.forEach((pk,i)=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost, short=Math.max(0,cost-g), tg=free?'Free':tags[i];
-    h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+(short?' short':' can')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)"'+(short?' aria-disabled="true"':'')+' aria-label="'+pk.name+': '+pk.cry+' crystals for '+(free?'free':cost+' gems')+(short?', need '+short+' more gems':'')+(tg&&!free?', '+tg:'')+'">'
+    h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+(short?' short':' can')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)"'+(short?' aria-disabled="true"':'')+' aria-label="'+pk.name+': '+packCry(pk)+' crystals for '+(free?'free':cost+' gems')+(short?', need '+short+' more gems':'')+(tg&&!free?', '+tg:'')+'">'
       +(tg?'<i class="vtag'+(free?' free':tg==='Best value'?' best':'')+'">'+tg+'</i>':'')
       +'<span class="crart">'+(VEC.on?cryArt([1,3,5][i]||3):Array.from({length:i+1},()=>ico('crystal',22+i*4)).join(''))+'</span>'
-      +'<span class="crv"><b>'+pk.cry+'</b> crystals</span><span class="crn">'+pk.name+'</span>'
+      +'<span class="crv"><b>'+packCry(pk)+'</b> crystals</span><span class="crn">'+pk.name+'</span>'
       +'<span class="crp">'+(free?'Claim':ico('gem',13)+cost)+'</span>'+(short?'<span class="crneed">'+short+' more gems</span>':'')+'</button>'; });   /* build 294: the price, and plainly what is missing */
   h+='</div></div>';
   const sel=String(UI.gs||'').indexOf('pk:')===0&&PACKS.find(x=>x.id===UI.gs.slice(3));
   if(sel){ const free=sel.id==='s'&&!(P.pk||{}).f;
-    h+='<div class="gsheet s2g" role="dialog" aria-label="Pick a crystal type"><button class="tclose gsx" type="button" data-gsx="1" aria-label="Close">\u00d7</button>'+('<div class="pktsh"><b>'+sel.name+'</b><span class="pkts">Pick a crystal type</span><div class="pktr">'+CTYPES.map(t=>'<button type="button" class="btn pkt" data-pkt="'+t+'" style="--c:'+CT[t].color+'">'+ico('crystal',22)+'<b>+'+sel.cry+'</b><span>'+CT[t].name+'</span></button>').join('')+'</div>'
+    h+='<div class="gsheet s2g" role="dialog" aria-label="Pick a crystal type"><button class="tclose gsx" type="button" data-gsx="1" aria-label="Close">\u00d7</button>'+('<div class="pktsh"><b>'+sel.name+'</b><span class="pkts">Pick a crystal type</span><div class="pktr">'+CTYPES.map(t=>'<button type="button" class="btn pkt" data-pkt="'+t+'" style="--c:'+CT[t].color+'">'+ico('crystal',22)+'<b>+'+packCry(sel)+'</b><span>'+CT[t].name+'</span></button>').join('')+'</div>'
       +'<span class="pkts">'+(free?'Free':ico('gem',12)+' '+sel.cost)+'</span></div>')+'</div>'; }   /* centred, clear of the nav bar */
   return h;
 }
@@ -8216,6 +8596,13 @@ function claim(k){
   if(k==='chest'){ if(P.chestDay===today()) return; rewardFlow('daily_chest',()=>{ if(P.chestDay===today()) return; P.chestDay=today(); logEv('chest',''); const m=passActive()?2:1, g=8; P.gems+=g; spAdd(SP.chest); let txt='';
       const got={}; for(let i=0;i<3*m;i++){ const t=rollType(); got[t]=(got[t]||0)+(Math.random()<0.7?1:4); } cryAddMap(got); save(); Music.up(); toast('Daily chest: +'+g+' gems, +'+Object.values(got).reduce((a,b)=>a+b,0)+' crystals, +'+SP.chest+' Season XP'); renderArmory(); }); }
 }
+/* build 309 (Keith, Dec 26 2026: "Make the shop cards have some locked to endless or elite level clears in addition to gems"): the four Ultimates need
+   CU_ELITE elite levels cleared (any world) and the four Evolutions need wave CU_WAVE reached in endless (any world), as well as their gems. */
+const CU_ELITE=5, CU_WAVE=15, CU_LOCK={lprism:'e',cyblizz:'e',rult:'e',mortnap:'e','evo:laser':'x','evo:cryo':'x','evo:rail':'x','evo:mortar':'x'};
+const eliteClearsAll=()=>{ let c=0; for(const k in (P.prog||{})) c+=eliteClears(k); return c; };
+const endlessBestAny=()=>{ let b=0; for(const k in (P.eb||{})) b=Math.max(b,+P.eb[k]|0); return b; };
+function cuLock(k){ const t=CU_LOCK[k]; if(t==='e'){ const c=eliteClearsAll(); return c>=CU_ELITE?null:{txt:'Clear '+CU_ELITE+' elite levels',got:c,need:CU_ELITE}; }
+  if(t==='x'){ const b=endlessBestAny(); return b>=CU_WAVE?null:{txt:'Reach wave '+CU_WAVE+' in endless',got:b,need:CU_WAVE}; } return null; }
 function cuTxt(k){ const ids=k.indexOf('evo:')===0?CU_PAIR[k.slice(4)]:[k]; return ids.map(id=>{ const c=CARDBY[id]; if(!c) return ''; const d=c.txt?c.txt(1):(c.desc||''); return d.replace(/^(Evolve|Ultimate): /,''); }).join(' / '); }
 function cuName(k){ if(k.indexOf('evo:')===0) return CU_PAIR[k.slice(4)].map(id=>(CARDBY[id]||{}).name||id).join(' + '); return (CARDBY[k]||{}).name||k; }
 function cuHtml(){
@@ -8223,10 +8610,10 @@ function cuHtml(){
   const g=P.gems||0, keys=Object.keys(CU_PRICE).filter(k=>{ if(k.indexOf('evo:')===0) return !shelved(k.slice(4)); const c=CARDBY[k]; return c&&!shelved(c.w)&&CARD_HIDE.indexOf(k)<0; });
   let h='<div class="ggrid g3">', sheet='';
   for(const k of keys){ const on=!!(P.cu&&P.cu[k]), pr=CU_PRICE[k], b=(P.cb&&+P.cb[k])||0, bc=CB_COST[b], sel=UI.gs==='c:'+k;
-    const out=on&&!!(P.cx&&P.cx[k]), st=!on?pr+' gems':out?'Out of runs':b>=CB_COST.length?'Odds doubled':b?'Odds +50%':'Unlocked';
-    h+='<button type="button" class="gtile ctile'+(on?' own':'')+(sel?' sel':'')+'" data-gs="c:'+k+'" style="--c:var(--gemc)"><span class="gn">'+cuName(k)+'</span><span class="gs">'+(on?'\u2713 ':ico('gem',11))+st+'</span></button>';
+    const lk=!on&&cuLock(k), out=on&&!!(P.cx&&P.cx[k]), st=lk?lk.got+'/'+lk.need:!on?pr+' gems':out?'Out of runs':b>=CB_COST.length?'Odds doubled':b?'Odds +50%':'Unlocked';
+    h+='<button type="button" class="gtile ctile'+(on?' own':'')+(sel?' sel':'')+'" data-gs="c:'+k+'" style="--c:var(--gemc)"><span class="gn">'+cuName(k)+'</span><span class="gs">'+(on?'\u2713 ':lk?ico('lock',11):ico('gem',11))+st+'</span></button>';
     if(!sel) continue;
-    const btn=!on?'<button class="btn" type="button" data-cu="buy:'+k+'" style="--c:var(--gemc)" '+(g>=pr?'':'disabled')+'>Unlock <small>'+pr+' gems</small></button>'
+    const btn=lk?'<div class="note">'+ico('lock',12)+' '+lk.txt+' ('+lk.got+'/'+lk.need+'), then '+pr+' gems</div>':!on?'<button class="btn" type="button" data-cu="buy:'+k+'" style="--c:var(--gemc)" '+(g>=pr?'':'disabled')+'>Unlock <small>'+pr+' gems</small></button>'
       :(bc!==undefined&&!out?'<button class="btn" type="button" data-cu="boost:'+k+'" style="--c:var(--gemc)" '+(g>=bc?'':'disabled')+'>'+(b?'Double odds':'Odds +50%')+' <small>'+bc+' gems</small></button>':'')
         +'<button class="btn" type="button" data-cu="pool:'+k+'" style="--c:var(--gemc)">'+(out?'Put back in runs':'Take out of runs')+'</button>';
     sheet=gSheet('<div class="card cucard" style="--c:var(--gemc)"><div class="ct"><span class="cn">'+cuName(k)+'</span><span class="chip" style="--c:var(--gemc)">'+st+'</span></div>'
@@ -8236,7 +8623,7 @@ function cuHtml(){
 function cuAct(a){
   const i=a.indexOf(':'), op=a.slice(0,i), k=a.slice(i+1), pr=CU_PRICE[k]; if(pr===undefined) return false;
   P.cu=P.cu||{}; P.cb=P.cb||{};
-  if(op==='buy'&&!P.cu[k]){ if((P.gems||0)<pr){ toast('You need '+pr+' gems to unlock '+cuName(k)+'.'); return false; } P.gems-=pr; P.cu[k]=1; logEv('card',k); save(); Music.up(); toast(cuName(k)+' can now show up in runs.'); return true; }
+  if(op==='buy'&&!P.cu[k]){ const lk=cuLock(k); if(lk){ toast(cuName(k)+': '+lk.txt+' first ('+lk.got+'/'+lk.need+').'); return false; } if((P.gems||0)<pr){ toast('You need '+pr+' gems to unlock '+cuName(k)+'.'); return false; } P.gems-=pr; P.cu[k]=1; logEv('card',k); save(); Music.up(); toast(cuName(k)+' can now show up in runs.'); return true; }
   if(op==='pool'&&P.cu[k]){ P.cx=P.cx||{}; if(P.cx[k]) delete P.cx[k]; else P.cx[k]=1; logEv('cardpool',k+':'+(P.cx[k]?'out':'in')); save(); toast(cuName(k)+(P.cx[k]?' is out of your runs.':' is back in your runs.')); return true; }
   if(op==='boost'&&P.cu[k]){ const b=+P.cb[k]||0, c=CB_COST[b]; if(c===undefined) return false; if((P.gems||0)<c){ toast('You need '+c+' gems for that boost.'); return false; } P.gems-=c; P.cb[k]=b+1; logEv('cardodds',k+':'+(b+1)); save(); Music.up(); toast(cuName(k)+' shows up '+(b?'twice as often':'50% more often')+'.'); return true; }
   return false;
@@ -8298,7 +8685,7 @@ const typeClear=(t,n)=>dropCount(n,1,false,false)*dropVal(n,false)*CW[t]/100;   
    and climbs 16% a step, base defenses start at 20 and climb 12%. Ion (speed) lines: turret 15 and 25%, base defenses 15 and 22%. Verdant and Aurum
    (size and capacity) lines: 15 and 35%. (Build 233 priced each step at the income of the game level it was mapped to.) */
 const UPP={pow:{t:[15,1.16],d:[20,1.12]},tmp:{t:[15,1.25],d:[15,1.22]},rch:{t:[15,1.35],d:[15,1.35]},cap:{t:[15,1.35],d:[15,1.35]},frt:{t:[15,1.35],d:[15,1.35]}};
-const upCost=(u,lv)=>{ const q=UPP[u.ty]||UPP.cap, k=(u.tab==='turret'||u.tab==='base')?q.t:q.d; return Math.max(3,Math.round(k[0]*Math.pow(k[1],u.long?lv/2:lv))); };   /* build 264: a long line's price climbs half as fast per step, so each step costs about what the old step at half its level did */   /* crystals of the upgrade's type for the next level */
+const upCost=(u,lv)=>{ const q=UPP[u.ty]||UPP.cap, k=(u.tab==='turret'||u.tab==='base')?q.t:q.d; return Math.max(3,Math.round(k[0]*Math.pow(k[1],lv/(u.sx||1))*((u.sx||1)>1?STEP2_PRICE:1))); };   /* build 309: price follows level/steps */   /* build 264: a long line's price climbs half as fast per step, so each step costs about what the old step at half its level did */   /* crystals of the upgrade's type for the next level */
 const upCostOld=(u,lv,n)=>{ n=n||upStage(); const c=(UPC0+(UPC1-UPC0)*(DL(n)-1)/(DL(LEVELS)-1))*Math.min(3,Math.sqrt(25/u.max))*Math.pow(UPG,lv/u.max)*typeClear(u.ty,n)/DS(n); return Math.max(3,niceN(c)); };   /* pre-233 price, kept for comparison in tests */
 function canBuy(id){ const u=UPS.find(x=>x.id===id); if(!u) return false; { const g=guideNeed(); if(g==='mortar'||(g==='barrel'&&id!=='pierce')) return false; } if(EQW.indexOf(u.tab)>=0&&!wOwned(u.tab)) return false; const lv=L(id); return lv<u.max&&cry(u.ty)>=upCost(u,lv); }
 function buyUp(id){
@@ -8325,13 +8712,61 @@ function fillEnergy(){
 }
 setInterval(()=>{ if(!armoryEl.hidden) fillEnergy(); },1000);
 addEventListener('rrcloud',()=>{ if(!armoryEl.hidden&&UI.nav==='arsenal') renderArmory(); });
+/* ================= weekly endless league (build 309) =================
+   Keith, Dec 26 2026: endless pays no crystals; "it's a week end reward of gems boosts or boxes"; "Endless can reward based on percentile of finish. Have to
+   finish in top 65 pct to get a reward, which starts very small and grows as your pctile rank grows"; "Rewards can grow based on amount of players too";
+   "Promotion tiers"; "make the league look busy with AI players at the start"; "Keep bots, but make them very beatable".
+   Each week (Monday 00:00 UTC) a player's best endless waves (any world) count in their tier's league. The group is filled to LG_SIZE with AI pilots, marked
+   AI, whose waves sit under the tier's mark so they are very beatable. AI pilots never count toward percentiles or reward places: those come from real
+   players only. Reward: the top LG_TOP_PCT of real players earn gems that grow with rank (top earns LG_GEMS[tier] x the pool size), the top 10% add a boost
+   and the top 3 a crate. The pool grows with the number of real players (LG_FULL players or more is the full pool, one player gets LG_POOL_MIN of it).
+   Promotion: top LG_UP of real players who also reached the tier's mark move up; a week with no runs moves down. Settlement here is simulated on the device
+   (only the player is a real player); real weekly payouts need a server-side settlement (Cloud Function) and Keith's go-ahead before they go live. */
+const LG_TIERS=[{n:'Bronze',c:'#d0884a',mark:12},{n:'Silver',c:'#c9d6df',mark:20},{n:'Gold',c:'#ffc400',mark:30},{n:'Platinum',c:'#7ef0ff',mark:42},{n:'Diamond',c:'#b48cff',mark:58}];
+const LG_SIZE=30, LG_TOP_PCT=65, LG_UP=20, LG_FULL=30, LG_POOL_MIN=0.3, LG_GEMS=[60,90,130,180,250], LG_SIM=true;
+function lgWeek(t){ const d=new Date(t||Date.now()); const day=(d.getUTCDay()+6)%7; const m=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-day)); return m.toISOString().slice(0,10); }
+const lgEnds=()=>{ const s=new Date(lgWeek()+'T00:00:00Z').getTime(); return s+7*864e5; };
+function lgState(){ const g=P.lg=P.lg||{wk:lgWeek(),tier:0,best:0,runs:0,hist:[]}; if(!g.hist) g.hist=[]; if(g.wk!==lgWeek()) lgSettle(); return P.lg; }
+function lgBots(wk,tier,n){ let h=0; for(const ch of wk+':'+tier) h=(h*31+ch.charCodeAt(0))>>>0; const rnd1=()=>{ h=(h*1103515245+12345)>>>0; return h/4294967296; };
+  const mark=LG_TIERS[tier].mark, out=[], pre=['Nova','Vega','Orion','Lyra','Rigel','Zed','Kite','Echo','Juno','Pax','Iris','Cato','Rho','Tau','Mira','Dex','Sol','Ash','Vex','Quill'];
+  for(let i=0;i<n;i++) out.push({name:pre[Math.floor(rnd1()*pre.length)]+' '+(10+Math.floor(rnd1()*89)),wave:Math.max(1,Math.floor(mark*(0.25+0.6*rnd1()))),ai:1});   /* very beatable: under the tier's mark */
+  return out; }
+/* the real players this week: here only the player (simulated settlement) */
+function lgReal(g){ return [{name:'You',wave:g.best,me:1}]; }
+function lgReward(tier,p,N){ if(p>LG_TOP_PCT) return null; const k=Math.max(LG_POOL_MIN,Math.min(1,N/LG_FULL)), q=1-p/LG_TOP_PCT;
+  const r={gems:Math.max(5,Math.round(LG_GEMS[tier]*k*(0.12+0.88*q*q)))}; if(p<=10) r.boost=tier>=3?'dmg25':'dmg15'; return r; }
+function lgResult(g){ const real=lgReal(g).filter(x=>x.wave>0||x.me), N=real.length, sorted=real.slice().sort((a,b)=>b.wave-a.wave), rank=sorted.findIndex(x=>x.me)+1;
+  const p=N?Math.round(100*(rank-1)/N):100, rw=g.runs>0?lgReward(g.tier,p,N):null; if(rw&&rank<=3&&N>=3) rw.pack='m';
+  const up=g.runs>0&&p<LG_UP&&g.best>=LG_TIERS[g.tier].mark, down=g.runs===0; return {rank,N,p,rw,up,down}; }
+function lgSettle(){ const g=P.lg; if(!g) return; const r=lgResult(g);
+  g.hist.unshift({wk:g.wk,tier:g.tier,best:g.best,runs:g.runs,rank:r.rank,N:r.N,p:r.p,rw:r.rw,claimed:!r.rw}); g.hist=g.hist.slice(0,8);
+  g.tier=Math.max(0,Math.min(LG_TIERS.length-1,g.tier+(r.up?1:r.down?-1:0))); g.wk=lgWeek(); g.best=0; g.runs=0; save(); }
+function leagueRun(done){ const g=lgState(); g.runs++; if(done>g.best) g.best=done; }
+function lgClaim(){ const g=lgState(), h=g.hist.find(x=>x.rw&&!x.claimed); if(!h) return false; h.claimed=true; const box=grantRw(h.rw); logEv('league',h.wk+' '+LG_TIERS[h.tier].n+' '+h.p); save(); Music.up();
+  toast('League reward: '+lgRwText(h.rw)); if(box) showGain(box.title,box.got); return true; }
+const lgRwText=r=>[r.gems?r.gems+' gems':'',r.boost?BOOSTS[r.boost].name+' boost':'',r.pack?(PACKS.find(x=>x.id===r.pack)||{}).name:''].filter(Boolean).join(', ');
+function leagueHtml(){
+  const g=lgState(), T=LG_TIERS[g.tier], left=Math.max(0,lgEnds()-Date.now()), dd=Math.floor(left/864e5), hh=Math.floor(left%864e5/36e5);
+  const rows=lgReal(g).concat(lgBots(g.wk,g.tier,LG_SIZE-1)).sort((a,b)=>b.wave-a.wave), r=lgResult(g), proj=g.runs>0?lgReward(g.tier,r.p,r.N):null, cl=g.hist.find(x=>x.rw&&!x.claimed);
+  let h='<div class="lg" style="--c:'+T.c+'"><div class="lgh"><span class="lgt">'+T.n+' league</span><span class="lgw">Ends in '+dd+'d '+hh+'h</span></div>';
+  if(cl) h+='<div class="lgcl"><span>Last week: '+LG_TIERS[cl.tier].n+', top '+Math.max(1,cl.p)+'% \u2192 '+lgRwText(cl.rw)+'</span><button class="btn sm" type="button" data-lg="claim" style="--c:'+T.c+'">Claim</button></div>';
+  h+='<div class="lgs"><b>'+g.best+'</b> best waves this week \u00b7 '+(g.runs?(proj?'on track for '+lgRwText(proj):'outside the reward places'):'play an endless run to join')+(g.tier<LG_TIERS.length-1?' \u00b7 reach wave '+T.mark+' to move up':'')+'</div>';
+  h+='<div class="lb lgl" role="list" aria-label="This week\u2019s league">';
+  rows.slice(0,12).forEach((x,i)=>{ h+='<div class="lbr'+(x.me?' me':'')+'" role="listitem"><span class="lbn">'+(i+1)+'</span><span class="lbp">'+x.name+(x.ai?' <i class="aitag">AI</i>':'')+'</span><b>'+x.wave+'</b></div>'; });
+  h+='</div>'+(LG_SIM?'<div class="note">AI pilots fill the league and never take a reward place. Weekly payouts on this test build are simulated on your device.</div>':'')+'</div>';
+  return h; }
+
 /* ================= endless mode (build 280, Keith, Dec 24 2026: "add in a world endless mode, and that's where the leaderboard can come from") =================
    One endless run per world, open once the world's last level is cleared. Waves are level ENDLESS_LV's mix and never stop; past that level's own wave count each
    wave adds ENDLESS_UP more health on top of the usual per-wave growth. Waves are the same for every player (they are seeded by wave number), so the world's
    leaderboard ranks waves cleared. No revive, no Double, no full-screen ad. Pay: a replay's crystals for every full level's worth of waves (at most ENDLESS_CAP
    levels' worth), 1 gem per 5 waves (at most 10), and a replay's Season XP per 5 waves (at most 30). Costs a level's energy. */
 const ENDLESS_LV=24, ENDLESS_NW=9999, ENDLESS_UP=1.1, ENDLESS_CAP=3;
-const endlessOpen=()=>(((pw(P)||{}).best)|0)>=LEVELS||(TEST_BUILD&&isTestAcct());
+/* build 309 (Keith, Dec 26 2026: "maybe endless opens at 20", then "endless doesn't reward crystals, it's a week end reward of gems boosts or boxes"):
+   endless opens once level ENDLESS_OPEN is beaten in the world and pays no crystals and no gems per run (Season XP and this season's endless skins stay).
+   Its reward is the weekly league (leagueHtml). Elite is the road to power. */
+const ENDLESS_OPEN=20;
+const endlessOpen=()=>(((pw(P)||{}).best)|0)>=ENDLESS_OPEN||(TEST_BUILD&&isTestAcct());
 const ebest=()=>((P.eb&&+P.eb[P.world])|0);
 function tryEndless(){ if(!endlessOpen()) return false; G.endlessNext=true; const ok=tryStart(ENDLESS_LV,false); if(!ok) G.endlessNext=false; return ok; }
 const lbName=()=>{ const u=window.RRcloud&&RRcloud.user; const n=String((u&&u.name)||'').trim().split(/\s+/); return n[0]?(n[0]+(n[1]?' '+n[1][0]+'.':'')).slice(0,24):'Pilot'; };
@@ -8342,8 +8777,8 @@ function endlessOver(){
   Ads.gameplayStop(); G.state='over'; G.armed=null; achCheck(true); Music.lose();
   const done=Math.max(0,G.wave-1), wid=G.wd.id, prev=(P.eb&&+P.eb[wid])|0, nb=done>prev; P.eb=P.eb||{}; if(nb) P.eb[wid]=done;
   const eaGot=(G.eaGot||[]).concat(seasonEA(done)); G.eaGot=[];   /* build 284: this season's endless skins */
-  const per=waveCount(ENDLESS_LV), lvls=Math.min(ENDLESS_CAP,done/per), cnt=Math.round(dropCount(ENDLESS_LV,1,true,false)*lvls);
-  const got=cnt>0?awardCards(cnt,ENDLESS_LV,0,false):{}; const gem=Math.min(10,Math.floor(done/5)); P.gems=(P.gems||0)+gem; G.lastGot=got; G.lastGems=gem; G.doubled=true;
+  const got={}, gem=0; G.lastGot=got; G.lastGems=gem; G.doubled=true;   /* build 309: no crystals or gems per endless run; the weekly league pays */
+  if(typeof leagueRun==='function') leagueRun(done);
   const sp=spAdd(Math.min(30,SP.replay*Math.floor(done/5)));
   if(G.rl) G.rl.ex=1; rlEnd('loss'); logEv('endless',done+' '+wid); save();
   if(nb&&done>0&&window.RRcloud&&RRcloud.lbPost){ const sk=(skinP().t)||'std'; RRcloud.lbPost(wid,{name:lbName(),score:done,wave:done,ts:Date.now(),sk:sk}).then(()=>lbFetch(true)).catch(()=>{}); }
@@ -8357,6 +8792,7 @@ function endlessHtml(){
   let h=welcomeHtml()+'<div class="bt" style="--wc:'+wd.color+'"><div class="ttl"><h1>Endless</h1><span class="wsub">'+wd.name+'</span></div>'+modeSeg(false,true)
     +'<div class="ebox"><div class="ebest">'+ico('wave',20)+'<b>'+b+'</b><span>best waves</span></div><button class="btn big go" data-act="deploy" type="button" data-lock="0">Battle '+ico('bolt',16)+EN_COST+'</button></div>'
     +(()=>{ const g=eaGoal(); return g?'<div class="egoal">Winter goal: reach wave '+g.w+' for the '+g.txt+', through '+g.thru+'.</div>':''; })()
+    +leagueHtml()   /* build 309: the weekly league */
     +'<div class="lb" role="list" aria-label="Leaderboard"><div class="lbh">Top pilots</div>';
   if(rows&&rows.length){ const me=(window.RRcloud&&RRcloud.user&&RRcloud.user.uid)||''; rows.slice(0,10).forEach((r,i)=>{ const sk=SKT.find(x=>x.id===r.sk)?r.sk:'std';
       h+='<div class="lbr'+(r.uid===me?' me':'')+'" role="listitem"><span class="lbn">'+(i+1)+'</span><canvas class="tprev lbsk" width="150" height="105" data-sk="'+sk+'" aria-hidden="true"></canvas><span class="lbp">'+String(r.name||'Pilot').replace(/[<>&"]/g,'')+'</span><b>'+(r.wave|0)+'</b></div>'; }); }
@@ -8370,7 +8806,7 @@ function modeSeg(el,ex){ const wd=curWorld(), pr=pw(P), eOk=!!pr.perf[P.sel];
 function battleHtml(){
   if(UI.endless&&endlessOpen()) return endlessHtml();
   const wd=curWorld(), pr=pw(P), n=P.sel, maxSel=Math.min(pr.best+1,LEVELS), el=UI.elite, eOk=!!pr.perf[n];
-  const lockElite=el&&!eOk, rep=el?!!pr.eclr[n]:n<=pr.best, cnt=winDrops(n,1,rep,el);
+  const lockElite=el&&!eOk, rep=el?!!pr.eclr[n]:n<=pr.best, rpk=rep&&!(!el&&n===featN()&&P.ftd!==today())?rpdK(rpdKey(P.world,n,el)):1, cnt=winDrops(n,1,rep&&rpk<=1&&!(!el&&n===featN()&&P.ftd!==today()),el,rpk);
   const col=el?C.red:wd.color;
   let h=welcomeHtml()+sugSlim()+'<div class="bt" style="--wc:'+col+'"><div class="ttl"><h1>'+(el?'Elite ':'Level ')+n+'</h1><span class="wsub">'+profileFor(wd,n,el).name+'</span></div>'
     +modeSeg(el,false)
@@ -8390,12 +8826,13 @@ function battleHtml(){
    card. A slot visual (the filled slot and a glowing empty one), then two choices side by side: Earn (beat level 15, with a progress bar) and Buy
    (gems or money). On a portal with no store only Earn shows. ctx 'ars' (Arsenal sheet, Earn has a Play button) or 'pre' (loadout screen, data-p buttons). */
 function s2Card(ctx){
-  const b=Math.max(0,...Object.keys(P.prog||{}).map(k=>(P.prog[k]||{}).best|0)), d=Math.min(b,SLOT2_LV), pre=ctx==='pre', w0=loadout()[0];
+  const b=bestAny(), d=Math.min(b,SLOT2_BUY_LV), pre=ctx==='pre', w0=loadout()[0];
   const at=(ars,pr)=>pre?'data-p="'+pr+'"':ars;
   let h='<div class="s2c"><div class="s2hero"><span class="sl">'+(w0?ico(w0,26):ico('turret',26))+'</span><span class="sl nx">'+'<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>'+'</span></div><h3>Second slot</h3><div class="s2opts">'
-    +'<div class="s2o earn"><span class="k">Earn</span><span class="t">Beat level '+SLOT2_LV+'</span><div class="s2bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+SLOT2_LV+'" aria-valuenow="'+d+'"><i style="width:'+Math.round(100*d/SLOT2_LV)+'%"></i></div><span class="n">'+d+'/'+SLOT2_LV+'</span>'
+    +'<div class="s2o earn"><span class="k">Earn</span><span class="t">Clear an elite level</span>'
     +(pre?'':'<button class="btn" type="button" data-s2play="1">Play</button>')+'</div>';
-  if(storeOn()) h+='<div class="s2o buy"><span class="k">Buy</span><button class="btn s2gem" type="button" '+at('data-gem="slot2"','gem')+'>'+ico('gem',15)+' '+COST.slot2+'</button>'
+  if(storeOn()&&!slot2BuyOk()) h+='<div class="s2o buy"><span class="k">Buy</span><span class="t">Opens at level '+SLOT2_BUY_LV+'</span><div class="s2bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+SLOT2_BUY_LV+'" aria-valuenow="'+d+'"><i style="width:'+Math.round(100*d/SLOT2_BUY_LV)+'%"></i></div><span class="n">'+d+'/'+SLOT2_BUY_LV+'</span></div>';
+  else if(storeOn()) h+='<div class="s2o buy"><span class="k">Buy</span><button class="btn s2gem" type="button" '+at('data-gem="slot2"','gem')+'>'+ico('gem',15)+' '+COST.slot2+'</button>'
     +(moneyLive()?'<button class="btn s2usd" type="button" '+at('data-sku="slot2"','sku')+'>'+PRICES.slot2+(PAID_SOON?' <small>test</small>':'')+'</button>':'<button class="btn s2usd" type="button" disabled>'+PRICES.slot2+' soon</button>')+'</div>';
   return h+'</div></div>';
 }
@@ -8405,7 +8842,8 @@ function loadoutHtml(){
   let h='<div class="loadout"><div class="lrow"><span class="lbl">Loadout <b>'+eq.length+'/'+LOADMAX+'</b></span>';
   eq.forEach(w=>{ h+='<button class="lslot on" type="button" data-eq="'+w+'" aria-label="Unequip '+WNAME[w]+'">'+wArt(w,18)+'<span>'+WNAME[w]+'</span><i aria-hidden="true">\u00d7</i></button>'; });
   for(let i=eq.length;i<LOADMAX;i++) h+=i<slotMax()?'<span class="lslot empty">Empty</span>':'<button class="lslot lock add" type="button" data-slot2="1" aria-label="Add a second slot">'+'<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>'+'<span>Add</span></button>';
-  if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+' aria-label="Unlock '+WNAME[tab]+' for '+pr+' crystals of any type">Unlock <small>'+ico('crystal',11)+pr+'</small></button>'; }
+  if(isW&&!wOwned(tab)&&!wAcctOk(tab)) h+='<button class="btn sm leq" type="button" style="--c:var(--dim)" disabled aria-label="'+WNAME[tab]+' opens at account level '+WACCT[tab]+'">'+ico('lock',11)+' Account level '+WACCT[tab]+' <small>('+acctLv()+' now)</small></button>';   /* build 309 */
+  else if(isW&&!wOwned(tab)){ const pr=WPRICE[tab], ok=cryAll()>=pr; h+='<button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+' aria-label="Unlock '+WNAME[tab]+' for '+pr+' crystals of any type">Unlock <small>'+ico('crystal',11)+pr+'</small></button>'; }
   else if(isW) h+='<button class="btn sm leq" type="button" data-eq="'+tab+'" style="--c:var(--cyan)" '+(!on&&full?'disabled':'')+'>'+(on?'Unequip':full?'Full':'Equip')+'</button>';
   if(UI.s2&&slotMax()>=2) UI.s2=0;
   if(UI.s2) h+='<div class="gsheet s2g" role="dialog" aria-label="Second slot"><button class="tclose gsx" type="button" data-gsx="1" aria-label="Close">\u00d7</button>'+s2Card('ars')+'</div>';   /* build 289: a centred neon card, clear of the nav bar */
@@ -8733,7 +9171,7 @@ function hideTip(){ clearTimeout(tipT); clearTimeout(tipH); tipEl.hidden=true; }
 function showTipAt(k,r){
   const m=MOB[k]; if(!m) return;
   if(!seenK(k)){ tipEl.innerHTML='<b style="color:var(--dim)">Unknown contact</b><span>Not encountered yet.</span>'; tipEl.hidden=false; const w0=tipEl.offsetWidth; tipEl.style.left=Math.max(8,Math.min(innerWidth-w0-8,r.left+r.width/2-w0/2))+'px'; tipEl.style.top=(r.bottom+10)+'px'; clearTimeout(tipH); tipH=setTimeout(hideTip,2500); return; }
-  { const tr=teachRes(m.res); tipEl.innerHTML='<b style="color:'+m.color+'">'+m.name+'</b><span>'+m.note+'</span>'+(tr.w.length||tr.r.length?'<div class="rs">'+tr.w.map(x=>'<i style="--c:#46e27a">Weak: '+x+'</i>').join('')+tr.r.map(x=>'<i style="--c:#ff5c6c">Resists: '+x+'</i>').join('')+'</div>':''); }
+  { const tr=teachRes(m.res); tipEl.innerHTML='<b style="color:'+m.color+'">'+m.name+'</b><span>'+m.note+'</span>'; }   /* build 309: no weak/resist hints here; the Codex has them */
   tipEl.hidden=false;
   const w=tipEl.offsetWidth, h=tipEl.offsetHeight;
   tipEl.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
@@ -8761,11 +9199,11 @@ armoryEl.addEventListener('click',e=>{
   if(UI.gs&&!e.target.closest('.gsheet,[data-orb]')){ const shown=!!armoryEl.querySelector('.gsheet'); UI.gs=''; if(shown){ renderArmory(); if(!e.target.closest('[data-nav],[data-stab],[data-cx],[data-rv]')) return; } }
   if(e.target.closest('[data-gsx]')){ UI.gs=''; UI.s2=0; renderArmory(); return; }
   { const pt=e.target.closest('[data-pkt]'); if(pt&&String(UI.gs||'').indexOf('pk:')===0){ const id=UI.gs.slice(3); UI.gs=''; UI.ct=pt.dataset.pkt; openPack(id,pt.dataset.pkt); renderArmory(); return; } }   /* build 294: the type tap buys the crate */
-  if(e.target.closest('[data-s2play]')){ UI.s2=0; UI.elite=false; UI.endless=0; P.sel=clamp((pw(P).best|0)+1,1,LEVELS); UI.nav='battle'; renderArmory(); return; }   /* build 289: Earn goes to the next level to beat */
+  if(e.target.closest('[data-s2play]')){ UI.s2=0; UI.endless=0; const pr=pw(P), pf=Object.keys(pr.perf||{}).map(Number).filter(n=>pr.perf[n]&&!(pr.eclr||{})[n]).sort((a,b)=>a-b)[0]; if(pf){ UI.elite=true; P.sel=pf; } else { UI.elite=false; P.sel=clamp((pr.best|0)+1,1,LEVELS); } UI.nav='battle'; renderArmory(); return; }   /* build 309: Earn goes to the first elite level open to play (a full-base clear opens it), else the next level */
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
+  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
@@ -8775,6 +9213,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.cx){ UI.cx=t.dataset.cx; renderArmory(); const c0=$('content'); if(c0) c0.scrollTop=0; return; }
   if(t.dataset.ac){ UI.ac=t.dataset.ac; renderArmory(); const c1=$('content'); if(c1) c1.scrollTop=0; return; }
   if(t.dataset.nav){ UI.nav=t.dataset.nav; UI.uc=''; UI.tn=''; UI.s2=0; renderArmory(); return; }
+  if(t.dataset.lg){ if(t.dataset.lg==='claim'&&lgClaim()) renderArmory(); return; }   /* build 309 league reward */
   if(t.dataset.mode){ UI.elite=t.dataset.mode==='e'; UI.endless=t.dataset.mode==='x'&&endlessOpen(); if(UI.endless) lbFetch(); renderArmory(); return; }
   if(t.dataset.world){ if(!worldOpen(WORLDS.findIndex(w=>w.id===t.dataset.world))) return; P.world=t.dataset.world; applySkin(P.world); UI.elite=false; UI.nav='battle'; save(); renderArmory(); return; }
   
@@ -8841,7 +9280,8 @@ const PICKEARLY=4; let PICKM=2;
 /* Turret cards: damage, fire rate and turret speed are one pick each at +75%; extra barrels are +1 each, MAXBARRELS in total (armory barrels count toward it; three in world 1 since build 253). */
 const CARD_PWR=1.25, CARD_SPD=1.25, CARD_SLIDE=1.3, MAXBARRELS=1+BRL_LV_MAX;   /* build 253: three barrels in all in world 1 (was six) */
 const barrelN=()=>Math.min(MAXBARRELS,1+bst('barrel'));   /* build 273: barrels come only from the Spread Shot card (still three in all in world 1) */
-const sprK=()=>bst('spr2')?1:Math.pow(SPR_LOSS,bst('barrel'));   /* each Spread Shot pick costs every round SPR_LOSS; Spread Shot+ removes it */
+const sprK=()=>bst('spr2')?1+SPR2_X*bst('barrel'):1;   /* build 309: barrels take turns, so no round is weakened; Spread Shot+ adds SPR2_X round damage per extra barrel */
+const SPR2_X=0.15;
 /* Levels are shorter now, so picks come sooner: levels 1-5 offer a card on every wave from wave 2, later levels on waves 2-7 and then every other wave. */
 const pickWave=w=>{ const pe=G.n<=5?99:6; return w>=2&&(w<=1+pe||(w-1-pe)%PICKM===0); };
 const wcount=()=>['mine','field','chain','laser','cryo','saw','rail','mortar'].filter(hasTool).length;
@@ -8849,14 +9289,14 @@ const WEAPN={turret:{name:'Turret',color:C.cyan},base:{name:'Base',color:C.lime}
 /* build 239 elite card numbers */
 const OVD_X=0.3, OVD_T=15, ECH_X=0.15, ECH_R=60, SW_HP=0.3, OL_GAP=25, OL_X=5;
 const CARDS=[
- {id:'rate',w:'turret',t:1,max:3,name:'Rapid Fire',txt:l=>'+'+Math.round((Math.pow(CARD_SPD,l)-1)*100)+'% fire rate'},   /* build 273: back, stacks 3 times */
+ {id:'rate',w:'turret',t:1,max:3,name:'Rapid Fire',txt:l=>'+'+Math.round((Math.pow(CARD_TRATE,l)-1)*100)+'% fire rate'},   /* build 273: back, stacks 3 times */
  {id:'dmg',w:'turret',t:1,max:3,name:'Heavy Rounds',txt:l=>'+'+Math.round((Math.pow(CARD_PWR,l)-1)*100)+'% damage'},   /* build 273: back, stacks 3 times */
- {id:'barrel',w:'turret',t:1,max:MAXBARRELS-1,name:'Spread Shot',txt:l=>'+'+l+(l>1?' barrels':' barrel')+', each round '+Math.round((1-Math.pow(SPR_LOSS,l))*100)+'% weaker'},   /* build 273: barrels are cards only */
+ {id:'barrel',w:'turret',t:1,max:MAXBARRELS-1,name:'Spread Shot',txt:l=>'+'+l+(l>1?' barrels':' barrel')+', firing in turns across a wider spread'},   /* build 273: barrels are cards only */
  {id:'pierce',w:'turret',t:1,max:1,tag:'TURRET',wt:5,name:'Piercing Rounds',txt:l=>'Turret bullets pass through one more mob, dealing half damage to it'},   /* build 203: back as a single pick (Keith) */
  {id:'arc',w:'turret',t:2,max:3,name:'Arc Rounds',txt:l=>'Shots add +'+(l*35)+'% energy damage and fork into 3 mini lightning bolts that deal '+(l*15)+'% damage',lv:EVO_LV,ovl:1},
  {id:'frag',w:'turret',t:2,max:3,name:'Explosive Rounds',txt:l=>'Shots splash for +'+(l*30)+'% blast damage',lv:EVO_LV,ovl:1},
  {id:'deep',w:'turret',t:2,max:1,name:'Deep Pierce',req:{pierce:1},txt:l=>'+2 more pierce',lv:EVO_LV},
- {id:'spr2',w:'turret',t:2,max:1,name:'Spread Shot+',req:{barrel:1},txt:l=>'Spread Shot no longer weakens your rounds'},
+ {id:'spr2',w:'turret',t:2,max:1,name:'Spread Shot+',req:{barrel:1},txt:l=>'+'+Math.round(SPR2_X*100)+'% round damage for each extra barrel'},
  {id:'sharp',w:'turret',t:3,max:1,name:'Sharpshooter',req:{deep:1},txt:l=>'Rounds keep full damage through every mob they pierce'},
  {id:'xr',w:'turret',t:2,max:1,name:'Blast Rounds',txt:l=>'1 in 5 rounds explodes on hit for half its damage to mobs nearby'},
  {id:'xr2',w:'turret',t:2,max:1,name:'Mega Blast',req:{xr:1},txt:l=>'Blast Rounds: 3 in 10 explode, and the blast is 50% wider'},
@@ -9109,7 +9549,7 @@ function openTeach(){
   if(it.kind==='mob'){
     const d=MOB[it.type], cl=CLS[CLSOF[it.type]], tr=teachRes(d.res); col=d.color; head='NEW ENEMY'; name=d.name; wait=3.5;
     pic='<canvas id="tpic" width="240" height="240"></canvas>';
-    body='<div class="tcls" style="color:'+cl.color+'">'+cl.name+'</div><p>'+d.note+'</p>'+(tr.w.length?'<div class="tr tw"><b>Weak to</b> '+tr.w.join(', ')+'</div>':'')+(tr.r.length?'<div class="tr tx"><b>Resists</b> '+tr.r.join(', ')+'</div>':'');
+    body='<div class="tcls" style="color:'+cl.color+'">'+cl.name+'</div><p>'+d.note+'</p>';   /* build 309: no weak/resist hints on the new-enemy card */
   } else {
     const w=WTEACH[it.w], wp=WEAPN[it.w]; col=wp.color; head='NEW WEAPON'; name=wp.name; wait=4;
     pic=demoHtml(it.w)||'<div class="wic" style="color:'+col+'">'+ico(WIC[it.w],72)+'</div>';
@@ -9358,15 +9798,15 @@ requestAnimationFrame(frame);
 /* test hook for headless checks */
 regTester();
 window.__rr={drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
-Object.assign(window.__rr,{TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
+Object.assign(window.__rr,{BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,W2:W2,W2MECH:W2MECH,W2BAL:W2BAL,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,drawRime:drawRime,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,pickBarrel:pickBarrel,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 308</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 309</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=308; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=309; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;

@@ -31,7 +31,7 @@ await t('a latcher latches just above the ozone line, not at the turret, and nev
 });
 await t('a latched latcher heals by what it drains, up to full health',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,16);
-  const e=R.spawn('leech',300,200,{vx:0}); for(let i=0;i<300&&!e.latched;i++) R.update(1/30); assert(e.latched);
+  const e=R.spawn('leech',300,200,{vx:0}); e.hp=e.maxhp=1e6;   /* build 309: level 16's lower band let the turret kill it before it latched */ for(let i=0;i<300&&!e.latched;i++) R.update(1/30); assert(e.latched);
   e.maxhp=1000; e.hp=500; e.res={k:0,b:0,e:0}; G.hp=G.maxHp=1e6;   /* the turret's hits do nothing here, so only the drain changes its health */ const hp0=G.hp, h0=e.hp;
   for(let i=0;i<30;i++) R.update(1/30);
   const drained=hp0-G.hp, healed=e.hp-h0; assert(drained>0,'drains the base'); assert(Math.abs(healed-drained)<1e-6,'heals '+healed+' for '+drained+' drained');

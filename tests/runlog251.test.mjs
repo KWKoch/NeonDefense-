@@ -18,7 +18,7 @@ async function boot(store){
   assert(dom.window.__rr,'game loaded: '+errs.join(' | '));
   return dom.window;
 }
-const save=o=>JSON.stringify(Object.assign({lv:{dmg:4,rate:2,barrels:1,mortdmg:3,ldps:5},prog:{belt:{best:21,sel:5}},gems:0,intro:1,wown:{mortar:1}},o));
+const save=o=>JSON.stringify(Object.assign({lv:{dmg:4,rate:2,barrels:1,mortdmg:3,ldps:5},prog:{belt:{best:21,sel:5}},gems:0,intro:1,lvx:3,wown:{mortar:1}},o));
 const w=await boot({'rave-rampart-v5':save({})}); const R=w.__rr;
 const play=lvl=>{ R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; return G; };
 const mob=(type,hp)=>({type:type,hp:hp,maxhp:hp,res:{k:1,b:1,e:1,c:1,f:1},x:200,y:300,r:10,dmg:7,ft:1,dead:false});

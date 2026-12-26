@@ -31,9 +31,11 @@ await t('two Spread Shot picks make three barrels; Spread Shot+ removes the dama
   assert.equal(c.max,2); R.startLevel(3,'belt',false); const G=R.G;
   G.bullets.length=0; R.fire(null); const d1=G.bullets[0].dmg;
   G.boost.barrel=2; assert.equal(R.eligible(c),false,'no fourth barrel');
-  G.bullets.length=0; R.fire(null); assert.equal(G.bullets.length,3,'three rounds a volley');
-  assert(Math.abs(G.bullets[0].dmg-d1*0.85*0.85)<1e-6,'each pick costs 15%');
-  G.boost.spr2=1; G.bullets.length=0; R.fire(null); assert(Math.abs(G.bullets[0].dmg-d1)<1e-6,'Spread Shot+ gives full damage');
+  /* build 309: barrels take turns, one round a shot, at full damage; Spread Shot+ adds 15% a barrel */
+  G.bullets.length=0; R.fire(null); assert.equal(G.bullets.length,1,'one round a shot (barrels take turns)');
+  assert(Math.abs(G.bullets[0].dmg-d1)<1e-6,'no damage cost for barrels');
+  const xs=new Set(); for(let i=0;i<6;i++){ G.bullets.length=0; R.fire(null); xs.add(Math.round(G.bullets[0].vx)); } assert.equal(xs.size,3,'the three barrels take turns');
+  G.boost.spr2=1; G.bullets.length=0; R.fire(null); assert(Math.abs(G.bullets[0].dmg-d1*1.3)<1e-6,'Spread Shot+ adds 15% for each extra barrel');
 });
 await t('the turret is drawn with one barrel at three barrels', async()=>{
   const w=await boot({'rave-rampart-v5':save({lv:{barrels:2}})}), R=w.__rr; R.startLevel(3,'belt',false); R.G.state='playing';

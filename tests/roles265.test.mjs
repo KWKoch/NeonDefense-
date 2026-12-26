@@ -25,7 +25,7 @@ await t('nothing under a shield dome freezes until the dome pops', async()=>{
   s.bub=0; assert(R.cryoChill(m,1)&&m.frz>0,'freezes once the dome is down');
 });
 await t('rail: Armor Piercer 2x to 3.2x, and it aims for armored mobs first', async()=>{
-  assert(Math.abs(R.ST.rwid(0)-2)<1e-9&&Math.abs(R.ST.rwid(12)-3.2)<1e-9); assert(R.RAIL_AIM_HEAVY>1);
+  assert(Math.abs(R.ST.rwid(0)-2)<1e-9&&Math.abs(R.ST.rwid(24)-3.2)<1e-9); assert(R.RAIL_AIM_HEAVY>1);
 });
 await t('laser goes for healers, domed drones and hydra cells before tougher mobs', async()=>{
   const G=field(); const big=R.spawn('brute',200,300,{vx:0}); big.hp=big.maxhp=5000; const h=R.spawn('tender',400,300,{vx:0});
