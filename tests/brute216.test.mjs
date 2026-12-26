@@ -34,9 +34,9 @@ await t('no wave from level 17 to 25 sends more Brutes than the cap (3, or 4 fro
   }
   assert(most>0,'Brutes still come'); console.log('  most Brutes in one wave: '+most);
 });
-await t('eight minutes of level 17 never has more than BRUTE_LIVE Brutes on the field at once (base kept alive)',async()=>{
+await t('eight minutes of level 18 (build 313: the Brutes arrive on 18) never has more than BRUTE_LIVE Brutes on the field at once (base kept alive)',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; R.MAN.ai=true;
-  R.startLevel(17,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing';
+  R.startLevel(18,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing';
   let steps=0, peak=0;
   while(steps<30*60*8&&G.state!=='won'&&G.state!=='over'){ if(G.state==='cards'){ R.pickCard(0); continue; } if(G.state!=='playing') G.state='playing'; G.hp=G.maxHp; R.update(1/30); steps++;
     peak=Math.max(peak,G.enemies.filter(e=>e.type==='brute'&&!e.dead).length); }

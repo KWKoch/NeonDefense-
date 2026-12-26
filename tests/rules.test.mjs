@@ -3,7 +3,7 @@
    2. On every normal level, the health a twist adds is no more than its softened effect (catches a new multiplier anywhere in the code path).
    3. Dec 20 2026, Keith: twists must not exceed the average player's power. Dec 23 2026: healing and self-repair may give back at most a fifth of the damage dealt. The average player (tests/sim/players.json, tuned from real runs)
       plays each level it has real gear for: it must win at least 8 of 10 runs.
-   4. Dec 26 2026, Keith ("Build all of tonight's updates", the turret-first retune): levels are tuned for the turret-first average player on the model's gear
+   4. Dec 26 2026, Keith ("Build all of tonight's updates", the turret-first retune; build 313, 80 levels): levels are tuned for the turret-first average player on the model's gear
       (tests/sim/lib.mjs econ, players.json bias). Checked levels and their bands, 10 runs per base defense choice: easy levels 3-5 win at least 9 in 10;
       normal levels win at least 6 in 10 (target about 3 in 4 with half the base or more left); breathers 11 and 21 at least 8 in 10; soft walls 10, 15, 20
       between 3 and 8 in 10 (target about half); the hard wall 25 between 1 and 5 in 10 (target about 1 in 4). The wide bands allow for 30-run noise.
@@ -31,8 +31,11 @@ for(const lvl of Object.keys(A.gear||{})){ const g=A.gear[lvl];
     assert(wins>=8,`level ${lvl}: the average player won ${wins}/10 (needs 8). Lower its LVBAL band value or the twist, never add twist health.`);
   });
 }
-const E=econ(R), BAND=n=>n<=5?['easy',0.9,1]:n===11||n===21?['breather',0.8,1]:(n===10||n===15||n===20)?['soft wall',0.3,0.8]:n===25?['hard wall',0.1,0.5]:['normal',0.6,1];
-for(const lvl of [4,7,10,11,13,15,18,20,21,23,25]){ const [kind,lo,hi]=BAND(lvl);
+/* build 313 (Keith, Dec 26 2026: one world of 80 levels, "slower progression"; the plan's aims): chapters 1-3 as before (normal about 3 in 4, breathers 11 and 21
+   about 9 in 10, soft walls 15 and 25 and the bosses 10, 20 and 30 about half); from chapter 4 about two tries a level (normal between 3 and 8 in 10,
+   breathers at least 6 in 10, soft walls between 2 and 6 in 10), and the boss walls from 40 between 1 and 5 in 10 (about five tries). */
+const E=econ(R), BAND=n=>n<=5?['easy',0.9,1]:n%10===1?(n<=30?['breather',0.8,1]:['breather',0.6,1]):n%10===0?(n<=30?['boss wall',0.3,0.8]:['hard wall',0.1,0.5]):n%10===5?(n<=30?['soft wall',0.3,0.8]:['soft wall',0.2,0.6]):n<=30?['normal',0.6,1]:['normal',0.3,0.8];
+for(const lvl of [4,7,11,15,21,25,35,40,45,55,65]){ const [kind,lo,hi]=BAND(lvl);
   await t(`level ${lvl} (${kind}) plays in its band for the turret-first average player`, async()=>{
     const seen=new Set(), gears=[]; for(const w2 of ['laser','cryo','rail']){ const g=E.loadoutFor(lvl,A.income,w2,A.bias); const k=JSON.stringify(g.lv)+g.own; if(!seen.has(k)){ seen.add(k); gears.push(g); } }
     let wins=0, tot=0; const per=[]; for(const g of gears){ let ww=0; for(let s=1;s<=10;s++){ const o=play(w,R,lvl,g.lv,g.own,s,A,false); tot++; if(o.won){ wins++; ww++; } } per.push(g.own[0]+' '+ww+'/10'); }

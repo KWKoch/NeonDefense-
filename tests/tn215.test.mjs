@@ -23,15 +23,15 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; G.tools.cryo=true; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const node=(R,w,id)=>R.TREE[w].nodes.find(x=>x.id===id);
-await t('bonus skills stay shut in world 1, even at level 25 with the lines maxed',async()=>{
+await t('bonus skills stay shut before level 31 (build 313; was world 2), even at level 25 with the lines maxed',async()=>{
   const w=await boot({'rave-rampart-v5':save({prog:{belt:{best:25,sel:25}},lv:{dmg:40,rate:40,barrels:10,cydps:40,cyrech:40,cyrad:40}})}), R=w.__rr;
   assert.strictEqual(R.TN_LV,23);
-  for(const [wp,id] of [['turret','pt'],['turret','tx'],['cryo','px']]){ const st=R.tnState(node(R,wp,id)); const r=st.req.find(q=>/Reach world 2/.test(q.txt)); assert(r&&!r.got,wp+' '+id+' shows the world 2 lock'); assert(!st.open,wp+' '+id+' is shut'); }
+  for(const [wp,id] of [['turret','pt'],['turret','tx'],['cryo','px']]){ const st=R.tnState(node(R,wp,id)); const r=st.req.find(q=>/Reach level 31/.test(q.txt)); assert(r&&!r.got,wp+' '+id+' shows the level 31 lock (build 313)'); assert(!st.open,wp+' '+id+' is shut'); }
   assert(!R.buyTn('turret','pt'),'cannot buy');
 });
-await t('they open once a second world is unlocked',async()=>{
-  const w=await boot({'rave-rampart-v5':save({prog:{belt:{best:25,sel:25}},own:{belt:true,w2test:true},lv:{dmg:40,rate:40,barrels:10}})}), R=w.__rr;
-  const st=R.tnState(node(R,'turret','pt')); assert(st.req.find(q=>/Reach world 2/.test(q.txt)).got); assert(st.open,'open: '+JSON.stringify(st.req));
+await t('they open once level 31 is reached (build 313; was a second world)',async()=>{
+  const w=await boot({'rave-rampart-v5':save({prog:{belt:{best:31,sel:31}},lv:{dmg:40,rate:40,barrels:10}})}), R=w.__rr;
+  const st=R.tnState(node(R,'turret','pt')); assert(st.req.find(q=>/Reach level 31/.test(q.txt)).got); assert(st.open,'open: '+JSON.stringify(st.req));
 });
 await t('the Hot Barrel card is never offered',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; R.startLevel(12,'belt',false);

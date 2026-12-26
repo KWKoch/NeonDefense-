@@ -31,9 +31,9 @@ await t('no store: no money item anywhere and no dead end', async()=>{
   h=shop('season'); assert(!/data-sku=|paythree|Premium/.test(h),'no premium tiers or pass buttons'); assert(/data-tier="1:f"/.test(h),'the free track is there'); assert(!/data-tier="1:p"/.test(h));
   h=shop('skins'); assert(!/s:t:s2aurora|s:r:s2frost/.test(h),'pass-only skins hidden'); assert(/s:r:w2coal/.test(h)||R.seasonNo()!==2,'gem skins stay');
   R.P.slot2=0; R.P.prog={belt:{best:7,sel:1,perf:{},eclr:{},stars:{}}}; R.UI.nav='arsenal'; R.UI.s2=1; R.renderArmory(); const s=R.loadoutHtml();
-  assert(/Clear an elite level/.test(s)); assert(!/data-gem="slot2"|data-sku="slot2"|or buy/.test(s),'level 15 is the only way in');
+  assert(/Elite clear or level 40/.test(s)); assert(!/data-gem="slot2"|data-sku="slot2"|or buy/.test(s),'level 15 is the only way in');
   R.P.wown={mortar:1}; R.P.en=99; R.UI.nav='battle'; R.preOpen(5,false); const pr=d.getElementById('pre'); assert(!pr.hidden); pr.querySelector('[data-p="s2"]').click();
-  assert(/Clear an elite level/.test(pr.innerHTML)&&!/data-p="gem"|data-p="sku"|or buy/.test(pr.innerHTML),'build 288 loadout screen: level 15 only'); R.preClose();
+  assert(/Elite clear or level 40/.test(pr.innerHTML)&&!/data-p="gem"|data-p="sku"|or buy/.test(pr.innerHTML),'build 288 loadout screen: level 15 only'); R.preClose();
   R.wheelOpen(); { const wv=d.getElementById('wheelov'); assert(!wv.hidden&&wv.querySelector('[data-w="ad"]'),'build 293: the ad spin stays'); assert(!wv.querySelector('[data-w="b1"],[data-w="b5"]'),'build 293: no paid spins on a portal'); } R.wheelClose();
   const g0=R.P.gems; R.Billing.buy('g550'); assert.equal(R.P.gems,g0,'a money call does nothing');
 });
@@ -48,7 +48,7 @@ await t('store turns on: one-season pass, gem bundles and the slot money price a
   let h=shop('season'); assert(/data-sku="pass"/.test(h)); assert(!/data-sku="passm"|data-sku="passy"/.test(h)); assert(/data-tier="1:p"/.test(h),'premium tiers show');
   h=shop('gems'); assert(/data-sku="g550"/.test(h));
   const g0=R.P.gems; R.Billing.buy('g550'); assert.deepEqual(paid,['g550']); assert.equal(R.P.gems,g0+550*R.GEMX,'granted only through the portal store (x GEMX, build 301)');
-  R.P.slot2=0; R.P.prog.belt.best=20; R.UI.nav='arsenal'; R.UI.s2=1; R.renderArmory(); const s=R.loadoutHtml(); assert(/data-sku="slot2"/.test(s)&&/data-gem="slot2"/.test(s));
+  R.P.slot2=0; R.P.prog.belt.best=25; R.UI.nav='arsenal';   /* build 313: the buy opens at 25 */ R.UI.s2=1; R.renderArmory(); const s=R.loadoutHtml(); assert(/data-sku="slot2"/.test(s)&&/data-gem="slot2"/.test(s));
   delete w.Ads.storeAvailable; delete w.Ads.buy;
 });
 

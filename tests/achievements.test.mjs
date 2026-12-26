@@ -171,7 +171,7 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   b=A.starBitsFor(run({rock:10,dart:10},{rock:10,dart:5}),0.8,'rock'); assert.equal(b,1|4,'featured mob held, overall not');
   b=A.starBitsFor(run({rock:10},{rock:1}),0.8,'rock'); assert.equal(b,1,'clear only');
   assert.equal(A.starBitsFor(run({},{}),0.8,'rock'),7,'nothing to judge counts as held');
-  assert(A.starHold(5)<A.starHold(10)&&A.starHold(10)<A.starHold(20),'hold goal tightens with level');
+  assert(A.starHold(5)<A.starHold(10)&&A.starHold(10)<A.starHold(30),'hold goal tightens with level');   /* build 313: 80 levels, the scale is stretched */
   // a level's own third star: hold a share of one mob, or finish with enough base health
   b=A.starBitsFor(run({rock:10,dart:10},{rock:10,dart:10}),0.8,'rock',{m:'dart',p:1}); assert.equal(b,7,'every dart held');
   b=A.starBitsFor(run({rock:10,dart:10},{rock:10,dart:9}),0.8,'rock',{m:'dart',p:1}); assert.equal(b,1|2,'one dart through misses a hold-every-dart star');

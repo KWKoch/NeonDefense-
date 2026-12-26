@@ -22,9 +22,9 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; G.tools.cryo=true; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({}); const R=w.__rr;
-await t('level 8 is Ionized and mobs there take 70% energy damage',()=>{
-  let G=play(w,8); assert.equal(G.prof.mut,'ionized'); const a=R.spawn('dart',200,200,{}); const e8=a.res.e;
-  G=play(w,9); assert(G.prof.mut!=='ionized'); const b=R.spawn('dart',200,200,{}); const e9=b.res.e;
+await t('level 24 is Ionized (build 313: twists are rolled per level on the 80-level scale; was level 8) and mobs there take 70% energy damage',()=>{
+  let G=play(w,24); assert.equal(G.prof.mut,'ionized'); const a=R.spawn('dart',200,200,{}); const e8=a.res.e;
+  G=play(w,25); assert(G.prof.mut!=='ionized'); const b=R.spawn('dart',200,200,{}); const e9=b.res.e;
   assert(e8/e9>0.66&&e8/e9<0.74,'ratio '+(e8/e9));   /* base resistances drift a little from level to level, so this compares with level 9 loosely (it was about 0.4) */
 });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

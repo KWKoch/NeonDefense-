@@ -23,10 +23,12 @@ await t('a long line costs about what the old step at a quarter of its level did
   assert.equal(R.upCost(U('rwid'),0),old(U('rwid'),0)); assert.equal(R.upCost(U('rwid'),20),old(U('rwid'),5));
   let a=0,b=0; for(let l=0;l<6;l++) a+=old(null,l); for(let l=0;l<24;l++) b+=R.upCost(U('rwid'),l); assert(b>3.6*a,'total '+a+' -> '+b);
 });
-await t('caps rise by world; world 1 is the base length', async()=>{
-  R.applyCaps('belt'); assert.equal(U('rwid').max,24); assert.equal(U('dmg').max,50);
-  R.applyCaps('rime'); assert.equal(U('rwid').max,36); assert.equal(U('dmg').max,75);   /* build 309: world 2 is the Rime Rings */ assert.equal(U('barrels').max,2,'Extra Barrels keeps its own cap');
-  R.applyCaps('belt'); assert.equal(U('rwid').max,24);
+await t('caps rise by chapter of the best level reached (build 313): base length to 30, 1.5x from 31, 2x from 51, 2.5x from 71', async()=>{
+  R.applyCaps('belt',0); assert.equal(U('rwid').max,24); assert.equal(U('dmg').max,50);
+  R.applyCaps('belt',30); assert.equal(U('dmg').max,50);
+  R.applyCaps('belt',31); assert.equal(U('rwid').max,36); assert.equal(U('dmg').max,75); assert.equal(U('barrels').max,2,'Extra Barrels keeps its own cap');
+  R.applyCaps('belt',51); assert.equal(U('dmg').max,100); R.applyCaps('belt',71); assert.equal(U('dmg').max,125);
+  R.applyCaps('belt',0); assert.equal(U('rwid').max,24);
 });
 await t('an old save carries the long lines over at double the level, then every doubled line again (build 309), once', async()=>{
   const save=JSON.stringify({lv:{dmg:18,rate:9,rwid:6,rchg:4,mortrad:6,mortrech:7,rdmg:6},gems:0});

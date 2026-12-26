@@ -39,7 +39,7 @@ await t('a Splitter breaks big to medium to small in its own colour (build 271),
   const total=2*mids[0].maxhp+4*smalls[0].maxhp; assert(Math.abs(total-3*F)<=4,   /* build 273: 4 is the rounding bound (2 mids round once, 4 smalls round their mid's rounding again); the level 14 band moved the scale */'total '+total+' vs old '+(3*F));
 });
 await t('the pieces keep the Splitter colour in a real level, and a vet Splitter gives tougher pieces',async()=>{
-  const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);
+  const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,20);   /* build 313: level 20 (a level 14 Splitter is too small for the vet gap to show after rounding) */
   const s=R.spawn('chunk',200,200,{}), v=R.spawn('chunk',400,200,{vet:1});
   assert.strictEqual(s.color,R.MOB.chunk.color); R.killEnemy(s,true,'turret');
   const a=G.enemies.filter(e=>e.type==='small'); assert(a.every(k=>k.color===s.color));

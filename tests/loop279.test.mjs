@@ -36,7 +36,7 @@ await t('featured level: one cleared level a day; its first win pays first-clear
   assert(featGot>=1);
 });
 
-await t('breather levels 11 and 21 are marked and eased', async()=>{ assert.deepEqual(Object.keys(R.BREATHER).map(Number),[11,21]); assert(R.LVBAL[11]<0.85&&R.LVBAL[21]<2.92); });
+await t('breather levels 11 to 71 are marked and eased', async()=>{ assert.deepEqual(Object.keys(R.BREATHER).map(Number),[11,21,31,41,51,61,71]); const B=JSON.parse(fs.readFileSync(new URL('./sim/level-budgets.json',import.meta.url),'utf8')).levels; for(const b of [11,21,31,41,51,61,71]){ assert(R.LVBAL[b]>0,'breather '+b+' has a band'); assert(B[b].budget<B[b+1].budget,'breather '+b+' budget '+B[b].budget+' is under level '+(b+1)+'\'s '+B[b+1].budget); } });   /* build 313: each breather gets the lightest threat budget of its chapter (tests/sim/level-budget.mjs) */
 
 await t('season skins: this season pays a round skin at premium tier 12 and a turret skin at tier 24; never sold; future ones hidden', async()=>{
   const sn=R.seasonNo(), sk=R.SEASON_SK[sn]; assert(sk,'this season has its pass skins');
@@ -63,12 +63,12 @@ await t('second slot (build 309): one base defense until an elite level is clear
   R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar','rail']);
 });
 
-await t('second slot (build 309): not in the Shop; tapping the locked slot shows clear an elite level, and the buy (800 gems or $6.99) from level 20', async()=>{
+await t('second slot (build 309): not in the Shop; tapping the locked slot shows clear an elite level, and the buy (800 gems or $6.99) from level 25 (build 313; was 20)', async()=>{
   R.P.slot2=0; R.P.prog.belt.best=12; R.P.prog.belt.eclr={}; assert.equal(R.slotMax(),1); assert.equal(R.COST.slot2,800*R.GEMX,'build 301: x GEMX'); assert.equal(R.PRICES.slot2,'$6.99');
   R.UI.stab='gems'; assert(!/Second base defense slot/.test(R.shopHtml()),'gone from the Shop'); assert(!/data-gem="slot2"/.test(R.shopHtml()));
   R.UI.nav='arsenal'; R.renderArmory(); d.querySelector('[data-slot2]').click(); let h=R.loadoutHtml();
-  assert(/Clear an elite level/.test(h)&&/12\/20/.test(h)&&!/data-gem="slot2"/.test(h),'elite earn path, buy opens at 20');
-  R.P.prog.belt.best=20; h=R.loadoutHtml(); assert(/data-gem="slot2"/.test(h)&&/\$6\.99/.test(h),'both ways in from level 20'); assert.equal(R.UI.nav,'arsenal','stays in the Arsenal');
+  assert(/Elite clear or level 40/.test(h)&&/12\/25/.test(h)&&!/data-gem="slot2"/.test(h),'elite earn path, buy opens at 25');
+  R.P.prog.belt.best=25; h=R.loadoutHtml(); assert(/data-gem="slot2"/.test(h)&&/\$6\.99/.test(h),'both ways in from level 25'); assert.equal(R.UI.nav,'arsenal','stays in the Arsenal');
   assert(h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().split(' ').length<=20,'short');
   R.P.gems=800*R.GEMX-1; R.buyGems('slot2'); assert.equal(R.slotMax(),1,'not enough gems');
   R.P.gems=800*R.GEMX+100; R.buyGems('slot2'); assert.equal(R.P.gems,100); assert.equal(R.slotMax(),2); assert(!/Beat level 15/.test(R.loadoutHtml()),'sheet closes once owned');

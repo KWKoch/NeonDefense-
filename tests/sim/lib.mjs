@@ -25,7 +25,7 @@ export async function boot(){
 const CVAL=[1,4,12,40], CT=['pow','tmp','cap'], CW={pow:46,tmp:26,cap:28}, cty=t=>t==='rch'?'cap':t||'cap',   /* build 259 three crystals: Ruby pow, Diamond tmp, Olivine cap (old rch lines spend Olivine) */ HIDE=['cjmp','mortmax','fwid','sspd','lwid','barrels','cyfrz'],   /* build 273: same as the game's UP_HIDE (barrels and Long Freeze moved to cards, Pierce back) */ PRICE={mortar:15,laser:50,cryo:35,rail:35};
 const XP_PER_CLEAR=20;
 export function econ(R){
-  const DL=n=>n<=5?n:5+(n-5)*2.25;
+  const DL=R.DL||(n=>n<=5?n:5+(n-5)*2.25);   /* build 313: the game's own stretched scale */
   const topRar=n0=>{ const n=DL(n0), w=[100,n<3?0:20+1.5*n,n<10?0:8+1.6*(n-10),n<20?0:3+1.0*(n-20)]; let t=0; for(let i=0;i<4;i++) if(w[i]>0) t=i; return t; };
   const income=n=>{ const tot=(R.winDrops?R.winDrops(n,0.85,false,false):R.dropCount(n,0.85,false,false))*R.dropVal(n,false)+(R.isBoss(n)?2*CVAL[topRar(n)]:0), o={}; for(const t of CT) o[t]=tot*CW[t]/100; if(n<=5){ o.pow+=2*4/9; o.tmp+=2*3/9; o.cap+=2*2/9; } return o; };
   const lines=eq=>R.UPS.filter(u=>HIDE.indexOf(u.id)<0&&(u.tab==='turret'||eq===u.tab));
@@ -35,15 +35,19 @@ export function econ(R){
     const spendAny=p=>{ let left=p; for(const t of CT.slice().sort((a,b)=>c[b]-c[a])){ const d=Math.min(left,c[t]); c[t]-=d; left-=d; if(left<=0) break; } };
     for(let k=1;k<n;k++){
       const g=income(k); for(const t of CT) c[t]+=g[t]*f;
+      const capK=R.capFor?R.capFor(k):1;   /* build 313: line lengths grow by chapter of the best level reached (beating k) */
       if(k===1){ if(all()<PRICE.mortar) c.pow+=PRICE.mortar-all(); spendAny(PRICE.mortar); own.push('mortar'); eq='mortar'; }
       if(w2&&w2!=='mortar'&&own.indexOf(w2)<0&&acct(XP_PER_CLEAR*k)>=(R.WACCT[w2]||1)){ if(all()>=PRICE[w2]){ spendAny(PRICE[w2]); own.push(w2); eq=w2; } else continue; }   /* save up for it once it opens */
-      for(;;){ let best=null,bc=1e9; for(const u of lines(eq)){ if(L(u.id)>=u.max) continue; const p=R.upCost(u,L(u.id)); const q=p/((bias&&bias[u.id])||1); if(c[cty(u.ty)]>=p&&q<bc){ best=u; bc=q; } } if(!best) break; c[cty(best.ty)]-=R.upCost(best,L(best.id)); lv[best.id]=L(best.id)+1; }
+      for(;;){ let best=null,bc=1e9; for(const u of lines(eq)){ if(L(u.id)>=(u.max0?Math.round(u.max0*capK):u.max)) continue; const p=R.upCost(u,L(u.id)); const q=p/((bias&&bias[u.id])||1); if(c[cty(u.ty)]>=p&&q<bc){ best=u; bc=q; } } if(!best) break; c[cty(best.ty)]-=R.upCost(best,L(best.id)); lv[best.id]=L(best.id)+1; }
     }
-    return {lv,own:eq?[eq]:[],owned:own};
+    /* build 313: a player who has just bought a weapon keeps the stronger one equipped until the new one's lines catch up
+       (the curve dipped at level 19 when a fresh cryo replaced a levelled mortar) */
+    let use=eq; for(const o of own) if(power(lv,[o])>power(lv,[use])) use=o;
+    return {lv,own:use?[use]:[],owned:own,buying:eq};
   }
   /* power rating: turret plus each owned weapon's damage output from its stat formulas (weights measured in sims of levels 3-16, build 239) */
   const WT={turret:0.47,mortar:1.5,cryo:2.74,rail:0.74,laser:0.56};
-  function power(lv,own){ const ST=R.ST, L=id=>{ const v=lv[id]||0, u=R.UPS.find(x=>x.id===id); return u?Math.min(v,u.max):v; };
+  function power(lv,own){ const ST=R.ST, L=id=>lv[id]||0;   /* build 313: loadoutFor already keeps each line inside its chapter's cap */
     let p=WT.turret*ST.dmg(L('dmg'))/ST.rate(L('rate'));   /* build 273: barrels are in-run cards, not part of the bought power */
     if(own.includes('mortar')) p+=WT.mortar*ST.mortdmg(L('mortdmg'))/ST.mortrech(L('mortrech'));
     if(own.includes('rail')) p+=WT.rail*ST.rdmg(L('rdmg'))/ST.rchg(L('rchg'));

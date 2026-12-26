@@ -28,8 +28,8 @@ await t('a drifting healer crosses the field and turns at the sides', async()=>{
 });
 await t('Mothership II keeps at most two dropped healers alive', async()=>{ assert.equal(R.HEAL_BOSS_LIVE,2); });
 await t('a run records healing, self-repair and healers in its log', async()=>{
-  const o=play(w,R,20,{dmg:18,rate:9,barrels:5,rdmg:6,rchg:4,rwid:6,mortdmg:5,mortrech:7,mortrad:6},['rail','mortar'],1,null,false); const rl=R.G.rl;
+  const o=play(w,R,23,{dmg:18,rate:9,barrels:5,rdmg:6,rchg:4,rwid:6,mortdmg:5,mortrech:7,mortrad:6},['rail','mortar'],1,null,false); const rl=R.G.rl;
   assert(rl.hn>0,'healers counted'); assert(rl.hl>0,'healing recorded');
-  R.startLevel(22,'belt',false); play(w,R,22,{dmg:18,rate:9,barrels:5,rdmg:6,rchg:4,rwid:6,mortdmg:5,mortrech:7,mortrad:6},['rail','mortar'],1,null,false); assert(R.G.rl.rg>0,'self-repair recorded on level 22');
+  R.startLevel(25,'belt',false); play(w,R,25,{dmg:18,rate:9,barrels:5,rdmg:6,rchg:4,rwid:6,mortdmg:5,mortrech:7,mortrad:6},['rail','mortar'],1,null,false); assert(R.G.rl.rg>0,'self-repair recorded on level 25 (build 313: regenerators arrive on 25)');
 });
 console.log('All '+n+' passed'); process.exit(0);

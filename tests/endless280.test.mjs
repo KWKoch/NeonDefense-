@@ -17,12 +17,12 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
 await new Promise(r=>setTimeout(r,200));
 const w=dom.window, R=w.__rr, d=w.document; assert(R,'game loaded: '+errs.join(' | '));
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-R.P.prog={belt:{best:19,sel:5,perf:{},eclr:{},stars:{}}}; R.P.world='belt'; R.P.en=50; R.P.slot2=1;
+R.P.prog={belt:{best:24,sel:5,perf:{},eclr:{},stars:{}}}; R.P.world='belt'; R.P.en=50; R.P.slot2=1;
 
-await t('closed until level 20 is beaten (build 309, was level 25)', async()=>{ assert(!R.endlessOpen()); assert(!/data-mode="x"/.test(R.battleHtml())); assert(!R.tryEndless()); });
+await t('closed until level 25 is beaten (build 313; build 309 had 20)', async()=>{ assert(!R.endlessOpen()); assert(!/data-mode="x"/.test(R.battleHtml())); assert(!R.tryEndless()); });
 
-await t('open after level 20: a third mode, the best and the leaderboard with each pilot\'s turret skin', async()=>{
-  R.P.prog.belt.best=20; assert(R.endlessOpen()); R.UI.endless=false; assert(/data-mode="x"/.test(R.battleHtml()));
+await t('open after level 25: a third mode, the best and the leaderboard with each pilot\'s turret skin', async()=>{
+  R.P.prog.belt.best=25; assert(R.endlessOpen()); R.UI.endless=false; assert(/data-mode="x"/.test(R.battleHtml()));
   R.UI.endless=true; R.LB.w=''; let h=R.battleHtml(); assert(/<h1>Endless<\/h1>/.test(h)); assert(/Loading/.test(h));
   R.LB.w='belt'; R.LB.rows=await w.RRcloud.lbTop('belt',10); h=R.battleHtml(); assert(/Ana B\./.test(h)&&/data-sk="ember"/.test(h),'skin beside the name'); assert(/lbr me/.test(h),'your row marked'); assert(/data-sk="std"/.test(h),'unknown skin falls back to Standard');
   assert.equal(R.lbName(),'Keith K.');

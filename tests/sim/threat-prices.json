@@ -1,0 +1,145 @@
+{
+ "level": 20,
+ "gear": {
+  "dmg": 12,
+  "rate": 9,
+  "pierce": 3,
+  "mortrech": 9,
+  "mortrad": 12,
+  "mortdmg": 11
+ },
+ "loadout": [
+  "mortar",
+  "rail"
+ ],
+ "squads": {
+  "rock": {
+   "dealt": 6,
+   "hp": 6,
+   "healed": 0,
+   "t": 1.400000000000001,
+   "alive": 0,
+   "price": 2
+  },
+  "dart": {
+   "dealt": 2,
+   "hp": 2,
+   "healed": 0,
+   "t": 0.8888888888888888,
+   "alive": 0,
+   "price": 0.7
+  },
+  "dart raid (3)": {
+   "dealt": 6,
+   "hp": 6,
+   "healed": 0,
+   "t": 1.5888888888888903,
+   "alive": 0,
+   "price": 2
+  },
+  "swarmer pack (5)": {
+   "dealt": 5,
+   "hp": 5,
+   "healed": 0,
+   "t": 1.5888888888888903,
+   "alive": 0,
+   "price": 1.7
+  },
+  "phantom": {
+   "dealt": 4,
+   "hp": 4,
+   "healed": 0,
+   "t": 1.1,
+   "alive": 0,
+   "price": 1.3
+  },
+  "leech": {
+   "dealt": 3,
+   "hp": 3,
+   "healed": 0,
+   "t": 1.4222222222222232,
+   "alive": 0,
+   "price": 1
+  },
+  "chunk": {
+   "dealt": 32,
+   "hp": 18,
+   "healed": 0,
+   "t": 1.6000000000000016,
+   "alive": 0,
+   "price": 10.7
+  },
+  "regen": {
+   "dealt": 15.000000000000002,
+   "hp": 15,
+   "healed": 0,
+   "t": 1.6000000000000016,
+   "alive": 0,
+   "price": 5
+  },
+  "tender": {
+   "dealt": 13.000000000000002,
+   "hp": 13,
+   "healed": 0,
+   "t": 1.6000000000000016,
+   "alive": 0,
+   "price": 4.3
+  },
+  "egg": {
+   "dealt": 26.999999999999996,
+   "hp": 27,
+   "healed": 0,
+   "t": 1.5777777777777793,
+   "alive": 0,
+   "price": 9
+  },
+  "shield": {
+   "dealt": 10,
+   "hp": 20,
+   "healed": 0,
+   "t": 3.22222222222222,
+   "alive": 0,
+   "price": 3.3
+  },
+  "brute": {
+   "dealt": 40.99999999999999,
+   "hp": 41,
+   "healed": 0,
+   "t": 1.6666666666666685,
+   "alive": 0,
+   "price": 13.7
+  },
+  "escort (brute, healer behind)": {
+   "dealt": 54,
+   "hp": 54,
+   "healed": 0,
+   "t": 1.6000000000000016,
+   "alive": 0,
+   "price": 18
+  },
+  "medic team (healer, 2 splitters)": {
+   "dealt": 77,
+   "hp": 49,
+   "healed": 0,
+   "t": 1.6000000000000016,
+   "alive": 0,
+   "price": 25.7
+  },
+  "screen (drone, 2 splitters)": {
+   "dealt": 74,
+   "hp": 56,
+   "healed": 0,
+   "t": 3.233333333333332,
+   "alive": 0,
+   "price": 24.7
+  },
+  "regen with healer": {
+   "dealt": 28.450000000000003,
+   "hp": 28,
+   "healed": 0.44999999999999996,
+   "t": 1.6666666666666685,
+   "alive": 0,
+   "price": 9.5
+  }
+ }
+}

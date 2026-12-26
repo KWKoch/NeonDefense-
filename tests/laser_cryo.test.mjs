@@ -57,7 +57,7 @@ await t('a shield drone covers itself and nearby mobs, and the laser does normal
 });
 await t('shield drones stay a small minority: a hard cap per wave and at most three on the field at once',async()=>{
   const w=await boot({}), R=w.__rr;
-  assert.strictEqual(R.droneCap(9),1); assert.strictEqual(R.droneCap(10),2); assert.strictEqual(R.droneCap(24),3); assert.strictEqual(R.DRONE_LIVE,3);
+  assert.strictEqual(R.droneCap(13),1); assert.strictEqual(R.droneCap(14),2); assert.strictEqual(R.droneCap(32),3);   /* build 313: the caps sit on the old road (OX), so old levels 10 and 20 are 14 and 32 */ assert.strictEqual(R.DRONE_LIVE,3);
   for(const lv of [8,9,10,14,18,24]){ R.startLevel(lv,'belt',false); const G=R.G; let mx=0;
     for(let wv=1;wv<=G.NW;wv++){ const o=R.buildWave(lv,wv); G.enemies.length=0;
       for(const q of o.ev){ G.waveT=q.t; G.events=[]; q.fn(); } mx=Math.max(mx,G.enemies.filter(e=>e.type==='shield').length); }

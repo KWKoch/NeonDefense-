@@ -55,19 +55,19 @@ await t('a real win: the fourth replay of the day pays less', async()=>{
   const p=[pay(),pay(),pay(),pay()]; assert(p[3]<p[0],'fourth replay '+p.join(','));
   assert.equal((P.rpd.n[R.rpdKey('belt',5,false)]),4);
 });
-await t('endless opens once level 20 is beaten and pays no crystals or gems', async()=>{
-  assert.equal(R.ENDLESS_OPEN,20); R.P.prog.belt.best=19; assert(!R.endlessOpen()); R.P.prog.belt.best=20; assert(R.endlessOpen());
+await t('endless opens once level 25 is beaten (build 313) and pays no crystals or gems', async()=>{
+  assert.equal(R.ENDLESS_OPEN,25); R.P.prog.belt.best=24; assert(!R.endlessOpen()); R.P.prog.belt.best=25; assert(R.endlessOpen());
 });
 await t('account level from lifetime XP; each weapon needs its account level and its crystals', async()=>{
-  assert.deepEqual(JSON.parse(JSON.stringify(R.WACCT)),{mortar:1,laser:6,cryo:9,rail:12});
+  assert.deepEqual(JSON.parse(JSON.stringify(R.WACCT)),{mortar:1,laser:8,cryo:15,rail:24});   /* build 313 */
   R.P.xpl=0; assert.equal(R.acctLv(),1); R.P.xpl=R.ACCT_XP(6)-1; assert.equal(R.acctLv(),5); R.P.xpl=R.ACCT_XP(6); assert.equal(R.acctLv(),6);
-  R.P.wown={}; R.cryAdd('pow',500); R.P.xpl=R.ACCT_XP(5); assert(!R.buyWeapon('laser'),'account level 5 cannot buy the laser'); assert(R.buyWeapon('mortar'));
-  R.UI.nav='arsenal'; R.renderArmory(); const tb=w.document.querySelector('[data-tab="laser"]'); assert(tb,'laser tab'); tb.click(); assert(/Account level 6/.test(w.document.getElementById('content').innerHTML),'the lock shows');
-  R.P.xpl=R.ACCT_XP(6); assert(R.buyWeapon('laser')); R.P.xpl=R.ACCT_XP(11); assert(!R.buyWeapon('rail')); R.P.xpl=R.ACCT_XP(12); assert(R.buyWeapon('rail'));
+  R.P.wown={}; R.cryAdd('pow',500); R.P.xpl=R.ACCT_XP(7); assert(!R.buyWeapon('laser'),'account level 7 cannot buy the laser'); assert(R.buyWeapon('mortar'));
+  R.UI.nav='arsenal'; R.renderArmory(); const tb=w.document.querySelector('[data-tab="laser"]'); assert(tb,'laser tab'); tb.click(); assert(/Account level 8/.test(w.document.getElementById('content').innerHTML),'the lock shows');
+  R.P.xpl=R.ACCT_XP(8); assert(R.buyWeapon('laser')); R.P.xpl=R.ACCT_XP(23); assert(!R.buyWeapon('rail')); R.P.xpl=R.ACCT_XP(24); assert(R.buyWeapon('rail'));
   assert(R.ACCT_XP(13)>R.ACCT_XP(12)&&R.ACCT_XP(12)-R.ACCT_XP(11)>R.ACCT_XP(3)-R.ACCT_XP(2),'levels get longer');
 });
-await t('talent tiers 2 and 3 wait for a second world', async()=>{
-  R.P.own={belt:true}; R.P.prog.belt.best=25; assert(!R.tnW2Ok()); R.P.own.w2x=true; assert(R.tnW2Ok()); delete R.P.own.w2x;
+await t('talent tier 2 opens at level 31 and the tier 3 capstone at 61 (build 313)', async()=>{
+  R.P.own={belt:true}; R.P.prog.belt.best=29; assert(!R.tnLvOk()); R.P.prog.belt.best=30; assert(R.tnLvOk(),'reaching 31'); assert(!R.tn3Ok()); R.P.prog.belt.best=60; assert(R.tn3Ok());
 });
 await t('Ultimates need 5 elite clears, Evolutions endless wave 15, then gems', async()=>{
   R.P.gems=99999; R.P.cu={}; R.P.prog.belt.eclr={}; R.P.eb={};
@@ -80,7 +80,7 @@ await t('Ultimates need 5 elite clears, Evolutions endless wave 15, then gems', 
 await t('crates grow with the frontier: the heavy crate is about five replays of the hardest open level', async()=>{
   const pk=R.PACKS.find(x=>x.id==='l'), sm=R.PACKS.find(x=>x.id==='s');
   R.P.prog.belt={best:3,sel:3,perf:{},eclr:{},stars:{}}; assert.equal(R.packCry(pk),pk.cry,'early: the fixed amount');
-  R.P.prog.belt={best:25,sel:25,perf:{20:true},eclr:{},stars:{}}; const f=R.frontier(); assert.deepEqual([f.n,f.el],[20,true]);
+  R.P.prog.belt={best:40,sel:25,perf:{20:true},eclr:{10:true},stars:{}}; const f=R.frontier();   /* build 313: elite 20 needs level 30 beaten and elite 10 cleared */ assert.deepEqual([f.n,f.el],[20,true]);
   assert.equal(R.packCry(pk),Math.max(pk.cry,Math.round(5*R.replayCry(20,true)))); assert(R.packCry(pk)>pk.cry,'late: bigger than fixed '+R.packCry(pk));
   const v=x=>R.packCry(x)/x.cost; assert(v(pk)>=v(sm),'the heavy crate stays the better value');
 });

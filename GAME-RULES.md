@@ -95,7 +95,66 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 313: one world of 80 levels (Dec 26 2026)
+Keith, Dec 25-26 2026: world 2 "just feels like a reskin", "I'm almost leaning towards using some of the mob art and adding levels and factions to the original
+world", then "Make it 80 levels, with a slower progression and a better mix of all mobs we like so far", then "Elite opens one chapter at a time from 30, and
+endless opens at 25. Plan the economy and then execute the whole thing", and "Make sure we are balancing by power rating and level threat budget". The plan
+is the Doc "Neon Defense: one world, 80 levels (plan)". Testing branch only (APK and site); production only by pull request. This section replaces the build 309
+items it names below; everything else in build 309 stands.
+- **One world, eight chapters of 10.** The Belt has 80 levels (LEVELS 80); world 2 (the Rime Rings) is gone as a world, along with its sky and stem city, its
+  health bands and the temporary level 20 gate. Each chapter ends on a boss level, its x5 level is a soft wall and its x1 level a breather (11, 21 ... 71).
+  Chapters 1-3 are the Reavers (the old roster spread over levels 1-25: phantom 11, splitter 13, leech 16, brute 18, egg 21, healer 23, regenerator 25);
+  chapter 4 brings the first Brood scouts (about 20%), chapter 5 is mostly Brood, chapter 6 both (they feed on each other), chapter 7 infested Reavers with Brood
+  traits, chapter 8 themed levels with everything. Level titles, rosters and the Brood shares per level are in BELT_PLAN (b: Brood share of an engine mob's
+  waves, i: infested share, picked per wave so a formation is one faction).
+- **The Brood.** Keith's four picks (spore sac set A, wasp and centipede set B, lantern jelly set C) plus a ring mite, glide ray, ice shard and crust beetle drawn
+  to match. Each rides the engine mob whose job it mirrors (BRD): sac = egg (bursts into mites), wasp = dart, mite = swarm and hatchling, centipede = leech,
+  glide ray = Invader (formations), lantern jelly = healer, ice shard = meteor (splits), crust beetle = brute (ice crust cracks at half health). Debuts: sac and
+  mite 32, wasp 34, centipede 38, ray 42, jelly 44, shard 46, beetle 48. Traits (from build 309's world 2): regrowth unless burning, heat weakness (laser and
+  burning shells x1.3), cold-adapted (cryo only slows them), burns spread through packs. Mechanics by level (BMECH): molting 42-50 and 62-69 (and 75), the food
+  chain from 52 (in chapter 6 beetles and centipedes also eat Reaver swarms and meteors), biomass from 55, ring shadows as chapter 8's twist (never with
+  molting), the twin-sun cycle from 51; breathers run none. The living city is off until Keith decides (default).
+- **Bosses.** 5 Rock Hauler, 10 Formation Commander, 20 Prism Warden, 30 Hive Carrier, 40 Core Dreadnought, 50 Ring Leviathan, 60 Hive Mother, 70 Infested
+  Dreadnought (new), 80 Ring Sovereign (the final boss). The Brood bosses launch Brood creatures and are redrawn in the Brood style (centipede Leviathan, spore-sac
+  Hive Mother, lantern-jelly Sovereign). The Infested Dreadnought fights as the Dreadnought, and a lost plate regrows after 20 s unless its hull is burning,
+  up to 3 times (elite: 12 s, up to 6). First guesses (defaults). Boss health over the old Mothership (BOSS_HPX), refit so a fight lasts about three to four
+  minutes at the average player's power on each boss level: Hauler 6.3, Commander 6.7, Warden 10.2, Carrier 16.2, Dreadnought 24.7, Leviathan 10.9, Hive
+  Mother 6.9, Infested Dreadnought 5.9, Sovereign 2 (it is the mega boss, x2.5). Measured fights on wins: 173, 240, 245, 202, 189, 180, 252, 271 and 177 s.
+  Elite boss health multipliers are unchanged from build 309 and not re-timed for the new levels yet.
+- **The stretched scale.** DL: levels 6-40 climb 9/7 of an old step each (level 40 = old level 25 = step 50), levels 41-80 one step each (level 80 = step 90).
+  DS (income per level) follows the step: 9/7 in 6-40, 1 in 41-80. DX caps the scale at 50 for wave count, speed, late pace and wave size, so the Brood arc gets
+  tougher mobs, not faster or longer waves.
+- **Economy.** First-clear pay follows the step (as before) times the chapter factor 0.92^(chapter-1) (0.56 in chapter 8). Replays and elite pay as in build 309.
+  Upgrade lines: base length to level 30, 1.5x from 31, 2x from 51, 2.5x from 71, by the best level reached. Talent prices stay where they were (priced at
+  levels 36 and 40, old 23 and 25). Weapons by account level: mortar 1, laser 8, cryo 15, rail 24.
+- **Gates.** Endless and the weekly league open after beating 25; the second-slot buy opens at 25; the second slot is earned by the first elite clear or by
+  beating 40 (default). Tier 2 talents at 31, the tier 3 capstone at 61. Elite opens one chapter at a time from 30: elite chapter 1 once 30 is beaten, each later
+  elite chapter c once normal 10c is beaten and elite 10(c-1) is cleared; each elite level still needs a perfect clear of its normal level.
+- **Balance by power rating and threat budget (Keith: "Make sure we are balancing by power rating and level threat budget").** The average player's power
+  rating by level comes from the economy model (tests/sim/power-curve.json: about 56 at level 40, 514 at 80). Each level's threat is every mob its waves plan,
+  priced by the measured effort to break it (threat-prices.json), times the measured Brood and infested multipliers (brood-prices.json, 0.82 to 1.1) and a
+  factor per Brood mechanic (molting 1.12, food 1.06, biomass 0.95, shadows 1.05; first guesses). Budget = K x CHK x power x sawtooth: K 69 (the median of four
+  sim anchors), CHK 1 in chapters 1-3 (about 3 first-try wins in 4) and 1.35 from chapter 4 (the plan's "about two tries a level"), sawtooth 0.86 breather,
+  1.12 soft wall, 1.1 boss level. Each level's health band (LVBAL_FIT) puts its threat on its budget. The sims then play every level; levels where they show the
+  budget misses (the model underprices shield domes and phantoms in a mix) get a sim trim (LVBAL_SIM), listed in the Doc's balance report.
+  The sims played all 74 non-boss levels: 44 landed on budget; 30 broke the curve and carry a sim trim (LVBAL_SIM). Health cut (harder than priced, mostly
+  shield-drone and phantom mixes): 8, 9, 11, 12, 17, 18, 23, 29, 34, 35, 62, 64, 65, 68, 73, 75. Health raised (easier than priced, mostly meteor and Brood sac
+  mixes): 15, 25, 32, 33, 36, 37, 38, 42, 43, 46, 47, 56, 66, 74. Boss levels are set by the sims against their wall aims. Keith's rule says fix a dominating
+  squad rather than lower toughness: re-measuring shield drones and phantoms in real waves was offered (Dec 26 2026) so the budget can set those levels itself.
+- **Elite (build 313).** Elite n is built for the power of about normal level 30+n (elite chapter c opens at about normal 30+10(c-1)); past elite 50 the elite
+  player's power keeps growing 4% a level on elite pay (an assumption). Its base health is normal 30+n's (capped at 80) and ELITE_TRIM puts each elite level on
+  its budget, Ke 66 (sim anchors elite 14, 34 and 57 at about half of first tries won); elite 1-5 sit 2.19x over budget (anchor elite 4). Replaces build 309's
+  elite trims.
+- **Power curve: the stronger weapon stays equipped (build 313).** The average player who has just bought a weapon keeps the stronger one equipped until
+  the new one's lines catch up (tests/sim/lib.mjs loadoutFor). Before this the curve dipped at level 19, where a fresh cryo replaced a levelled mortar;
+  power at 19 to 37 rose 2-20%, so LVBAL_FIT for 19-37 was refit from the new budgets and the sims re-played 19-37 (level 37's trim 0.501 -> 0.42).
+  Elite 1 and 7 borrow normal 31's and 37's health, so their ELITE_TRIM was scaled back by the same ratio and their toughness is unchanged.
+  The curve never drops (tests/powercurve.test.mjs).
+- **Crowd scale.** An elite level counts bodies like the level ELITE_CNT 17 later (was 10; 17 levels on the stretched scale are the old 10).
+- **Second slot text.** The locked slot reads "Elite clear or level 40", which keeps that panel within 20 words.
+
 ## Build 309: tonight's design (Dec 26 2026)
+Build 313 (above) replaces these items: world 2, the per-world caps, endless at 20, the slot buy at 20, weapons by account level 6/9/12, talents in world 2, the boss levels, and the elite trims.
 Keith, Dec 25-26 2026, after a long design talk: "Build all of tonight's updates". Testing branch only (APK and site); production only by pull request.
 Numbers Keith left open use the defaults below; each is marked "default" and can be changed.
 - **Difficulty for the turret-first player.** "the ease of it" vs challenge: levels are tuned for a turret-first average player (tests/sim/players.json bias:
@@ -435,4 +494,8 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   soft wall, hard wall; see Build 309 above).
 - Build 309 tests (need jsdom): `tests/econ309.test.mjs` (steps, income, elite pay, replay drop-off, endless at 20, account level, talents in world 2, card
   locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
-  `tests/world2_309.test.mjs` (world 2 rules and mechanics).
+  `tests/world2_309.test.mjs` (world 2 rules and mechanics; replaced in build 313).
+- Build 313 (needs jsdom): `tests/brood313.test.mjs` (80 levels and chapters, the stretched scale and chapter pay, Brood creatures and infested Reavers, their
+  mechanics by level, the Infested Dreadnought, the gates at 25, 31, 40 and 61, weapons by account level, elite by chapter). The Rules check plays levels
+  4, 7, 11, 15, 21, 25, 35, 40, 45, 55 and 65 against the 80-level aims. Balance tools: `tests/sim/power-curve.mjs`, `tests/sim/threat-price.mjs`,
+  `tests/sim/brood-price.mjs`, `tests/sim/level-budget.mjs` (normal and `--elite`).

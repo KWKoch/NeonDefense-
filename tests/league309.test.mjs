@@ -21,7 +21,7 @@ async function boot(store){
 }
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const base={lv:{},prog:{belt:{best:12,sel:12,perf:{},eclr:{},stars:{}}},gems:0,intro:1,lvx:3};
-const w=await boot({'rave-rampart-v5':JSON.stringify({lv:{},prog:{belt:{best:20,sel:20,perf:{},eclr:{},stars:{}}},gems:0,intro:1,lvx:3,en:50})}); const R=w.__rr;
+const w=await boot({'rave-rampart-v5':JSON.stringify({lv:{},prog:{belt:{best:25,sel:25,perf:{},eclr:{},stars:{}}},gems:0,intro:1,lvx:3,en:50})}); const R=w.__rr;
 await t('the week starts on Monday (UTC)', async()=>{ assert.equal(R.lgWeek(Date.UTC(2026,11,26,12)),'2026-12-21'); assert.equal(R.lgWeek(Date.UTC(2026,11,28,0,0,1)),'2026-12-28'); });
 await t('AI pilots are marked, sit under the tier mark (very beatable), and are the same all week', async()=>{
   const b=R.lgBots('2026-12-21',0,29); assert.equal(b.length,29); assert(b.every(x=>x.ai&&x.wave<R.LG_TIERS[0].mark)); assert.deepEqual(JSON.parse(JSON.stringify(R.lgBots('2026-12-21',0,29))),JSON.parse(JSON.stringify(b)));
@@ -44,7 +44,7 @@ await t('week end: promotion needs the tier mark, the reward waits to be claimed
   P.lg.wk='2026-01-19'; P.lg.runs=1; P.lg.best=R.LG_TIERS[0].mark-1; R.lgState(); assert.equal(P.lg.tier,0,'under the mark: stays');
 });
 await t('an endless run over posts to the league and pays no crystals', async()=>{
-  R.P.prog.belt.best=20; R.P.en=50; R.UI.endless=false; assert(R.tryEndless()); const G=R.G; G.teachQ=[]; G.state='playing'; G.wave=9; G.hp=0; R.gameOver();
+  R.P.prog.belt.best=25; R.P.en=50; R.UI.endless=false; assert(R.tryEndless()); const G=R.G; G.teachQ=[]; G.state='playing'; G.wave=9; G.hp=0; R.gameOver();
   assert.equal(R.P.lg.best,8); assert.deepEqual(JSON.parse(JSON.stringify(R.G.lastGot)),{});
 });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);
