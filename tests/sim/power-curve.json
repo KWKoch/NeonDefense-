@@ -172,7 +172,7 @@
      12
     ],
     "laser": [
-     10,
+     11,
      12
     ],
     "cryo": [
@@ -183,11 +183,11 @@
   },
   "11": {
    "average": 12,
-   "careful": 14,
+   "careful": 13,
    "byWeapon": {
     "rail": [
      13,
-     15
+     14
     ],
     "laser": [
      13,
@@ -205,14 +205,14 @@
    "byWeapon": {
     "rail": [
      15,
-     18
+     17
     ],
     "laser": [
      15,
      17
     ],
     "cryo": [
-     11,
+     12,
      13
     ]
    }
@@ -223,14 +223,14 @@
    "byWeapon": {
     "rail": [
      16,
-     20
+     18
     ],
     "laser": [
-     16,
-     19
+     17,
+     20
     ],
     "cryo": [
-     12,
+     13,
      15
     ]
    }
@@ -241,11 +241,11 @@
    "byWeapon": {
     "rail": [
      18,
-     23
+     20
     ],
     "laser": [
      19,
-     21
+     22
     ],
     "cryo": [
      14,
@@ -255,11 +255,11 @@
   },
   "15": {
    "average": 20,
-   "careful": 23,
+   "careful": 24,
    "byWeapon": {
     "rail": [
      23,
-     24
+     27
     ],
     "laser": [
      22,
@@ -267,187 +267,187 @@
     ],
     "cryo": [
      16,
-     19
+     20
     ]
    }
   },
   "16": {
    "average": 23,
-   "careful": 27,
+   "careful": 28,
    "byWeapon": {
     "rail": [
-     27,
-     30
+     26,
+     32
     ],
     "laser": [
-     24,
-     29
+     25,
+     30
     ],
     "cryo": [
-     18,
-     22
+     19,
+     23
     ]
    }
   },
   "17": {
-   "average": 25,
-   "careful": 29,
+   "average": 28,
+   "careful": 33,
    "byWeapon": {
     "rail": [
-     29,
-     32
+     32,
+     37
     ],
     "laser": [
-     26,
-     32
+     29,
+     36
     ],
     "cryo": [
-     20,
-     24
+     22,
+     26
     ]
    }
   },
   "18": {
-   "average": 29,
-   "careful": 35,
+   "average": 33,
+   "careful": 39,
    "byWeapon": {
     "rail": [
-     34,
-     40
+     38,
+     46
     ],
     "laser": [
-     30,
-     37
+     34,
+     41
     ],
     "cryo": [
-     23,
-     28
+     26,
+     30
     ]
    }
   },
   "19": {
-   "average": 33,
-   "careful": 43,
+   "average": 38,
+   "careful": 45,
    "byWeapon": {
     "rail": [
-     41,
-     50
+     45,
+     55
     ],
     "laser": [
-     33,
+     39,
      45
     ],
     "cryo": [
-     26,
+     30,
      34
     ]
    }
   },
   "20": {
-   "average": 39,
-   "careful": 47,
+   "average": 42,
+   "careful": 50,
    "byWeapon": {
     "rail": [
      49,
-     53
+     59
     ],
     "laser": [
-     39,
-     49
+     43,
+     51
     ],
     "cryo": [
-     30,
-     38
+     35,
+     40
     ]
    }
   },
   "21": {
-   "average": 47,
-   "careful": 57,
+   "average": 49,
+   "careful": 60,
    "byWeapon": {
     "rail": [
-     56,
-     65
+     60,
+     77
     ],
     "laser": [
-     49,
-     59
+     46,
+     58
     ],
     "cryo": [
-     37,
+     40,
      46
     ]
    }
   },
   "22": {
-   "average": 55,
-   "careful": 64,
+   "average": 54,
+   "careful": 70,
    "byWeapon": {
     "rail": [
-     66,
-     77
+     64,
+     92
     ],
     "laser": [
-     57,
-     63
+     53,
+     66
     ],
     "cryo": [
-     42,
-     51
+     46,
+     53
     ]
    }
   },
   "23": {
-   "average": 62,
-   "careful": 76,
+   "average": 64,
+   "careful": 79,
    "byWeapon": {
     "rail": [
-     71,
-     95
+     76,
+     98
     ],
     "laser": [
-     65,
-     73
+     61,
+     76
     ],
     "cryo": [
-     50,
-     59
+     54,
+     63
     ]
    }
   },
   "24": {
-   "average": 72,
-   "careful": 89,
+   "average": 74,
+   "careful": 93,
    "byWeapon": {
     "rail": [
-     83,
-     114
+     90,
+     117
     ],
     "laser": [
-     75,
-     83
+     70,
+     88
     ],
     "cryo": [
-     59,
-     69
+     61,
+     74
     ]
    }
   },
   "25": {
-   "average": 82,
-   "careful": 99,
+   "average": 84,
+   "careful": 108,
    "byWeapon": {
     "rail": [
-     100,
-     120
+     105,
+     139
     ],
     "laser": [
-     82,
-     95
+     80,
+     101
     ],
     "cryo": [
-     65,
-     83
+     66,
+     84
     ]
    }
   }

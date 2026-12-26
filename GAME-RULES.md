@@ -113,9 +113,12 @@ Numbers Keith left open use the defaults below; each is marked "default" and can
 - **Longer lines, less income.** "we again double the weapons progression steps and reduce income per level". Every smooth upgrade line has twice the steps
   again at half the gain each (lines counting whole things, like Pierce, keep theirs); saves carry over at double, same power (P.lvx 3). Defaults: income per
   level x0.85; per-step price follows level/steps (same top power costs twice the crystals). World 1 lines max out during elite ("lvl 1 lines get maxed in elite").
-- **Elite levels refit (default, first pass).** Elite trims fit the turret-first player with two base defenses after the first elite clear: about half of first tries win;
-  elite 5 and 10 are hard walls won about half the time after 5 replays' upgrades. Elite 1 is set by hand under elite 2 (the model plays it with two base defenses,
-  the real one has one). Elite 11 to 25 keep the old elite 10 trim until they are refit. Trims 2.5 / 5.4 / 2.5 / 1.16 / 1.68 / 0.39 / 0.28 / 0.17 / 0.19 / 0.075, then 0.24.
+- **Elite levels refit (default, first pass).** Every elite level is fit to the turret-first player with two base defenses after the first elite clear:
+  about half of first tries win, and the boss walls 5, 10, 15, 20 and 25 are hard walls won about half the time after 5 replays' upgrades ("about 5").
+  Elite 1 is set by hand under elite 2 (the model plays it with two base defenses, the real one has one). Trims for elite 1 to 25: 2.5 / 5.4 / 2.5 / 1.16 /
+  0.712 / 0.39 / 0.28 / 0.17 / 0.19 / 0.098 / 0.186 / 0.138 / 0.208 / 0.2 / 0.208 / 0.422 / 0.25 / 0.407 / 0.26 / 0.25 / 0.548 / 0.364 / 0.891 / 0.392 / 0.351.
+- **Turret round size (Dec 26 2026).** Keith: the massive rounds coming from the turret look bad. Round size, muzzle flash and hit splash scale with the damage
+  line's level in old steps (L0), so the doubled steps of build 309 no longer draw rounds up to twice as big; they match their pre-309 size.
 - **Elite counts.** "Just crystals, but make the economy respect the walls. We want some grinding or buying to happen." Default: elite clears pay 2.2x a normal
   clear (was 1.6x). Replays of one level and mode pay in full 3 times a day, then half, a quarter, never under a quarter (default); the featured level is exempt.
 - **Crates sized to the walls.** Default: a crate holds at least its fixed amount, or 0.4 / 1.6 / 5 replays of the player's frontier (highest open elite level,
@@ -134,15 +137,22 @@ Numbers Keith left open use the defaults below; each is marked "default" and can
   policy: "Developers must not attempt to deceive users"). Settlement is simulated on the device on testing; real weekly payouts need a server-side
   settlement (Cloud Function) and Keith's go-ahead.
 - **A boss per boss level.** "we need different bosses for each boss level", "boss hp much higher so it takes longer to defeat", "Elite bosses are same but with
-  added capabilities", "the boss strat rotates not the loadout", "3 to 4 min". World 1: level 10 Formation Commander (escorts shield it, it speeds up as they
-  fall), level 20 Hive Carrier (two launch bays halve the damage it takes until they fall), level 25 Core Dreadnought (armor plates crack off each quarter,
-  a shield core the laser hunts, swarm launches). World 2: level 10 Ring Leviathan, level 20 Hive Mother, level 25 Prism Warden (resistance rotates mid-fight,
-  shown by its colour: "Rotate mid-fight"). Each boss rotates among three tactics every 38 s and at each quarter of its health, with a callout and a short
-  wind-up. Its health leaves out the level's band (BOSS_HPX) and its attack rate is calmed for the long fight (BOSS_PRESS), tuned so a fight lasts about two
-  to three and a half minutes at the average player's power (defaults: health x3.6 / 19 / 21.6 world 1, x75 / 100 / 62 world 2 over the old Mothership;
-  attacks 1 / 5 / 8 and 8 / 17 / 16 times slower). An elite boss is the same fight with 6x the health (default, elite players bring two base defenses). Elite abilities: Commander's escort shield repairs its hull; Carrier's bays rebuild once; Dreadnought's plates
-  regrow once at half health; Leviathan looses two eels a lunge and sheds faster; Hive Mother's sacs regrow once; Prism Warden turns every 20 s.
-  Rock Hauler was not placed (no boss level left for it).
+  added capabilities", "the boss strat rotates not the loadout", "3 to 4 min", then "We agreed on all build items. Ensure they are completed as agreed" (all five
+  world 1 ideas). World 1: level 5 Rock Hauler (a tug towing a huge meteor; the rock breaks big, medium, small, one size each quarter, dropping real rocks),
+  level 10 Formation Commander (escorts shield it, it speeds up as they fall), level 15 Prism Warden (resists bullets, blasts or energy one at a time, shown by
+  its colour, rotating mid-fight: "Rotate mid-fight"), level 20 Hive Carrier (two bays halve the damage it takes until they fall; tractor beams lower its squads),
+  level 25 Core Dreadnought (armor plates crack off each quarter and under rail hits, a shield core the laser hunts, swarm launches). The Hauler and the Warden
+  had no level agreed (defaults): the Hauler sits on 5, whose story already says someone is aiming the rocks, and the Warden on the level 15 wall, where its
+  rotation tests the single support slot. World 2: level 10 Ring Leviathan (sheds mite clouds that molt, dives in phases, an armored head the rail cracks),
+  level 20 Hive Mother (births spore pods; her egg sacs are weak points and the fight changes as each bursts), level 25 Ring Sovereign (working name), the world
+  boss that brings every world 2 mechanic in phases, one season at a time (molting, food chain, biomass harvest, ring shadows; never molting with shadows).
+  Each boss rotates among its tactics every 38 s and at each quarter of its health, with a callout and a short wind-up. Its health leaves out the level's band
+  (BOSS_HPX) and its attack rate is calmed for the long fight (BOSS_PRESS), tuned so a fight lasts about three to four minutes at the average player's power
+  (defaults, refit with barrels firing together: health x7.5 / 4 / 9 / 22 / 24 world 1, x95 / 100 / 62 world 2 over the old Mothership; attacks 1 / 1 / 9 / 5 / 8 and 8 / 17 / 16 times
+  slower). An elite boss is the same fight with 6x the health (9x for the Hauler, 5x for the Carrier, 4x for the Dreadnought, set from measured fight lengths), default, since elite players bring two base
+  defenses. Elite abilities: Hauler hooks a fresh rock once; Commander's escort shield repairs its hull; Warden turns twice as often; Carrier's bays rebuild
+  once; Dreadnought's plates regrow once at half health; Leviathan looses two eels a lunge and sheds faster; Hive Mother's sacs regrow once; Sovereign changes
+  season twice as often. Boss levels 5 and 15 now count as boss levels everywhere (final boss wave, boss music, no mutators, boss pay).
 - **Armor breaks animate and leave debris.** "Make all armor breaks visible animations and leave debris", "Visual only". An armor-break effect starting on an
   armored mob (Armor Shred, Shred Rounds, Rubble Shells, Nutcracker), boss plates and armored hulls dying throw plates that land and fade over 7 s (at most 40).
 - **Readability.** "Reduce level tool tips so we aren't just telling them what to use": mob notes, briefs, the level tip and the new-enemy card describe, never
