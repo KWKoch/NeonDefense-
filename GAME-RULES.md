@@ -95,6 +95,22 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 318: the 2099 moon base story, invaders first, a hands-on walkthrough (Dec 26 2026)
+Keith: "This is earth year 2099, our recent moon base and subsequent inter galaxy exploration has seemingly caught the attention of alien civilizations. We
+soon realize that after they capture our envoy ship, that their intentions are not peaceful. Defend the moonbase. (also why are first mobs asteroids again? We
+changed that to the green marching mobs) fix that, also fix the plot and cinematics. Including an intuitive walk through (touch vs mouse auto detected)".
+- **Level 1:** its first wave is one row of five green marching invaders (it was still the old five-meteor opener, kept from before build 309's roster change).
+  Level 1 has no meteors; they arrive from level 2.
+- **Story (STORY):** Earth, 2099. Halcyon, our first moon base, opened the way to the stars; we sent an envoy ship, the Reavers took it, and their fleet turned
+  on the Moon. You are RAVE, the base's defense. The Brood are a second, living civilization that follows the Reavers. Kept from before: the names Halcyon and
+  RAVE, the Reavers and the Brood. Added: the envoy ship's beacon behind the Reaver gate (39) and the Dreadnought as the ship that took it (40).
+- **Cinematic (CINE, 33 s):** Earth over the Moon and the base (0 s); our envoy ship lifts off (6.5 s); the Mothership arrives and pulls it aboard in a beam
+  (13.5 s); rocks rain on the base (17.5 s); RAVE wakes and fires (21.5 s); title and "Defend the moon base." (29 s). Replay: Settings > Opening story.
+- **Walkthrough (COACH.run):** the first run teaches by doing. Card 1 shows the controls for the device in use (touch: drag or tap; mouse: move; read from the
+  last press, AIM). Then two live "Try it" prompts let the run go on: slide the turret (160 px of travel) and take down three invaders (each has a 15 s / 25 s
+  fallback). The last card shows the line to hold. The live prompt's words switch if the player changes device. Replay: Settings > Tutorials.
+- Checks: tests/story318.test.mjs; the phone check screenshots each cinematic beat and the walkthrough on touch and on a PC.
+
 ## Build 317: level goals on the loadout screen (Dec 26 2026)
 Keith: "Move the level goals to the load out screen". A normal level's three star goals (clear, hold the ozone share, the featured-mob goal) show on the
 loadout screen that opens before the level, with earned stars lit; they no longer sit on the Battle screen under the briefing. Elite and endless have no star

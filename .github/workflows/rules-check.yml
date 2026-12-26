@@ -77,3 +77,6 @@ jobs:
       # build 317: level goals on the loadout screen
       - run: node tests/goals317.test.mjs
         if: success() || failure()
+      # build 318: 2099 moon base story, invaders first on level 1, hands-on walkthrough
+      - run: node tests/story318.test.mjs
+        if: success() || failure()

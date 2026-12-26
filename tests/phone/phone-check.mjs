@@ -106,6 +106,9 @@ async function runDevice(d, url, expectBuild) {
   const intro = page.locator('#introov button', { hasText: 'Skip' });  // the opening cinematic has Skip and (after 33 s) Begin
   if (await intro.isVisible().catch(() => false)) {
     await shot(page, '01-intro');
+    // build 318: one screenshot per beat of the 2099 moon base cinematic (Earth, envoy launch, beam, rocks, RAVE, title)
+    for (const [sec, nm] of [[3, '01a-cine-earth'], [10, '01b-cine-envoy'], [15.8, '01c-cine-envoy-taken'], [19.5, '01d-cine-rocks'], [26.5, '01e-cine-rave'], [31, '01f-cine-defend']]) {
+      await page.evaluate(x => window.__cineSeek && window.__cineSeek(x), sec); await page.waitForTimeout(800); await shot(page, nm); }
     await intro.tap();
     chk('tap on Skip ends the cinematic', await page.waitForFunction(() => !document.getElementById('introov'), null, { timeout: 5000 }).then(() => true, () => false));
   } else chk('opening cinematic shows for a new player', false, 'no Skip button');
@@ -516,6 +519,16 @@ async function runDevice(d, url, expectBuild) {
     await page.waitForTimeout(400); await shot(page, '13-level1-end');
     chk('a fresh player\'s level 1 plays to the end in the real browser with no script error', !!st && (st.state === 'won' || st.state === 'over') && errors.length === e0, JSON.stringify(st) + ' ' + errors.slice(e0, e0 + 3).join(' | ')); }
   chk('no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  // build 318: the first-run walkthrough on a touch screen shows the touch controls, then a live "Try it" prompt
+  { const w1 = await page.evaluate(async () => { window.__forceTeach = true; const R = __rr; R.P = R.newP(); const P = R.P; P.intro = 1; P.tut = { v2: 1, tour: 1 }; R.MAN.ai = false; R.startLevel(1, 'belt', false);
+      const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; R.coach('run', true); await new Promise(r => setTimeout(r, 600));
+      return (document.querySelector('#coach .ccard') || {}).textContent || ''; });
+    await shot(page, '13-walkthrough-controls');
+    chk('walkthrough shows the touch controls on a touch screen', /Drag, or tap/.test(w1), w1.slice(0, 90));
+    const w2 = await page.evaluate(async () => { __rr.coachNext(); await new Promise(r => setTimeout(r, 500)); return { t: (document.querySelector('#coach .ccard') || {}).textContent || '', s: __rr.G.state }; });
+    await shot(page, '13b-walkthrough-try-it');
+    chk('walkthrough then lets the run go on with a "Try it" prompt', w2.s === 'playing' && /Drag left and right/.test(w2.t), w2.s + ' ' + w2.t.slice(0, 80));
+    await page.evaluate(() => { __rr.coachEnd(); window.__forceTeach = false; }); }
   await browser.close();
   return { id: d.id, label: d.label, build, checks, shots, errors };
 }
@@ -592,17 +605,22 @@ async function runPc(url) {
   await shot('01-level-start');
   chk('PC: the click that starts the level never reaches the field (turret stays put, no field press)', trace.every(x => / x300 /.test(x)) && !(await page.evaluate(() => __ev.length)), trace[0] + ' ... ' + trace.at(-1));
   // click through the in-battle tips with the mouse, then show the aiming tip as a PC player sees it
-  for (let k = 0; k < 4; k++) { const t = await page.evaluate(() => { const c = document.querySelector('#coach .ccard'); return c ? (c.querySelector('h3') || {}).textContent : ''; });
+  for (let k = 0; k < 4; k++) { const t = await page.evaluate(() => { const c = document.querySelector('#coach:not(.live) .ccard'); return c ? (c.querySelector('h3') || {}).textContent : ''; });   // build 318: a live "Try it" prompt has no Next button
     if (t === 'Move the turret') { await page.waitForTimeout(1500); await shot('02-aim-tip-pc'); chk('PC: the aiming tip tells a mouse player to move the mouse', /Move the mouse to slide/.test(await page.evaluate(() => document.querySelector('#coach .ccard').textContent))); break; }
     if (!t) break; await mclick(page.locator('#coach button[data-c="next"]')); await page.waitForTimeout(500); }
   console.log('  NOTE PC start trace: ' + trace.join(' | ') + ' ; canvas events: ' + (await page.evaluate(() => __ev.join(' ')) || 'none'));
   // build 298 (Keith: "When the game starts movement should be tied to mouse movement without a click"): close the tip, then only move the mouse
   { const g = page.locator('#coach button[data-c="next"]'); if (await g.isVisible().catch(() => false)) await mclick(g); }
   await page.waitForFunction(() => __rr.G.state === 'playing', null, { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(400);
+  // build 318: the walkthrough's live "Try it" prompt, in mouse words, waits for the turret to slide
+  const tryIt = await page.evaluate(() => (document.querySelector('#coach.live .ccard') || {}).textContent || '');
+  await shot('02b-walkthrough-try-it-pc'); chk('PC: the walkthrough asks a mouse player to move the mouse', /Move the mouse left and right/.test(tryIt), tryIt.slice(0, 90));
   const cb = await page.locator('#c').boundingBox(); const follow = [];
   const clearCards = async () => { for (let k = 0; k < 4; k++) { const b = page.locator('#teachov .tcard button, #coach button[data-c="next"]').first(); if (!(await b.isVisible().catch(() => false))) break; await mclick(b); await page.waitForTimeout(400); } };
   for (const fx of [0.15, 0.85]) { await clearCards(); await page.mouse.move(cb.x + cb.width * fx, cb.y + cb.height * 0.5, { steps: 6 }); await page.waitForTimeout(700);
-    follow.push(await page.evaluate(() => Math.round(__rr.T.x)) + (await page.evaluate(() => __rr.G.state === 'playing') ? '' : '(' + await page.evaluate(() => __rr.G.state) + ')')); }
+    follow.push(await page.evaluate(() => Math.round(__rr.T.x)) + (await page.evaluate(() => __rr.G.state === 'playing') ? '' : '(' + await page.evaluate(() => __rr.G.state) + ')'));
+    if (fx === 0.15) { const i = await page.evaluate(() => { const c = __rr.coachNow(); return c ? c.i : -1; }); chk('PC: sliding the turret moves the walkthrough on', i >= 2, 'step ' + i);
+      await page.evaluate(() => __rr.coachEnd()); } }
   await shot('03-mouse-steers');
   { const r = await enemyCardsFit(page); const [n, bad] = r.split('|'); chk('PC: every new-enemy card fits its art inside the frame (' + n + ' mobs)', !bad, bad);
     await showEnemyCard(page, 'chunk'); await page.waitForTimeout(400); await shot('03b-new-enemy-splitter-pc'); await closeEnemyCard(page); }

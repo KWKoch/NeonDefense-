@@ -1746,29 +1746,32 @@ const CARGON={swarm:5,dart:3,phantom:2,leech:2};
 const THEME={rock:'Rock Field',dart:'Dart Run',swarm:'Swarm Tide',invader:'Fleet Advance',shield:'Shield Wall',phantom:'Phantom Raid',chunk:'Splitter Storm',brute:'Heavy Siege',leech:'Latcher Hunt',tender:'Hive Rising',egg:'Brood Nest',regen:'Hydra Pit'};
 const BRIEF={rock:'Meteors are falling through the Belt.',dart:'These contacts are fast and weave from side to side, which makes them hard to hit.',swarm:'Packs of tiny ships will arrive in numbers too large to count.',invader:'A fleet is marching toward the city in tight formation.',shield:'Shield drones lead squads and cover the mobs behind them with a dome.',phantom:'These ships warp in and blink from place to place, so they rarely appear where you expect.',chunk:'This level has dense rock that splits into smaller pieces when it breaks.',brute:'Heavily plated ships are coming. They are slow, and they keep advancing.',leech:'Latchers latch on at the ozone layer and drain the base, healing as they feed.',tender:'Tenders heal everything near them.',egg:'Brood sacs hover over the field and hatch swarmlings.',regen:'Hydra cells regrow quickly.'};
 const WORLD_INTRO={nebula:'Welcome to the Swarm Nebula. The Brood has built its nest here, around the Hive Bloom, and it will attack anything that comes near its young.',armada:'Welcome to the Iron Armada. The Ironclad fleets gather here and build their hulls from stolen steel. They are preparing for a larger attack.',rift:'Welcome to the Plasma Rift. The Wraiths live in a tear in space and feed on raw light, and they attack anything that crosses it.',void:'Welcome to the Void Gate. The Hollow guard the way through, and they were here long before anyone else. They do not want visitors.'};
+/* build 318 (Keith, Dec 26 2026): "This is earth year 2099, our recent moon base and subsequent inter galaxy exploration has seemingly caught the attention of
+   alien civilizations. We soon realize that after they capture our envoy ship, that their intentions are not peaceful. Defend the moonbase." Kept from before:
+   the base is Halcyon, you are RAVE, the Reavers are the raiders (they took the envoy), the Brood are a second, living civilization that follows them. */
 const STORY={
-  intro:['Halcyon is the last city in the Belt that still has power. The Reavers have come to take it.','You are RAVE, the defense system that protects the Rampart. Keep the city alive for as long as you can.'],
+  intro:['Earth, 2099. Our first moon base, Halcyon, opened the way to the stars, and someone out there noticed.','They took our envoy ship. You are RAVE, the defense system of Halcyon. Defend the moon base.'],
   belt:{
-    1:'Transmission 01. Raiders are approaching and throwing rocks ahead of their ships. Hold the line, RAVE.',
-    5:'These rocks are being thrown at the city instead of drifting in by chance. Someone out there is aiming them.',
-    10:'A Formation Commander has arrived at the head of its own fleet. It is draining the city\'s power instead of destroying it, and Halcyon\'s lights are starting to dim.',
-    11:'These contacts do not appear on radar until they are already here. The Reavers are adapting to our defenses.',
-    20:'The Prism Warden guards the way deeper into the Belt. Its armor changes colour, and each colour turns away a different kind of fire.',
-    21:'The raiders are digging in. They are bringing the whole fleet into the Belt.',
+    1:'Transmission 01. The ships that took our envoy are here, marching on Halcyon in formation. Hold the line, RAVE.',
+    5:'They are throwing rocks at the base from orbit. Someone out there is aiming them.',
+    10:'A Formation Commander leads this wave. It is trying to drain the base\'s power instead of destroying it.',
+    11:'These contacts do not show on radar until they are already here. The Reavers are learning how we fight.',
+    20:'The Prism Warden guards their supply lane to the Moon. Its armor changes colour, and each colour turns away a different kind of fire.',
+    21:'They are bringing their whole fleet to the Moon.',
     30:'The Hive Carrier is towing something alive in its bays.',
-    31:'Living things are growing wherever the rocks land. Something followed the Reavers into the Belt.',
-    39:'We traced their signal to a gate on the far side of the Belt. They want the city\'s power, and they have shown no interest in its people.',
-    40:'This is the Core Dreadnought, the flagship of the raid. If we destroy her, the Belt will go quiet.',
-    41:'The Brood have landed. They are cold, they are hungry, and they heal unless they burn.',
+    31:'Living things are growing wherever their rocks land. Something followed the Reavers here.',
+    39:'Our envoy ship\'s beacon is coming from behind a gate past the Moon. The Reavers want the base\'s power, not peace.',
+    40:'This is the Core Dreadnought, the flagship that took our envoy. Bring her down and the Reaver fleet falls apart.',
+    41:'A second civilization has landed on the Moon: the Brood. They are cold, they are hungry, and they heal unless they burn.',
     50:'The Ring Leviathan rises out of the ice. Its head is armored, and the rail can crack it.',
     51:'The Brood and the Reavers are feeding on each other now. Kill order decides who grows.',
     60:'The Hive Mother births sacs as fast as we can burst them.',
     61:'The Reaver ships are coming back, and something is growing on their hulls.',
     70:'The Dreadnought\'s wreck is moving again. The Brood regrew it, and its plates grow back unless they burn.',
-    71:'We are going into the rings. The shadows hide whatever comes through them.',
-    80:'This is the Ring Sovereign. Every season it calls up a different part of the Brood.'
+    71:'The fight moves into the ice rings past the Moon. The shadows hide whatever comes through them.',
+    80:'This is the Ring Sovereign, the mind of the Brood. End it, and the Moon is ours again.'
   },
-  win:{5:'The Hauler is scrap. Someone was aiming those rocks, and now we know who.',10:'The Commander\'s core is still pulsing like a heart, and it seems to be watching us.',20:'The Prism Warden is shattered, but the Reavers learned something about us today.',30:'There are spores in the wreckage. The Belt will never be the same.',39:'The gate on the far side is open, and a signal is coming from inside it.',40:'The Reaver fleet is broken. Out by the rings, something else is waking up.',50:'The Leviathan sinks back into the ice. The Brood know where we are now.',60:'The Hive Mother is gone, but her sacs are still drifting down.',70:'The wreck is finally burning. Nothing is growing on it now.',80:'The rings are quiet. Halcyon\'s lights are on, every one of them.'}
+  win:{5:'The Hauler is scrap. Now we know who was aiming those rocks.',10:'The Commander\'s core is still pulsing, and it seems to be watching us.',20:'The Prism Warden is shattered, but the Reavers learned something about us today.',30:'There are spores in the wreckage. The Reavers brought something with them.',39:'The gate is open, and our envoy ship\'s beacon is coming from inside it.',40:'The Reaver fleet is broken. Out past the Moon, something else is waking up.',50:'The Leviathan sinks back into the ice. The Brood know where we are now.',60:'The Hive Mother is gone, but her sacs are still drifting down.',70:'The wreck is finally burning. Nothing is growing on it now.',80:'The rings are quiet. Halcyon\'s lights are on, every one of them, and Earth is safe.'}
 };
 function briefFor(wd,n,elite){
   const p=profileFor(wd,n,elite);
@@ -2919,7 +2922,7 @@ function buildWave(n,w){
     return {ev:ev,span:9999,elite:true};
   }
   const elite=w%5===0&&!last, span=dl<=10?10+0.5*dl:15+Math.min(5,dl*0.1);
-  if(n===1&&w===1){ for(let i=0;i<5;i++){ const t=0.8+i*2.6+R(0,0.8), x=R(60,W-60), vx=R(-10,10); add(t,()=>spawn('rock',x,-30,{vx:vx})); } return {ev:ev,span:span,elite:false}; }
+  if(n===1&&w===1){ add(1.0,()=>spawnFormation(5,1,32)); return {ev:ev,span:span,elite:false}; }   /* build 318 (Keith, Dec 26 2026: "why are first mobs asteroids again? We changed that to the green marching mobs"): level 1's first wave is one row of the green marching invaders; it was still the old five-meteor opener */
   const prof=profileFor(G.wd,n,G.elite), mut=prof.mut;
   let budget=waveBudget(n,w,elite)*mobnG(n)*LATE_CNT(n)*(G.wd&&G.wd.cntF&&!G.endless?G.wd.cntF(n):1)*(G.elite?1.2:1)*(mut==='armored'?MUTX.armCnt:mut==='dense'?MUTX.denseCnt:1)*openRamp(n,w,NW);
   const UWc=curUW(), sigs=(G.wd&&G.wd.sig)||[];
@@ -4900,9 +4903,14 @@ const COACH={
     {nav:'arsenal',tab:'command',sel:'.cmdv .cmgrid',t:'Ranks',x:'Rank up with crystals.'}
   ],
   /* in battle every card freezes the run (mobs, meteors, timers, waves) until it is dismissed */
+  /* build 318 (Keith, Dec 26 2026: "an intuitive walk through (touch vs mouse auto detected)"): the first run teaches by doing. A card shows the controls for
+     the device being used (touch or mouse, read from the last press, AIM), then live "Try it" prompts wait for the player to slide the turret and to take
+     down three invaders, and the last card shows the line to hold. The live prompts' words follow the device if the player switches mid-run. */
   run:[
-    {fx:'ozone',demo:'ozone',t:'Hold the line',x:'Stop mobs before the line.'},
-    {demo:'steer',t:'Move the turret',get x(){ return aimTip(); }}
+    {demo:'steer',t:'Move the turret',get x(){ return aimTip(); }},
+    {live:1,t:'Your turn',get x(){ return AIM.touch?'Drag left and right.':'Move the mouse left and right.'; },done:()=>CF.mv>=160,max:15},
+    {live:1,t:'Line up under them',get x(){ return 'Slide under the invaders.'; },done:()=>G.kills-(CF.k0|0)>=3,max:25},
+    {fx:'ozone',demo:'ozone',t:'Hold the line',x:'Stop mobs before the line.'}
   ],
   grab:[
     {sel:'#row0 .tool[data-w]:not([hidden])',t:'Base defense',x:'They fire on their own.'}
@@ -4912,7 +4920,7 @@ const COACH={
   ]
 };
 /* counters the live prompts watch */
-const CF={hold:0,fire:0,cmd:0,oz:0};
+const CF={hold:0,fire:0,cmd:0,oz:0,mv:0,mx:null,k0:0};
 let coachSt=null, coachQ=[], coachIv=0;
 const NAV_TIPS=['arsenal','codex','shop'];   /* build 316: no Worlds tab */
 /* players who saw the old menu tour (tour set before v2) skip the per-menu tips */
@@ -4943,7 +4951,8 @@ function coachShow(){
   if((st.nav&&UI.nav!==st.nav)||(st.tab&&tab!==st.tab)){ if(st.nav) UI.nav=st.nav; if(st.tab) tab=st.tab; renderArmory(); }
   const live=!!st.live;
   /* any card shown during a run freezes it; menu cards have nothing to pause */
-  if(G.state==='playing'){ s.pause=true; G.state='teach'; G.armed=null; G.ghost.show=false; G.placing=false; input.active=false; }
+  if(live){ if(G.state==='teach'&&s.pause){ G.state='playing'; toolKey=''; hudKey=''; } }   /* build 318: a live "Try it" prompt lets the run go on */
+  else if(G.state==='playing'){ s.pause=true; G.state='teach'; G.armed=null; G.ghost.show=false; G.placing=false; input.active=false; }
   let ov=document.getElementById('coach');
   if(!ov){ ov=document.createElement('div'); ov.id='coach'; ov.innerHTML='<div class="chole"></div><div class="ccard" role="dialog" aria-live="polite"></div>';
     ov.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.c==='skip') coachEnd(); else if(b.dataset.c==='next') coachNext(); });
@@ -4955,7 +4964,7 @@ function coachShow(){
     +(live&&!st.done?'<i class="cbar"><i></i></i>':'')
     +'<div class="cb">'+((last&&!wait)||st.noskip?'':'<button type="button" class="btn ghost" data-c="skip">Skip</button>')+(wait?'':'<button type="button" class="btn" data-c="next">'+(last?'Got it':'Next')+'</button>')+'</div>';
   st._t=0; CF.oz=st.fx==='ozone'?1:0;
-  if(st.done){ CF.hold=0; CF.fire=0; CF.cmd=0; }
+  if(st.done){ CF.hold=0; CF.fire=0; CF.cmd=0; CF.mv=0; CF.mx=null; CF.k0=G.kills|0; }
   requestAnimationFrame(()=>{ const el=st.sel&&document.querySelector(st.sel); if(el&&el.scrollIntoView&&!live) try{ el.scrollIntoView({block:'center'}); }catch(e){} requestAnimationFrame(coachPlace); });
   demoRun(card);
   const nb=card.querySelector('[data-c="next"]'); if(nb) nb.focus({preventScroll:true});
@@ -4971,7 +4980,8 @@ function coachTick(){
     if(G.state==='armory'||G.state==='won'||G.state==='over'){ coachEnd(); return; }
     if(ov) ov.classList.toggle('away',!run);
     if(run){
-      st._t+=0.2; if(input.active) CF.hold+=0.2;
+      st._t+=0.2; if(input.active) CF.hold+=0.2; if(CF.mx!=null) CF.mv+=Math.abs(T.x-CF.mx); CF.mx=T.x;   /* build 318: how far the turret has slid during this prompt */
+      { const pe=ov&&ov.querySelector('.ccard p'); if(pe){ const tx=tapWord(st.x); if(pe.textContent!==tx) pe.textContent=tx; } }   /* the words follow touch or mouse */
       const b=ov&&ov.querySelector('.cbar i'); if(b&&st.dur) b.style.width=Math.min(100,st._t/st.dur*100)+'%';
       if((st.dur&&st._t>=st.dur)||(st.done&&st.done())||(st.max&&st._t>=st.max)){ coachNext(); return; }
     }
@@ -10013,14 +10023,16 @@ P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS));
 setMode('auto');
 renderArmory(); showView('armory'); wantReward(); Ads.loadingDone();
 /* ================= opening cinematic =================
-   A short scripted film drawn on its own canvas: Halcyon at night, the Reavers' rocks, the Mothership draining the city, and RAVE waking up. It plays once on a new
+   A short scripted film drawn on its own canvas (build 318, Keith's 2099 story): Halcyon moon base under the Earth, our envoy ship launching, the Mothership
+   catching it in a beam, the Reavers' rocks falling on the base, and RAVE waking up. It plays once on a new
    account (the intro flag), can be skipped at any time, and can be replayed from Settings. The container keeps the id introov so the coach cards wait for it. */
-const CINE=[
-  {t:0,   x:'Halcyon is the last city in the Belt that still has power.'},
-  {t:6.5, x:'Then the rocks started to fall. Someone was aiming them.'},
-  {t:13.5,x:'The Reavers did not come to destroy Halcyon. They came for its power.'},
-  {t:21.5,x:'One system still answers. You are RAVE, the defense of the Rampart.'},
-  {t:29,  x:'Hold the line.'}
+const CINE=[   /* build 318: Keith's 2099 moon base story */
+  {t:0,   x:'Earth, 2099. Our first moon base, Halcyon, opens the way to the stars.'},
+  {t:6.5, x:'We send an envoy ship to meet whoever is out there.'},
+  {t:13.5,x:'They answer by taking it.'},
+  {t:17.5,x:'Now their fleet is turning toward the Moon.'},
+  {t:21.5,x:'One system still stands between them and the base. You are RAVE.'},
+  {t:29,  x:'Defend the moon base.'}
 ];
 const CINE_END=33;
 function playCinematic(done){
@@ -10033,20 +10045,21 @@ function playCinematic(done){
   const go=document.createElement('button'); go.type='button'; go.className='btn big'; go.textContent='Begin'; go.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none;transition:opacity .8s;z-index:2';
   io.append(cv,ttl,cap,sk,go); document.body.appendChild(io);
   const ctx=cv.getContext('2d'); let w=0,h=0,dpr=Math.min(2,window.devicePixelRatio||1), raf=0, t0=performance.now(), ci=-1, over=false, fin=false;
+  window.__cineSeek=s=>{ t0=performance.now()-s*1000; };   /* test hook: the phone check jumps to each beat for its screenshots */
   const size=()=>{ const r=io.getBoundingClientRect(); w=Math.max(200,r.width); h=Math.max(300,r.height); cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); };
   size(); const onR=()=>size(); window.addEventListener('resize',onR);
   const R=(()=>{ let sd=7; return ()=>{ sd=(sd*9301+49297)%233280; return sd/233280; }; })();
   const stars=Array.from({length:90},()=>({x:R(),y:R()*0.75,z:0.3+R()*0.9,tw:R()*6}));
-  const rocks=Array.from({length:14},(_,i)=>({a:0.1+R()*0.6, s:0.5+R()*0.8, d:6.5+i*0.45, y:R()}));
+  const rocks=Array.from({length:14},(_,i)=>({a:0.1+R()*0.6, s:0.5+R()*0.8, d:17.5+i*0.3, y:R()}));   /* build 318: the rocks fall once the envoy is taken */
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), sm=(a,b,t)=>{ t=cl((t-a)/(b-a),0,1); return t*t*(3-2*t); };
-  function finish(){ if(fin) return; fin=true; cancelAnimationFrame(raf); window.removeEventListener('resize',onR); io.style.transition='opacity .5s'; io.style.opacity='0'; setTimeout(()=>{ io.remove(); try{ done(); }catch(e){} },520); }
+  function finish(){ if(fin) return; fin=true; window.__cineSeek=null; cancelAnimationFrame(raf); window.removeEventListener('resize',onR); io.style.transition='opacity .5s'; io.style.opacity='0'; setTimeout(()=>{ io.remove(); try{ done(); }catch(e){} },520); }
   sk.addEventListener('click',finish); go.addEventListener('click',finish);
   function frame(now){
     const t=(now-t0)/1000; if(!over&&t>=CINE_END){ over=true; go.style.opacity='1'; go.style.pointerEvents='auto'; }
     let k=-1; for(let i=0;i<CINE.length;i++) if(t>=CINE[i].t) k=i;
     if(k!==ci){ ci=k; cap.style.opacity='0'; setTimeout(()=>{ if(ci===k&&CINE[k]){ cap.textContent=CINE[k].x; cap.style.opacity='1'; } },350); }
     ttl.style.opacity=t>=27.5?'1':'0'; ttl.style.transform=t>=27.5?'scale(1)':'scale(1.25)';
-    const dark=sm(13.5,22,t), boot=sm(21,26,t);
+    const dark=sm(17.5,22,t), boot=sm(21,26,t);
     /* sky */
     const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#02030a'); g.addColorStop(0.7,'#0a0620'); g.addColorStop(1,'#1a0838'); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
     for(const s of stars){ const a=0.35+0.5*Math.abs(Math.sin(t*0.8+s.tw)); ctx.fillStyle='rgba(200,230,255,'+(a*s.z).toFixed(2)+')'; ctx.fillRect(((s.x*w - t*6*s.z)%w+w)%w, s.y*h, 1.4*s.z+0.4, 1.4*s.z+0.4); }
@@ -10054,10 +10067,21 @@ function playCinematic(done){
     const gs=Math.max(h/(H+40),w/W), gox=(w-W*gs)/2, goy=h-H*gs, gTop=-goy/gs;
     ctx.save(); ctx.translate(gox,goy); ctx.scale(gs,gs);
     menuSky(ctx,t);
-    /* the Mothership slides in and drains the city */
-    const ms=sm(12.5,17,t);
-    if(ms>0){ const mx=W*0.5, mr=Math.min(220,W*0.36), my=gTop-mr*1.3+(mr*1.3+150)*ms;
-      const bm=sm(14.5,16.5,t)*(1-boot*0.9); if(bm>0){ const by=my+mr*0.55, bg=ctx.createLinearGradient(0,by,0,GROUND); bg.addColorStop(0,'rgba(255,43,214,'+(0.5*bm).toFixed(2)+')'); bg.addColorStop(1,'rgba(255,43,214,0)'); ctx.fillStyle=bg; ctx.beginPath(); ctx.moveTo(mx-mr*0.3,by); ctx.lineTo(mx+mr*0.3,by); ctx.lineTo(mx+W*0.42,GROUND); ctx.lineTo(mx-W*0.42,GROUND); ctx.closePath(); ctx.fill(); }
+    /* build 318: the Earth hangs over the Moon */
+    { const ex=W*0.76, ey=gTop+150+40*(1-sm(0,5,t)), er=48; ctx.save(); ctx.shadowColor='#5fb8ff'; ctx.shadowBlur=30; const eg=ctx.createRadialGradient(ex-er*0.35,ey-er*0.35,er*0.2,ex,ey,er); eg.addColorStop(0,'#7fd0ff'); eg.addColorStop(0.7,'#1e5fae'); eg.addColorStop(1,'#0a2850'); ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(ex,ey,er,0,6.2832); ctx.fill(); ctx.shadowBlur=0;
+      ctx.fillStyle='rgba(90,200,120,0.75)'; ctx.beginPath(); ctx.ellipse(ex-er*0.25,ey-er*0.1,er*0.32,er*0.2,0.5,0,6.2832); ctx.fill(); ctx.beginPath(); ctx.ellipse(ex+er*0.3,ey+er*0.3,er*0.22,er*0.14,-0.4,0,6.2832); ctx.fill();
+      ctx.fillStyle='rgba(2,3,10,0.45)'; ctx.beginPath(); ctx.arc(ex+er*0.35,ey+er*0.15,er,0,6.2832); ctx.fill(); ctx.restore(); }
+    /* build 318: the envoy ship lifts off from the base (6.5 s), is caught in the Mothership's beam (14.2 s) and pulled aboard (17.5 s) */
+    const ms=sm(12.5,15,t), mrr=Math.min(220,W*0.36), myy=gTop-mrr*1.3+(mrr*1.3+150)*ms, env={x:null,y:null};
+    if(t>=6.5&&t<17.6){ const up=sm(6.5,12.5,t), pull=sm(14.8,17.5,t), x0=W*0.3, y0=GROUND-70, x1=W*0.5, y1=gTop+330;
+      env.x=x0+(x1-x0)*up+(W*0.5-x1)*pull+Math.sin(t*9)*3*sm(14.2,15,t); env.y=y0+(y1-y0)*up+((myy+mrr*0.5)-y1)*pull;
+      ctx.save(); ctx.translate(env.x,env.y); ctx.rotate(0.35*(1-up)); const sc=1-0.5*pull; ctx.scale(sc,sc);
+      ctx.globalCompositeOperation='lighter'; ctx.fillStyle='rgba(120,220,255,'+(0.55*(1-pull)).toFixed(2)+')'; ctx.beginPath(); ctx.moveTo(-5,14); ctx.lineTo(0,30+6*Math.sin(t*30)); ctx.lineTo(5,14); ctx.fill(); ctx.globalCompositeOperation='source-over';
+      ctx.strokeStyle='#e8f6ff'; ctx.fillStyle='#0b1a2a'; ctx.lineWidth=2; ctx.shadowColor='#7fd0ff'; ctx.shadowBlur=12; ctx.beginPath(); ctx.moveTo(0,-20); ctx.lineTo(11,12); ctx.lineTo(0,7); ctx.lineTo(-11,12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='#7fd0ff'; ctx.beginPath(); ctx.arc(0,-4,3,0,6.2832); ctx.fill(); ctx.restore(); }
+    if(t>=17.5&&t<18.3){ const k=(t-17.5)/0.8; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle='rgba(255,43,214,'+(1-k).toFixed(2)+')'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(W*0.5,myy+mrr*0.5,10+k*60,0,6.2832); ctx.stroke(); ctx.restore(); }
+    /* the Mothership slides in over the envoy ship */
+    if(ms>0){ const mx=W*0.5, mr=mrr, my=myy;
+      const bm=sm(14.2,15.2,t)*(1-sm(17.2,17.8,t)); if(bm>0&&env.y!=null){ const by=my+mr*0.55, ey=env.y+14, bg=ctx.createLinearGradient(0,by,0,ey); bg.addColorStop(0,'rgba(255,43,214,'+(0.6*bm).toFixed(2)+')'); bg.addColorStop(1,'rgba(255,43,214,'+(0.15*bm).toFixed(2)+')'); ctx.fillStyle=bg; ctx.beginPath(); ctx.moveTo(mx-mr*0.3,by); ctx.lineTo(mx+mr*0.3,by); ctx.lineTo(env.x+40,ey); ctx.lineTo(env.x-40,ey); ctx.closePath(); ctx.fill(); }   /* build 318: the tractor beam takes the envoy ship */
       menuShip(ctx,'boss',mx,my,mr,t,{lw:2.6}); }
     /* meteors: the game's own rocks, burning in with an orange trail */
     for(const r of rocks){ const u=(t-r.d)/2.2; if(u<0||u>1) continue; const x=W*(0.05+r.a*0.35)+u*W*0.5*r.s, y=gTop-20+u*(GROUND-gTop), rr=6+r.s*7;
@@ -10065,7 +10089,7 @@ function playCinematic(done){
       menuShip(ctx,'rock',x,y,rr,t,{rot:r.y*6+t*2,seed:r.y*9}); }
     /* the city: its lights fade with the drain and flicker while the meteors land */
     menuCity(ctx,t);
-    const fl=(t>6.5&&t<14)&&Math.sin(t*17)>0.55?0.35:0, dk=Math.min(0.8,dark*0.75+fl);
+    const fl=(t>17.5&&t<23)&&Math.sin(t*17)>0.55?0.35:0, dk=Math.min(0.8,dark*0.75+fl);
     if(dk>0){ ctx.fillStyle='rgba(2,3,10,'+dk.toFixed(2)+')'; ctx.fillRect(-W,GROUND-150,W*3,H-GROUND+150+TOPMAX); }
     /* the turret boots up and opens fire */
     if(boot>0){ const tx=W*0.5, ty=TURRET_Y; const gl=ctx.createRadialGradient(tx,ty,0,tx,ty,W*0.6*boot); gl.addColorStop(0,'rgba(0,240,255,'+(0.4*boot).toFixed(2)+')'); gl.addColorStop(1,'rgba(0,240,255,0)'); ctx.fillStyle=gl; ctx.fillRect(-W,gTop,W*3,H-gTop);
@@ -10085,16 +10109,16 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={goalsHtml:goalsHtml,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 Object.assign(window.__rr,{bossInit:bossInit,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 317</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 318</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=317; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=318; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
