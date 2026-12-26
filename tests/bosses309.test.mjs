@@ -15,10 +15,10 @@ await t('one boss per boss level in the one world (build 313: 80 levels)', async
   assert.deepEqual([5,10,20,30,40,50,60,70,80].map(l=>R.bossKind('belt',l)),['haul','cmd','prism','car','dread','lev','hive','idr','sov'],'all nine bosses'); assert.equal(R.bossKind('nebula',10),null);
   assert(R.isBoss(5,'belt')&&R.isBoss(20,'belt')&&!R.isBoss(15,'belt')&&!R.isBoss(6,'belt')&&R.isBoss(80,'belt'));
 });
-await t('the Formation Commander arrives with its own health, rotates tactics on a timer and at each quarter, and its escorts shield it', async()=>{
+await t('the Formation Commander arrives with its own health, changes tactic at each third of its health (build 321), and its escorts shield it', async()=>{
   const G=bossFight(10,'belt'); const b=G.boss; assert(b&&b.bk==='cmd','boss '+(b&&b.bk));
-  tick(4); assert.equal(b.st,0); const s0=b.stName; tick(R.BOSS_ROT); assert.equal(b.st,1,'rotated on the timer'); assert.notEqual(b.stName,s0);
-  b.hp=b.maxhp*0.7; tick(0.2); assert.equal(b.ph,1); assert.equal(b.st,2,'rotated at a quarter lost');
+  tick(4); assert.equal(b.st,0); const s0=b.stName; tick(40); assert.equal(b.st,0,'no timer: the stance waits for the phase');
+  b.hp=b.maxhp*0.6; tick(0.2); assert.equal(b.ph,1); assert.equal(b.st,1,'phase 2 at two thirds'); assert.notEqual(b.stName,s0);
   for(let i=0;i<4;i++){ const e=R.spawn('invader',100+i*40,200,{form:{ox:0,oy:0,dir:1,vx:1,slow:1,n0:4,rush:1,bt:0},col:i,row:0}); e.esc=b; }
   assert.equal(R.bossDR(b),0.35,'four escorts shield it');
 });
@@ -26,18 +26,18 @@ await t('the Hive Carrier brings two bays that halve the damage it takes until t
   const G=bossFight(30,'belt'); const b=G.boss; tick(3); assert.equal(R.bossParts(b,'bay').length,2); assert.equal(R.bossDR(b),0.5);
   for(const p of R.bossParts(b,'bay')) R.killEnemy(p,true); assert.equal(R.bossDR(b),1);
 });
-await t('the Core Dreadnought loses an armor plate at each quarter, with an animated crack and debris that blocks nothing', async()=>{
+await t('the Core Dreadnought loses an armor plate at each tenth of its health in phase 1 (build 321), with an animated crack and debris that blocks nothing', async()=>{
   const G=bossFight(40,'belt'); const b=G.boss; tick(6); assert(b.armed); assert.equal(b.plates,3); const k0=b.res.k; const e0=G.enemies.length;
-  b.hp=b.maxhp*0.7; tick(0.1); assert.equal(b.plates,2); assert(b.res.k>k0,'armor weaker'); assert(G.debris.length>0,'debris'); assert(G.debris.length<=R.DEBRIS_MAX);
+  b.hp=b.maxhp*0.85; tick(0.1); assert.equal(b.plates,2); assert(b.res.k>k0,'armor weaker'); assert(G.debris.length>0,'debris'); assert(G.debris.length<=R.DEBRIS_MAX);
   for(let i=0;i<30;i++) R.armorBreak(b,5); assert(G.debris.length<=R.DEBRIS_MAX,'capped');
   R.render(1/30); R.render(1/30);
 });
 await t('elite bosses add an ability: the Commander\'s escort shield repairs its hull', async()=>{
   const G=bossFight(10,'belt',true); const b=G.boss; tick(3); for(let i=0;i<5;i++){ const e=R.spawn('invader',100+i*40,200,{form:{ox:0,oy:0,dir:1,vx:1,slow:1,n0:5,rush:1,bt:0},col:i,row:0}); e.esc=b; } b.hp=b.maxhp*0.8; b.wind=0; const h0=b.hp; R.bossAI(b,1); assert(b.hp>h0,'repairs');
 });
-await t('the Prism Warden resists one damage kind at a time and turns with its tactic', async()=>{
+await t('the Prism Warden resists one damage kind at a time and turns it on a timer all fight', async()=>{
   const G=bossFight(20,'belt'); const b=G.boss; tick(3); assert.equal(b.bk,'prism'); assert(b.res.k<0.5&&b.res.b>1&&b.res.e>1,'kinetic first');
-  tick(R.BOSS_ROT+3); assert(b.st>0,'turned'); const kk=R.PRISM_K[R.BOSS_ST.prism[b.st]]; for(const q of ['k','b','e']) assert(q===kk?b.res[q]<0.5:b.res[q]>1,'resists '+kk+' now: '+JSON.stringify(b.res));
+  tick(R.PRISM_ROT[0]+3); assert(b.pc>0,'turned'); const kk=R.PRISM_K[['pk','pb','pe'][b.pc]]; for(const q of ['k','b','e']) assert(q===kk?b.res[q]<0.5:b.res[q]>1,'resists '+kk+' now: '+JSON.stringify(b.res));
 });
 await t('the Rock Hauler\'s rock breaks big, medium, small, one size each quarter, dropping real rocks', async()=>{
   const G=bossFight(5,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'haul'); assert.equal(b.rk,3);
@@ -47,12 +47,14 @@ await t('rail hits crack the Leviathan\'s armored head and the Dreadnought\'s pl
   let G=bossFight(50,'belt'); let b=G.boss; tick(6); assert(b.helm&&b.res.k<0.5,'head armored'); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(!b.helm&&b.res.k===1,'head cracked');
   G=bossFight(40,'belt'); b=G.boss; tick(6); assert.equal(b.plates,3); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(b.plates<3,'a plate cracked by the rail');
 });
-await t('the Hive Mother changes tactic as each egg sac bursts', async()=>{
-  const G=bossFight(60,'belt'); const b=G.boss; tick(6); const s0=b.st; R.killEnemy(R.bossParts(b,'bay')[0],true); assert.notEqual(b.st,s0,'changed on the burst');
+await t('the Hive Mother changes tactic with her health, not when a sac bursts (build 321)', async()=>{
+  const G=bossFight(60,'belt'); const b=G.boss; tick(6); const s0=b.st; R.killEnemy(R.bossParts(b,'bay')[0],true); tick(0.1); assert.equal(b.st,s0,'a burst sac keeps the phase');
+  b.hp=b.maxhp*0.6; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'nurse'); b.hp=b.maxhp*0.3; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'flood');
 });
 await t('the Ring Sovereign brings one Brood mechanic per season, never molting with ring shadows, and drops it when it dies', async()=>{
   const G=bossFight(80,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'sov'); const seen=new Set();
-  for(let i=0;i<4;i++){ const on=['molt','food','harvest','shadow'].filter(k=>R.w2Has(k)); assert.equal(on.length,1,'one at a time: '+on); seen.add(on[0]); assert(!(R.w2Has('molt')&&R.w2Has('shadow'))); R.bossStance(b); }
+  const look=()=>{ const on=['molt','food','harvest','shadow'].filter(k=>R.w2Has(k)); assert.equal(on.length,1,'one at a time: '+on); seen.add(on[0]); assert(!(R.w2Has('molt')&&R.w2Has('shadow'))); };
+  look(); b.hp=b.maxhp*0.6; tick(0.1); look(); b.altT=0; tick(0.1); look(); b.hp=b.maxhp*0.3; tick(0.1); look();   /* build 321: molt, then food and harvest by turns, then the eclipse */
   assert.deepEqual([...seen].sort(),['food','harvest','molt','shadow']); R.killEnemy(b,true); assert(!R.G.sovM,'season ends with the boss');
 });
 await t('every boss draws and runs a minute without errors', async()=>{

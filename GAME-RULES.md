@@ -95,6 +95,38 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 321: boss fights in phases (Dec 26 2026)
+Keith: "Bosses need to get progressively harder during the encounter and there needs to be multiple phases of different strategy attack types. They also see
+to anchor around half screen height. Use the full screen (not all the time or every boss) and make it unique and challenging and worth playing. If it's going
+to be a long fight (2-3min) it needs to be worth it." He approved the plan ("Build it").
+- **Phases:** every chapter boss has three phases, one stance each, in order (BOSS_ST). They change at two thirds and one third of its health (the Rock Hauler
+  has two, at half). A new phase flashes, pauses the boss for BOSS_WIND (1.5 s) and names the new attack. No timer rotation any more.
+- **Getting harder:** each phase attacks 25% faster than the one before (BOSS_PH_X); below 10% health (BOSS_FP) the boss makes a final push at 1.5x (BOSS_FP_X).
+  Signature moves (dive, beam, flak, egg wall, lunge, ram, eels) run on their own timer that BOSS_PRESS does not slow.
+- **Where they sit:** about 40% down the field (BOSS_HOME = 320 of 800). Halfway is the defense line, so the mobs a boss drops would have no room. Lunges and
+  rams stop at the line. What a boss drops falls at BOSS_DROP_VY (0.77) of its speed, so it takes as long to reach the city as from the old, higher spot.
+- **The bosses** (numbers are first guesses):
+  - Formation Commander (10): escort march (escorts shield it), 5-dart volleys, then a dive sweep: it drops to the line and crosses the whole screen, taking
+    1.5x damage while diving.
+  - Prism Warden (20): its resistance turns every 20 s all fight (10 s elite). Phase 2: three shards across the field, only the lit one (left to right) takes
+    full damage (3% of the Warden's health each), and the Warden takes 25% while any stand. Phase 3: a prism beam sweeps the whole width; turret rounds that cross it below the Warden glance off.
+  - Hive Carrier (30): squads from two bays; flung meteors; then its bays regrow and it creeps up to 45 px toward the line.
+  - Core Dreadnought (40): shield core, and its three plates come off at 90, 80 and 70% health (or to the rail); swarms plus flak that slows the turret's
+    turning (0.55x for 3 s, every 8 s); then its core opens (takes 1.15x) and it fires a broadside: a row of 6 drones across the whole width (darts in a row
+    were too deadly in the sims).
+  - Ring Leviathan (50): loops a figure eight over the whole field all fight. Mites; head lunges (the rail still cracks its head); then every 20 s it
+    splits off 3 eels and sheds for 4 s (takes 30%, then regrows 1%).
+  - Hive Mother (60): spore pods; healing medusas with more pods; then a mite flood and a 5-egg wall across the field. A burst egg sac no longer changes phase.
+  - Infested Dreadnought (70): the Dreadnought fight, plates regrow unless burning; phase 3 the Brood burst out of the hull.
+  - Ring Sovereign (80): molting; food chain and biomass by turns (every 20 s, 10 s elite); then a ring eclipse while it drifts over the field.
+  - Rock Hauler (5): two phases, hauling, then flinging and ramming; its rock still breaks each quarter.
+- **Fight length and balance (sims, the average player, 3 runs per weapon):** boss health and attack rate were refit so each boss fight runs about 2 to 4
+  minutes and each boss level keeps about its old win rate: BOSS_HPX car 12 (was 16.2), dread 16 (24.7), idr 4.5 (5.9), lev 13 (16.4), prism 6.5 (10.2);
+  BOSS_PRESS cmd 3 (1), car 7 (5), dread 14 (8), idr 11 (8), lev 10 (8). Level 40's threat budget is trimmed to 0.2 (LVBAL_SIM; was 0.249 from the fit). Elite 10 reads level 40's band, so its trim
+  is raised to match (ELITE_TRIM[9] 1.56 to 1.9422) and elite 10 stays as it was (toughness lock unchanged).
+  Elite boss levels were not refit: the elite sim setup loses before the boss on most of them, on the old build too.
+- Checks: tests/boss321.test.mjs; tests/bosses309.test.mjs updated to the phase rules.
+
 ## Build 318: the 2099 moon base story, invaders first, a hands-on walkthrough (Dec 26 2026)
 Keith: "This is earth year 2099, our recent moon base and subsequent inter galaxy exploration has seemingly caught the attention of alien civilizations. We
 soon realize that after they capture our envoy ship, that their intentions are not peaceful. Defend the moonbase. (also why are first mobs asteroids again? We
