@@ -95,6 +95,26 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 322: short upgrade lines priced like the damage line; the Rock Hauler drops its rock (Dec 26 2026)
+Keith: "Cost of low step upgrades needs to match the commiserate steps cost in other lines so pierce level two needs to be in the fourities or fifties? Third
+step should be hundred or multi hundred?" He picked option 2 ("Build option 2"): one rule for every weapon. Then: "Does the rock hauler actually drop the rock?
+... It should drop a huge meteor rock that needs to be broken up at least a few times as part of the sequence".
+- **Short lines (8 steps or fewer, beside a damage line):** step k of m costs what the weapon's damage line costs at step round(D x k/m), D = its length.
+  Turret Pierce 37, 89, 234, 569 (was 15, 20, 27, 37); Extra Barrels 89, 569; mortar Charges 50, 123, 321; 6-step lines 28, 44, 78, 123, 193, 304;
+  8-step lines 25 to 304. Past the base length (later chapters lengthen lines) a step keeps climbing with the damage line. Still paid in the line's own
+  crystal type. The base Ozone shield (no damage line) and the long lines keep their prices.
+- **Balance:** the power curve barely moves (tests/sim/power-curve.json rewritten, within 7% at every level), but the sim player now buys Pierce much later
+  (none by level 15, 2 steps by level 45, was 6), and real fights got harder where it mattered: 437 of 618 sim runs won before, 399 after. Levels whose win
+  rate fell by a third or more were refit to their old win rate (LVBAL_SIM): 7 0.239 (was 0.273), 12 0.157 (0.176), 13 0.0366 (0.0514), 14 0.04 (0.0552),
+  30 0.215 (0.244), 42 0.63 (0.816), 75 0.0306 (0.0358); and the level 15 soft wall, which the rules check put at 5 of 20, to 0.15 (0.2; 10 of 20). Elite 12 and elite 45 read levels 42 and 75, so their trims rise to match (ELITE_TRIM 0.505 to
+  0.6541, 1.25 to 1.4624) and they play as before. The toughness lock is rewritten for levels 7, 12, 13, 14 and 15 (the refit above). Levels 16, 28, 47 and 65
+  looked off once but fit their old bands on a second look (noise), so they stay.
+- **Rock Hauler (level 5):** its rock cracks at 75% (a few meteors fall), then at half health it lets go: a giant meteor (radius 46, health 9% of the
+  Hauler's) falls slowly toward the city. It breaks into 3 big rocks, each of those into 2 medium, each medium into 2 small fragments: three breaks before
+  dust. An elite Hauler hooks a fresh rock at 40% and drops it (a big rock, two breaks left) at 25%. Sims: level 5 now 7 of 9 first tries (was 9 of 9), boss
+  fight about 3.4 minutes.
+- Checks: tests/prices322.test.mjs; tests/bosses309.test.mjs and tests/boss321.test.mjs cover the drop.
+
 ## Build 321: boss fights in phases (Dec 26 2026)
 Keith: "Bosses need to get progressively harder during the encounter and there needs to be multiple phases of different strategy attack types. They also see
 to anchor around half screen height. Use the full screen (not all the time or every boss) and make it unique and challenging and worth playing. If it's going

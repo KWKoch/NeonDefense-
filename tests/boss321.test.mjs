@@ -53,4 +53,8 @@ await t('every boss runs its whole fight, through all phases and the final push,
   for(const lv of [5,10,20,30,40,50,60,70,80]){ const G=bossFight(lv,'belt'); const b=G.boss; for(const f of [1,0.6,0.3,0.08]){ b.hp=b.maxhp*f; for(let i=0;i<20*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); if(i%10===0) R.render(1/30); } } }
   assert.deepEqual(errs,[]);
 });
+await t('an elite Hauler hooks a fresh rock after the drop and drops it too (build 322)', async()=>{
+  const G=bossFight(5,'belt',true); const b=G.boss; tick(6); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.rk,0); b.hp=b.maxhp*0.35; tick(2); assert(b.rk>0,'hooked');
+  b.hp=b.maxhp*0.2; tick(0.1); assert.equal(b.rk,0); assert(G.enemies.some(e=>!e.dead&&e.type==='chunk'&&e.gr===2),'second drop');
+});
 console.log('All '+n+' passed'); process.exit(0);

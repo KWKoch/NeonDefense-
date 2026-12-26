@@ -39,9 +39,16 @@ await t('the Prism Warden resists one damage kind at a time and turns it on a ti
   const G=bossFight(20,'belt'); const b=G.boss; tick(3); assert.equal(b.bk,'prism'); assert(b.res.k<0.5&&b.res.b>1&&b.res.e>1,'kinetic first');
   tick(R.PRISM_ROT[0]+3); assert(b.pc>0,'turned'); const kk=R.PRISM_K[['pk','pb','pe'][b.pc]]; for(const q of ['k','b','e']) assert(q===kk?b.res[q]<0.5:b.res[q]>1,'resists '+kk+' now: '+JSON.stringify(b.res));
 });
-await t('the Rock Hauler\'s rock breaks big, medium, small, one size each quarter, dropping real rocks', async()=>{
+await t('the Rock Hauler\'s rock cracks at 75%, then it drops the rock at half health as a giant meteor that breaks up three times (build 322)', async()=>{
   const G=bossFight(5,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'haul'); assert.equal(b.rk,3);
-  for(const [f,rk] of [[0.7,2],[0.45,1],[0.2,0]]){ const n0=G.enemies.filter(e=>!e.dead&&(e.type==='rock'||e.type==='small')).length; b.hp=b.maxhp*f; tick(0.1); assert.equal(b.rk,rk); assert(G.enemies.filter(e=>!e.dead&&(e.type==='rock'||e.type==='small')).length>n0,'rocks fall'); }
+  const rocks=()=>G.enemies.filter(e=>!e.dead&&(e.type==='rock'||e.type==='small')).length;
+  let n0=rocks(); b.hp=b.maxhp*0.7; tick(0.1); assert.equal(b.rk,2); assert(rocks()>n0,'rocks fall as it cracks');
+  b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.rk,0,'rock let go'); const gi=G.enemies.find(e=>!e.dead&&e.type==='chunk'&&e.gr===3); assert(gi,'giant meteor falls'); assert(gi.r>=40,'huge');
+  assert(Math.abs(gi.maxhp-Math.round(b.maxhp*R.HAUL_GIANT_HP))<=1,'its health comes from the Hauler');
+  R.killEnemy(gi,true); const big=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===2); assert.equal(big.length,3,'3 big rocks');
+  R.killEnemy(big[0],true); const mid=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===1); assert.equal(mid.length,2,'2 medium');
+  n0=G.enemies.filter(e=>!e.dead&&e.type==='small').length; R.killEnemy(mid[0],true); assert.equal(G.enemies.filter(e=>!e.dead&&e.type==='small').length,n0+2,'2 small fragments');
+  b.hp=b.maxhp*0.2; tick(0.1); assert(!G.enemies.some(e=>!e.dead&&e.gr===3&&e!==gi),'a normal Hauler drops one rock');
 });
 await t('rail hits crack the Leviathan\'s armored head and the Dreadnought\'s plates', async()=>{
   let G=bossFight(50,'belt'); let b=G.boss; tick(6); assert(b.helm&&b.res.k<0.5,'head armored'); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(!b.helm&&b.res.k===1,'head cracked');

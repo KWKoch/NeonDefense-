@@ -80,4 +80,5 @@ jobs:
       # build 318: 2099 moon base story, invaders first on level 1, hands-on walkthrough
       - run: node tests/story318.test.mjs
       - run: node tests/boss321.test.mjs
+      - run: node tests/prices322.test.mjs
         if: success() || failure()

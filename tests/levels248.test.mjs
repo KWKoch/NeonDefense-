@@ -22,7 +22,7 @@ const save=o=>JSON.stringify(Object.assign({lv:{},prog:{belt:{best:21,sel:21}},g
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; G.enemies.length=0; G.events=[]; G.nextT=1e9; G.tools.cryo=true; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({'neon-defense-v1':save({prog:{belt:{best:21,sel:13}}})}); const R=w.__rr;
-const mk=(lvl,type)=>{ const G=play(w,lvl); const e=R.spawn(type,200,100); return {G,e}; };
+const mk=(lvl,type)=>{ const G=play(w,lvl); G.hpS*=100; const e=R.spawn(type,200,100); return {G,e}; };   /* build 322: x100 health so rounding a small band (level 13 is 0.0366 now) can't swamp the ratio */
 await t('level 13 splitter has 75% of its health', async()=>{
   const a=mk(13,'chunk').e.maxhp; const keep=R.LVMOB[13]; delete R.LVMOB[13]; const b=mk(13,'chunk').e.maxhp; R.LVMOB[13]=keep;
   const r=a/b; assert(r>0.72&&r<0.78,'ratio '+r);
