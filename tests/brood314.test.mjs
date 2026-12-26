@@ -82,4 +82,16 @@ await t('the Brood teach cards describe their own mechanics', async()=>{
   assert(/turret/.test(R.BRD_INFO.cent.note)&&/spore cloud/.test(R.BRD_INFO.sac.note)&&/recharge/.test(R.BRD_INFO.mite.note)&&/dodges/.test(R.BRD_INFO.wasp.note));
   assert(/swap/.test(R.BRD_INFO.ray.note)&&/share/.test(R.BRD_INFO.jelly.note)&&/grows/.test(R.BRD_INFO.shard.note)&&/mites/.test(R.BRD_INFO.beetle.note));
 });
+await t('build 315: a crust beetle or wasp that reaches the city lands on a rooftop above the turret and bites until killed; three at most', async()=>{
+  const G=lvl(50); const hp0=G.hp=G.maxHp=1e6;
+  const b=tough(R.spawn('brute',150,R.perchY(150)-30,{brood:true})); b.vy=80; b.crust=0;
+  step(1); assert(b.perch&&!b.dead,'landed'); assert(Math.abs(b.y-R.perchY(b.x))<1e-6); assert(b.y<R.TY()-24,'above the barrels');
+  const d0=b.dmg; step(4.05); assert(Math.abs((hp0-G.hp)-2*d0*0.2)<1e-6,'two bites in 4 s: '+(hp0-G.hp));
+  const x0=b.x; step(1); assert.equal(b.x,x0,'stays put');
+  const bl={x:b.x,y:R.TY()-24,vx:0,vy:-640,dmg:1e9,pierce:0,hits:[],sp:0}; G.bullets=[bl]; R.updateBullets(1/60); assert(b.dead,'the turret shoots it');
+  const a=tough(R.spawn('dart',300,R.perchY(300)-20,{brood:true})); a.vy=60; step(1); assert(a.perch,'a wasp lands too');
+  const h1=G.hp; step(2.02); assert(Math.abs((h1-G.hp)-2*a.dmg*0.1)<1e-6,'stings each second');
+  for(const x of [100,200,400]){ const q=tough(R.spawn('brute',x,R.perchY(x)-10,{brood:true})); q.vy=60; q.crust=0; } step(1);
+  assert.equal(R.perchedN(),3,'three on the city at most');
+});
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

@@ -95,6 +95,13 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 315: beetles and wasps land and attack (Dec 26 2026)
+Keith: "With them being biological I like that change (them diving at the city), but let's make some of them actually attack the city instead of committing
+suicide", then "Build it". A Brood crust beetle or wasp that reaches the city lands on a rooftop just above the turret's barrels (BM.perchUp 40 px above the
+turret line) and bites: a beetle every 2 s for 0.2x its dive damage, a wasp every 1 s for 0.1x. At most 3 sit on the city at once; extras dive as before.
+The turret, mortar, laser and rail reach them; cryo slows the bites. A landed mob holds the level open until it's killed. Numbers are first guesses.
+The sims replayed levels 32-80 and every level stayed in its band, so no level was refit. Checks: tests/brood314.test.mjs (build 315 test).
+
 ## Build 314: the Brood get mechanics of their own (Dec 26 2026)
 Keith: "Don't make a one to one of each faction (shield drones/phantoms) find a new mechanic for the new faction. Centipedes can actually impact the turrets
 speed of slew and it's fire rate", then "build them". Each Brood creature still rides an engine mob for movement and health, but its host's job is replaced
