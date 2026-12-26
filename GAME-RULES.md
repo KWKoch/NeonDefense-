@@ -95,6 +95,32 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 314: the Brood get mechanics of their own (Dec 26 2026)
+Keith: "Don't make a one to one of each faction (shield drones/phantoms) find a new mechanic for the new faction. Centipedes can actually impact the turrets
+speed of slew and it's fire rate", then "build them". Each Brood creature still rides an engine mob for movement and health, but its host's job is replaced
+(index.html BM). Only the ice shard's numbers are Keith's; the rest are first guesses.
+- **Centipede:** crawls past the ozone line onto the turret and holds on 8 s. Each one on it (two count) cuts the turret's slide speed to 0.6x and its fire
+  rate to 0.75x. It never drains the city, and the turret can't shoot it. Mortar damage or heat (laser, burning) knocks it off.
+- **Spore sac:** drifts down and bursts (killed, or by itself at y 360) into a spore cloud for 6 s; turret rounds inside it fly at half speed. Heat on a mob in
+  the cloud burns it away. It never hatches anything.
+- **Ring mite:** one that reaches the city does no damage and clings to the base defense for 15 s; each (up to 5) makes every base defense recharge 10% slower.
+  Heat damage burns one off each second.
+- **Wasp:** dodges sideways 60-90 px when the turret lines up under it, then not for 3 s.
+- **Glide ray:** in a row, a front ray under half health swaps with the healthiest ray behind it in its column (once per 1.5 s per row).
+- **Lantern jelly:** links up to 3 Brood within 140 px; a hit on any of them is split evenly across the jelly and its links. It doesn't heal.
+- **Ice shard (Keith):** once hit, grows 1.5% of its starting health every 4 s, up to 125%; its pieces carry the extra health.
+- **Crust beetle:** spills 3 ring mites when its crust cracks at half health.
+- **No Reaver ship jobs:** Brood mites, wasps and beetles no longer park above the ozone and shoot, and Brood ray rows don't park and fire; they come on into
+  the city. Infested Reavers keep their Reaver jobs.
+- **Refit (sims, Dec 26).** The sims replayed levels 32-80 with the new mechanics; 39 stayed in band. Ten levels moved (LVBAL_SIM, health band):
+  32 0.574 -> 1.5, 36 0.469 -> 0.53, 37 0.42 -> 0.55, 43 0.798 -> 1.3, 45 0.466 -> 0.93, 52 0.115 -> 0.25, 53 0.365 -> 0.47, 65 0.287 -> 0.27, 67 0.0878 -> 0.17,
+  76 0.0875 -> 0.15 (most got easier: sacs no longer hatch and Brood ships no longer shoot). Elite levels that borrow those levels' health (elite 2, 6, 7, 13, 15,
+  22, 23, 35, 37, 46) had ELITE_TRIM scaled back so their toughness is unchanged; elite spot checks 34, 45, 57 still win about a third to a half of first tries.
+  The Leviathan fight had dropped to about 2 minutes, so BOSS_HPX went lev 10.9 -> 16.4, hive 6.9 -> 7.9, sov 2 -> 2.3 (fights 202, 207 and 256 s).
+  Levels 50, 60 and 80 are won 10 of 15 times in the sims, decided by weapon (one of the three loadouts loses the boss every time); boss health alone can't
+  move that without making the fight longer than 4 minutes.
+- Checks: tests/brood314.test.mjs.
+
 ## Build 313: one world of 80 levels (Dec 26 2026)
 Keith, Dec 25-26 2026: world 2 "just feels like a reskin", "I'm almost leaning towards using some of the mob art and adding levels and factions to the original
 world", then "Make it 80 levels, with a slower progression and a better mix of all mobs we like so far", then "Elite opens one chapter at a time from 30, and

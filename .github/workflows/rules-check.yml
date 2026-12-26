@@ -71,3 +71,6 @@ jobs:
       # build 313: one world of 80 levels, the Brood and infested mobs (world 2's test was removed with world 2)
       - run: node tests/brood313.test.mjs
         if: success() || failure()
+      # build 314: each Brood creature's own mechanic (Keith, Dec 26 2026)
+      - run: node tests/brood314.test.mjs
+        if: success() || failure()
