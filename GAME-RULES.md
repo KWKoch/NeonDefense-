@@ -95,6 +95,12 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 317: level goals on the loadout screen (Dec 26 2026)
+Keith: "Move the level goals to the load out screen". A normal level's three star goals (clear, hold the ozone share, the featured-mob goal) show on the
+loadout screen that opens before the level, with earned stars lit; they no longer sit on the Battle screen under the briefing. Elite and endless have no star
+goals. The loadout screen is skipped when no base defense is owned yet or energy is short, so on those starts the goals aren't shown before the level
+(they still show on the win screen). Checks: tests/goals317.test.mjs.
+
 ## Build 316: no Worlds tab (Dec 26 2026)
 Keith: "Remove the world's tab since we aren't doing that anymore". The menu has four tabs (Arsenal, Codex, Battle, Shop); the Worlds screen is gone. The
 world's name at the top of the menu stays as a plain label (it used to open the Worlds tab). Checks: tests/one_world.test.mjs.
