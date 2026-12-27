@@ -188,7 +188,7 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   const ac=A.stOf().ach; assert(ac['sight0@belt']&&ac['wl0_turret@belt'],'5,000 Turret kills: Spotter and Marksman, both Bronze');
   const n0=Object.keys(ac).length; assert.equal(P.gems,n0*A.ECON.achGems[0]); assert.equal(frag(),n0*A.ECON.achCry[0]);
   const before=P.gems; Object.keys(A.MOB).forEach(k=>A.stOf().world.belt[k]=1); A.achCheck(true);   // world survey: Silver
-  assert.equal(P.gems-before,A.ECON.achGems[1]+3*A.ECON.achGems[0],'survey (Silver) + three class surveys (Bronze)');
+  assert.equal(P.gems-before,A.ECON.achGems[1]+4*A.ECON.achGems[0],'survey (Silver) + four class surveys (Bronze; build 337: bio, mech, geo, ethereal)');
   const g2=P.gems; A.achCheck(true); assert.equal(P.gems,g2,'no double payout');
   assert(A.ECON.achGems.every((g,i)=>!i||g>A.ECON.achGems[i-1])&&A.ECON.achGems[3]<=60,'rewards climb by tier and stay small next to the 300-gem save cap');
 }

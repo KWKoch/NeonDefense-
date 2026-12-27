@@ -63,7 +63,8 @@ await t('a lantern jelly links nearby Brood so a hit is shared, and does not hea
   const G=lvl(45); const j=tough(R.spawn('tender',300,200,{brood:true})); assert.equal(j.brood,'jelly');
   const a=tough(R.spawn('swarm',330,210,{brood:true})), b=tough(R.spawn('dart',280,230,{brood:true})); a.vy=b.vy=j.vy=0;
   step(0.1); assert.equal(R.jellyGroup(a).length,3);
-  R.hurt(a,300,'k',false,1,'turret'); assert(Math.abs((1e6-a.hp)-100)<1e-6&&Math.abs((1e6-j.hp)-100)<1e-6&&Math.abs((1e6-b.hp)-100)<1e-6,'shared evenly');
+  const d=100*R.mtMul(a,'turret');   /* build 337: the turret's matchup on the mob it hit */
+  R.hurt(a,300,'k',false,1,'turret'); assert(Math.abs((1e6-a.hp)-d)<1e-6&&Math.abs((1e6-j.hp)-d)<1e-6&&Math.abs((1e6-b.hp)-d)<1e-6,'shared evenly');
   const hp=a.hp; step(3); assert(a.hp<=hp+1e-9,'no healing');
   j.dead=true; assert.equal(R.jellyGroup(a),null,'link breaks with the jelly');
 });

@@ -95,6 +95,55 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 337: four mob types, a job for each weapon, no factions (Dec 27 2026)
+Keith's core rule, in his words: "on low pop heavy health levels you need the single target heavy hitters, and on high pop low/med health levels you need
+ape [AoE] and cc." "And there being versions of each for different types of mobs (mech - bio - geo) gives users a strategy point." "There can be mixes
+too, lazer/cryo etc." "That's the whole point of all the diff mob types. To make the player think. Not jus damage focus." "Also, remove 'factions'. All mobs
+are from the same place, and I want a good spread of focus/mix amongst the types of mobs (bio/mech/geo/etherial)." He also wants levels where some weapons
+are near-useless. Then "Build it". Every number below is a first guess. This replaces the Brood, Reaver and infested split in the sections further down.
+- **Four types** (CLSOF, MT_BRD, MT_BOSS; my sorting, for Keith to correct):
+  - Mech: invaders, swarmers, shield drones, brutes, carriers, the Formation Commander and both Dreadnoughts.
+  - Bio: latchers, healers (hive tenders), egg sacs, hydra cells, hatchlings, spore sacs, ring mites, wasps, centipedes, crust beetles, the Hive Carrier,
+    the Ring Leviathan and the Hive Mother.
+  - Geo (key 'mineral'): meteors, splitters and their pieces, ice shards and the Rock Hauler.
+  - Ethereal: darts, phantoms, plasma orbs, glide rays, lantern jellies, the Prism Warden and the Ring Sovereign.
+  Swarmers as mech, the Hive Carrier as bio and the Ring Sovereign as ethereal were my picks; the post Keith said "Build it" to didn't list them.
+- **Weapon jobs (MT_X), damage on each type:**
+  - Turret: mech 1, bio 1.15, geo 1, ethereal 0.5.
+  - Mortar: mech 0.9, bio 1.1, geo 1.35, ethereal 0.6.
+  - Laser: mech 1.25, bio 1 (plus the bio heat weakness, 1.3), geo 0.25, ethereal 1.25.
+  - Cryo: mech 0.8, bio 0.25 (and it only slows bio), geo 1, ethereal 1.35.
+  - Rail: mech 1.3, bio 1, geo 1.3, ethereal 0.25.
+  A wrong matchup is near-useless (a quarter), never immune. Bosses feel half of it (MT_BOSS_K 0.5). Levels 1-5 have no matchups yet (no counter weapon is
+  owned). The hit floats WEAK or RESIST from the matchup and the mob's own resistance together.
+- **Bio traits for every bio mob** (were the Brood's): regrow unless burning, heat hurts them 1.3x, the cold only slows them. Hydra cells keep their own
+  faster regrowth. Molting and the food chain work on bio mobs. There is no infested faction; the Infested Dreadnought is the Overgrown Dreadnought.
+- **Creatures by type, not faction:** a spore sac, ring mite, wasp, centipede, glide ray, lantern jelly, ice shard or crust beetle replaces its engine mob
+  by how well each fits the level's lead and second type (broShare; same type both ways: the level's own plan share). Debut levels are unchanged (32-48).
+- **The level map (lvType):** levels 6-80 each have a lead and a second type. Chapter 1 mech + geo, 2 ethereal + mech, 3 bio + ethereal, 4 mech + bio,
+  5 geo + bio, 6 ethereal + bio, 7 geo + mech, chapter 8 level by level (71 bio + geo, 72 geo + ethereal, 73 ethereal + bio, 74 mech + bio, 75 bio +
+  ethereal, 76 geo + mech, 77 bio + geo, 78 ethereal + mech, 79 mech + bio, 80 ethereal + bio). Each roster gets at least two lead-type mobs and one
+  second-type mob where they're out, five mobs at most. Odd levels are crowd levels (CRW: 1.4x the mobs at 0.72x health, 0.8x damage each), even levels
+  heavy levels (0.65x the mobs at 1.5x health, 1.3x damage); boss levels and levels 1-5 are neither. The loadout screen shows it, for example "Crowd level
+  · Bio + Ethereal".
+- **Versions and mixes (VER, P.ver):** one per weapon, picked on the loadout screen (tap to cycle), free once the weapon is owned (a first guess until
+  Keith sets prices). A type version hits its own type 1.35x (never less than 0.8 before that) and other types 0.85x. Mixes hit everything at 0.85x and add
+  the other weapon's effect: Frost Beam (laser + cryo) chills what the beam holds, Frost Shells (mortar + cryo) chill everything in the blast for 2 s,
+  Burning Slug (rail + laser) sets everything on the line burning (heat, so bio takes more, geo almost none). Names: Turret AP Rounds, Hollow Points,
+  Shatter Rounds, Phase Rounds; Mortar EMP, Napalm, Seismic, Ion, Frost Shells; Laser Ion, Heat, Drill, Prism, Frost Beam; Cryo Shock Frost, Frostbite,
+  Glacier, Void Frost; Rail EMP, Barbed, Dense, Phase, Burning Slug. EM Rounds (the mortar charge) stun mech by the new types.
+- **Story:** no Reavers or Brood. One invading force, unnamed until Keith picks a name ("they", "the invaders"). Level titles that named factions changed:
+  36 The push, 51 Everything falls, 61 Overgrown march, 64 Overgrown brutes, 68 Overgrown siege, 70 Overgrown Dreadnought. The Egg sac (was Brood sac).
+  The class surveys are four now (Ghost Hunter for ethereal).
+- **Rebalance:** levels 6-80 retuned in sims (LVBAL_337) to the same aims as before. Rules check passes (level 40: laser 5/10, cryo 2/10, rail 0/10; level
+  65: cryo 10/10, laser 0/10, rail 2/10). Most bands came down, because each sim path carries one weapon and the wrong one now does little.
+- **Walls:** levels 40, 60 and 70 are set where at least two of the three sim paths can win, so no wall needs one exact weapon. Elite level n takes the same
+  toughness change as level n (ELITE_337K); sampled elite 5, 15, 25 and 45 win about as often as before. Hive Mother health 9.5 -> 7 (BOSS_HPX): with cryo
+  near-useless on bio, the cryo path's fight on level 60 ran about 11 minutes; at 7 it is about 5.5. Sampled boss fights: 20 about 4.5 min, 40 about
+  2.7, 50 about 2.8, 60 about 5.5, 70 about 2.5, 80 about 4.
+- Checks: tests/types337.test.mjs. Tests changed for the new rules: achievements (four class surveys), brood313 (no infested chapter 7; a crust beetle
+  molts, the lantern jelly is ethereal), brood314 (the jelly share counts the turret's matchup), talents306 (EM Rounds test on an invader).
+
 ## Build 336: cryo hurts bosses (Dec 27 2026)
 Keith, picking "brittle hits" from three options: "Brittle yes, but cryo should have some base damage too. Never authed it to just be pure cc. Balance it
 so it's not op, but needs some damage".

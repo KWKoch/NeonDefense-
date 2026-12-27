@@ -1,0 +1,60 @@
+/* Build 337 (Keith, Dec 27 2026): four mob types (bio, mech, geo, ethereal), no factions, a job for each weapon by mob type, versions per type and three
+   mixes, and an 80-level map of crowd or heavy levels with a lead and a second type. "That's the whole point of all the diff mob types. To make the player
+   think. Not jus damage focus." Needs jsdom. Run: node tests/types337.test.mjs */
+import assert from 'assert';
+import { boot } from './sim/lib.mjs';
+let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
+const B=await boot(); if(!B){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
+const {w,R}=B; const errs=[]; w.addEventListener('error',e=>errs.push(String(e.message)));
+const TYPES=['bio','mech','mineral','eth'];
+const lvl=n=>{ R.startLevel(n,'belt',false); const G=R.G; G.teachQ=[]; G.state='playing'; G.enemies.length=0; return G; };
+await t('every mob, creature and boss has one of the four types', async()=>{
+  lvl(40); for(const k in R.MOB){ const e=R.spawn(k,100,100,{cr:0}); assert(TYPES.includes(R.mtOf(e)),k+' '+R.mtOf(e)); }
+  for(const bk of Object.keys(R.BOSS_NAME)){ const e=R.spawn('boss',200,100,{bk:bk,cr:0}); assert(TYPES.includes(R.mtOf(e)),bk); }
+  for(const b of ['sac','mite','wasp','cent','beetle','ray','jelly','shard']) assert(TYPES.includes(R.mtOf({type:'rock',brood:b})),b);
+});
+await t('no factions: no Brood, Reaver, Infested or faction in the story, names or level titles', async()=>{
+  const txt=JSON.stringify([R.STORY,R.BOSS_NAME,Object.values(R.MOB).map(m=>m.name),R.WORLDS[0].sub,[...Array(80)].map((_,i)=>R.profileFor(R.WORLDS[0],i+1,false).name)]);
+  for(const word of ['Brood','Reaver','Infested','faction']) assert(txt.indexOf(word)<0,word);
+  for(let n=61;n<=70;n++){ const G=lvl(n); for(const k of G.prof.roster){ const e=R.spawn(k,100,-20); assert(!e.inf,'infested '+k+' on '+n); } }
+});
+await t('the level map: a lead and a second type, crowd on odd levels, heavy on even ones, every type leads somewhere', async()=>{
+  const leads={};
+  for(let n=6;n<=80;n++){ const v=R.lvType(n); assert(TYPES.includes(v.l)&&TYPES.includes(v.s)&&v.l!==v.s,'level '+n); leads[v.l]=(leads[v.l]||0)+1;
+    assert.equal(v.c,n%10===0?0:n%2?1:-1,'level '+n+' crowd or heavy');
+    const ro=R.profileFor(R.WORLDS[0],n,false).roster; assert(ro.some(k=>R.rosterType(k,n)===v.l),'level '+n+' has a '+v.l+' mob: '+ro); }
+  for(const ty of TYPES) assert(leads[ty]>=10,ty+' leads '+leads[ty]+' levels');
+  assert.equal(R.lvType(3).c,0); assert.equal(R.lvType(40).c,0);
+});
+await t('crowd levels bring lighter mobs, heavy levels tougher ones', async()=>{
+  const hp=n=>{ lvl(n); return R.spawn('rock',100,-20).maxhp/R.LVBAL[n]; };
+  const c=R.CRW; assert(c[1].h<1&&c[-1].h>1&&c[1].n>1&&c[-1].n<1);
+  R.LVBAL[33]=R.LVBAL[34]=1; const a=hp(33), b=hp(34); assert(b/a>1.6,'heavy/crowd health '+(b/a).toFixed(2));
+});
+await t('each weapon has a job: a wrong matchup is near-useless but never immune, bosses feel half of it', async()=>{
+  const G=lvl(44); const X=R.MT_X;
+  for(const ty of TYPES) for(const wpn of ['turret','mortar','laser','cryo','rail']){ const m=X[ty][wpn]; assert(m>=0.25&&m<=1.35,ty+' '+wpn+' '+m); }
+  for(const ty of TYPES) assert(Object.values(X[ty]).some(m=>m<=0.5)||ty==='mech',ty+' has a near-useless weapon');
+  const rock=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtOf(rock),'mineral'); assert(Math.abs(R.mtMul(rock,'laser')-0.25)<1e-9); assert(Math.abs(R.mtMul(rock,'laser-ignite')-0.25)<1e-9);
+  const ph=R.spawn('phantom',100,100,{cr:0}); assert(R.mtMul(ph,'turret')<=0.5&&R.mtMul(ph,'cryo')>1);
+  const hb=R.spawn('boss',200,100,{bk:'haul',cr:0}); assert(Math.abs(R.mtMul(hb,'laser')-(1-(1-0.25)*0.5))<1e-9,'boss halves it');
+  lvl(3); const r3=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtMul(r3,'laser'),1,'levels 1-5 have no matchups yet');
+});
+await t('versions lift their own type and mixes add the other weapon\'s effect', async()=>{
+  const G=lvl(44); R.P.ver={};
+  const rock=R.spawn('rock',100,100,{cr:0}), inv=R.spawn('invader',100,100,{cr:0});
+  R.P.ver={laser:'lg'}; assert(Math.abs(R.mtMul(rock,'laser')-0.8*1.35)<1e-9,'Drill Beam on geo'); assert(Math.abs(R.mtMul(inv,'laser')-R.MT_X.mech.laser*0.85)<1e-9,'off type');
+  R.P.ver={laser:'lx'}; inv.chl=0; R.hurt(inv,0.5,'e',true,0,'laser'); assert(inv.chl>0,'Frost Beam chills');
+  R.P.ver={mortar:'mx'}; const sw=R.spawn('swarm',100,100,{cr:0}); R.hurt(sw,0.1,'b',false,0,'mortar'); assert(sw.chl>=1.5,'Frost Shells chill');
+  R.P.ver={rail:'rx'}; const br=R.spawn('brute',100,100,{cr:0}); R.hurt(br,5,'k',false,0,'rail'); assert(br.ign&&br.ign.dps>0,'Burning Slug burns');
+  R.P.ver={};
+});
+await t('the loadout screen shows the level\'s kind and types and a tap changes a version', async()=>{
+  const P=R.P; P.wown=Object.assign({},P.wown,{laser:1}); P.en=99; P.prog={belt:{best:20,sel:21,perf:{},eclr:{},stars:{}}};
+  for(const x of R.loadout().slice()) R.toggleEquip(x); R.toggleEquip('laser');
+  R.preOpen(21,false,false); const el=w.document.getElementById('pre'); assert(el&&!el.hidden,'loadout open');
+  assert(/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Ethereal/.test(el.textContent),el.textContent.slice(0,200));
+  const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lm'); assert(/Ion Beam/.test(el.textContent));
+  R.preClose(); R.P.ver={}; assert.deepStrictEqual(errs,[]);
+});
+console.log('All '+n+' passed'); process.exit(0);

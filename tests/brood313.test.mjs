@@ -27,15 +27,15 @@ await t('Brood creatures arrive on their planned levels only; they mirror their 
   const s=R.spawn('egg',200,100,{brood:true}); assert.equal(s.brood,'sac');
   const r=R.spawn('rock',220,100); assert(!r.brood&&!r.w2,'a plain Reaver meteor stays a Reaver');
 });
-await t('chapter 7 sends infested Reavers: their own look with Brood traits', async()=>{
-  const G=lvl(61); G.wave=1; G.prof=R.profileFor(R.WORLDS[0],61,false); const e=R.spawn('invader',100,150,{form:{ox:0,oy:0,dir:1,vx:1,slow:1,n0:1,rush:1,bt:0},col:0,row:0}); assert(e.inf); assert(!e.brood); assert(e.w2);
+await t('chapter 7 has no infested faction any more (build 337: one invading force, four mob types)', async()=>{
+  const G=lvl(61); G.wave=1; G.prof=R.profileFor(R.WORLDS[0],61,false); const e=R.spawn('invader',100,150,{form:{ox:0,oy:0,dir:1,vx:1,slow:1,n0:1,rush:1,bt:0},col:0,row:0}); assert(!e.inf,'no infested faction (build 337)'); assert(!e.w2,'a mech invader has no living traits');
 });
 await t('mechanics follow the plan: molting from 42, food from 52, biomass from 55, shadows in chapter 8 never with molting; breathers plain', async()=>{
   const M=R.BMECH; for(let k=1;k<=80;k++){ const m=M[k]||[]; assert(m.length<=2,'level '+k); assert(!(m.includes('shadow')&&m.includes('molt')),'level '+k);
     if(k%10===1) assert.equal(m.length,0,'breather '+k); if(k<42) assert.equal(m.length,0,'level '+k); if(k<52) assert(!m.includes('food')); if(k<55) assert(!m.includes('harvest')); if(k<71) assert(!m.includes('shadow')); }
 });
 await t('molting: a long-lived Brood creature cocoons and comes out bigger (from 42)', async()=>{
-  lvl(45); const e=R.spawn('tender',200,100,{brood:true}); e.vy=0; e.hp=e.maxhp=1000; e.regen=0; const m0=e.maxhp; run(R.W2_MOLT_T+2.5); assert(e.molted); assert(e.maxhp>m0);
+  lvl(45); const e=R.spawn('brute',200,100,{brood:true});   /* build 337: a crust beetle; the lantern jelly is ethereal now and does not molt */ e.vy=0; e.hp=e.maxhp=1000; e.regen=0; const m0=e.maxhp; run(R.W2_MOLT_T+2.5); assert(e.molted); assert(e.maxhp>m0);
 });
 await t('food chain: in chapter 6 a beetle eats a Reaver swarm next to it and grows', async()=>{
   lvl(53); const p=R.spawn('brute',200,120,{brood:true}); p.vy=0; const m0=p.maxhp; const q=R.spawn('swarm',205,125,{brood:false}); q.vy=0; run(0.2); assert(q.dead); assert(p.maxhp>m0);

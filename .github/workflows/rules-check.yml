@@ -88,4 +88,5 @@ jobs:
       - run: node tests/boss334.test.mjs
       - run: node tests/boss335.test.mjs
       - run: node tests/cryo336.test.mjs
+      - run: node tests/types337.test.mjs
         if: success() || failure()

@@ -1402,7 +1402,7 @@ const MOB={
   ,phantom:{name:'Phantom',     r:13, hp:3,  vy:55,  val:9,  dmg:7,  color:'#8fa8ff', res:{k:1.3,b:.5, e:1  }, bounty:2, unlock:15, spawn:true,  note:'Blinks side to side.'},
   leech:  {name:'Latcher',     r:12, hp:4,  vy:72,  val:10, dmg:8,  color:'#ff5c8a', res:{k:.8, b:1.2,e:1.5}, bounty:2, unlock:21, spawn:true,  note:'Latches on and drains the base.'},
   tender: {name:'Hive tender', r:18, hp:9,  vy:28,  val:14, dmg:10, color:'#00ffc8', res:{k:.7, b:1.3,e:1.2}, bounty:3, unlock:28, spawn:true,  note:'Heals the mobs around it.'},
-  egg:    {name:'Brood sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'Hatches swarmlings.'},
+  egg:    {name:'Egg sac',   r:24, hp:18, vy:70,  val:22, dmg:12, color:'#ffd35a', res:{k:.6, b:1.5,e:1.2}, bounty:4, unlock:32, spawn:true,  note:'Hatches swarmlings.'},
   regen:  {name:'Hydra cell',  r:20, hp:10, vy:30,  val:14, dmg:12, color:'#d58bff', res:{k:.6, b:1.3,e:1.4}, bounty:3, unlock:36, spawn:true,  regen:0.07, note:'Regrows its health.'},
   hatch:  {name:'Swarmling',   r:7,  hp:0.6,vy:115, val:1,  dmg:3,  color:'#ffb36b', res:{k:1,  b:1.5,e:1  }, bounty:0, unlock:32, spawn:false, note:'Fast and fragile.'}
   ,bay:    {name:'Launch bay',  r:20, hp:40, vy:0,   val:20, dmg:0,  color:'#ff9f1c',res:{k:.8, b:1.2,e:1.2}, bounty:4, unlock:99, spawn:false, note:'Hive Carrier part. Launches its squads.'}
@@ -1410,8 +1410,10 @@ const MOB={
   ,drop:   {name:'Carrier',     r:30, hp:36, vy:30,  val:40, dmg:20, color:'#ff9f1c',res:{k:.8, b:1.2,e:1.3}, bounty:6, unlock:99, spawn:false, note:'Elite. Drops mobs until destroyed.'}
 };
 /* Mob classes: the system behind strengths and weaknesses. */
-const CLS={mineral:{name:'Mineral',color:C.orange,note:'Dense rock that bullets glance off, while blasts crack it open.'},mech:{name:'Mech',color:C.blue,note:'Machines that are overloaded by energy damage.'},bio:{name:'Bio',color:'#ff5c8a',note:'Living tissue that bullets bounce off. Many of these mobs regrow, heal their allies, or breed.'}};
-const CLSOF={rock:'mineral',small:'mineral',chunk:'mineral',brute:'mineral',dart:'mech',invader:'mech',swarm:'mech',shield:'mech',orb:'mech',boss:'mech',phantom:'mech',leech:'bio',tender:'bio',egg:'bio',regen:'bio',hatch:'bio',drop:'mech'};
+/* build 337 (Keith, Dec 27 2026: "remove 'factions'. All mobs are from the same place, and I want a good spread of focus/mix amongst the types of mobs
+   (bio/mech/geo/etherial)"): four mob types. 'mineral' is the Geo type (the key stays for saved boosts). Which mob is which, first guesses Keith may correct. */
+const CLS={mineral:{name:'Geo',color:C.orange,note:'Rock and ice. Blasts and armor-piercing slugs crack it open; the laser barely scratches it.'},mech:{name:'Mech',color:C.blue,note:'Machines. Energy and armor-piercing slugs tear through them, and the cold slows them less.'},bio:{name:'Bio',color:'#ff5c8a',note:'Living things. They regrow unless burning, heat hurts them, and the cold barely touches them.'},eth:{name:'Ethereal',color:'#c9a6ff',note:'Only half here. Bullets, shells and slugs mostly pass through; cold and energy hit in full.'}};
+const CLSOF={rock:'mineral',small:'mineral',chunk:'mineral',brute:'mech',dart:'eth',invader:'mech',swarm:'mech',shield:'mech',orb:'eth',boss:'mech',phantom:'eth',leech:'bio',tender:'bio',egg:'bio',regen:'bio',hatch:'bio',drop:'mech',bay:'mech',gen:'mech'};
 for(const k in MOB) MOB[k].cls=CLSOF[k]||'mech';
 const BOSSCOL=[C.red,C.magenta,C.violet,C.orange,C.cyan];
 /* Mob schedules are written in LEVELS (first level a mob can appear) and converted to global wave numbers. */
@@ -1531,7 +1533,7 @@ let ELITE_K=3.5, ELITE_TOP=2.2;
    (capped at 80), and ELITE_TRIM puts each elite level on its threat budget (tests/sim/level-budget.mjs --elite). */
 let ELITE_TRIM=[89.04,3.94147,15.9,8.54,5.96,0.6787,0.6529,0.447,1.94,1.9422,1.81,0.6541,0.06691,0.33,0.1914,0.343,0.407,0.894,0.606,0.37,1.07,0.3501,0.4302,0.527,0.447,0.126,1.51,0.324,0.504,0.79,0.889,0.31,1.06,0.636,0.4316,0.196,0.3274,1.22,0.926,0.268,0.913,0.207,0.239,0.182,1.4624,0.2176,0.719,0.329,0.552,1.22,0.448,0.518,1.56,1.56,1.8,0.66,0.511,1.29,0.88,1.09,0.477,0.431,0.542,0.763,1.74,1.72,1.57,1.58,1.02,1.19,1.33,2.36,4.38,1.08,1.46,2.36,1.42,2.99,1.46,1.62];   /* elite 1-80 on their budgets: Ke 66 from sim anchors elite 14, 34 and 57 (half of first tries won); elite 1-5 x2.19 from anchor elite 4; elite 70 and 80 halved (elite 70 lost by wave 5 in every sim run) */
 const ELITE_HP=n=>ELITE_HP0(n)*ELITE_TRIM[Math.min(n,ELITE_TRIM.length)-1];
-const ELITE_HP0=n=>{ const m=Math.min(LEVELS,30+n), b=k=>hpScale(k)*LATE_HP(k); return b(m)*(ELITE_REF[m]||1)/b(n); };
+const ELITE_HP0=n=>{ const m=Math.min(LEVELS,30+n), b=k=>hpScale(k)*LATE_HP(k); return b(m)*(ELITE_REF[m]||1)/b(n)*(ELITE_337K[n]||1); };
 let WAVEHP=0.1, CRK=1, HPK=6.0, MOBN=18, MOBF=3.2, HPG=1.07, HPA=0, POOL0=55, POOLG=1.145, COSTK=1;
 const n1=v=>v<10?v.toFixed(1):String(Math.round(v));
 const CHAIN_JUMP=0.5;   /* arcs that jump on from the first target hit for half of what they did before */
@@ -1667,7 +1669,7 @@ const TOOLS={
 /* Worlds: each one specialises mobs (uw = global wave a mob first appears), favoured weapons (bias on card odds) and look.
    World 1 is free. The other four are scaffolded and pay-gated (demo unlock for now). Each has its own 25 levels and progress. */
 const WORLDS=[
-  {id:'belt',  name:'Meteor Belt',  sub:'The Reavers are raiding Halcyon to steal its power.',                      color:C.cyan,   price:0,gate:0,      uw:null, sig:[],                    bias:{},                       hp:1},
+  {id:'belt',  name:'Meteor Belt',  sub:'Invaders are raiding Halcyon to steal its power.',                      color:C.cyan,   price:0,gate:0,      uw:null, sig:[],                    bias:{},                       hp:1},
   {id:'nebula',name:'Swarm Nebula', sub:'The Brood has built its nest here and attacks anything that comes close to its young.',           color:C.mint,   price:1,uw:LV({rock:1,swarm:2,dart:4,leech:6,regen:9,tender:12,phantom:15,egg:18,chunk:24,shield:30,invader:36,brute:42}),        sig:['swarm','dart'],      bias:{mine:2.2,laser:2,mortar:1.5}, hp:1.7},
   {id:'armada',name:'Iron Armada',  sub:'The Ironclad fleets gather here and build new hulls out of stolen steel.',color:C.steel,price:1,uw:LV({rock:1,shield:3,invader:5,brute:10,phantom:14,chunk:18,dart:22,tender:30,egg:36,leech:40}),      sig:['shield','invader','brute'], bias:{mortar:2.2,cryo:2,mine:1.5}, hp:2.5},
   {id:'rift',  name:'Plasma Rift',  sub:'The Wraiths live in a tear in space, where they feed on raw light.',color:C.violet, price:1,uw:LV({rock:1,dart:2,phantom:4,shield:7,swarm:10,invader:14,leech:20,regen:26,chunk:30,egg:36,tender:42}),     sig:['dart','shield'],     bias:{rail:2.2,turret:1.4,laser:1.5}, hp:3.5},
@@ -1715,6 +1717,13 @@ const ELITE_REF=Object.assign({},LVBAL);
 const LVBAL_MX={6:0.245,7:0.247,8:0.294,9:0.162,10:0.158,11:0.176,12:0.152,13:0.138,14:0.132,15:0.17,16:0.17,17:0.157,18:0.234,19:0.425,20:0.392,21:0.323,22:0.232,23:0.235,24:0.26,25:0.355,26:0.472,27:0.309,28:0.44,29:0.257,30:0.347,31:0.55,32:0.634,33:0.544,34:0.675,35:0.725,36:0.698,37:0.631,38:0.493,39:0.544,40:0.329,41:1.03,42:0.58,43:0.574,44:0.472,45:0.426,46:0.418,47:0.378,48:0.343,49:0.337,50:0.306,51:0.391,52:0.454,53:0.419,54:0.226,55:0.205,56:0.215,57:0.185,58:0.168,59:0.153,60:0.304,61:0.176,62:0.163,63:0.106,64:0.129,65:0.0963,66:0.113,67:0.0805,68:0.08,69:0.0732,70:0.115,71:0.174,72:0.061,73:0.0559,74:0.07,75:0.0511,76:0.0509,77:0.0467,78:0.0586,79:0.0393,80:0.168};
 const LVCNT={6:0.593,7:0.7,8:0.5,9:0.5,10:0.6,11:0.539,12:0.648,13:0.468,14:0.609,15:0.6664,16:0.658,17:0.68,18:1.101,19:1.053,20:0.956,21:0.285,22:0.35,23:0.468,24:0.366,25:0.835,26:0.373,27:0.7,28:0.393,29:0.5,30:0.5,31:0.434,32:1,33:0.433,34:0.658,35:0.5521,36:0.543,37:0.821,38:0.788,39:0.944,40:0.5,41:1.4,42:0.583,43:2,44:1.054,45:2.1606,46:0.488,47:0.692,48:0.278,49:1.007,50:0.603,51:0.5,52:0.7,53:0.7,54:0.889,55:1.793,56:2,57:0.461,58:1.084,59:1.276,60:1.4,61:0.5,62:0.7,63:0.829,64:0.7,65:1.6150,66:1,67:0.713,68:1.207,69:1.235,70:1.4,71:0.5,72:1.182,73:2.398,74:1,75:1,76:1.71,77:0.851,78:1,79:1.707,80:1.4};
 Object.assign(LVBAL,LVBAL_MX);
+/* build 337: the new weapon matchups and crowd or heavy levels, retuned in sims to the same aims (average player, laser, cryo and rail paths; chapters
+   1-3 about 3 first-try wins in 4, chapters 4-8 about half, breathers and walls as before). Levels 1-5 keep their bands. The
+   walls 40, 60 and 70 are set where at least two of the three paths can win, so no wall needs one exact weapon. */
+const LVBAL_337={6:0.256,7:0.129,8:0.281,9:0.148,10:0.151,11:0.114,12:0.103,13:0.171,14:0.132,15:0.0814,16:0.202,17:0.164,18:0.145,19:0.204,20:0.277,21:0.498,22:0.425,23:0.198,24:0.352,25:0.387,26:0.829,27:0.352,28:0.523,29:0.28,30:0.535,31:0.886,32:0.897,33:0.619,34:0.592,35:0.791,36:0.587,37:0.392,38:0.415,39:0.402,40:0.408,41:0.667,42:0.69,43:0.389,44:0.306,45:0.552,46:0.542,47:0.378,48:0.629,49:0.184,50:0.32,51:0.507,52:0.282,53:0.296,54:0.146,55:0.151,56:0.128,57:0.149,58:0.109,59:0.129,60:0.189,61:0.148,62:0.286,63:0.0718,64:0.0542,65:0.0525,66:0.0834,67:0.228,68:0.0295,69:0.0382,70:0.0275,71:0.128,72:0.0413,73:0.0305,74:0.0217,75:0.0412,76:0.0447,77:0.0488,78:0.0472,79:0.0266,80:0.031};
+Object.assign(LVBAL,LVBAL_337);
+/* elite level n plays level n's mobs and types, so it takes the same change in toughness that the retune gave level n */
+const ELITE_337K={}; for(const k in LVBAL_337) if(LVBAL_MX[k]) ELITE_337K[k]=LVBAL_337[k]/LVBAL_MX[k];
 /* levels whose own mobs are all capped (domes, formations, fast movers): meteors fill the gaps so the head count can reach the budget */
 const LVFILL={7:1,9:1,41:1,50:1,52:1,53:1,60:1,62:1,64:1,70:1,71:1,78:1,80:1};
 const cntK=n=>G&&!G.elite&&!G.endless&&LVCNT[n]||1;
@@ -1752,8 +1761,8 @@ const DOCS={
 };
 const CARGO=['swarm','dart','phantom','leech'], CARRIER=['brute','shield','chunk'];
 const CARGON={swarm:5,dart:3,phantom:2,leech:2};
-const THEME={rock:'Rock Field',dart:'Dart Run',swarm:'Swarm Tide',invader:'Fleet Advance',shield:'Shield Wall',phantom:'Phantom Raid',chunk:'Splitter Storm',brute:'Heavy Siege',leech:'Latcher Hunt',tender:'Hive Rising',egg:'Brood Nest',regen:'Hydra Pit'};
-const BRIEF={rock:'Meteors are falling through the Belt.',dart:'These contacts are fast and weave from side to side, which makes them hard to hit.',swarm:'Packs of tiny ships will arrive in numbers too large to count.',invader:'A fleet is marching toward the city in tight formation.',shield:'Shield drones lead squads and cover the mobs behind them with a dome.',phantom:'These ships warp in and blink from place to place, so they rarely appear where you expect.',chunk:'This level has dense rock that splits into smaller pieces when it breaks.',brute:'Heavily plated ships are coming. They are slow, and they keep advancing.',leech:'Latchers latch on at the ozone layer and drain the base, healing as they feed.',tender:'Tenders heal everything near them.',egg:'Brood sacs hover over the field and hatch swarmlings.',regen:'Hydra cells regrow quickly.'};
+const THEME={rock:'Rock Field',dart:'Dart Run',swarm:'Swarm Tide',invader:'Fleet Advance',shield:'Shield Wall',phantom:'Phantom Raid',chunk:'Splitter Storm',brute:'Heavy Siege',leech:'Latcher Hunt',tender:'Hive Rising',egg:'Egg Nest',regen:'Hydra Pit'};
+const BRIEF={rock:'Meteors are falling through the Belt.',dart:'These contacts are fast and weave from side to side, which makes them hard to hit.',swarm:'Packs of tiny ships will arrive in numbers too large to count.',invader:'A fleet is marching toward the city in tight formation.',shield:'Shield drones lead squads and cover the mobs behind them with a dome.',phantom:'These ships warp in and blink from place to place, so they rarely appear where you expect.',chunk:'This level has dense rock that splits into smaller pieces when it breaks.',brute:'Heavily plated ships are coming. They are slow, and they keep advancing.',leech:'Latchers latch on at the ozone layer and drain the base, healing as they feed.',tender:'Tenders heal everything near them.',egg:'Egg sacs hover over the field and hatch swarmlings.',regen:'Hydra cells regrow quickly.'};
 const WORLD_INTRO={nebula:'Welcome to the Swarm Nebula. The Brood has built its nest here, around the Hive Bloom, and it will attack anything that comes near its young.',armada:'Welcome to the Iron Armada. The Ironclad fleets gather here and build their hulls from stolen steel. They are preparing for a larger attack.',rift:'Welcome to the Plasma Rift. The Wraiths live in a tear in space and feed on raw light, and they attack anything that crosses it.',void:'Welcome to the Void Gate. The Hollow guard the way through, and they were here long before anyone else. They do not want visitors.'};
 /* build 318 (Keith, Dec 26 2026): "This is earth year 2099, our recent moon base and subsequent inter galaxy exploration has seemingly caught the attention of
    alien civilizations. We soon realize that after they capture our envoy ship, that their intentions are not peaceful. Defend the moonbase." Kept from before:
@@ -1764,23 +1773,23 @@ const STORY={
     1:'Transmission 01. The ships that took our envoy are here, marching on Halcyon in formation. Hold the line, RAVE.',
     5:'They are throwing rocks at the base from orbit. Someone out there is aiming them.',
     10:'A Formation Commander leads this wave. It is trying to drain the base\'s power instead of destroying it.',
-    11:'These contacts do not show on radar until they are already here. The Reavers are learning how we fight.',
+    11:'These contacts do not show on radar until they are already here. They are learning how we fight.',
     20:'The Prism Warden guards their supply lane to the Moon. Its armor changes colour, and each colour turns away a different kind of fire.',
     21:'They are bringing their whole fleet to the Moon.',
     30:'The Hive Carrier is towing something alive in its bays.',
-    31:'Living things are growing wherever their rocks land. Something followed the Reavers here.',
-    39:'Our envoy ship\'s beacon is coming from behind a gate past the Moon. The Reavers want the base\'s power, not peace.',
-    40:'This is the Core Dreadnought, the flagship that took our envoy. Bring her down and the Reaver fleet falls apart.',
-    41:'A second civilization has landed on the Moon: the Brood. They are cold, they are hungry, and they heal unless they burn.',
+    31:'Living things are growing wherever their rocks land. Not everything they brought is a machine.',
+    39:'Our envoy ship\'s beacon is coming from behind a gate past the Moon. They want the base\'s power, not peace.',
+    40:'This is the Core Dreadnought, the flagship that took our envoy. Bring her down and their fleet falls apart.',
+    41:'Not all of them are machines. Something cold and hungry has landed on the Moon, and it heals unless it burns.',
     50:'The Ring Leviathan rises out of the ice. Its head is armored, and the rail can crack it.',
-    51:'The Brood and the Reavers are feeding on each other now. Kill order decides who grows.',
+    51:'Their creatures are feeding on whatever falls near them now. Kill order decides who grows.',
     60:'The Hive Mother births sacs as fast as we can burst them.',
-    61:'The Reaver ships are coming back, and something is growing on their hulls.',
-    70:'The Dreadnought\'s wreck is moving again. The Brood regrew it, and its plates grow back unless they burn.',
+    61:'Their ships are coming back, and something is growing on their hulls.',
+    70:'The Dreadnought\'s wreck is moving again. It regrew, and its plates grow back unless they burn.',
     71:'The fight moves into the ice rings past the Moon. The shadows hide whatever comes through them.',
-    80:'This is the Ring Sovereign, the mind of the Brood. End it, and the Moon is ours again.'
+    80:'This is the Ring Sovereign, the mind behind the invasion. End it, and the Moon is ours again.'
   },
-  win:{5:'The Hauler is scrap. Now we know who was aiming those rocks.',10:'The Commander\'s core is still pulsing, and it seems to be watching us.',20:'The Prism Warden is shattered, but the Reavers learned something about us today.',30:'There are spores in the wreckage. The Reavers brought something with them.',39:'The gate is open, and our envoy ship\'s beacon is coming from inside it.',40:'The Reaver fleet is broken. Out past the Moon, something else is waking up.',50:'The Leviathan sinks back into the ice. The Brood know where we are now.',60:'The Hive Mother is gone, but her sacs are still drifting down.',70:'The wreck is finally burning. Nothing is growing on it now.',80:'The rings are quiet. Halcyon\'s lights are on, every one of them, and Earth is safe.'}
+  win:{5:'The Hauler is scrap. Now we know who was aiming those rocks.',10:'The Commander\'s core is still pulsing, and it seems to be watching us.',20:'The Prism Warden is shattered, but they learned something about us today.',30:'There are spores in the wreckage. They brought something with them.',39:'The gate is open, and our envoy ship\'s beacon is coming from inside it.',40:'Their flagship is broken. Out past the Moon, something else is waking up.',50:'The Leviathan sinks back into the ice. They know where we are now.',60:'The Hive Mother is gone, but her sacs are still drifting down.',70:'The wreck is finally burning. Nothing is growing on it now.',80:'The rings are quiet. Halcyon\'s lights are on, every one of them, and Earth is safe.'}
 };
 function briefFor(wd,n,elite){
   const p=profileFor(wd,n,elite);
@@ -1792,7 +1801,8 @@ function briefFor(wd,n,elite){
 /* The Meteor Belt's 25 levels (build 184), from the challenge cards. t: the level's challenge. r: its mobs, the featured one first.
    s: the third star, either hold share p of mob m above the ozone, or finish with at least sh of the base's health. */
 /* build 313 (Keith, Dec 26 2026: 80 levels, a better mix of all the mobs he likes): eight chapters of 10. Each chapter ends on a boss (its hard wall), its
-   level x5 is a soft wall and its level x1 a breather. b: the share of an engine mob's waves that come as the Brood, i: as infested Reavers (chapter 7). */
+   level x5 is a soft wall and its level x1 a breather. b and i were the Brood and infested shares; build 337 dropped factions: creatures now come in by the
+   level's lead and second type (broShare), b only settles a creature that has its engine mob's own type, and i is unused. */
 const BELT_PLAN={
  1:{t:'Invasion',r:['invader'],s:{m:'invader',p:0.95}},   /* build 309: the marching formations come first, meteors second */
  2:{t:'Meteor shower',r:['rock','invader'],s:{m:'rock',p:0.95}},
@@ -1829,7 +1839,7 @@ const BELT_PLAN={
  33:{t:'Spore drift',r:['invader','egg','dart','shield'],s:{sh:1},b:{egg:0.5}},
  34:{t:'Wasps',r:['invader','dart','shield','swarm'],s:{m:'dart',p:0.95},b:{dart:1}},
  35:{t:'Wasp wall',r:['shield','brute','dart','phantom'],s:{sh:0.67},b:{dart:0.6}},
- 36:{t:'Reaver push',r:['chunk','leech','regen','tender'],s:{sh:1}},
+ 36:{t:'The push',r:['chunk','leech','regen','tender'],s:{sh:1}},
  37:{t:'Mixed signals',r:['egg','tender','dart','leech'],s:{sh:1},b:{egg:0.5,dart:0.5}},
  38:{t:'Centipedes',r:['leech','swarm','rock','dart'],s:{m:'leech',p:1},b:{leech:1,dart:0.3}},
  39:{t:'Flagship escort',r:['brute','tender','phantom','leech'],s:{sh:1},b:{leech:0.4}},
@@ -1844,7 +1854,7 @@ const BELT_PLAN={
  48:{t:'Crust beetles',r:['brute','tender','swarm'],s:{m:'brute',p:0.95},b:{brute:1,tender:1,swarm:1}},
  49:{t:'The swarm rises',r:['brute','egg','leech','dart','shield'],s:{sh:1},b:{brute:0.7,egg:1,leech:1,dart:0.7}},
  50:{t:'Ring Leviathan',r:['swarm','leech','egg'],s:{sh:0.67},b:{swarm:1,leech:1,egg:1}},
- 51:{t:'Two factions',r:['invader','swarm','rock'],s:{sh:1},b:{invader:0.5,swarm:0.5,rock:0.5}},
+ 51:{t:'Everything falls',r:['invader','swarm','rock'],s:{sh:1},b:{invader:0.5,swarm:0.5,rock:0.5}},
  52:{t:'Food chain',r:['brute','swarm','rock'],s:{m:'brute',p:0.95},b:{brute:1}},
  53:{t:'Two marches',r:['invader','shield','dart','swarm'],s:{sh:1},b:{invader:0.5,dart:0.5}},
  54:{t:'Hungry jellies',r:['tender','leech','chunk','phantom'],s:{sh:1},b:{tender:1,leech:0.5}},
@@ -1854,16 +1864,16 @@ const BELT_PLAN={
  58:{t:'Latch',r:['leech','swarm','brute','tender'],s:{m:'leech',p:1},b:{leech:0.5,brute:0.5,tender:0.5}},
  59:{t:'Feeding frenzy',r:['brute','swarm','rock','egg','phantom'],s:{sh:1},b:{brute:0.6,egg:1,swarm:0.4,rock:0.4}},
  60:{t:'Hive Mother',r:['egg','swarm','tender'],s:{sh:0.67},b:{egg:1,swarm:1,tender:1}},
- 61:{t:'Infested march',r:['invader','rock','swarm'],s:{m:'invader',p:0.95},i:{invader:1}},
+ 61:{t:'Overgrown march',r:['invader','rock','swarm'],s:{m:'invader',p:0.95},i:{invader:1}},
  62:{t:'Spotted hulls',r:['invader','shield','dart','swarm'],s:{sh:1},b:{dart:0.4},i:{invader:0.6,shield:1}},
  63:{t:'Regrown splitters',r:['chunk','phantom','dart','egg'],s:{sh:1},b:{egg:1},i:{chunk:1,phantom:0.5}},
- 64:{t:'Infested brutes',r:['brute','tender','swarm'],s:{m:'brute',p:0.95},b:{tender:1,swarm:1},i:{brute:1}},
+ 64:{t:'Overgrown brutes',r:['brute','tender','swarm'],s:{m:'brute',p:0.95},b:{tender:1,swarm:1},i:{brute:1}},
  65:{t:'Blink and dive',r:['phantom','dart','shield','regen'],s:{sh:0.67},b:{dart:0.6},i:{phantom:0.5,shield:0.5,regen:1}},
  66:{t:'The spreading',r:['leech','regen','swarm','invader'],s:{sh:1},b:{leech:0.5,swarm:1},i:{regen:1,invader:0.6}},
  67:{t:'Carrier remains',r:['shield','chunk','tender','egg'],s:{sh:1},b:{tender:1,egg:1},i:{shield:1,chunk:1}},
- 68:{t:'Infested siege',r:['shield','leech','brute','dart'],s:{sh:1},b:{leech:1,dart:0.5},i:{shield:1,brute:0.5}},
+ 68:{t:'Overgrown siege',r:['shield','leech','brute','dart'],s:{sh:1},b:{leech:1,dart:0.5},i:{shield:1,brute:0.5}},
  69:{t:'Overgrowth',r:['brute','regen','phantom','egg','dart'],s:{sh:1},b:{egg:1,dart:0.5},i:{brute:0.5,regen:1,phantom:0.6}},
- 70:{t:'Infested Dreadnought',r:['swarm','brute','egg'],s:{sh:0.6},b:{swarm:1,egg:1},i:{brute:1}},
+ 70:{t:'Overgrown Dreadnought',r:['swarm','brute','egg'],s:{sh:0.6},b:{swarm:1,egg:1},i:{brute:1}},
  71:{t:'Ray shadows',r:['invader','swarm','rock'],s:{m:'invader',p:0.95},b:{invader:1,swarm:1}},
  72:{t:'Shadow wasps',r:['dart','phantom','invader','swarm'],s:{sh:1},b:{dart:0.6},i:{invader:0.5}},
  73:{t:'Ring shadows',r:['dart','phantom','leech','shield'],s:{sh:1},b:{dart:0.5,leech:0.5},i:{shield:0.5,phantom:0.5}},
@@ -1891,6 +1901,7 @@ function profileFor(wd,n,elite){
   for(let i=rest.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); const t=rest[i]; rest[i]=rest[j]; rest[j]=t; }
   while(roster.length<size&&rest.length) roster.push(rest.shift());
   if(!roster.length) roster=['rock'];
+  if(wd.id==='belt') roster=alignRoster(roster,n,avail,uw);   /* build 337 */
   if(elite&&n>=5&&uw.invader!==undefined&&roster.indexOf('invader')<0) roster.push('invader');   /* elite 5+: a Gunner formation every level */
   const fc=roster.filter(k=>k!=='rock'); const feat=plan?roster[0]:debut[0]||(fc.length?fc[Math.floor(rng()*fc.length)]:roster[0]);
   let mut=null;
@@ -2952,7 +2963,7 @@ function buildWave(n,w){
   const cost={rock:2,dart:3,chunk:6,swarm:5,shield:10,brute:12,phantom:5,leech:5,tender:7,egg:10,regen:7};
   /* Squads: each draw picks a lead mob the old way (new, featured and signature mobs weigh more), then builds a small squad around it from this level's roster.
      No one mob may make up more than SQ.one of the wave's bodies so far, and Darts plus Swarmers no more than SQ.fast, except on a rush level. */
-  budget*=crowdOf(n)*waveShape(n,w,elite);
+  budget*=crowdOf(n)*waveShape(n,w,elite)*(G.endless?1:CRW[lvType(n).c].n);   /* build 337: crowd levels bring more, lighter mobs; heavy levels fewer, tougher ones */
   const pool0=pool.slice();
   if(n>1&&(LVFILL[n]&&!G.elite&&!G.endless&&pool.indexOf('rock')<0||!pool.some(k=>!SQ_FAST[k]&&k!=='invader'))) pool=pool.concat('rock');   /* a roster of only fast movers and formations gets meteors to fill the gaps between squads */
   const nb={}, has=k=>pool.indexOf(k)>=0, rush=isRush(G.wd,n,G.elite);
@@ -3257,7 +3268,7 @@ function achReward(d){
 function achList(){
   if(ACHS) return ACHS;
   const A=[], keys=Object.keys(MOB);
-  const CLSN={mineral:'Geologist',mech:'Signals Analyst',bio:'Biologist'};
+  const CLSN={mineral:'Geologist',mech:'Signals Analyst',bio:'Biologist',eth:'Ghost Hunter'};
   /* Weapons: six awards per weapon, Bronze / Silver / Gold. Three for kills with that weapon in one match, three for lifetime kills of a single mob type in this world.
      A level holds roughly 400 to 3,000 mobs (boss and elite levels more), so a match award means carrying a big level with that one weapon; Gold needs one of the world's biggest levels. */
   const WAW={
@@ -3353,16 +3364,16 @@ const _rsc={};
 function mutRes(r){ const m=MUTRES[G.prof&&G.prof.mut]; if(!m) return r; return {k:Math.max(0.12,r.k*m.k),b:Math.max(0.12,r.b*m.b),e:Math.max(0.12,r.e*m.e)}; }
 function scaleRes(r,n){ const x=1+0.009*Math.max(0,n-1), k=r.k+'|'+r.b+'|'+r.e+'|'+x.toFixed(3); if(_rsc[k]) return _rsc[k]; const f=v=>Math.max(0.15,Math.min(2.6,Math.pow(v,x))); return _rsc[k]={k:f(r.k),b:f(r.b),e:f(r.e)}; }
 function spawn(type,x,y,o,at){
-  const d=MOB[type], n=G.n, dn=DL(n), fac=o&&o.brood!==undefined?(o.brood?'b':o.inf?'i':''):o&&o.inf?'i':w2On()&&type!=='boss'?factionOf(type,o):'';   /* build 313: Brood or infested */
+  const d=MOB[type], n=G.n, dn=DL(n), fac=o&&o.brood!==undefined?(o.brood?'b':''):w2On()&&type!=='boss'?factionOf(type,o):'';   /* build 313: Brood or infested */
   if(TOPX>0&&y<=-10&&!at) y-=TOPX;   /* enter from the top of the taller field (at: a warp-in, which lands exactly where it was drawn) */
-  const crowd=o&&o.cr===0?1:crowdOf(n);   /* wave mobs come in smaller, tougher squads; mobs spawned by other mobs (hatchlings, fragments, cargo, boss launches) keep the old scale */
-  let hp=Math.max(1,Math.round(d.hp*G.hpS*(G.wFac||1)*HPK/mobnG(n)*(crowd<1?(G.wHpK||1):1)*(G.mutHp||1)*earlyHp(n)*(type==='leech'?LCH_HP:1)*(!G.elite&&LVMOB[n]&&LVMOB[n][type]||1)));
+  const crowd=o&&o.cr===0?1:crowdOf(n), crw=o&&o.cr===0||type==='boss'||G.endless?CRW[0]:CRW[lvType(n).c];   /* build 337: crowd or heavy level */   /* wave mobs come in smaller, tougher squads; mobs spawned by other mobs (hatchlings, fragments, cargo, boss launches) keep the old scale */
+  let hp=Math.max(1,Math.round(d.hp*G.hpS*(G.wFac||1)*HPK/mobnG(n)*(crowd<1?(G.wHpK||1):1)*(G.mutHp||1)*earlyHp(n)*(type==='leech'?LCH_HP:1)*(!G.elite&&LVMOB[n]&&LVMOB[n][type]||1)*crw.h));
   { const bk=fac==='b'&&BRD[type], sk=bk?'brood:'+bk:skinKey(type); if(!P.seen[sk]){ P.seen[sk]=1; persistSeen(); if(d.spawn||(type==='boss'&&!(o&&o.bk))||type==='drop'||bk) queueTeach(bk?{kind:'mob',type:type,brood:bk}:{kind:'mob',type:type}); } }
   if(type==='boss'){ const tier=dn/10; hp=Math.round(140*(o&&o.bk?G.hpS/(G.elite?ELITE_HP(G.n):(G.band||1))*(G.elite?(ELITE_BOSS_XK[o.bk]||ELITE_BOSS_X):1):G.hpS)*(1+dn/25)*(o&&o.mega?2.5:1)*(o&&o.bk?BOSS_HPX[o.bk]:1)); o=Object.assign({bt:tier,bd:3,bo:5},o); }   /* build 309: the new bosses' health is BOSS_HPX and leaves out the level's band, so a fight's length is set on its own */
   if(type==='orb') hp=1;
   if(dn>=45&&type==='hatch') hp=Math.max(1,Math.round(hp*0.1));   /* larvae are swarm fodder; at full level scaling 14 of them were each a tank */
   if(dn>=45&&type==='egg') hp=Math.round(hp*0.7);
-  const e=Object.assign({type:type,x:x,y:y,vx:0,vy:d.vy*G.spS*(G.mutSp||1),regen:d.regen||0,lh:-9,r:d.r,hp:hp,maxhp:hp,val:Math.max(1,Math.round(d.val*G.cs*mobn(n)/mobnG(n)/cntK(n))),dmg:Math.max(1,Math.round(d.dmg*(1+dn*0.03)/mobnG(n)*crowdF(crowd,SQ.dmg))),
+  const e=Object.assign({type:type,x:x,y:y,vx:0,vy:d.vy*G.spS*(G.mutSp||1),regen:d.regen||0,lh:-9,r:d.r,hp:hp,maxhp:hp,val:Math.max(1,Math.round(d.val*G.cs*mobn(n)/mobnG(n)/cntK(n))),dmg:Math.max(1,Math.round(d.dmg*(1+dn*0.03)/mobnG(n)*crowdF(crowd,SQ.dmg)*crw.d)),
     color:type==='boss'?BOSSCOL[Math.min(4,Math.floor(dn/10)-1)]||C.red:d.color,res:mutRes(scaleRes(d.res,dn)),rot:Math.random()*6.28,spin:(Math.random()-0.5)*1.4,flash:0,ft:0,t:0,ph:Math.random()*6.28,dead:false,slow:1,cr:0},o||{});
   if(type==='shield') e.bub=e.bubMax=Math.round(e.maxhp*BUB_HP*bubK());
   /* elite evolutions (build 183): every elite Dart blinks and runs 25% faster; from elite 3 some carry a jammer, from elite 5 some Darts and every Phantom cloak. Mobs a Carrier drops don't jam or cloak. */
@@ -3372,7 +3383,7 @@ function spawn(type,x,y,o,at){
   G.pot+=e.cr; stSpawn(e);
   if(type==='tender'&&G.rl) G.rl.hn=(G.rl.hn||0)+1;   /* build 263: healers counted in the run log */
   if(type==='swarm'||type==='dart'||type==='invader'||type==='orb'||type==='boss') e.spin=0;
-  if(fac==='b'&&BRD[type]){ e.brood=BRD[type]; e.res=mutRes(scaleRes(BRD_RES[e.brood],dn)); e.color=BRD_INFO[e.brood].c; } else if(fac==='i'&&type!=='boss') e.inf=1;   /* build 313 */
+  if(fac==='b'&&BRD[type]){ e.brood=BRD[type]; e.res=mutRes(scaleRes(BRD_RES[e.brood],dn)); e.color=BRD_INFO[e.brood].c; }   /* build 313; build 337: no infested faction */
   w2Spawn(e);   /* build 309: world 2's living mobs */
   G.enemies.push(e); return e;
 }
@@ -3459,13 +3470,13 @@ function spawnFormation(cols,rows,speed,pts){
    them every BOSS_ROT seconds and at every quarter of its health (a callout and a short wind-up where it holds fire). Its health is BOSS_HPX[kind] times the
    old Mothership's, so a normal fight lasts about three to four minutes at the average player's power. Elite bosses add one ability each (BOSS_ELITE).
    Other worlds keep the Mothership until their bosses are built. */
-const BOSS_ROT=38, BOSS_WIND=1.5, BOSS_HPX={haul:6.3,cmd:6.7,prism:6.5,car:12,dread:22,idr:4.5,lev:15,hive:9.5,sov:2.3}, BOSS_PRESS={haul:1,cmd:3,prism:9,car:7,dread:14,idr:11,lev:10,hive:17,sov:16}, ELITE_BOSS_X=6, ELITE_BOSS_XK={haul:9,car:5,dread:4};   /* an elite boss: the same fight with ELITE_BOSS_X its health (elite players bring two base defenses), plus its ability */
+const BOSS_ROT=38, BOSS_WIND=1.5, BOSS_HPX={haul:6.3,cmd:6.7,prism:6.5,car:12,dread:22,idr:4.5,lev:15,hive:7,sov:2.3}, BOSS_PRESS={haul:1,cmd:3,prism:9,car:7,dread:14,idr:11,lev:10,hive:17,sov:16}, ELITE_BOSS_X=6, ELITE_BOSS_XK={haul:9,car:5,dread:4};   /* an elite boss: the same fight with ELITE_BOSS_X its health (elite players bring two base defenses), plus its ability */
 const isDrd=o=>!!o&&(o.bk==='dread'||o.bk==='idr');   /* build 313: the Infested Dreadnought fights as the Dreadnought, with regrowing plates */
 const BOSS_OF={belt:{5:'haul',10:'cmd',20:'prism',30:'car',40:'dread',50:'lev',60:'hive',70:'idr',80:'sov'}};   /* build 313: one world of 80 levels, a boss on every chapter's last level */   /* rime = world 2 (build 309) */
 const bossKind=(wid,n)=>((BOSS_OF[wid]||{})[n])||null;
 const BOSS_ST={cmd:['march','bomb','dive'],car:['launch','tow','creep'],dread:['bulwark','swarm','barrage'],idr:['bulwark','swarm','burst'],lev:['coil','lunge','shed'],hive:['brood','nurse','flood'],prism:['prot','pshard','pbeam'],haul:['haul','fling'],sov:['smolt','sfeed','sshade']};   /* build 321: one stance per phase, in order */
-const BOSS_NAME={cmd:'Formation Commander',car:'Hive Carrier',dread:'Core Dreadnought',idr:'Infested Dreadnought',lev:'Ring Leviathan',hive:'Hive Mother',prism:'Prism Warden',haul:'Rock Hauler',sov:'Ring Sovereign'};
-const BOSS_STNAME={march:'Escort march',bomb:'Bombing run',dive:'Dive sweep',launch:'Launching squads',mend:'Mending squads',tow:'Flinging meteors',creep:'Bays regrow: creeping in',burst:'The Brood burst out',prot:'Shifting colours',pshard:'Split into three shards',pbeam:'Prism beam',bulwark:'Shield core up',swarm:'Swarms and flak',barrage:'Core open: broadside',coil:'Coiling: mites pour out',lunge:'Lunging at the line',shed:'Splitting into eels',brood:'Brood: spore pods drop',nurse:'Nursing: medusas heal',flood:'Mite flood and egg wall',pk:'Prism: bullets glance off',pb:'Prism: blasts glance off',pe:'Prism: heat glances off',haul:'Hauling the big rock',fling:'Flinging and ramming',ram:'Ramming run',smolt:'Molting season',sfeed:'Feeding frenzy',sharv:'Biomass bloom',sshade:'Ring eclipse'};
+const BOSS_NAME={cmd:'Formation Commander',car:'Hive Carrier',dread:'Core Dreadnought',idr:'Overgrown Dreadnought',lev:'Ring Leviathan',hive:'Hive Mother',prism:'Prism Warden',haul:'Rock Hauler',sov:'Ring Sovereign'};
+const BOSS_STNAME={march:'Escort march',bomb:'Bombing run',dive:'Dive sweep',launch:'Launching squads',mend:'Mending squads',tow:'Flinging meteors',creep:'Bays regrow: creeping in',burst:'Creatures burst out',prot:'Shifting colours',pshard:'Split into three shards',pbeam:'Prism beam',bulwark:'Shield core up',swarm:'Swarms and flak',barrage:'Core open: broadside',coil:'Coiling: mites pour out',lunge:'Lunging at the line',shed:'Splitting into eels',brood:'Spore pods drop',nurse:'Nursing: medusas heal',flood:'Mite flood and egg wall',pk:'Prism: bullets glance off',pb:'Prism: blasts glance off',pe:'Prism: heat glances off',haul:'Hauling the big rock',fling:'Flinging and ramming',ram:'Ramming run',smolt:'Molting season',sfeed:'Feeding frenzy',sharv:'Biomass bloom',sshade:'Ring eclipse'};
 const SOV_M={smolt:'molt',sfeed:'food',sharv:'harvest',sshade:'shadow'};   /* build 321: phase 2 switches between food and harvest */   /* Ring Sovereign: each stance turns on one world 2 mechanic (never molting with ring shadows) */
 const IDR_REGROW=[3,6], IDR_REGROW_T=[20,12];   /* Infested Dreadnought: most plate regrowths and seconds unburned per regrowth (normal, elite); a first guess */
 const HAUL_RK=3, HAUL_ELITE_HOOK=0.4, HAUL_GIANT_HP=0.09, HAUL_GIANT_R=46, LEV_HELM_K=0.45, LEV_HELM_HP=0.06, DREAD_RAIL_PLATE=0.05;   /* Hauler rock sizes; Leviathan's armored head and the rail damage that cracks it; rail damage that cracks a Dreadnought plate */
@@ -3771,7 +3782,62 @@ const BRD_INFO={
   jelly:{n:'Lantern jelly',c:'#d5a6ff',r:[.8,1.2,1.5],note:'A glowing jelly that links nearby creatures so they share every hit. Kill the jelly to break the link.'},
   shard:{n:'Ice shard',c:'#9fe2ff',r:[1,1.1,1.2],note:'A shard of ring ice with a living core. Once hit, it slowly grows, so finish it fast.'},
   beetle:{n:'Crust beetle',c:'#ffb35c',r:[.5,1.4,1.3],note:'A heavy beetle armored in ring ice that lands on the city and chews until killed. When its crust cracks, it spills ring mites.'}};
-const BRD_TRAITS='Brood creatures regrow unless burning, take extra damage from the laser and burning shells, and cryo only slows them.';
+const BRD_TRAITS='Living creatures regrow unless burning, take extra damage from heat, and the cold only slows them.';
+/* ================= build 337: mob types, weapon jobs and the level map =================
+   Keith, Dec 27 2026: "on low pop heavy health levels you need the single target heavy hitters, and on high pop low/med health levels you need ape and cc",
+   "there being versions of each for different types of mobs (mech - bio - geo) gives users a strategy point", "That's the whole point of all the diff mob
+   types. To make the player think. Not jus damage focus", "remove 'factions'", four types bio/mech/geo/ethereal with "a good spread of focus/mix", then
+   "Build it". All numbers are first guesses.
+   - MT_X: what each weapon does to each type. A wrong matchup is near-useless (about a quarter), never immune. Bosses feel half of it (MT_BOSS_K).
+   - Every level from 6 has a lead type and a second type (LVT_CH by chapter, LVT_8 level by level in chapter 8), and is a crowd level (odd levels:
+     CRW[1], more and lighter mobs) or a heavy level (even levels: CRW[-1], fewer and tougher). Boss levels and levels 1-5 stay as they were (CRW[0]). */
+const MT_BRD={sac:'bio',mite:'bio',wasp:'bio',cent:'bio',beetle:'bio',ray:'eth',jelly:'eth',shard:'mineral'};
+const MT_BOSS={haul:'mineral',cmd:'mech',prism:'eth',car:'bio',dread:'mech',lev:'bio',hive:'bio',idr:'mech',sov:'eth'};
+function mtOf(e){ return e&&(e.brood&&MT_BRD[e.brood]||(e.type==='boss'&&e.bk&&MT_BOSS[e.bk])||CLSOF[e.type])||'mech'; }
+const MT_X={mech:{turret:1,mortar:0.9,laser:1.25,cryo:0.8,rail:1.3},bio:{turret:1.15,mortar:1.1,laser:1,cryo:0.25,rail:1},
+  mineral:{turret:1,mortar:1.35,laser:0.25,cryo:1,rail:1.3},eth:{turret:0.5,mortar:0.6,laser:1.25,cryo:1.35,rail:0.25}};   /* bio's heat weakness (x1.3 laser and burns) is the bio trait in w2Res */
+const MT_BOSS_K=0.5;
+/* Weapon versions (Keith: "versions of each for different types of mobs") and mixes ("There can be mixes too, lazer/cryo etc"), one per weapon, picked on
+   the loadout screen (P.ver) and free once the weapon is owned (a first guess: prices wait on Keith). A type version hits its own type VER_X harder, never
+   less than VER_FLOOR before that, and every other type at VER_OFF. A mix hits everything at VER_MIX and adds the other weapon's effect: Frost Beam chills
+   what the laser holds, Frost Shells chill everything in the blast, Burning Slug sets everything on the line burning (heat, so bio takes more). */
+const VER_X=1.35, VER_FLOOR=0.8, VER_OFF=0.85, VER_MIX=0.85, VER_CHL={laser:0.6,mortar:2}, VER_BURN=[0.2,3];
+const VER={turret:[{id:'tm',n:'AP Rounds',t:'mech'},{id:'tb',n:'Hollow Points',t:'bio'},{id:'tg',n:'Shatter Rounds',t:'mineral'},{id:'te',n:'Phase Rounds',t:'eth'}],
+  mortar:[{id:'mm',n:'EMP Shells',t:'mech'},{id:'mb',n:'Napalm Shells',t:'bio'},{id:'mg',n:'Seismic Shells',t:'mineral'},{id:'me',n:'Ion Shells',t:'eth'},{id:'mx',n:'Frost Shells',mix:'cryo'}],
+  laser:[{id:'lm',n:'Ion Beam',t:'mech'},{id:'lb',n:'Heat Beam',t:'bio'},{id:'lg',n:'Drill Beam',t:'mineral'},{id:'le',n:'Prism Beam',t:'eth'},{id:'lx',n:'Frost Beam',mix:'cryo'}],
+  cryo:[{id:'cm',n:'Shock Frost',t:'mech'},{id:'cb',n:'Frostbite',t:'bio'},{id:'cg',n:'Glacier',t:'mineral'},{id:'ce',n:'Void Frost',t:'eth'}],
+  rail:[{id:'rm',n:'EMP Slug',t:'mech'},{id:'rb',n:'Barbed Slug',t:'bio'},{id:'rg',n:'Dense Slug',t:'mineral'},{id:'re',n:'Phase Slug',t:'eth'},{id:'rx',n:'Burning Slug',mix:'laser'}]};
+function verOf(w){ const id=P&&P.ver&&P.ver[w]; return id&&(VER[w]||[]).find(v=>v.id===id)||null; }
+function mtMul(e,src){ if(!src||!e||G.n<=5&&!G.endless) return 1;   /* levels 1-5 teach the basics before any counter weapon exists */
+  const w=String(src).split('-')[0], t=MT_X[mtOf(e)]; let m=t&&t[w]; if(m===undefined) return 1;
+  const v=verOf(w); if(v){ if(v.t) m=v.t===mtOf(e)?Math.max(m,VER_FLOOR)*VER_X:m*VER_OFF; else m*=VER_MIX; }
+  if(e.type==='boss'&&e.bk) m=1-(1-m)*MT_BOSS_K; return m; }
+function verFx(e,src,dot,dd){ const v=verOf(src); if(!v||!v.mix||e.dead) return;
+  if(v.mix==='cryo'&&(src==='laser'||src==='mortar'&&!dot)&&!guardOf(e)) e.chl=Math.max(e.chl||0,VER_CHL[src]);
+  if(v.mix==='laser'&&src==='rail'&&!dot) ignSet(e,dd*VER_BURN[0],VER_BURN[1]); }
+function verHtml(eq){ const ws=['turret'].concat(eq.filter(w=>VER[w])); return '<div class="pch"><span>Versions</span><div class="pws">'+ws.map(w=>{ const v=verOf(w);
+  return '<button class="pw'+(v?' on':'')+'" type="button" data-p="ver" data-w="'+w+'" aria-label="'+WNAME[w]+' version: '+(v?v.n:'Standard')+'. Tap to change.">'+WNAME[w]+': '+(v?v.n:'Standard')+(v&&v.t?' <small style="color:'+CLS[v.t].color+'">'+CLS[v.t].name+'</small>':v&&v.mix?' <small>mix</small>':'')+'</button>'; }).join('')+'</div></div>'; }
+function verNext(w){ const L=VER[w]||[], cur=verOf(w), i=cur?L.indexOf(cur):-1; P.ver=Object.assign({},P.ver||{}); if(i+1>=L.length) delete P.ver[w]; else P.ver[w]=L[i+1].id; }
+const LVT_CH={1:['mech','mineral'],2:['eth','mech'],3:['bio','eth'],4:['mech','bio'],5:['mineral','bio'],6:['eth','bio'],7:['mineral','mech']};
+const LVT_8={71:['bio','mineral'],72:['mineral','eth'],73:['eth','bio'],74:['mech','bio'],75:['bio','eth'],76:['mineral','mech'],77:['bio','mineral'],78:['eth','mech'],79:['mech','bio'],80:['eth','bio']};
+const CRW={0:{n:1,h:1,d:1},1:{n:1.4,h:0.72,d:0.8},'-1':{n:0.65,h:1.5,d:1.3}};
+function lvType(n){ n=n|0; const lt=LVT_8[n]||LVT_CH[Math.min(7,Math.max(1,Math.ceil(n/10)))]; return {l:lt[0],s:lt[1],c:n<=5||n%10===0?0:n%2===1?1:-1}; }
+const BRD_DEB={sac:32,mite:32,wasp:34,cent:38,ray:42,jelly:44,shard:46,beetle:48};
+function broShare(type,n){ const bk=BRD[type]; if(!bk||!(n>=BRD_DEB[bk])) return 0; const t=lvType(n), sc=c=>c===t.l?2:c===t.s?1:0.35, a=sc(MT_BRD[bk]), b=sc(CLSOF[type]);
+  if(MT_BRD[bk]===CLSOF[type]){ const pl=BELT_PLAN[n]&&BELT_PLAN[n].b; return pl&&pl[type]!==undefined?pl[type]:0.5; }   /* same type both ways (egg and spore sac, rock and ice shard): the level's own plan picks */
+  return a/(a+b); }
+function rosterType(k,n){ return broShare(k,n)>0.5?MT_BRD[BRD[k]]:CLSOF[k]; }
+/* the roster leans on the level's types: at least two mobs of the lead type and one of the second where any are out by then; at most five mobs, dropping
+   off-type ones (never the featured mob) */
+function alignRoster(ro,n,avail,uw){ if(n<=5) return ro; const t=lvType(n), r=ro.slice(), cnt=c=>r.filter(k=>rosterType(k,n)===c).length;
+  const cand=c=>avail.filter(k=>r.indexOf(k)<0&&rosterType(k,n)===c).sort((a,b)=>(uw[b]||0)-(uw[a]||0));
+  while(cnt(t.l)<2){ const c=cand(t.l); if(!c.length) break; r.push(c[0]); }
+  if(cnt(t.s)<1){ const c=cand(t.s); if(c.length) r.push(c[0]); }
+  const off=r.slice(1).filter(k=>{ const c=rosterType(k,n); return c!==t.l&&c!==t.s; });
+  while(r.length>5&&off.length){ const k=off.pop(); r.splice(r.indexOf(k),1); }
+  return r; }
+function lvTypeHtml(n){ const t=lvType(n), nm=c=>'<b style="color:'+CLS[c].color+'">'+CLS[c].name+'</b>';
+  return '<div class="lvt" style="margin:6px 0 2px;font-size:13px;opacity:.9">'+(t.c>0?'Crowd level':t.c<0?'Heavy level':isBoss(n,'belt')?'Boss level':'Level')+' &middot; '+nm(t.l)+' + '+nm(t.s)+'</div>'; }
 const BRD_RES={}; for(const k in BRD_INFO){ const r=BRD_INFO[k].r; BRD_RES[k]={k:r[0],b:r[1],e:r[2]}; }
 /* build 314 (Keith, Dec 26 2026: "Don't make a one to one of each faction (shield drones/phantoms) find a new mechanic for the new faction. Centipedes can
    actually impact the turrets speed of slew and it's fire rate", then "build them", with the ice shard at 1.5% every 4 s, "only after damage", "only to 125pct"):
@@ -3864,13 +3930,11 @@ function drawBrood(){
 }
 /* which wave mobs come as Brood or as infested Reavers on a level: the plan's b (Brood) and i (infested) shares per engine mob, picked per wave so a
    formation or a squad is all one faction */
-function factionOf(type,o){
+function factionOf(type,o){   /* build 337: no factions. A creature form comes in when its type fits the level's lead or second type (broShare) */
   if(o&&o.cr===0){ if(G.boss&&!G.boss.dead&&G.boss.brd&&BRD[type]) return 'b'; return ''; }
   const p=G.prof, s=n=>{ let h=(G.n*7919+(G.wave|0)*131+n.length*977+n.charCodeAt(0)*31)|0; h=(h^(h>>>13))*1274126177|0; return ((h^(h>>>16))>>>0)/4294967296; };
   if(!p||G.endless) return '';
-  if(p.bro&&p.bro[type]&&s(type)<p.bro[type]&&BRD[type]) return 'b';
-  if(p.inf&&p.inf[type]&&s(type+'i')<p.inf[type]) return 'i';
-  return '';
+  const sh=broShare(type,G.n); return sh>0&&s(type)<sh?'b':'';
 }
 const bdGlow=(g,c,b)=>{ g.shadowColor=c; g.shadowBlur=(G.enemies&&G.enemies.length>14)?0:b; g.strokeStyle=c; g.fillStyle=c; };
 function broodShape(g,key,r,o){
@@ -3922,7 +3986,7 @@ function broodShape(g,key,r,o){
 function infestShape(g,r,o){ g.save(); g.shadowBlur=0; g.fillStyle='#c6ff7a'; for(let k=0;k<5;k++){ const a=k*1.3+0.4+(o.seed||0); g.beginPath(); g.arc(Math.cos(a)*r*0.55,Math.sin(a)*r*0.55,1.8,0,6.2832); g.fill(); }
   g.globalAlpha=0.45; g.strokeStyle='#c6ff7a'; g.lineWidth=1; g.setLineDash([3,4]); g.beginPath(); g.arc(0,0,r*1.15,0,6.2832); g.stroke(); g.setLineDash([]); g.restore(); }
 
-function w2Spawn(e){ if(!(e.brood||e.inf)) return; e.w2=1; e.regen=Math.max(e.regen||0,W2_REGROW); if(e.type==='brute') e.crust=1; }
+function w2Spawn(e){ if(mtOf(e)!=='bio') return; e.w2=1; e.regen=Math.max(e.regen||0,W2_REGROW); if(e.brood==='beetle') e.crust=1; }   /* build 337: every bio mob has the living traits (was the Brood and infested Reavers) */
 function w2Res(e,kind,src){ if(!e.w2) return 1; let m=1; const heat=src==='laser'||src==='laser-ignite'; if(heat) m*=W2_HEAT*(G.sunW===undefined?1:W2_SUN[G.sunW?'warm':'cold'].heat); return m; }
 function w2Cold(e){ return !!(e&&e.w2); }   /* cryo only slows world 2's cold-adapted mobs */
 /* the world tick: sun cycle, regrowth pace, spreading burns, molting, the food chain, biomass, ring shadows */
@@ -3934,7 +3998,7 @@ function w2Tick(dt){
   const spread=G.w2sp>=W2_SPREAD_T; if(spread) G.w2sp=0;
   const live=G.enemies.filter(e=>!e.dead&&e.w2);
   for(const e of live){
-    e.regen=W2_REGROW*S.regrow;
+    e.regen=Math.max((MOB[e.type]&&MOB[e.type].regen)||0,W2_REGROW*S.regrow);   /* build 337: hydra cells keep their own faster regrowth */
     if(e.crust&&e.hp<e.maxhp*0.5){ e.crust=0; e.res=Object.assign({},e.res,{k:Math.min(1,e.res.k*2)}); armorBreak(e,5); if(e.brood==='beetle') for(let k=0;k<BM.beetleMites;k++) spawn('hatch',e.x+(k-1)*16,e.y+e.r*0.4,{cr:0,brood:true}); }   /* build 314: mites spill from the cracked crust */   /* Crust beetle: the ice crust cracks off */
     if(spread&&ignBurning(e)){ for(const o of live){ if(o===e||ignBurning(o)) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<W2_SPREAD_R+o.r){ ignSet(o,e.ign.dps*0.6,2); break; } } }
     if(w2Has('molt')&&!e.molted&&e.type!=='boss'&&!e.host&&e.y>0){ e.mt=(e.mt||0)+dt; if(e.mt>=W2_MOLT_T&&e.hp>e.maxhp*0.4){ e.molted=1; e.coc=1.6; } }
@@ -4110,6 +4174,7 @@ function hurt(e,amt,kind,dot,floor,src){
   if(src==='turret'){ const ap=bst('apr'); if(ap&&kind==='k') floor=Math.max(floor||0,APR_F[ap]); const gs=bst('gsl'); if(gs&&GSL_T[e.type]) amt*=1+GSL_X*gs; const ex=bst('exe'); if(ex&&e.hp<e.maxhp*EXE_HP) amt*=1+EXE_X*ex; }   /* build 231 turret damage mods */
   amt*=boostMul(e); if(G.state==='playing'&&bst('eovd')&&G.waveT<OVD_T) amt*=1+OVD_X;
   if(e.type==='boss'&&e.bk){ amt*=bossDR(e); if(src==='rail') bossRail(e,amt); }
+  const mtk=mtMul(e,src); amt*=mtk;   /* build 337: each weapon's job by mob type (MT_X) and its version */
   if(e.w2) amt*=w2Res(e,kind,src); if(src==='turret'&&G.pods&&w2On()) amt*=1+W2_POD_X*G.pods;   /* build 309: world 2 heat weakness, city pods */   /* build 309: escorts, bays and the shield core shield the hull */   /* build 239: season boosts (real-time timers) and Overdrive */
   if(e.mk>0) amt*=1.3;   /* Target Mark */
   if(e.lmT>G.time) amt*=bst('lmelt2')?1.5:1.3;   /* Laser Meltdown (Deep Meltdown: +50%) */
@@ -4123,9 +4188,10 @@ function hurt(e,amt,kind,dot,floor,src){
   const m=src==='laser'&&e.type==='shield'?1:floor?Math.max(e.res[kind],floor):e.res[kind], hp0=e.hp; { let dd=amt*m; const jg=(e.jl||e.brood==='jelly')&&jellyGroup(e);   /* build 314: a lantern jelly's group shares the hit */
     if(jg){ dd/=jg.length; for(const o of jg) if(o!==e&&!o.dead){ o.hp-=dd; o.lh=G.time; if(o.hp<=0) killEnemy(o,true,src); } } e.hp-=dd; } if(src){ stHit(e,src,kind,m); rlDmg(src,Math.min(amt*m,hp0)); }
   if(e.hp<=0&&src==='turret'&&hp0>0) vampHeal(Math.min(amt*m,hp0));   /* Vampire Shot */
+  if(src&&P.ver) verFx(e,src,dot,amt*m);   /* build 337: a mix's added effect */
   if(!dot){
     e.flash=0.08; burst(e.x,e.y,KIND[kind].color,3,120);
-    if((m>=1.5||m<=0.6)&&e.ft<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,m>=1.5?'WEAK':'RESIST',m>=1.5?KIND[kind].color:'#8a9aa3'); }
+    if((m*mtk>=1.5||m*mtk<=0.6)&&e.ft<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,m*mtk>=1.5?'WEAK':'RESIST',m*mtk>=1.5?KIND[kind].color:'#8a9aa3'); }
   } else if(Math.random()<0.12) burst(e.x,e.y,KIND[kind].color,1,70);
   if(e.hp<=0){ if(src==='rail'&&tnHas('rail_pt')) G.railRef=1;   /* build 306 Capacitor Surge */
     if(ROCKY[e.type]) chip(e,6); const ig=bst('lwild')&&ignBurning(e)?e.ign:null; killEnemy(e,true,src); if(ig) wildfire(e,ig); if(src==='laser'&&!dot&&bst('larc')) lasArc(e); }
@@ -5881,7 +5947,7 @@ function mortCharge(sh,R,dmg){
       if(guardOf(e)) hurt(e,a*NUT_DOME,'b',false,1,'mortar'); else { const on=e.ncT>G.time; e.ncT=G.time+NUT_T; armorHit(e,on); hurt(e,a,'b',false,1,'mortar'); } }
     G.rings.push({x:x,y:y,r:6,max:R*1.1,life:0.45,t:0,color:'#ff4fd8'}); return true; }
   blast(x,y,R,dmg,bst('mortbust')?1:0,'mortar');
-  if(c==='pt'){ for(const e of G.enemies){ if(e.dead||guardOf(e)||MOB[e.type].cls!=='mech') continue; if(Math.hypot(e.x-x,e.y-y)>R+e.r*0.5) continue; if(Math.random()<EM_P){ freeze(e,rnd(EM_T0,EM_T1)); burst(e.x,e.y,'#7ad8ff',6,160); } }
+  if(c==='pt'){ for(const e of G.enemies){ if(e.dead||guardOf(e)||mtOf(e)!=='mech') continue; if(Math.hypot(e.x-x,e.y-y)>R+e.r*0.5) continue; if(Math.random()<EM_P){ freeze(e,rnd(EM_T0,EM_T1)); burst(e.x,e.y,'#7ad8ff',6,160); } }
     G.rings.push({x:x,y:y,r:6,max:R*1.15,life:0.4,t:0,color:'#7ad8ff'}); }
   if(c==='tx'){ for(let i=0;i<CB_N;i++){ const a=Math.random()*6.2832, dd=R*rnd(0.7,1.7), bx=clamp(x+Math.cos(a)*dd,10,W-10), by=y+Math.sin(a)*dd*0.8;
       G.delay.push({t:0.12+i*0.05,fn:()=>{ G.rings.push({x:bx,y:by,r:3,max:R*0.45,life:0.25,t:0,color:C.amber}); burst(bx,by,C.amber,6,150); blast(bx,by,R*0.45,dmg*CB_K,0,'mortar'); }}); } }
@@ -8907,7 +8973,7 @@ const bLeft=id=>Math.max(0,(+bAct()[id]||0)-Date.now());
 const fmtLeft=ms=>{ const m=Math.max(1,Math.ceil(ms/60000)), h=Math.floor(m/60), r=m%60; return h?h+' h'+(r?' '+r+' min':''):m+' min'; };
 let bmC={t:0,a:0,c:{}};
 function bmRefresh(){ const now=Date.now(), a=bAct(), c={}; let g=0; for(const id in a){ const b=BOOSTS[id]; if(!b||!(+a[id]>now)) continue; if(b.c) c[b.c]=(c[b.c]||0)+b.x; else g+=b.x; } bmC={t:now,a:g,c:c}; }
-function boostMul(e){ if(Date.now()-bmC.t>1000) bmRefresh(); return 1+bmC.a+(bmC.c[CLSOF[e.type]]||0); }
+function boostMul(e){ if(Date.now()-bmC.t>1000) bmRefresh(); return 1+bmC.a+(bmC.c[mtOf(e)]||0); }
 function bActivate(id){
   const b=BOOSTS[id], inv=bInv(); if(!b||!(inv[id]>0)) return false;
   inv[id]--; if(!inv[id]) delete inv[id];
@@ -9384,8 +9450,9 @@ function preRender(){
   let sh='';
   { const own=eq.indexOf('mortar')>=0?mChOwned():[], cur=mCh();   /* build 306: the mortar's charge, from the charges owned */
     if(own.length) sh+='<div class="pch"><span>Mortar charge</span><div class="pws">'+own.map(c=>{ const n=TREE.mortar.nodes.find(x=>x.id===c), on=c===cur; return '<button class="pw'+(on?' on':'')+'" type="button" data-p="ch" data-c="'+c+'" aria-pressed="'+on+'">'+n.name+'</button>'; }).join('')+'</div></div>'; }
+  sh+=verHtml(eq);   /* build 337 */
   if(PRE.s2) sh+='<div class="psh">'+s2Card('pre')+'</div>';
-  preEl.innerHTML='<div class="pbox"><h2>Loadout</h2><p class="sub">'+(PRE.endless?'Endless':(PRE.el?'Elite ':'Level ')+PRE.n)+'</p>'+(PRE.endless||PRE.el?'':goalsHtml(curWorld(),PRE.n))+'<div class="pslots">'+slots+'</div><div class="pws">'+chips+'</div>'+sh
+  preEl.innerHTML='<div class="pbox"><h2>Loadout</h2><p class="sub">'+(PRE.endless?'Endless':(PRE.el?'Elite ':'Level ')+PRE.n)+'</p>'+(PRE.endless||PRE.el?'':goalsHtml(curWorld(),PRE.n))+(PRE.endless?'':lvTypeHtml(PRE.n))+'<div class="pslots">'+slots+'</div><div class="pws">'+chips+'</div>'+sh
     +'<button class="btn big go pgo" type="button" data-p="go">Start</button><button class="pback" type="button" data-p="back">Back</button></div>';
   preEl.hidden=false;
 }
@@ -9393,6 +9460,7 @@ preEl.addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b|
   if(p==='eq'){ toggleEquip(b.dataset.w); preRender(); }
   else if(p==='s2'){ PRE.s2=PRE.s2?0:1; preRender(); }
   else if(p==='ch'){ P.mch=b.dataset.c; preRender(); }
+  else if(p==='ver'){ verNext(b.dataset.w); preRender(); }
   else if(p==='gem'){ buyGems('slot2'); save(); preRender(); }
   else if(p==='sku'){ Billing.buy('slot2'); setTimeout(preRender,0); }
   else if(p==='go'){ const q=PRE; preClose(); save(); if(q.endless) tryEndless(); else tryStart(q.n,q.el); }
@@ -9899,7 +9967,7 @@ const CARDS=[
  {id:'apush',w:'base',t:1,max:1,tag:'ABILITY',wt:4,name:'Shove Pulse',txt:l=>'Every 16 seconds, if mobs are closing on the ozone, a pulse shoves them '+(30+30*l)+' px back up the field'},
  {id:'ozsh',w:'base',t:1,max:OZS_MAX,tag:'TACTIC',wt:OZS_WT,name:'Ozone Shield',txt:l=>'An energy shield on the ozone line takes hits for the base: '+ST.shield(OZS_LV*l)+' shield, recharges '+ST.shreg(OZS_LV*l).toFixed(2)+'/s after '+SH_DELAY+' s without a hit'},
  {id:'apr',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Armor Piercing',cond:tmodOk,txt:l=>'Turret rounds punch through plating: armored mobs take at least '+Math.round(APR_F[l]*100)+'% of turret damage'},
- {id:'gsl',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Giant Slayer',cond:tmodOk,txt:l=>'+'+Math.round(GSL_X*l*100)+'% turret damage to big mobs: Splitters, Shield drones, Brutes, Carriers, Brood sacs and the Mothership'},
+ {id:'gsl',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Giant Slayer',cond:tmodOk,txt:l=>'+'+Math.round(GSL_X*l*100)+'% turret damage to big mobs: Splitters, Shield drones, Brutes, Carriers, Egg sacs and the Mothership'},
  {id:'exe',w:'turret',t:1,max:3,tag:'TURRET',wt:TMOD_WT,name:'Executioner',cond:tmodOk,txt:l=>'+'+Math.round(EXE_X*l*100)+'% turret damage to mobs below '+Math.round(EXE_HP*100)+'% health'},
  {id:'hull',w:'base',t:1,max:HULL_MAX,tag:'TACTIC',wt:HULL_WT,name:'Reinforced Base',txt:l=>'+'+Math.round(ST.armor(0)*HULL_X)+' base health (+'+Math.round(HULL_X*100)+'%), healed right away. Now +'+Math.round(ST.armor(0)*HULL_X*l)+' in all'},
  {id:'mburn',w:'mortar',t:1,max:3,tag:'MORTAR',wt:TMOD_WT,name:'Firebed',cond:tmodOk,txt:l=>'Every shell leaves a burning patch for '+MBURN_DUR+' s that burns '+Math.round(MBURN_X*l*100)+'% of the shell damage each second'},
@@ -10046,7 +10114,7 @@ function openTeach(){
   let ov=document.getElementById('teachov'); if(ov) ov.remove(); ov=document.createElement('div'); ov.id='teachov';
   let col, head, name, pic='', body='', wait;
   if(it.kind==='mob'){
-    const d=MOB[it.type], bi=it.brood&&BRD_INFO[it.brood], cl=CLS[bi?'bio':CLSOF[it.type]]; col=bi?bi.c:d.color; head=bi?'NEW BROOD CREATURE':'NEW ENEMY'; name=bi?bi.n:d.name; wait=3.5;
+    const d=MOB[it.type], bi=it.brood&&BRD_INFO[it.brood], cl=CLS[bi?MT_BRD[it.brood]:CLSOF[it.type]]; col=bi?bi.c:d.color; head='NEW ENEMY'; name=bi?bi.n:d.name; wait=3.5;
     pic='<canvas id="tpic" width="240" height="240"></canvas>';
     body='<div class="tcls" style="color:'+cl.color+'">'+cl.name+'</div><p>'+(bi?bi.note+(P.seen.broodT?'':' '+BRD_TRAITS):d.note)+'</p>';   /* build 313: the Brood's card names the traits once */
     if(bi&&!P.seen.broodT){ P.seen.broodT=1; persistSeen(); }   /* build 309: no weak/resist hints on the new-enemy card */
@@ -10312,20 +10380,20 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={LVCNT:LVCNT,coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={lvType:lvType,VER:VER,verOf:verOf,verNext:verNext,verHtml:verHtml,alignRoster:alignRoster,rosterType:rosterType,mtOf:mtOf,mtMul:mtMul,MT_X:MT_X,CRW:CRW,broShare:broShare,LVCNT:LVCNT,coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPackReady:skinPackReady,skinPackHtml:skinPackHtml,allSkins:allSkins,skinOwned:skinOwned,BOSS_NAME:BOSS_NAME,haulDrop:haulDrop,giantSplit:giantSplit,HAUL_GIANT_HP:HAUL_GIANT_HP,bossEnter:bossEnter,W:W,BOSS_HOME:BOSS_HOME,PRISM_BEAM:PRISM_BEAM,CMD_DIVE:CMD_DIVE,BOSS_FP:BOSS_FP,flakK:flakK,PRISM_ROT:PRISM_ROT,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,CMD_Y:CMD_Y,CY_BOSS:CY_BOSS,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 336</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 337</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=336; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=337; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
