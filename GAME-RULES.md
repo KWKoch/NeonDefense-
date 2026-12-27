@@ -95,6 +95,21 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 331: a fuller level 10 run-up to the Formation Commander (Dec 27 2026)
+Keith: "Level ten is extremely sparse and boring through 16/17 waves. This is a boss level and should be much more." His run (build 327): 446 damage dealt
+in 281 s before he quit at wave 16 of 17; level 9 took 3,930 in 223 s. Cause: build 327 set level 10's head count to 0.12 (levels 8-9 are 0.5).
+Plan approved with "Build it":
+- **Shorter:** 11 waves before the Commander instead of 16 (L10_NW=12 waves in all), and waves come 20% closer together (L10_SPAN 0.8). The Commander
+  arrives at about 2 min 45 s in the sims (it was about 3 min 20 s before build 330's gap fix).
+- **Fuller:** head count 0.12 -> 0.6 (LVCNT), about 44 mobs a wave against level 9's 48.
+- **Builds to the boss:** the Commander's own marching rows lead every wave (L10_RUNUP): one row on waves 1-3, two on 4-7, three on 8-11, a little
+  faster each wave. Waves 5 and 10 bring a formation that holds in orbit and shoots the shield every 2 s (the Gunner behaviour, now on normal level 10
+  too). Wave 11 brings two formations together. These rows are paid from the wave's budget and count triple toward the share caps (L10_SHARE), so the
+  rest of the budget buys their dart, swarm and drone screen. No random formations on level 10.
+- **Difficulty:** the average player wins about half (sims 4-5 of 9 across laser, cryo and rail gear; it was 6 of 6), inside the boss-wall band, so the
+  Commander itself is unchanged. Elite level 10 and endless keep their own waves.
+- Checks: tests/level10_331.test.mjs.
+
 ## Build 330: no long waits for the next mob (Dec 27 2026)
 Keith: "There are too many instances where a level initiates, or a wave finishes and then there is an abnormally long waiting period for the next mob."
 - **What was wrong:** a wave's mob groups are placed at random times across its 16 to 20 s, so a wave with few groups could leave the screen empty for up to
