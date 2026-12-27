@@ -618,8 +618,10 @@ async function runPc(url) {
   await shot('02b-walkthrough-try-it-pc'); chk('PC: the walkthrough asks a mouse player to move the mouse', /Move the mouse left and right/.test(tryIt), tryIt.slice(0, 90));
   const cb = await page.locator('#c').boundingBox(); const follow = [];
   const clearCards = async () => { for (let k = 0; k < 4; k++) { const b = page.locator('#teachov .tcard button, #coach button[data-c="next"]').first(); if (!(await b.isVisible().catch(() => false))) break; await mclick(b); await page.waitForTimeout(400); } };
-  for (const fx of [0.15, 0.85]) { await clearCards(); await page.mouse.move(cb.x + cb.width * fx, cb.y + cb.height * 0.5, { steps: 6 }); await page.waitForTimeout(700);
-    follow.push(await page.evaluate(() => Math.round(__rr.T.x)) + (await page.evaluate(() => __rr.G.state === 'playing') ? '' : '(' + await page.evaluate(() => __rr.G.state) + ')')); }
+  for (const fx of [0.15, 0.85]) { let got = '';   // build 331: a new-enemy card can pop up mid-slide (mobs arrive sooner since 330); clear it and slide again, up to 3 tries
+    for (let k = 0; k < 3; k++) { await clearCards(); await page.mouse.move(cb.x + cb.width * (k % 2 ? 0.5 : fx), cb.y + cb.height * 0.5, { steps: 6 }); if (k % 2) continue; await page.waitForTimeout(700);
+      got = await page.evaluate(() => Math.round(__rr.T.x)) + (await page.evaluate(() => __rr.G.state === 'playing') ? '' : '(' + await page.evaluate(() => __rr.G.state) + ')'); if (/^\d+$/.test(got)) break; }
+    follow.push(got); }
   { const i = await page.evaluate(() => { const c = __rr.coachNow(); return c ? c.i : -1; }); chk('PC: sliding the turret moves the walkthrough on', i >= 2, 'step ' + i);   // build 318 (after both slides: a new-enemy card can pause the first)
     await page.evaluate(() => { if (__rr.coachNow()) __rr.coachEnd(); }); }
   await shot('03-mouse-steers');
