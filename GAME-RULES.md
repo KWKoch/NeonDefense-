@@ -95,6 +95,22 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 326: updates never interrupt a run (Dec 27 2026)
+Keith: "we're getting close to having players, so we need to make sure that updates happen, but they only get pushed on load, and that players don't lose
+progress in the middle of runs. We can go ahead and force them to update after a level run, but not in between. So updates only get pushed on load, or require
+a forced accept update in between runs. So only when they're on the menu screens."
+- **On load:** the page is fetched fresh (network first). If the first build check still finds a newer build and no run is going, the game saves, clears its
+  caches and reloads at once.
+- **Found later (checked every 45 s and when the app comes back to the front):** nothing happens during a run, its level-up picks, pause, the win or loss
+  screens, an ad or the opening film. When the player is back on a menu screen, a full-screen "Update ready" card appears with one button, Update now, which
+  saves and reloads. It can't be skipped, so a run can't start on an old build once a new one is known.
+- **Service worker:** a new one still installs and takes over, but it no longer reloads the page.
+- **Fixed:** the old check read the game state from a variable it could not see, so it always thought no run was going and could reload mid-run; it reads
+  window.__rr.G now. The mid-run "Update ready. Tap to reload." banner is gone.
+- **Android app:** it opens the website, so the game inside it follows the same rules. Its own shell check ("Update required" for a too-old app) runs only
+  at load, as before.
+- Checks: tests/update326.test.mjs.
+
 ## Build 325: the level intro is just the title (Dec 26 2026)
 Keith: "The pre level tool tips at the after clicking start are too much. Just give the title".
 - The intro panel at level start shows the level number and the level's name. No story line, wave count or twist note. Endless shows "Endless".

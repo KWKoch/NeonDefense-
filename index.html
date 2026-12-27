@@ -10219,23 +10219,38 @@ Object.assign(window.__rr,{bossInit:bossInit,BOSS_NAME:BOSS_NAME,haulDrop:haulDr
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 325</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 326</div>
 <script>
-/* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=325; window.__BUILD=BUILD; let busy=false, shown=false;
-  const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
+/* Freshness check: compare this page's build number to the server's.
+   Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
+   screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
+   run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
+   button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
+(function(){ const BUILD=326; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+  /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
+  const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
+  const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
+  const atLoad=()=>{ const s=gs(); return s===null||s==='armory'; };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
-    Promise.all([(navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))):0),(window.caches?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0)]).catch(()=>{}).then(()=>location.replace(location.pathname+'?u='+Date.now())); }
-  function banner(){ if(shown) return; shown=true; const d=document.createElement('button'); d.type='button'; d.textContent='Update ready. Tap to reload.'; d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#00f0ff;color:#000;font:700 13px system-ui;border:0;border-radius:999px;padding:9px 16px;box-shadow:0 0 16px #00f0ff'; d.onclick=wipeReload; document.body.appendChild(d); }
+    try{ if(typeof save==='function') save(); }catch(e){}
+    Promise.all([(navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))):0),(window.caches?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0)]).catch(()=>{}).then(()=>U.go()); }
+  function card(){ if(shown) return; shown=true; const d=document.createElement('div'); d.id='updov'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+    d.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(4,2,12,.94);color:#dff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;font:600 16px system-ui,sans-serif';
+    d.innerHTML='<div style="font-size:26px;color:#7df9ff;margin-bottom:10px">Update ready</div><div style="max-width:300px;line-height:1.4;margin-bottom:22px;color:#bcd">A new version of Neon Defense is ready. Your progress is saved.</div><button type="button" id="updGo" style="background:#00f0ff;color:#000;border:0;border-radius:12px;padding:14px 34px;font:700 17px system-ui,sans-serif;cursor:pointer">Update now</button>';
+    document.body.appendChild(d); document.getElementById('updGo').onclick=()=>{ document.getElementById('updGo').disabled=true; wipeReload(); }; }
+  function found(live,load){ if(live<=BUILD) return; pending=live; if(load&&atLoad()) wipeReload(); else maybe(); }
+  function maybe(){ if(pending&&!shown&&onMenu()) card(); }
   function check(){ if(busy) return; busy=true; try{
     fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
-      busy=false; const m=t.match(/const BUILD=(\d+);/); const live=m?+m[1]:BUILD;
-      if(live>BUILD){ if(inRun()) banner(); else wipeReload(); } else { try{ sessionStorage.removeItem('ndReload'); }catch(e){} }
-    }).catch(()=>{busy=false;});
-  }catch(e){busy=false;} }
-  check(); setInterval(()=>{ if(document.visibilityState==='visible') check(); },45000);
+      busy=false; const m=t.match(/const BUILD=(\d+);/); const live=m?+m[1]:BUILD; const ld=first; first=false;
+      if(live>BUILD) found(live,ld); else { try{ sessionStorage.removeItem('ndReload'); }catch(e){} }
+    }).catch(()=>{busy=false; first=false;});
+  }catch(e){busy=false; first=false;} }
+  const U=window.__upd={found:found,maybe:maybe,go:()=>location.replace(location.pathname+'?u='+Date.now()),state:()=>({pending:pending,shown:shown}),reset:()=>{ pending=0; shown=false; first=false; const d=document.getElementById('updov'); if(d) d.remove(); }};
+  check(); setInterval(()=>{ if(document.visibilityState==='visible') check(); },45000); setInterval(maybe,1000);
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); }); addEventListener('pageshow',check);
 })();
-if('serviceWorker' in navigator){ let had=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had) location.reload(); had=true; }); addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})); }</script>
+/* build 326: the new service worker takes over quietly; the page is never reloaded from here (the freshness check above decides when) */
+if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})); }</script>
 </body></html>
