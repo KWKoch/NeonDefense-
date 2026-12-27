@@ -830,6 +830,9 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .wtab{display:grid; gap:4px; margin-bottom:16px}
 .wr{display:grid; grid-template-columns:1.5fr repeat(4,1fr); gap:6px; align-items:center; padding:7px 10px; border-radius:10px; background:#060e16; font-size:13px; font-variant-numeric:tabular-nums}
 .wr.c3{grid-template-columns:1.5fr 1fr 1fr}
+.wtab.cl2{grid-template-columns:1fr 1fr}   /* build 337: four mob types in a 2 x 2 grid */
+.wr.w5{grid-template-columns:1.3fr repeat(5,minmax(0,1fr)); gap:4px; padding:6px 8px}   /* build 337: four types plus Resisted */
+.wr.w5.hd span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .wr.hd{background:none; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); padding-top:0; padding-bottom:0}
 .wr small{display:block; color:var(--dim); font-size:10px}
 .wr .wn{display:flex; align-items:center; gap:6px; font-weight:700; min-width:0}
@@ -9604,11 +9607,11 @@ function recordHtml(){
   let h='<div class="acats rv"><button type="button" class="acat" data-rv="sum" style="--c:#00f0ff" aria-pressed="'+(rv==='sum')+'">Overview</button><button type="button" class="acat" data-rv="mob" style="--c:#00f0ff" aria-pressed="'+(rv==='mob')+'">By mob <small>'+met0.length+'</small></button></div>';
   if(rv==='mob') return h+recMobs(a,s,R);
   h+='<div class="rgrid">'+stat('Mobs met',fmtN(a.sight))+stat('Held at ozone',fmtN(a.hold))+stat('Breached',fmtN(a.rz-a.hold))+stat('Defense',R(a.hold,a.rz))+'</div>';
-  h+='<div class="cn rh">By class</div><div class="wtab">'+Object.keys(CLS).map(c=>{ const k=a.cls[c]; return '<div class="wr c3"><span class="wn" style="color:'+CLS[c].color+'">'+CLS[c].name+'</span><span>'+RC(k.hold,k.rz)+'<small>held</small></span><span>'+fmtN(k.enc)+'<small>met</small></span></div>'; }).join('')+'</div>';
-  h+='<div class="cn rh">Weapon success</div><div class="wtab"><div class="wr hd"><span></span>'+Object.keys(CLS).map(c=>'<span style="color:'+CLS[c].color+'">'+CLS[c].name+'</span>').join('')+'<span title="Mobs that resist this weapon">Resisted</span></div>'
+  h+='<div class="cn rh">By class</div><div class="wtab cl2">'+Object.keys(CLS).map(c=>{ const k=a.cls[c]; return '<div class="wr c3"><span class="wn" style="color:'+CLS[c].color+'">'+CLS[c].name+'</span><span>'+RC(k.hold,k.rz)+'<small>held</small></span><span>'+fmtN(k.enc)+'<small>met</small></span></div>'; }).join('')+'</div>';
+  h+='<div class="cn rh">Weapon success</div><div class="wtab"><div class="wr w5 hd"><span></span>'+Object.keys(CLS).map(c=>'<span style="color:'+CLS[c].color+'">'+CLS[c].name+'</span>').join('')+'<span title="Mobs that resist this weapon">Resisted</span></div>'
     +WLIST.filter(w=>!shelved(w)).map(w=>{
       const cell=r=>r[0]?Math.round(r[1]/r[0]*100)+'%<small>'+fmtN(r[0])+'</small>':'<small>--</small>';
-      return '<div class="wr"><span class="wn">'+ico(w,14)+WNAME[w]+'</span>'+Object.keys(CLS).map(c=>'<span>'+cell(a.wc[w][c])+'</span>').join('')+'<span>'+(a.wt[w][3]?Math.round(a.wt[w][4]/a.wt[w][3]*100)+'%<small>'+fmtN(a.wt[w][3])+'</small>':'<small>--</small>')+'</span></div>';
+      return '<div class="wr w5"><span class="wn">'+ico(w,14)+WNAME[w]+'</span>'+Object.keys(CLS).map(c=>'<span>'+cell(a.wc[w][c])+'</span>').join('')+'<span>'+(a.wt[w][3]?Math.round(a.wt[w][4]/a.wt[w][3]*100)+'%<small>'+fmtN(a.wt[w][3])+'</small>':'<small>--</small>')+'</span></div>';
     }).join('')+'</div>';
   return h;
 }
@@ -10386,14 +10389,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 337</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 338</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=337; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=338; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
