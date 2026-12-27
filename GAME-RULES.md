@@ -95,6 +95,22 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 336: cryo hurts bosses (Dec 27 2026)
+Keith, picking "brittle hits" from three options: "Brittle yes, but cryo should have some base damage too. Never authed it to just be pure cc. Balance it
+so it's not op, but needs some damage".
+- **Why it did nothing:** cryo aimed at whatever was near the base and never picked a boss, and a chilled boss only took 0.6 s of cold burn per hit. In
+  the sims cryo dealt 0 damage to bosses.
+- **Aim:** cryo goes for the boss whenever nothing is near the base, and every second hit otherwise (CY_BOSS.every).
+- **Damage:** a cryo hit on a boss lands 14 seconds' worth of cryo's cold damage at once (CY_BOSS.hit), then burns 3 times that rate for the whole freeze
+  time (CY_BOSS.dot; a boss is chilled the full freeze time, no longer 30% of it). It still never freezes or shatters a boss.
+- **Brittle:** while a boss is chilled, every other weapon does 1.4x damage to it (CY_BOSS.brit). The Cryo Brittle card still stacks on top.
+- **Result in sims** (average player, cryo gear): cryo deals about a quarter of the boss's damage on level 40 and about a third on level 60; level 40's
+  fight went from about 10 to about 6 minutes (laser: about 3). Level 40 stays a hard wall (14/30). The average player's sim gear has no cryo yet on
+  levels 10 and 20, so those are unchanged. Keith's own runs use mortar, so his run data can't check this yet.
+- **Retuned:** Ring Leviathan health 13 -> 15 and Hive Mother 7.9 -> 9.5 (BOSS_HPX), because cryo players now beat them. Level 50 wins 6/9 with fights
+  about 4 minutes (was 3/6, under 3 minutes); level 60 still wins 6/6, even at higher health (it was 4/6), so it stays easier than its band.
+- Checks: tests/cryo336.test.mjs.
+
 ## Build 335: the parts build 334 left shared (Dec 27 2026)
 Same ask as build 334 ("Need unique mechanics for each boss", "make it happen"). Build 334's own report listed three shared parts; this build finishes them.
 - **Hive Mother (60):** no more side sacs (those are the Carrier's). She stays anchored in the middle, breathing in place, and her lantern jellies are
