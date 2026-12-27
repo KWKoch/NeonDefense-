@@ -1713,7 +1713,7 @@ Object.assign(LVBAL,LVBAL_FIT,LVBAL_SIM);
 const ELITE_REF=Object.assign({},LVBAL);
 /* build 326: levels 6 to 80 are built by the matrix (tests/sim/matrix.js): LVBAL_MX sets toughness from the player's power, LVCNT the head count from the threat budget. */
 const LVBAL_MX={6:0.245,7:0.247,8:0.294,9:0.162,10:0.158,11:0.176,12:0.152,13:0.138,14:0.132,15:0.17,16:0.17,17:0.157,18:0.234,19:0.425,20:0.392,21:0.323,22:0.232,23:0.235,24:0.26,25:0.355,26:0.472,27:0.309,28:0.44,29:0.257,30:0.347,31:0.55,32:0.634,33:0.544,34:0.675,35:0.725,36:0.698,37:0.631,38:0.493,39:0.544,40:0.329,41:1.03,42:0.58,43:0.574,44:0.472,45:0.426,46:0.418,47:0.378,48:0.343,49:0.337,50:0.306,51:0.391,52:0.454,53:0.419,54:0.226,55:0.205,56:0.215,57:0.185,58:0.168,59:0.153,60:0.304,61:0.176,62:0.163,63:0.106,64:0.129,65:0.0963,66:0.113,67:0.0805,68:0.08,69:0.0732,70:0.115,71:0.174,72:0.061,73:0.0559,74:0.07,75:0.0511,76:0.0509,77:0.0467,78:0.0586,79:0.0393,80:0.168};
-const LVCNT={6:0.593,7:0.7,8:0.5,9:0.5,10:0.12,11:0.539,12:0.648,13:0.468,14:0.609,15:0.6664,16:0.658,17:0.68,18:1.101,19:1.053,20:0.956,21:0.285,22:0.35,23:0.468,24:0.366,25:0.8169,26:0.373,27:0.7,28:0.393,29:0.5,30:0.5,31:0.434,32:1,33:0.433,34:0.658,35:0.5521,36:0.543,37:0.821,38:0.788,39:0.944,40:0.5,41:1.4,42:0.583,43:2,44:1.054,45:2.1606,46:0.488,47:0.692,48:0.278,49:1.007,50:0.603,51:0.5,52:0.7,53:0.7,54:0.889,55:1.793,56:2,57:0.461,58:1.084,59:1.276,60:1.4,61:0.5,62:0.7,63:0.829,64:0.7,65:1.6150,66:1,67:0.713,68:1.207,69:1.235,70:1.4,71:0.5,72:1.182,73:2.398,74:1,75:1,76:1.71,77:0.851,78:1,79:1.707,80:1.4};
+const LVCNT={6:0.593,7:0.7,8:0.5,9:0.5,10:0.12,11:0.539,12:0.648,13:0.468,14:0.609,15:0.6664,16:0.658,17:0.68,18:1.101,19:1.053,20:0.956,21:0.285,22:0.35,23:0.468,24:0.366,25:0.835,26:0.373,27:0.7,28:0.393,29:0.5,30:0.5,31:0.434,32:1,33:0.433,34:0.658,35:0.5521,36:0.543,37:0.821,38:0.788,39:0.944,40:0.5,41:1.4,42:0.583,43:2,44:1.054,45:2.1606,46:0.488,47:0.692,48:0.278,49:1.007,50:0.603,51:0.5,52:0.7,53:0.7,54:0.889,55:1.793,56:2,57:0.461,58:1.084,59:1.276,60:1.4,61:0.5,62:0.7,63:0.829,64:0.7,65:1.6150,66:1,67:0.713,68:1.207,69:1.235,70:1.4,71:0.5,72:1.182,73:2.398,74:1,75:1,76:1.71,77:0.851,78:1,79:1.707,80:1.4};
 Object.assign(LVBAL,LVBAL_MX);
 /* levels whose own mobs are all capped (domes, formations, fast movers): meteors fill the gaps so the head count can reach the budget */
 const LVFILL={7:1,9:1,41:1,50:1,52:1,53:1,60:1,62:1,64:1,70:1,71:1,78:1,80:1};
@@ -3091,6 +3091,10 @@ function buildWave(n,w){
   return {ev:ev,span:span,elite:elite,hpk:hpk};
 }
 const FIRST_T=0.3;
+/* build 330 (Keith, Dec 27 2026: "There are too many instances where a level initiates, or a wave finishes and then there is an abnormally long waiting
+   period for the next mob"): when nothing is alive on the field, the wave clock jumps ahead so the next mob launches GAP_SKIP (wave time) later; mobs and
+   formations still wholly above the screen fall in ENTRY_K / FORM_ENTRY faster until they show. */
+const GAP_SKIP=0.8, ENTRY_K=3, FORM_ENTRY=60, ENTRY_VIS=24;
 
 /* build 194: no more than DRONE_LIVE shield drones on the field at once. A wave's drone squad waits (a second at a time, up to 20 s) until one is down,
    so their domes can't stack into a wall across waves. Drones a boss launches are not held back. */
@@ -5963,7 +5967,7 @@ function updateEnemies(dt){
     if(l<8){ f.dir=1; f.ox+=8-l; if(!gun&&!f.park) f.oy+=26/f.rush; } else if(r>W-8){ f.dir=-1; f.ox-=r-(W-8); if(!gun&&!f.park) f.oy+=26/f.rush; }   /* build 271: the drop shrinks as the rush grows, so a thinned formation reaches the line no sooner */
     if(!f.park&&!f.brd&&f.oy+mr*50>=OZ_Y-14-18){ f.park=1;   /* build 314: a Brood ray row glides on into the city instead of parking to shoot */ f.br=mr; f.oy=OZ_Y-14-18-mr*50; }
     if(f.park) f.br=mr;
-    if(!gun&&!f.park) f.oy+=7*dt*sl;
+    if(!gun&&!f.park) f.oy+=(f.oy+mr*50<ENTRY_VIS-TOPX?FORM_ENTRY:7)*dt*sl;   /* build 330: a formation whose front row is still above the screen glides in fast, then marches */
     else { if(!f.gun){ f.gun=1; f.ft=1; float(W/2,OZ_Y-200,'GUNNERS',C.lime); } f.ft-=dt*sl;
       if(f.ft<=0){ f.ft=2; const ms=G.enemies.filter(e=>e.form===f&&!e.dead); const g=ms[Math.floor(Math.random()*ms.length)]; if(g){ spawn('orb',g.x,g.y+g.r+4,{cr:0}); burst(g.x,g.y+g.r,C.lime,5,120); } } }
   }
@@ -6056,6 +6060,7 @@ function updateEnemies(dt){
       if(e.x<e.r){ e.x=e.r; e.vx=Math.abs(e.vx); } else if(e.x>W-e.r){ e.x=W-e.r; e.vx=-Math.abs(e.vx); }
     }
     if(e.oz&&e.y>y0&&e.type!=='boss'&&e.type!=='invader') e.y=y0+(e.y-y0)*atmoK(e);   /* build 199: the atmosphere drags on anything falling through it */
+    if(e.y>y0&&e.y+e.r<-TOPX&&e.type!=='boss'&&e.type!=='invader'&&!e.lead) e.y+=(e.y-y0)*(ENTRY_K-1);   /* build 330: a mob still wholly above the screen falls in faster */
     if(e.bf>0) e.bf-=dt;
     /* squad followers keep their slot around the leader; they fall on their own once the leader dies or a slow field drags them out of step */
     if(e.lead){ const L0=e.lead; if(L0.dead||e.slow<L0.slow-0.05){ e.lead=null; e.vx=rnd(-10,10); } else { e.x=clamp(L0.x+e.ax,e.r,W-e.r); e.y=L0.y+e.ay; } }
@@ -6271,6 +6276,7 @@ function update(dt){
   if(G.pickQ>0){ openCards(); return; }
   if(G.rl) G.rl.s+=dt;
   G.waveT+=dt/(TUNE.stretch*(DL(G.n)>=11||G.n<=3?1:0.85)); if(G.tag) G.tag.t+=dt;   /* levels 4-10 release their waves a little faster; 1-3 keep the full spacing */
+  if(G.events.length&&!G.warps.length&&!G.enemies.some(e=>!e.dead)&&G.events[0].t-G.waveT>GAP_SKIP) G.waveT=G.events[0].t-GAP_SKIP;   /* build 330: an empty field never waits more than GAP_SKIP for the next mob */
   while(G.events.length&&G.events[0].t<=G.waveT) G.events.shift().fn();
   if(!G.events.length){
     const alive=G.enemies.some(e=>!e.dead)||G.warps.length>0;
@@ -10247,14 +10253,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 329</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 330</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=329; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=330; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

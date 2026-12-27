@@ -83,4 +83,5 @@ jobs:
       - run: node tests/prices322.test.mjs
       - run: node tests/update326.test.mjs
       - run: node tests/skinpack328.test.mjs
+      - run: node tests/gaps330.test.mjs
         if: success() || failure()

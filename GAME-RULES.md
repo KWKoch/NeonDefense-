@@ -95,6 +95,18 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 330: no long waits for the next mob (Dec 27 2026)
+Keith: "There are too many instances where a level initiates, or a wave finishes and then there is an abnormally long waiting period for the next mob."
+- **What was wrong:** a wave's mob groups are placed at random times across its 16 to 20 s, so a wave with few groups could leave the screen empty for up to
+  15 s (level 10, wave 2's only group came at 12.6 s; wave 6's first at 9.9 s). And the marching rows started 70 px above the screen and crept down at 7 px/s,
+  so level 1's opening row stayed out of sight for about 9 s on a normal-height phone.
+- **Now:** whenever nothing is alive on the field (no mob, no warp-in), the wave clock jumps ahead so the next group launches 0.8 s (wave time) later
+  (GAP_SKIP). The groups' order and their spacing while mobs are on screen are unchanged. A mob still wholly above the screen falls in 3x faster until it
+  shows (ENTRY_K; bosses and marching rows keep their own entry), and a marching formation whose front row is still above the screen glides down at
+  60 px/s (FORM_ENTRY) until that row shows, then marches as before. Taller phones that already show more sky above y=0 see no change in entry.
+- Level 25's head count moved 0.8169 -> 0.835 so its soft-wall band holds (the turret-first average player won 25/30 with the shorter level, band 30-80%).
+- Checks: tests/gaps330.test.mjs (levels 1, 10, 22, 44: no empty screen over 4 s, first mob on screen within 2.5 s).
+
 ## Build 328: a one-time skin pack (Dec 27 2026)
 Keith: "Send a one time reward pack to players (me) with all the skins".
 - A free Skin pack card in Shop > Daily (the Daily tab gets its dot) and at the top of the Battle screen, with one Claim button. It unlocks every turret skin
