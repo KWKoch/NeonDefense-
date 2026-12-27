@@ -54,8 +54,11 @@ await t('rail hits crack the Leviathan\'s armored head and the Dreadnought\'s pl
   let G=bossFight(50,'belt'); let b=G.boss; tick(6); assert(b.helm&&b.res.k<0.5,'head armored'); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(!b.helm&&b.res.k===1,'head cracked');
   G=bossFight(40,'belt'); b=G.boss; tick(6); assert.equal(b.plates,3); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(b.plates<3,'a plate cracked by the rail');
 });
-await t('the Hive Mother changes tactic with her health, not when a sac bursts (build 321)', async()=>{
-  const G=bossFight(60,'belt'); const b=G.boss; tick(6); const s0=b.st; R.killEnemy(R.bossParts(b,'bay')[0],true); tick(0.1); assert.equal(b.st,s0,'a burst sac keeps the phase');
+await t('the Hive Mother changes tactic with her health (build 321); since build 335 she has no side sacs and her lantern jellies heal her', async()=>{
+  const G=bossFight(60,'belt'); const b=G.boss; tick(6); const s0=b.st; assert.equal(R.bossParts(b,'bay').length,0,'no side sacs'); assert.equal(R.bossDR(b),1);
+  b.hp=b.maxhp*0.62; tick(0.1); b.wind=0; b.t1=0; R.MAN.ai=false; tick(0.2); const nur=G.enemies.filter(e=>!e.dead&&e.nurse===b); assert(nur.length>=1&&nur.every(e=>e.brood==='jelly'),'her jellies come out');
+  const h0=b.hp; tick(2); assert(b.hp>h0,'they heal her'); for(const e of nur) R.killEnemy(e,true); const h1=b.hp; tick(2); assert(b.hp<=h1+1e-6,'no healing once they are gone'); R.MAN.ai=true;
+  b.hp=b.maxhp*0.9; tick(0.1);
   b.hp=b.maxhp*0.6; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'nurse'); b.hp=b.maxhp*0.3; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'flood');
 });
 await t('the Ring Sovereign brings one Brood mechanic per season, never molting with ring shadows, and drops it when it dies', async()=>{

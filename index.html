@@ -3469,7 +3469,7 @@ const BOSS_STNAME={march:'Escort march',bomb:'Bombing run',dive:'Dive sweep',lau
 const SOV_M={smolt:'molt',sfeed:'food',sharv:'harvest',sshade:'shadow'};   /* build 321: phase 2 switches between food and harvest */   /* Ring Sovereign: each stance turns on one world 2 mechanic (never molting with ring shadows) */
 const IDR_REGROW=[3,6], IDR_REGROW_T=[20,12];   /* Infested Dreadnought: most plate regrowths and seconds unburned per regrowth (normal, elite); a first guess */
 const HAUL_RK=3, HAUL_ELITE_HOOK=0.4, HAUL_GIANT_HP=0.09, HAUL_GIANT_R=46, LEV_HELM_K=0.45, LEV_HELM_HP=0.06, DREAD_RAIL_PLATE=0.05;   /* Hauler rock sizes; Leviathan's armored head and the rail damage that cracks it; rail damage that cracks a Dreadnought plate */
-const BOSS_ELITE={cmd:'Reinforcements: the escort shield repairs the hull',car:'Rebuilt bays: destroyed bays come back once',dread:'Overload: its plates regrow once at half health',idr:'Deep roots: its plates regrow faster and more often',lev:'Twin coils: each lunge looses two eels and it sheds faster',hive:'Regrown sacs: destroyed egg sacs grow back once',prism:'Fast facets: the resistance turns every 20 seconds',haul:'Spare rock: after the drop, it hooks a fresh rock and drops that too',sov:'Twin seasons: it changes season twice as often'};
+const BOSS_ELITE={cmd:'Reinforcements: the escort shield repairs the hull',car:'Rebuilt bays: destroyed bays come back once',dread:'Overload: its plates regrow once at half health',idr:'Deep roots: its plates regrow faster and more often',lev:'Twin coils: each lunge looses two eels and it sheds faster',hive:'Deep nurses: one more jelly can tend her, and each heals faster',prism:'Fast facets: the resistance turns every 20 seconds',haul:'Spare rock: after the drop, it hooks a fresh rock and drops that too',sov:'Twin seasons: it changes season twice as often'};
 /* build 321 (Keith, Dec 26 2026: bosses "need to get progressively harder during the encounter", "multiple phases of different strategy attack types",
    "anchor around half screen height", use the full screen on some bosses some of the time, "worth" a 2-3 minute fight). Every boss runs one stance per phase:
    phases change at two thirds and one third of its health (the Hauler at half), each with a flash, a BOSS_WIND pause and a banner, and each phase attacks
@@ -3479,14 +3479,14 @@ const BOSS_ELITE={cmd:'Reinforcements: the escort shield repairs the hull',car:'
 const BOSS_HOME=Math.round(H*0.4), BOSS_PH_X=0.25, BOSS_FP=0.1, BOSS_FP_X=1.5, PRISM_ROT=[20,10], SOV_ALT=[20,10], FLAK_T=3, FLAK_K=0.55, PRISM_SHARD_HP=0.03, PRISM_SHARD_DR=0.25;
 const BOSS_DROP_VY=+((GROUND-BOSS_HOME)/(GROUND-200)).toFixed(2), DREAD_PLATE_STEP=0.1, DREAD_CORE_K=1.15, CMD_DIVE={every:8,down:0.6,across:2,up:0.6,dmg:1.5,drop:0.4}, PRISM_BEAM={every:7,dur:2.6,w:56};
 const flakK=()=>G.flakT>0?FLAK_K:1;   /* the Dreadnought's flak slows the turret's turning */
-const CAR_DRONES=3, PRISM_K={pk:'k',pb:'b',pe:'e'}, PRISM_LOW=0.25, PRISM_HIGH=1.3, CMD_SHIELD_N=4, CMD_ESC_CAP=12, CAR_BAY_HP=0.12, DREAD_GEN_HP=0.07, DREAD_PLATE_K=[0.3,0.5,0.7,0.9];
+const HIVE_NURSE=[0.004,0.006], HIVE_NURSE_N=3, hiveNurses=B=>G.enemies.filter(o=>!o.dead&&o.nurse===B), CAR_DRONES=3, PRISM_BLINK=5, IDR_LURCH={t:1.6,dx:90}, IDR_BURST={every:8,n:8}, PRISM_K={pk:'k',pb:'b',pe:'e'}, PRISM_LOW=0.25, PRISM_HIGH=1.3, CMD_SHIELD_N=4, CMD_ESC_CAP=12, CAR_BAY_HP=0.12, DREAD_GEN_HP=0.07, DREAD_PLATE_K=[0.3,0.5,0.7,0.9];
 /* build 323 (Keith, Dec 26 2026: "The tool tips on the boss suck. Delete them and let them figure it out as they go"): bosses show no words. Their callouts
    and narration lines go through these two and are off; the phase changes keep their flash, ring, shake and pause. */
 const BOSS_TIPS=false;
 const bossTip=(x,y,t,c)=>{ if(BOSS_TIPS) float(x,y,t,c); }, bossSay=(a,b)=>{ if(BOSS_TIPS) say(a,b); };
 function bossInit(e){
   e.st=0; e.stT=1e9; e.wind=BOSS_WIND; e.ph=0; e.fp=0; e.q=0; e.ab={}; e.parts=[]; e.pc=0; e.altT=e.bk==='prism'?PRISM_ROT[G.elite?1:0]:SOV_ALT[G.elite?1:0];
-  if(e.bk==='car'||e.bk==='hive') for(const s of [-1,1]) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP);
+  if(e.bk==='car') for(const s of [-1,1]) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP);   /* build 335: only the Carrier has side bays; the Hive Mother is nursed by her jellies instead */
   if(e.bk==='prism') prismSet(e,'pk');
   if(e.bk==='haul') e.rk=HAUL_RK;
   if(e.bk==='lev'){ e.helm=1; e.helmHp=e.maxhp*LEV_HELM_HP; e.res=Object.assign({},e.res,{k:LEV_HELM_K}); }
@@ -3504,7 +3504,7 @@ const bossEsc=B=>G.enemies.filter(o=>!o.dead&&o.esc===B);
 function bossDR(B){
   if(B.bk==='cmd') return B.dvS?CMD_DIVE.dmg:bossEsc(B).length>=CMD_SHIELD_N?0.35:1;   /* build 321: a diving Commander takes extra damage */
   if(B.bk==='prism') return bossParts(B,'gen').length?PRISM_SHARD_DR:1;
-  if(B.bk==='car'||B.bk==='hive') return 1-0.25*bossParts(B,'bay').length;
+  if(B.bk==='car') return 1-0.25*bossParts(B,'bay').length;
   if(B.bk==='lev') return B.shed>0?0.3:1;
   if(isDrd(B)) return bossParts(B,'gen').length?0.3:1;
   return 1;
@@ -3519,7 +3519,7 @@ function bossEnter(B,k){
   if(B.bk==='sov') G.sovM=SOV_M[k];
   if(k==='pshard'){ const ord=['k','b','e']; [-190,0,190].forEach((ax,i)=>{ const p=bossPart(B,'gen',ax,ax?40:B.r+50,PRISM_SHARD_HP); p.color=KIND[ord[i]].color; p.so=i; }); bossTip(B.x,B.y+B.r+70,'BREAK THE SHARDS LEFT TO RIGHT','#ffffff'); }
   if(k==='creep'&&B.bk==='car'){ for(const s of [-1,1]) if(!bossParts(B,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(B,'bay',s*(B.r+26),B.r*0.2,CAR_BAY_HP); bossTip(B.x,B.y-B.r-12,'BAYS REGROWN',C.red); }
-  if((k==='barrage'||k==='burst')&&isDrd(B)){ B.plates=0; B.res.k=DREAD_CORE_K; armorBreak(B,12); bossTip(B.x,B.y-B.r-12,'CORE OPEN',C.steel); }
+  if(k==='barrage'&&B.bk==='dread'){ B.plates=0; B.res.k=DREAD_CORE_K; armorBreak(B,12); bossTip(B.x,B.y-B.r-12,'CORE OPEN',C.steel); }
   if(k==='burst'){ for(let i=0;i<2;i++) spawn('brute',clamp(B.x+(i?1:-1)*70,30,W-30),B.y+B.r+20,{cr:0,brood:true}); for(let i=0;i<8;i++) spawn('swarm',clamp(B.x+rnd(-90,90),20,W-20),B.y+B.r,{cr:0,brood:true}); }   /* build 334: the Infested Dreadnought bursts into crust beetles and ring mites */
 }
 function prismSet(B,k){ const kk=PRISM_K[k]; B.res=Object.assign({},B.res,{k:PRISM_HIGH,b:PRISM_HIGH,e:PRISM_HIGH}); B.res[kk]=PRISM_LOW; B.color=KIND[kk].color; }   /* the Warden resists one damage kind at a time, shown by its colour */
@@ -3543,10 +3543,19 @@ function bossAI(e,d){
   } else {
     e.sw=(e.sw||0)+d*0.6*sp*(e.bk==='sov'&&k==='sshade'?0.6:1); const amp=W/2-e.r-30-(e.bk==='car'?50:0);
     const hold=e.bk==='prism'&&bossParts(e,'gen').length;
-    if(hold){ e.x+=(W/2-e.x)*Math.min(1,d*1.5); e.vx=0; } else { e.x=W/2+Math.sin(e.sw)*amp; e.vx=Math.cos(e.sw)*0.6*amp*sp; }
+    /* build 335: each boss moves its own way. The Hive Mother stays anchored in the middle; the Warden blinks between three spots; the Core Dreadnought
+       patrols at an even speed with hard turns; the Infested Dreadnought lurches; the Hauler and Carrier keep their slow sway. */
+    if(hold||e.bk==='hive'){ e.x+=(W/2-e.x)*Math.min(1,d*1.5); e.vx=0; }
+    else if(e.bk==='prism'){ e.blT=(e.blT===undefined?PRISM_BLINK:e.blT)-d*sp; if(e.blT<=0){ e.blT=PRISM_BLINK; const xs=[W*0.2,W*0.5,W*0.8].filter(x=>Math.abs(x-e.x)>40); const nx=xs[Math.floor(Math.random()*xs.length)];
+        G.rings.push({x:e.x,y:e.y,r:e.r,max:e.r*2,life:0.35,t:0,color:e.color}); e.x=nx; G.rings.push({x:e.x,y:e.y,r:e.r*2,max:e.r*0.6,life:0.35,t:0,color:'#ffffff'}); e.flash=0.4; } e.vx=0; }
+    else if(e.bk==='dread'){ const u=(e.sw/Math.PI)%2, tri=u<1?u*2-1:3-u*2; e.x=W/2+tri*amp; e.vx=(u<1?1:-1)*amp*0.6*sp/Math.PI*2; }
+    else if(e.bk==='idr'){ e.lr=(e.lr||0)-d; if(e.lr<=0){ e.lr=IDR_LURCH.t*(0.6+Math.random()*0.8); e.lux=clamp(e.x+(Math.random()<0.5?-1:1)*IDR_LURCH.dx*(0.5+Math.random()),e.r+30,W-e.r-30); }
+      const ox=e.x; e.x+=((e.lux===undefined?e.x:e.lux)-e.x)*Math.min(1,d*4); e.vx=(e.x-ox)/Math.max(d,1e-3)*0.5; }
+    else { e.x=W/2+Math.sin(e.sw)*amp; e.vx=Math.cos(e.sw)*0.6*amp*sp; }
     if(e.bk==='car'&&k==='creep') e.crT=(e.crT||0)+d;
     let home=BOSS_HOME-(e.bk==='haul'?20:0)+(e.bk==='car'&&k==='creep'?Math.min(45,(e.crT||0)*0.6):0);
-    if(e.bk==='lev') home=BOSS_HOME-70+Math.sin(e.sw*2)*85;   /* figure-eight loops over the whole field */
+    if(e.bk==='lev') home=BOSS_HOME-70+Math.sin(e.sw*2)*85;
+    if(e.bk==='hive') home=BOSS_HOME+Math.sin(e.sw*1.7)*12;   /* build 335: she breathes in place */   /* figure-eight loops over the whole field */
     if(e.bk==='sov'&&k==='sshade') home=BOSS_HOME-80+Math.sin(e.sw*1.3)*95;   /* the eclipse drift */
     home=Math.min(home,OZ_Y-e.r-6);
     const dD=Math.max(0,OZ_Y-e.r*0.8-home), dS=dD/0.9;   /* lunges and rams stop at the line */
@@ -3626,14 +3635,15 @@ function bossAct(e,d,k,esc,el){
     if(k==='lunge'&&e.t4<=0&&!(e.dv>0)){ e.t4=7*el; e.dv=1.8; bossTip(e.x,e.y+e.r+16,'LUNGE','#ffffff'); for(let i=0;i<(G.elite?2:1);i++) spawn('leech',clamp(e.x+rnd(-30,30),20,W-20),e.y+e.r,{cr:0,brood:false}); }
     if(k==='shed'&&e.t4<=0&&!(e.shed>0)){ e.t4=G.elite?14:20; e.shed=4; bossTip(e.x,e.y-e.r-10,'SPLITTING INTO EELS','#ffffff'); armorBreak(e,6,true); for(let i=0;i<(G.elite?4:3);i++) spawn('leech',clamp(e.x+(i-1)*60,20,W-20),e.y+e.r,{cr:0,brood:false}); }
   }
-  if(e.bk==='hive'){
-    if(G.elite&&!e.ab.rebuilt&&bossParts(e,'bay').length<2){ e.ab.rbT=(e.ab.rbT||30)-d; if(e.ab.rbT<=0){ e.ab.rebuilt=1; for(const s of [-1,1]) if(!bossParts(e,'bay').some(p=>Math.sign(p.ax)===s)) bossPart(e,'bay',s*(e.r+26),e.r*0.2,CAR_BAY_HP); bossTip(e.x,e.y-e.r-12,'SACS REGROWN',C.red); } }
-    const sacs=bossParts(e,'bay'), from=sacs.length?sacs:[e];
+  if(e.bk==='hive'){   /* build 335: the Hive Mother sits anchored in the middle and her lantern jellies, tethered to her, heal her while they live */
+    const from=[{x:e.x-e.r*0.8,y:e.y},{x:e.x+e.r*0.8,y:e.y}], nur=hiveNurses(e);
+    if(nur.length&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+e.maxhp*(G.elite?HIVE_NURSE[1]:HIVE_NURSE[0])*Math.min(HIVE_NURSE_N,nur.length)*d);
+    const jelly=b=>{ if(hiveNurses(e).length<HIVE_NURSE_N+(G.elite?1:0)) spawn('tender',b.x,b.y+30,{cr:0,bossDrop:1,brood:true,nurse:e}); };
     if(k==='brood'&&e.t1<=0){ e.t1=8*el; for(const b of from) spawn('egg',b.x,b.y+24,{cr:0}); }
-    if(k==='nurse'){ if(e.t1<=0){ e.t1=9*el; for(const b of from) if(G.enemies.filter(o=>!o.dead&&o.bossDrop).length<HEAL_BOSS_LIVE) spawn('tender',b.x,b.y+30,{cr:0,bossDrop:1,brood:true}); } if(e.t3<=0){ e.t3=10*el; for(const b of from) spawn('egg',b.x,b.y+24,{cr:0}); } }
-    if(k==='flood'){ if(e.t1<=0){ e.t1=6*el; spawn('tender',clamp(e.x+rnd(-80,80),30,W-30),e.y+e.r,{cr:0,brood:true}); }
+    if(k==='nurse'){ if(e.t1<=0){ e.t1=9*el; for(const b of from) jelly(b); } if(e.t3<=0){ e.t3=10*el; for(const b of from) spawn('egg',b.x,b.y+24,{cr:0}); } }
+    if(k==='flood'){ if(e.t1<=0){ e.t1=6*el; jelly({x:clamp(e.x+rnd(-80,80),30,W-30),y:e.y}); }
       if(e.t4<=0){ e.t4=14*el; for(let i=0;i<5;i++) spawn('egg',60+i*(W-120)/4,e.y+e.r+40,{cr:0}); bossTip(W/2,e.y+e.r+70,'EGG WALL','#c6ff7a'); } }
-    if(e.t2<=0){ e.t2=8*el; const b=from[Math.floor(Math.random()*from.length)]; spawn('egg',clamp(b.x,30,W-30),b.y+24,{cr:0}); }   /* build 334: a sac in place of the orbs */
+    if(e.t2<=0){ e.t2=8*el; const b=from[Math.floor(Math.random()*from.length)]; spawn('egg',clamp(b.x,30,W-30),b.y+24,{cr:0}); }
   }
   if(e.bk==='prism'){
     if(k==='prot'){ if(e.t1<=0){ e.t1=6*el; bossShoot(e,'dart',6,44,{brood:false}); } if(e.t3<=0){ e.t3=3*el; bossShoot(e,'dart',2,60,{brood:false}); } }
@@ -3658,13 +3668,14 @@ function bossAct(e,d,k,esc,el){
   }
   if(e.bk==='idr'&&e.plates<3&&(e.rgN|0)<(G.elite?IDR_REGROW[1]:IDR_REGROW[0])){   /* plates regrow unless the hull is burning */
     if(ignBurning(e)) e.rgT=0; else { e.rgT=(e.rgT||0)+d; if(e.rgT>=(G.elite?IDR_REGROW_T[1]:IDR_REGROW_T[0])){ e.rgT=0; e.rgN=(e.rgN|0)+1; e.plates++; e.res.k=DREAD_PLATE_K[3-e.plates]; bossTip(e.x,e.y-e.r-30,'PLATE REGROWN: BURN IT','#c6ff7a'); } } }
+  if(e.bk==='idr'&&e.t4<=0&&BOSS_ST.idr[e.st]!=='burst'){ e.t4=IDR_BURST.every*el; for(let i=0;i<IDR_BURST.n;i++){ const a=i/IDR_BURST.n*Math.PI*2; spawn('swarm',clamp(e.x+Math.cos(a)*(e.r+50),20,W-20),e.y+Math.sin(a)*(e.r*0.6+30),{cr:0,brood:true}); } burst(e.x,e.y,'#9dff6b',18,220); }   /* build 335: the Infested Dreadnought bursts mites out all round instead of flak */
   if(isDrd(e)){   /* build 334: the Core Dreadnought fields phantom wings; the Infested Dreadnought spills ring mites and crust beetles */
     const inf=e.bk==='idr', wing=(x,y,o2)=>inf?spawn('swarm',x,y,Object.assign({cr:0,brood:true},o2||{})):spawn('phantom',x,y,Object.assign({cr:0,brood:false},o2||{}));
     const side=n=>{ for(let i=0;i<n;i++) wing(30+i*(W-60)/(n-1),e.y+e.r*0.6); G.shake=Math.max(G.shake||0,3); burst(e.x,e.y,'#ffb347',20,260); };   /* a broadside: a row across the whole width */
     const N=(a,b)=>inf?b:a;
-    if(k==='bulwark'){ if(!bossParts(e,'gen').length&&e.t1<=0){ e.t1=G.elite?14:20; bossPart(e,'gen',0,e.r+30,DREAD_GEN_HP); bossTip(e.x,e.y+e.r+40,'SHIELD CORE',C.blue); } if(e.t2<=0){ e.t2=3.6*el; for(let i=0;i<N(3,4);i++) wing(clamp(e.x+(i-(N(3,4)-1)/2)*40,20,W-20),e.y+e.r); } }
+    if(k==='bulwark'){ if(!inf&&!bossParts(e,'gen').length&&e.t1<=0){ e.t1=G.elite?14:20; bossPart(e,'gen',0,e.r+30,DREAD_GEN_HP); bossTip(e.x,e.y+e.r+40,'SHIELD CORE',C.blue); } if(e.t2<=0){ e.t2=3.6*el; for(let i=0;i<N(3,4);i++) wing(clamp(e.x+(i-(N(3,4)-1)/2)*40,20,W-20),e.y+e.r); } }
     if(k==='swarm'){ if(e.t1<=0){ e.t1=5*el; for(let i=0;i<N(3,6);i++) wing(clamp(e.x+rnd(-70,70),20,W-20),e.y+e.r); if(inf) spawn('brute',e.x,e.y+e.r+20,{cr:0,brood:true}); }
-      if(e.t4<=0){ e.t4=8*el; G.flakT=FLAK_T; bossTip(T.x,TY()-70,'FLAK: TURRET SLOWED','#ffb347'); burst(T.x,TY()-30,'#ffb347',14,180); } }
+      if(!inf&&e.t4<=0){ e.t4=8*el; G.flakT=FLAK_T; bossTip(T.x,TY()-70,'FLAK: TURRET SLOWED','#ffb347'); burst(T.x,TY()-30,'#ffb347',14,180); } }
     if(k==='barrage'){ if(e.t1<=0){ e.t1=2.5*el; for(const s2 of [-1,1]) wing(clamp(e.x+s2*30+rnd(-20,20),20,W-20),e.y+e.r); } if(e.t4<=0){ e.t4=16*el; side(6); } if(e.t2<=0){ e.t2=6*el; for(const s2 of [-1.5,-0.5,0.5,1.5]) wing(clamp(e.x+s2*60,20,W-20),e.y+e.r,{vx:s2*40}); } }
     if(k==='burst'){ if(e.t1<=0){ e.t1=6*el; spawn('brute',clamp(e.x+rnd(-60,60),30,W-30),e.y+e.r+20,{cr:0,brood:true}); for(let i=0;i<6;i++) wing(clamp(e.x+rnd(-80,80),20,W-20),e.y+e.r); } if(e.t4<=0){ e.t4=16*el; side(8); } }
   }
@@ -10300,14 +10311,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 334</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 335</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=334; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=335; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

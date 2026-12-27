@@ -95,6 +95,19 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 335: the parts build 334 left shared (Dec 27 2026)
+Same ask as build 334 ("Need unique mechanics for each boss", "make it happen"). Build 334's own report listed three shared parts; this build finishes them.
+- **Hive Mother (60):** no more side sacs (those are the Carrier's). She stays anchored in the middle, breathing in place, and her lantern jellies are
+  her nurses: each one alive heals her 0.4% of her health a second (HIVE_NURSE, up to 3 at once; elite 0.6% and one more jelly). Kill the jellies to stop
+  the healing.
+- **Infested Dreadnought (70):** no flak, no shield core, and its core never opens (all three stay the Core Dreadnought's). Its plates still regrow unless
+  it is burning, and every 8 s it bursts a ring of eight mites out all round it (IDR_BURST). It lurches in uneven jumps across the field (IDR_LURCH).
+- **Movement:** the Prism Warden blinks between three spots every 5 s (PRISM_BLINK; it still holds the middle while its shards stand); the Core
+  Dreadnought patrols at an even speed with hard turns; the Hive Mother is anchored; the Infested Dreadnought lurches. The Hauler and the Carrier keep
+  their slow sway; the Commander, Leviathan and Sovereign keep their own flights.
+- **Win rates** (sims, 2 seeds a gear): level 20 4/6, 40 3/6, 60 4/6, 70 2/6, the same as build 334 within a run. No health changed.
+- Checks: tests/boss335.test.mjs; bosses309's Hive Mother check now asserts no sacs and jelly healing.
+
 ## Build 334: every boss has its own mobs, and the Formation Commander flies its own pattern (Dec 27 2026)
 Keith, after playing level 10: "Formation commander is lame. It only works side to side at the ozone layer. And drops the same mobs as the previous boss.
 Need unique mechanics for each boss. Like I said before", then "I'm going to bed, make it happen".
