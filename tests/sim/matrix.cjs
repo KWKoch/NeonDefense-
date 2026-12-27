@@ -28,7 +28,7 @@ async function main(){
         for(const e of G.enemies){ if(e.type==='boss'||e.type==='orb'||e.host) continue; const m=e.brood?((BP[e.type]||{}).b||1):e.inf?((BP[e.type]||{}).i||1):1; raw+=(e.maxhp+(e.bubMax||0))*(ph[e.type]||ph.rock)*m; bodies++; if(e.type==='shield') by.drone=[e.maxhp,e.bubMax]; } }
       for(const k of (R.BMECH[n]||[])) raw*=MECHF[k]||1; return {threat:raw,bodies,drone:by.drone||null,NW:G.NW,G}; };
     for(const n in T){ const t=T[n], gear=E.loadoutFor(+n,A.income,A.second,A.bias), shot=R.ST.dmg(gear.lv.dmg||0);
-      R.LVCNT[n]=1; R.LVBAL[n]=1; let G=start(+n); G.hpS*=1000; G.enemies.length=0; R.spawn('rock',200,100,{}); const rock1=G.enemies[0].maxhp/1000;
+      R.LVCNT[n]=1; R.LVBAL[n]=1; let G=start(+n); G.hpS*=1000; G.enemies.length=0; R.spawn('rock',200,100,{}); const rock1=G.enemies[0].maxhp/1000/(G.mutHp||1);   /* a twist's health change stays on top of the matrix */
       const band=+(t.shots*shot/rock1).toPrecision(3); R.LVBAL[n]=band;
       let c=1, best=null; for(let i=0;i<8;i++){ R.LVCNT[n]=c; const m=measure(+n), off=m.threat/t.budget-1; if(!best||Math.abs(off)<Math.abs(best.off)) best={c:+c.toFixed(3),off,bodies:m.bodies,drone:m.drone,NW:m.NW}; if(Math.abs(off)<0.06) break; c=Math.min(2.5,Math.max(0.05,c*Math.pow(t.budget/m.threat,0.8))); }
       R.LVCNT[n]=best.c; out[n]={band,cnt:best.c,off:+best.off.toFixed(2),perWave:Math.round(best.bodies/best.NW),shot:+shot.toFixed(2),drone:best.drone}; }

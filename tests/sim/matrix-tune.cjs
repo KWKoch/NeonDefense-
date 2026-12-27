@@ -12,7 +12,7 @@ const AIM=n=>n<=30?(n%10===1?0.9:(n%10===0||n%10===5)?0.5:0.75):(n%10===1?0.75:n
       const perAt=c=>{ R.LVCNT[n]=c; return bodies(); };
       /* smallest and largest count factor that keep waves inside MINW..MAXW */
       const grid=[0.05,0.08,0.12,0.18,0.25,0.35,0.5,0.7,1,1.4,2,2.8,4], per=grid.map(perAt); let lo=grid.find((c,i)=>per[i]>=MINW)||4; const hi=[...grid].reverse().find(c=>per[grid.indexOf(c)]<=MAXW&&c>=lo)||lo;
-      const set=d=>{ const want=c0*d, c=Math.min(hi,Math.max(lo,want)); R.LVCNT[n]=c; R.LVBAL[n]=band*(want>hi?want/hi:1); return {c,band:R.LVBAL[n]}; };
+      const set=d=>{ const want=c0*d, c=Math.min(hi,Math.max(lo,want)); R.LVCNT[n]=c; R.LVBAL[n]=band*(want>hi?want/hi:want<lo?Math.max(0.5,want/lo):1); return {c,band:R.LVBAL[n]}; };
       window.__t={n,gs,set,A}; },[A,n,MINW,MAXW]);
     const trial=d=>p.evaluate(d=>{ const R=window.__rr, L=window.__lib, {n,gs,set,A}=window.__t, s=set(d); let w=0,t=0; const per=gs.length>2?5:gs.length>1?7:12;
       for(const g of gs) for(let k=1;k<=per;k++){ const o=L.play(window,R,n,g.lv,g.own,k,A,false); t++; if(o.won) w++; } return {w:w/t,c:+s.c.toFixed(3),band:+s.band.toPrecision(3)}; },d);
