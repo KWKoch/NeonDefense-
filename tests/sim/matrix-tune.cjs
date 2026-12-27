@@ -5,7 +5,7 @@ const fs=require('fs'); const {boot,ROOT,J}=require('./matrix.cjs');
 const MINW=6, MAXW=55;
 const AIM=n=>n<=30?(n%10===1?0.9:(n%10===0||n%10===5)?0.5:0.75):(n%10===1?0.75:n%10===5?0.33:n%10===0?0.3:0.5);
 (async()=>{ const [a,z,step,out]=process.argv.slice(2), A=J('players.json').average, {b,p}=await boot(ROOT), res={};
-  for(let n=+a;n<=+z;n+=+step){
+  for(const n of (a.includes(',')?a.split(',').filter(Boolean).map(Number):Array.from({length:Math.floor((+z-+a)/+step)+1},(_,i)=>+a+i*+step))){
     await p.evaluate(([A,n,MINW,MAXW])=>{ const R=window.__rr, L=window.__lib, E=L.econ(R), gs=[], seen=new Set(); for(const w2 of ['laser','cryo','rail']){ const g=E.loadoutFor(n,A.income,w2,A.bias), k=JSON.stringify(g.lv)+g.own; if(!seen.has(k)){ seen.add(k); gs.push(g); } }
       const band=R.LVBAL[n], c0=R.LVCNT[n];
       const bodies=()=>{ R.P=R.newP(); R.P.prog={belt:{best:80,sel:n,perf:{},eclr:{},stars:{}}}; R.startLevel(n,'belt',false); const G=R.G; let t=0,w0=0; for(let w=1;w<=G.NW;w++){ G.enemies.length=0; G.wave=w; let W; try{W=R.buildWave(n,w);}catch(e){continue;} for(const q of W.ev){ try{q.fn();}catch(e){} } t+=G.enemies.filter(e=>e.type!=='boss'&&e.type!=='orb'&&!e.host).length; w0++; } G.enemies.length=0; return t/w0; };
