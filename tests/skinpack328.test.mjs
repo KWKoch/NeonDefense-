@@ -20,6 +20,10 @@ async function boot(store){
 }
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({}); const R=w.__rr;
+await t('a brand-new player is not shown the pack until a first level is cleared', async()=>{
+  assert(!R.skinPackReady(),'hidden before any clear'); assert.equal(R.skinPackHtml(),'');
+  R.P.prog=R.P.prog||{}; R.P.prog[1]=Object.assign(R.P.prog[1]||{},{best:1});
+});
 await t('the pack is offered once and unlocks every turret and round skin, season and event ones included', async()=>{
   assert(R.skinPackReady(),'offered'); assert(/Skin pack/.test(R.skinPackHtml()));
   const all=R.allSkins(); assert(all.length>=25,'all skins listed: '+all.length); assert(all.some(([k,x])=>x.ss)&&all.some(([k,x])=>x.sw),'season and event skins too');

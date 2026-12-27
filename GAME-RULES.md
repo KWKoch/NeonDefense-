@@ -101,6 +101,7 @@ Keith: "Send a one time reward pack to players (me) with all the skins".
   (13) and every round skin (14), the season pass, winter and earned ones included. Claimed once per account (P.rdm.allsk1, kept in the save vault), then
   the card is gone. Skins are equipped in Shop > Skins as usual. Owned skins from a later season show there once the pack is claimed.
 - Testing only: ALLSKIN_PACK must be false in any store build, since it gives away paid skins.
+- Build 329: the card shows only once the player has cleared a level, so a brand-new player's home tour and first Battle tap stay clear.
 - Checks: tests/skinpack328.test.mjs.
 
 ## Build 327: levels 6 to 80 are built by the threat and power matrix (Dec 26 2026)
