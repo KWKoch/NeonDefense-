@@ -95,6 +95,10 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 325: the level intro is just the title (Dec 26 2026)
+Keith: "The pre level tool tips at the after clicking start are too much. Just give the title".
+- The intro panel at level start shows the level number and the level's name. No story line, wave count or twist note. Endless shows "Endless".
+
 ## Build 323: no boss tips; the win before any ad (Dec 26 2026)
 Keith: "Rock hauler was great. The tool tips on the boss suck. Delete them and let them figure it out as they go. Also, make sure on boss levels there's at
 least a victory screen before the interstitial. It just ended with the last shot and then boom interstitial. It was jarring. We still need separation between

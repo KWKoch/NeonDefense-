@@ -8254,8 +8254,8 @@ function startLevel(n,world,elite){
   startWave(1);
   /* build 245 (Keith: "make sure that the level info doesn't cover up the lvl number when introducing the level"): one intro banner. The level number stays on top
      the whole time; the level's name, twist and note sit under it (they used to replace the number 1.4 s in). */
-  { const pf=G.prof||{}, note=pf.doc&&pf.doc.length?pf.doc.map(k=>DOCS[k].note).join(' '):pf.mut?MUTS[pf.mut].note:(BRIEF[pf.feat]||'');
-    if(G.endless) say('Endless',G.wd.name+' \u00b7 the waves never stop'); else say((G.elite?'Elite ':'')+(n===LEVELS?'World boss level '+n:isBoss(n)?'Boss level '+n:'Level '+n),(INTRO[n]?INTRO[n]+' \u00b7 ':'')+G.NW+' waves'+(pf.mut||n>1?'<span class="bnm">'+(pf.name||'')+'</span>'+(note?'<span class="bnn">'+note+'</span>':''):''));
+  { const pf=G.prof||{};   /* build 325 (Keith, Dec 26 2026: "Just give the title"): the level number and name only, no story line, wave count or twist note */
+    if(G.endless) say('Endless',''); else say((G.elite?'Elite ':'')+(n===LEVELS?'World boss level '+n:isBoss(n)?'Boss level '+n:'Level '+n),pf.mut||n>1?'<span class="bnm">'+(pf.name||'')+'</span>':'');
     G.introOn=true; bannerEl.classList.add('intro'); }   /* build 255: every level start, level 1 too, gets the intro panel */
   for(const w of loadout()){ P.seenW=P.seenW||{}; if(!P.seenW[w]){ P.seenW[w]=1; persistSeen(); try{ save(); }catch(e){} queueTeach({kind:'weapon',w:w}); } }
   if(G.wb==='card') G.pickQ=(G.pickQ|0)+1;   /* build 293: Head start, a card pick at the start */
@@ -10219,10 +10219,10 @@ Object.assign(window.__rr,{bossInit:bossInit,BOSS_NAME:BOSS_NAME,haulDrop:haulDr
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 324</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 325</div>
 <script>
 /* Freshness check: compare this page's build number to the server's; if they differ, wipe caches + service workers and reload (once). */
-(function(){ const BUILD=324; window.__BUILD=BUILD; let busy=false, shown=false;
+(function(){ const BUILD=325; window.__BUILD=BUILD; let busy=false, shown=false;
   const inRun=()=>{ try{ return typeof G!=='undefined'&&(G.state==='playing'||G.state==='cards'||G.state==='shop'||G.state==='paused'||G.state==='teach'||G.state==='ctl'); }catch(e){ return false; } };
   function wipeReload(){ let n=0; try{ n=+sessionStorage.getItem('ndReload')||0; sessionStorage.setItem('ndReload',n+1); }catch(e){}
     if(n>=3) return;
