@@ -95,6 +95,14 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 328: a one-time skin pack (Dec 27 2026)
+Keith: "Send a one time reward pack to players (me) with all the skins".
+- A free Skin pack card in Shop > Daily (the Daily tab gets its dot) and at the top of the Battle screen, with one Claim button. It unlocks every turret skin
+  (13) and every round skin (14), the season pass, winter and earned ones included. Claimed once per account (P.rdm.allsk1, kept in the save vault), then
+  the card is gone. Skins are equipped in Shop > Skins as usual. Owned skins from a later season show there once the pack is claimed.
+- Testing only: ALLSKIN_PACK must be false in any store build, since it gives away paid skins.
+- Checks: tests/skinpack328.test.mjs.
+
 ## Build 327: levels 6 to 80 are built by the threat and power matrix (Dec 26 2026)
 Keith, after level 8's shield drones died in two shots: "I want you to do your job and build levels by the threat and power level matrix. I shouldn't need to
 point out such horrible gaps in logic."
