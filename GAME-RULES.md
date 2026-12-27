@@ -95,6 +95,32 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 334: every boss has its own mobs, and the Formation Commander flies its own pattern (Dec 27 2026)
+Keith, after playing level 10: "Formation commander is lame. It only works side to side at the ozone layer. And drops the same mobs as the previous boss.
+Need unique mechanics for each boss. Like I said before", then "I'm going to bed, make it happen".
+- **No shared drops.** Before, seven bosses fired the same orbs, six dropped darts and six dropped swarms. Each boss now fields only its own kinds of mob,
+  and no kind belongs to two bosses (Brood versions count as their own creature):
+  - Rock Hauler (5): its meteor only: fragments, rocks and the giant rock. Its dart shots became flung gravel.
+  - Formation Commander (10): its own marching rows (deployed from its hull) and zigzag slag shots. Invader rows anywhere now fire zigzag bolts.
+  - Prism Warden (20): light darts only (a six-dart fan in place of its formations, a wide four-dart spray in place of orbs).
+  - Hive Carrier (30): shield drones (at most 3 of its own alive), hydra cells and menders, lowered by tractor beam. No formations, darts, swarms or orbs.
+  - Core Dreadnought (40): phantom wings; its broadside is a row of six phantoms.
+  - Ring Leviathan (50): eels (Latchers) only; no swarms or orbs.
+  - Hive Mother (60): spore sacs and lantern jellies; no swarms or orbs.
+  - Infested Dreadnought (70): ring mites and crust beetles (its broadside is a row of mites).
+  - Ring Sovereign (80): swarmers and wasps.
+- **The Commander's flight.** Escort march: it steps across the sky on the march beat like an invader row, a step down at each edge, back to the top
+  (CMD_Y 190) after passing CMD_Y_LO 350, with its rows deploying below it. Bombing run: it flies a box over the middle of the field (CMD_BOX, y 190-360),
+  dropping a zigzag shot every 1.6 s and a row every 11 s. Dive sweep: unchanged (down to the line, across, back up), now dropping zigzag shots.
+  Choice made for Keith: it still dips within reach of the base defenses each lap, because from the top of the field cryo and rail builds can hardly
+  touch it.
+- **Behaviour:** the Leviathan's lunge now strikes toward the turret; the Hauler's ram still runs straight down.
+- **Tuning:** Core Dreadnought health 16 -> 22 (BOSS_HPX) so level 40 stays a hard wall (12/30 for the turret-first average player; phantoms alone were
+  easier than orbs plus swarms). Other bosses unchanged.
+- **Still shared, not changed tonight:** the Carrier and the Hive Mother both have two side pods that halve damage until broken; the two Dreadnoughts share
+  plates, flak and core (one is the infested copy of the other); most bosses still sway side to side at about 40% down.
+- Checks: tests/boss334.test.mjs; boss321 measures the Dreadnought broadside as phantoms and leaves the Commander out of the 40% hold.
+
 ## Build 331: a fuller level 10 run-up to the Formation Commander (Dec 27 2026)
 Keith: "Level ten is extremely sparse and boring through 16/17 waves. This is a boss level and should be much more." His run (build 327): 446 damage dealt
 in 281 s before he quit at wave 16 of 17; level 9 took 3,930 in 223 s. Cause: build 327 set level 10's head count to 0.12 (levels 8-9 are 0.5).

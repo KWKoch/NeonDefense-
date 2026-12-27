@@ -85,4 +85,5 @@ jobs:
       - run: node tests/skinpack328.test.mjs
       - run: node tests/gaps330.test.mjs
       - run: node tests/level10_331.test.mjs
+      - run: node tests/boss334.test.mjs
         if: success() || failure()

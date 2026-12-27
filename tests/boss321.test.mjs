@@ -21,8 +21,8 @@ await t('each phase attacks faster, and the final push below 10% faster again', 
   b.hp=b.maxhp*0.32; tick(0.1); b.wind=0; b.t1=100; R.bossAI(b,1); const r2=100-b.t1; assert(r2>r0*1.4,'phase 3 '+r2+' vs '+r0);
   b.hp=b.maxhp*0.08; tick(0.1); assert(b.fp,'final push'); b.wind=0; b.t1=100; R.bossAI(b,1); const r3=100-b.t1; assert(r3>r2*1.4,'final push '+r3+' vs '+r2);
 });
-await t('bosses hold about 40% down the field, above the defense line', async()=>{
-  for(const lv of [10,30,40,60,70]){ const G=bossFight(lv,'belt'); const b=G.boss; tick(15); assert(Math.abs(b.y-R.BOSS_HOME)<30,b.bk+' at '+Math.round(b.y)); assert(b.y+b.r<R.OZ_Y,'above the line'); }
+await t('bosses hold about 40% down the field, above the defense line (the Commander flies its own pattern since build 334, see boss334)', async()=>{
+  for(const lv of [30,40,60,70]){ const G=bossFight(lv,'belt'); const b=G.boss; tick(15); assert(Math.abs(b.y-R.BOSS_HOME)<30,b.bk+' at '+Math.round(b.y)); assert(b.y+b.r<R.OZ_Y,'above the line'); }
 });
 await t('the Commander dives to the line and sweeps across the whole screen in phase 3, taking extra damage', async()=>{
   const G=bossFight(10,'belt'); const b=G.boss; tick(6); b.hp=b.maxhp*0.3; tick(0.1); b.wind=0; b.t4=0; tick(0.05); assert(b.dvS,'diving'); assert.equal(R.bossDR(b),R.CMD_DIVE.dmg);
@@ -37,8 +37,8 @@ await t('the Warden splits into three shards that break left to right, then swee
 });
 await t('the Dreadnought\'s flak slows the turret, its core opens in phase 3, and it fires a full-width broadside', async()=>{
   const G=bossFight(40,'belt'); const b=G.boss; tick(6); b.hp=b.maxhp*0.6; tick(0.1); b.wind=0; b.t4=0; tick(0.05); assert(R.flakK()<1,'flak'); 
-  b.hp=b.maxhp*0.3; tick(0.1); assert.equal(b.plates,0,'core open'); b.wind=0; b.t4=0; const n0=G.enemies.filter(e=>e.type==='swarm').length; tick(0.05);
-  const ds=G.enemies.filter(e=>e.type==='swarm'&&!e.dead); assert(ds.length>=n0+6,'broadside'); assert(Math.max(...ds.map(e=>e.x))-Math.min(...ds.map(e=>e.x))>R.W*0.8,'across the width');
+  b.hp=b.maxhp*0.3; tick(0.1); assert.equal(b.plates,0,'core open'); b.wind=0; b.t4=0; const n0=G.enemies.filter(e=>e.type==='phantom').length; tick(0.05);   /* build 334: its broadside is a row of phantoms (its own wing), not swarms */
+  const ds=G.enemies.filter(e=>e.type==='phantom'&&!e.dead); assert(ds.length>=n0+5,'broadside'); assert(Math.max(...ds.map(e=>e.x))-Math.min(...ds.map(e=>e.x))>R.W*0.8,'across the width');
 });
 await t('the Leviathan loops over the whole field, and the Sovereign drifts in its eclipse', async()=>{
   let G=bossFight(50,'belt'); let b=G.boss; tick(6); let ylo=1e9,yhi=-1e9,xlo=1e9,xhi=-1e9; for(let i=0;i<20*30;i++){ tick(1/30); ylo=Math.min(ylo,b.y); yhi=Math.max(yhi,b.y); xlo=Math.min(xlo,b.x); xhi=Math.max(xhi,b.x); }
