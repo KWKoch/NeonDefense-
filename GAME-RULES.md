@@ -95,6 +95,17 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 327: levels 6 to 80 are built by the threat and power matrix (Dec 26 2026)
+Keith, after level 8's shield drones died in two shots: "I want you to do your job and build levels by the threat and power level matrix. I shouldn't need to
+point out such horrible gaps in logic."
+- **Power sets toughness.** A meteor takes 3.5 turret rounds at level 6, rising evenly to 8 at level 80, at the average player's damage going into the level.
+  Every other mob keeps its proportion to a meteor, so a dome is always a real dome.
+- **Threat budget sets the head count** (LVCNT), then the sims move the head count until the average player wins at the chapter's aim.
+  Never balance a level by shrinking health until mobs die in a shot or two. Health moves only when the head count has reached its limit.
+- **No hidden health moves.** The wave builder no longer makes mobs tougher in a wave that has fewer of them (matrix levels only).
+- Levels 1-5, elite levels, endless and boss health are unchanged. LVBAL_FIT and LVBAL_SIM now only feed elite (ELITE_REF).
+- Tools: `tests/sim/matrix.cjs` (build), `matrix-tune.cjs` (sim the head counts), `matrix-play.cjs` (check levels).
+
 ## Build 326: updates never interrupt a run (Dec 27 2026)
 Keith: "we're getting close to having players, so we need to make sure that updates happen, but they only get pushed on load, and that players don't lose
 progress in the middle of runs. We can go ahead and force them to update after a level run, but not in between. So updates only get pushed on load, or require
