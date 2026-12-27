@@ -6,7 +6,7 @@ const fs=require('fs'), path=require('path');
 let chromium; try{ ({chromium}=require('playwright')); }catch(e){ ({chromium}=require('/opt/node-tools/node_modules/playwright')); }
 const ROOT=path.resolve(__dirname,'../..');
 const J=f=>JSON.parse(fs.readFileSync(ROOT+'/tests/sim/'+f));
-async function boot(root){ const b=await chromium.launch(), p=await b.newPage({viewport:{width:390,height:780}});
+async function boot(root){ const b=await chromium.launch(), p=await b.newPage({viewport:{width:+(process.env.VW||390),height:+(process.env.VH||780)}});
   await p.addInitScript(()=>{ window.requestAnimationFrame=()=>0; });
   await p.route('**/*',r=>{ const u=new URL(r.request().url()); if(u.host!=='x.test') return r.abort(); const f=u.pathname.slice(1)||'index.html'; if(f==='cloud.js') return r.fulfill({body:'',contentType:'text/javascript'});
     try{ let body=fs.readFileSync(root+'/'+f); if(f==='index.html') body=body.toString().replace('window.__rr={','window.__rr={T:T,input:input,aimFor:aimFor,clk:clk,'); r.fulfill({body,contentType:f.endsWith('.html')?'text/html':'text/javascript'}); }catch(e){ r.fulfill({status:404,body:''}); } });
