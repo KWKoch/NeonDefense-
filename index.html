@@ -6149,6 +6149,7 @@ function seasonEA(done){ const n=seasonNo(), got=[];
 const eaGoal=()=>{ const n=seasonNo(), L=SKT.filter(x=>x.ea&&x.sw===n&&!skinOwned('t',x.id)).map(x=>[x,' turret']).concat(SKR.filter(x=>x.ea&&x.sw===n&&!skinOwned('r',x.id)).map(x=>[x,' rounds']));
   return L.length?{w:Math.min(...L.map(a=>a[0].ea)),txt:L.map(a=>a[0].name+a[1]).join(' and '),thru:swThru(n)}:null; };
 function skinP(){ const k=P.skin&&typeof P.skin==='object'?P.skin:(P.skin={}); k.own=k.own||{}; k.own.t=k.own.t||{}; k.own.r=k.own.r||{};
+  if(skFixK!==k.own&&P.rdm&&P.rdm.allsk1){ skFixK=k.own; for(const [q,x] of allSkins()) k.own[q][x.id]=1; }   /* build 333: once the skin pack is claimed (kept in the save vault), every skin stays owned, even if a synced copy lost them */
   if(!SKT.some(x=>x.id===k.t)) k.t='std'; if(!SKR.some(x=>x.id===k.r)) k.r='std'; return k; }
 const skinT=()=>SKT.find(x=>x.id===skinP().t)||SKT[0], skinR=()=>SKR.find(x=>x.id===skinP().r)||SKR[0];
 const skinOwned=(kind,id)=>id==='std'||!!skinP().own[kind][id];
@@ -8934,12 +8935,13 @@ async function claimGift(){
 /* build 328 (Keith, Dec 27 2026: "Send a one time reward pack to players (me) with all the skins"): a free pack that unlocks every turret and round skin,
    season and earned ones included. Claimed once per account (P.rdm.allsk1, kept in the save vault). Testing only: ALLSKIN_PACK must be false in any store build. */
 const ALLSKIN_PACK=true;
-const allSkins=()=>SKT.map(x=>['t',x]).concat(SKR.map(x=>['r',x])).filter(([k,x])=>x.id!=='std');
+function allSkins(){ return SKT.map(x=>['t',x]).concat(SKR.map(x=>['r',x])).filter(([k,x])=>x.id!=='std'); }
 const skinPackReady=()=>ALLSKIN_PACK&&!(P.rdm&&P.rdm.allsk1)&&Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=1);   /* build 329: only after a first clear, so a new player's tour and first Battle tap stay clear */
+var skFixK=null;   /* var: skinP can run before this line */
+function grantAllSkins(){ const own=skinP().own; let n=0; for(const [k,x] of allSkins()) if(!own[k][x.id]){ own[k][x.id]=1; n++; } return n; }
 function claimSkinPack(){
-  if(!skinPackReady()) return false; const own=skinP().own; let n=0;
-  for(const [k,x] of allSkins()) if(!own[k][x.id]){ own[k][x.id]=1; n++; }
-  P.rdm=P.rdm||{}; P.rdm.allsk1=1; logEv('skinpack',''+n); save(); Music.up();
+  if(!skinPackReady()) return false; const n=grantAllSkins();
+  P.rdm=P.rdm||{}; P.rdm.allsk1=1; vaultSync(); logEv('skinpack',''+n); save(); Music.up();
   toast('Skin pack claimed: every turret and round skin is yours. Equip them in Shop > Skins.'); if(!armoryEl.hidden) renderArmory(); return true;
 }
 function skinPackHtml(){
@@ -9650,7 +9652,7 @@ armoryEl.addEventListener('click',e=>{
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
+  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-skpack],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
@@ -10266,14 +10268,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 332</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 333</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=332; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=333; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

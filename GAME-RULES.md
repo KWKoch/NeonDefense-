@@ -129,6 +129,9 @@ Keith: "Send a one time reward pack to players (me) with all the skins".
   the card is gone. Skins are equipped in Shop > Skins as usual. Owned skins from a later season show there once the pack is claimed.
 - Testing only: ALLSKIN_PACK must be false in any store build, since it gives away paid skins.
 - Build 329: the card shows only once the player has cleared a level, so a brand-new player's home tour and first Battle tap stay clear.
+- Build 333 (Keith: "I get the skin pack reward but the button doesnt work"): the Claim tap never reached the game's button handler (the button
+  was missing from its list). Fixed. Once the claim mark is in the save vault, every skin is owned again whenever the save loads, even from a synced copy
+  that lost them.
 - Checks: tests/skinpack328.test.mjs.
 
 ## Build 327: levels 6 to 80 are built by the threat and power matrix (Dec 26 2026)

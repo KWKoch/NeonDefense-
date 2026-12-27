@@ -35,4 +35,19 @@ await t('the claim survives a reload of the save', async()=>{
   R.save(); const raw=w.localStorage.getItem('rave-rampart-v5')||Object.keys(w.localStorage).map(k=>w.localStorage.getItem(k)).find(v=>v&&v.indexOf('allsk1')>=0); assert(raw&&raw.indexOf('allsk1')>=0,'saved');
   const w2=await boot({'rave-rampart-v5':raw}); const R2=w2.__rr; assert(!R2.skinPackReady(),'not offered again'); for(const [k,x] of R2.allSkins()) assert(R2.skinOwned(k,x.id));
 });
+await t('build 333: tapping the Claim button itself claims the pack (it did nothing on 328-332)', async()=>{
+  const w3=await boot({}); const R3=w3.__rr; R3.P.prog=R3.P.prog||{}; R3.P.prog.belt=Object.assign(R3.P.prog.belt||{},{best:3});
+  assert(R3.skinPackReady(),'offered'); const a=w3.document.getElementById('armory'); a.hidden=false;
+  const box=w3.document.createElement('div'); box.innerHTML=R3.skinPackHtml(); a.appendChild(box);
+  const b=a.querySelector('[data-skpack]'); assert(b,'button there'); b.dispatchEvent(new w3.MouseEvent('click',{bubbles:true}));
+  assert(R3.P.rdm&&R3.P.rdm.allsk1,'claimed by the tap'); for(const [k,x] of R3.allSkins()) assert(R3.skinOwned(k,x.id),'owns '+k+':'+x.id);
+  assert.deepStrictEqual(errs,[]);
+});
+await t('build 333: a synced copy that lost the skins gets them back from the claim in the save vault', async()=>{
+  const w4=await boot({}); const R4=w4.__rr; R4.P.prog=R4.P.prog||{}; R4.P.prog.belt=Object.assign(R4.P.prog.belt||{},{best:3}); assert(R4.claimSkinPack()); R4.save();
+  const k=Object.keys(w4.localStorage).find(q=>(w4.localStorage.getItem(q)||'').indexOf('allsk1')>=0); const o=JSON.parse(w4.localStorage.getItem(k));
+  o.skin={t:'std',r:'std',own:{t:{},r:{}}}; delete o.rdm;   /* the copy lost both the skins and the claim mark; only the vault remembers */
+  const w5=await boot({[k]:JSON.stringify(o)}); const R5=w5.__rr; assert(R5.P.rdm&&R5.P.rdm.allsk1,'claim restored from the vault'); assert(!R5.skinPackReady(),'not offered again');
+  for(const [q,x] of R5.allSkins()) assert(R5.skinOwned(q,x.id),'owns again '+q+':'+x.id);
+});
 console.log('All '+n+' passed'); process.exit(0);
