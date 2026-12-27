@@ -95,6 +95,17 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 326: levels 6 to 80 are built by the threat and power matrix (Dec 26 2026)
+Keith, after level 8's shield drones died in two shots: "I want you to do your job and build levels by the threat and power level matrix. I shouldn't need to
+point out such horrible gaps in logic."
+- **Power sets toughness.** A meteor takes 3.5 turret rounds at level 6, rising evenly to 8 at level 80, at the average player's damage going into the level.
+  Every other mob keeps its proportion to a meteor, so a dome is always a real dome.
+- **Threat budget sets the head count** (LVCNT), then the sims move the head count until the average player wins at the chapter's aim.
+  Never balance a level by shrinking health until mobs die in a shot or two. Health moves only when the head count has reached its limit.
+- **No hidden health moves.** The wave builder no longer makes mobs tougher in a wave that has fewer of them (matrix levels only).
+- Levels 1-5, elite levels, endless and boss health are unchanged. LVBAL_FIT and LVBAL_SIM now only feed elite (ELITE_REF).
+- Tools: `tests/sim/matrix.cjs` (build), `matrix-tune.cjs` (sim the head counts), `matrix-play.cjs` (check levels).
+
 ## Build 325: the level intro is just the title (Dec 26 2026)
 Keith: "The pre level tool tips at the after clicking start are too much. Just give the title".
 - The intro panel at level start shows the level number and the level's name. No story line, wave count or twist note. Endless shows "Endless".
