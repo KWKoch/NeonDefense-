@@ -929,6 +929,20 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
 - **Toxic round (Dec 28 2026, build 351).** "The toxic round skin looks like sperm. Fix it." The Toxic round is a capsule of bubbling acid with bubbles
   rising inside and two drops falling off behind, with no wriggling tail, the same size as a bolt and the same hits. `tests/toon351.test.mjs` checks it.
 
+- **No Slow Bubble, no Ammo Rack (Dec 28 2026, build 352).** "Get rid of slow bubble", then "Same for mortar ammo rack." The Slow Bubble card and the
+  mortar's Ammo Rack card (+1 shell a level) are never offered, and the Slow Bubble talent of the (switched-off) commanders is off too. The mortar keeps its
+  base 2 shells; its Arsenal charges line was already hidden. Their code stays in place. `tests/cards203.test.mjs` checks it.
+
+- **Cartoon Cryo and Railgun (Dec 28 2026, build 352).** "The loadout bar looks like crap for rail and cryo." In the cartoon look the railgun is a heavy
+  steel breech with two thick blue rails, a slug charging between them, four coil rings that light as it charges and sparks between the rails (it shows
+  charged in the menus). The cryo station stays the VTOL jet on its pad (build 224, "it should be the jet on the ground with vtol"), now a chunky ice-blue
+  cartoon jet with spinning lift fans, a glass canopy and a frost tank with a snowflake, and ice crystals on the deck. The flying cryo jet matches it.
+- **New weapon alerts (Dec 28 2026, build 352).** "We need teach bubbles or notification icons when new weapons become available." Once the account level
+  opens a weapon (laser 8, cryo 15, railgun 24) and it isn't owned yet, a dot shows on the Arsenal button and on its tab. Opening the tab clears it and
+  shows a one-time bubble on what the weapon is for, in its lane: laser energy single target, cryo elemental area that also damages, railgun physical
+  single target and armor breaker. No weakness hints and no boss tips. `tests/wnew352.test.mjs` checks it.
+- Level 10's band moved 0.29 -> 0.31 after the Slow Bubble and Ammo Rack cards were pulled (the average player won 15 of 20 without them; 10 of 20 at 0.31).
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

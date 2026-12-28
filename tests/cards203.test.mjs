@@ -21,12 +21,12 @@ async function boot(store){
 const save=o=>JSON.stringify(Object.assign({lv:{},cu:Object.fromEntries(["ajet","apush","rico","hull","ozsh","apr","gsl","exe","mburn","recho","larc","cyperm","evo:laser","evo:cryo","evo:rail","evo:mortar","lprism","cyblizz","rult","mortnap"].map(k=>[k,1])),prog:{belt:{best:21,sel:21}},gems:0,intro:1},o));   /* build 234: every gem-locked card unlocked for these tests */
 const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing'; return G; };
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
-const ONE=['pierce','abub','apush'];   /* build 213 pulled Strike Wing (ajet), build 215 pulled Hot Barrel (hbar) */
+const ONE=['pierce','apush'];   /* build 213 pulled Strike Wing (ajet), build 215 pulled Hot Barrel (hbar), build 352 pulled Slow Bubble (abub) */
 
 await t('Strike Wing, Hot Barrel and Piercing Rounds are each a single pick, and pierce is back in the pool',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; play(w,12);
   for(const id of ONE){ const c=R.CARDS.find(x=>x.id===id); assert.strictEqual(c.max,1,id); assert(R.eligible(c),id+' can be offered'); }
-  for(const id of ['ajet','hbar']) assert(!R.eligible(R.CARDS.find(x=>x.id===id)),id+' card is pulled (builds 213, 215)');
+  for(const id of ['ajet','hbar','abub','mortcap']) assert(!R.eligible(R.CARDS.find(x=>x.id===id)),id+' card is pulled (builds 213, 215, 352)');
 });
 await t('once taken, none of them is ever offered again, and no offer repeats a card',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr;
