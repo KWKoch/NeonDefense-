@@ -8782,11 +8782,12 @@ function win(){
   /* build 276 (Keith, Dec 24 2026): "When the interstitial hits every five levels, it needs to trigger before the end of level summary where the reward ad is".
      The fifth win's full-screen ad plays first; the results (with the rewarded Double button) open when it closes, so no ad ever follows a rewarded ad. */
   const showRes=()=>{ if(G.state!=='won') return; overlay.innerHTML=h; overlay.hidden=false; focusFirst(); };
+  /* build 354 (Keith, Dec 28 2026: "The ad message isn't necessary"): no line under Continue telling the player an ad comes next.
   /* build 323: on an ad win, a victory card comes first (the title, the story line and the base left, no buttons but Continue); Continue plays the
      full-screen ad, and the results with the rewarded Double button open when it closes. The two ads never share a screen and the win is always seen first. */
   if(G.adDue&&!passActive()){ G.adDue=false;
     overlay.innerHTML='<div class="ovb vicc"><h1>'+(last?'Installment clear':(el?'Elite ':'Level ')+G.n+' clear')+'</h1>'+(tx?'<p class="sub">'+tx+'</p>':'')
-      +'<div class="stat1"><span style="color:var(--red)">'+ico('heart',16)+Math.round(frac*100)+'%</span></div></div><div class="ovf"><button class="btn big" data-o="vcont" type="button" style="width:100%">Continue</button><p class="note" style="text-align:center;color:var(--dim)">A short ad plays next, then your rewards.</p></div>';
+      +'<div class="stat1"><span style="color:var(--red)">'+ico('heart',16)+Math.round(frac*100)+'%</span></div></div><div class="ovf"><button class="btn big" data-o="vcont" type="button" style="width:100%">Continue</button></div>';
     overlay.hidden=false; focusFirst(); G.vcont=()=>{ G.vcont=null; overlay.hidden=true; Ads.interstitial('level_end',showRes); };
   } else { G.adDue=false; showRes(); }
 }
@@ -10726,14 +10727,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 353</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 354</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=353; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=354; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

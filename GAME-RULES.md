@@ -355,8 +355,8 @@ the rewarded ad...so figure that out".
   for the boss. Phase changes keep their flash, rings, shake and 1.5 s pause. Generic hit feedback that every mob shows (ARMOR CRACKED, RESIST) stays.
 - **Victory moment:** the last kill no longer ends the run on the spot. The field plays on for 1.8 s (3 s on a boss level) with a LEVEL CLEAR or BOSS DOWN
   banner while the explosions finish; enemy shots are cleared and no level-up cards open. Then the win.
-- **Ad order on every fifth win:** 1) the victory moment on the field; 2) a victory card (title, story line, base health left) with one button, Continue, and a
-  line saying a short ad plays next; 3) the full-screen ad; 4) the results with drops, stars and the rewarded Double button. The two ads never share a screen
+- **Ad order on every fifth win:** 1) the victory moment on the field; 2) a victory card (title, story line, base health left) with one button, Continue (no line
+  about the ad: Keith, Dec 28 2026, build 354, "The ad message isn't necessary"); 3) the full-screen ad; 4) the results with drops, stars and the rewarded Double button. The two ads never share a screen
   and a tap separates them. On other wins the results open straight after the victory moment. Kept: every fifth win, never on a loss, never for pass holders,
   never when leaving the results, simulated on testing.
 - Checks: tests/inter252.test.mjs (victory card, then the ad, then the results; the victory moment); tests/boss321.test.mjs (no boss tips).
