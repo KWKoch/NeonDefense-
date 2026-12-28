@@ -41,16 +41,20 @@ await t('the Prism Warden resists one damage kind at a time and turns it on a ti
   const G=bossFight(LB().prism,'belt'); const b=G.boss; tick(3); assert.equal(b.bk,'prism'); assert(b.res.k<0.5&&b.res.b>1&&b.res.e>1,'kinetic first');
   tick(R.PRISM_ROT[0]+3); assert(b.pc>0,'turned'); const kk=R.PRISM_K[['pk','pb','pe'][b.pc]]; for(const q of ['k','b','e']) assert(q===kk?b.res[q]<0.5:b.res[q]>1,'resists '+kk+' now: '+JSON.stringify(b.res));
 });
-await t('the Rock Hauler\'s rock cracks at 75%, then it drops the rock at half health as a giant meteor that breaks up three times (build 322)', async()=>{
-  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'haul'); assert.equal(b.rk,3);
-  const rocks=()=>G.enemies.filter(e=>!e.dead&&(e.type==='rock'||e.type==='small')).length;
-  let n0=rocks(); b.hp=b.maxhp*0.7; tick(0.1); assert.equal(b.rk,2); assert(rocks()>n0,'rocks fall as it cracks');
-  b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.rk,0,'rock let go'); const gi=G.enemies.find(e=>!e.dead&&e.type==='chunk'&&e.gr===3); assert(gi,'giant meteor falls'); assert(gi.r>=40,'huge');
-  assert(Math.abs(gi.maxhp-Math.round(b.maxhp*R.HAUL_GIANT_HP))<=1,'its health comes from the Hauler');
-  R.killEnemy(gi,true); const big=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===2); assert.equal(big.length,3,'3 big rocks');
-  R.killEnemy(big[0],true); const mid=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===1); assert.equal(mid.length,2,'2 medium');
-  n0=G.enemies.filter(e=>!e.dead&&e.type==='small').length; R.killEnemy(mid[0],true); assert.equal(G.enemies.filter(e=>!e.dead&&e.type==='small').length,n0+2,'2 small fragments');
-  b.hp=b.maxhp*0.2; tick(0.1); assert(!G.enemies.some(e=>!e.dead&&e.gr===3&&e!==gi),'a normal Hauler drops one rock');
+await t('build 344: the Rock Hauler tows in three massive rocks from near the top, each 5x the Splitter, slower by its size, then is exposed', async()=>{
+  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'haul'); assert.equal(b.rk,3); assert.equal(R.BOSS_ST.haul.length,4);
+  for(let q=1;q<=R.HAUL_ROCKS;q++){
+    let s=0; while(b.hph!=='wait'&&s<30){ tick(0.5); s+=0.5; } assert.equal(b.hph,'wait','rock '+q+' dropped'); assert.equal(b.hq,q); assert(b.y<=R.HAUL_TOP+4,'it sits near the top');
+    const gi=G.enemies.find(e=>!e.dead&&e.type==='chunk'&&e.gr===3&&e.hr===q); assert(gi,'massive rock falls'); assert.equal(gi.r,5*R.MOB.chunk.r,'five times the Splitter');
+    assert(Math.abs(gi.vy-R.HAUL_VK/gi.r*G.spS)<1e-6,'speed by size'); assert(Math.abs(gi.maxhp-Math.round(b.maxhp*R.HAUL_MASS_HP))<=1,'its health comes from the Hauler');
+    const h0=b.hp; R.hurt(b,b.maxhp,'k',false,false,'turret'); assert.equal(b.hp,h0,'shielded while its rock is out'); assert(!b.dead);
+    R.killEnemy(gi,true); const big=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===2&&e.hr===q); assert.equal(big.length,3,'3 big rocks'); assert(big[0].vy>gi.vy*1.5,'halves fall faster');
+    R.killEnemy(big[0],true); const mid=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===1&&e.hr===q); assert.equal(mid.length,2,'2 medium'); assert(mid[0].vy>big[1].vy,'smaller still faster');
+    const n0=G.enemies.filter(e=>!e.dead&&e.type==='small'&&e.hr===q).length; R.killEnemy(mid[0],true); assert.equal(G.enemies.filter(e=>!e.dead&&e.type==='small'&&e.hr===q).length,n0+2,'2 small fragments');
+    tick(1); assert.equal(b.hph,'wait','next rock waits until every piece is gone');
+    for(const e of G.enemies.filter(e=>e.hr===q)) e.dead=true; tick(0.2); }
+  let s=0; while(b.hph!=='ship'&&s<10){ tick(0.5); s+=0.5; } assert.equal(b.hph,'ship','exposed after the third rock'); assert.equal(b.st,3);
+  const h0=b.hp; R.hurt(b,50,'k',false,false,'turret'); assert(b.hp<h0,'the exposed ship takes damage');
 });
 await t('rail hits crack the Leviathan\'s armored head and the Dreadnought\'s plates', async()=>{
   let G=bossFight(LB().lev,'belt'); let b=G.boss; tick(6); assert(b.helm&&b.res.k<0.5,'head armored'); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(!b.helm&&b.res.k===1,'head cracked');

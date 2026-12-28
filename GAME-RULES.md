@@ -861,6 +861,24 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   zoomed to fit". Each new-enemy card sizes the mob by what it really draws (teachExt measures it off screen), never by its hit radius alone. The phone check
   opens every new-enemy card on the Pixel 7 and on PC and fails if any art touches the frame.
 
+- **Cartoon aliens, with a way back (Dec 28 2026, build 344).** On concept sheet 2: "I want to be able to revert, but let's give that a try"; "let's keep geo
+  as is"; "The hauler of the rock isn't geo, that's a ship. The rock is geo". Mobs and bosses draw in the cutscene cartoon style: thick dark outlines, flat bold
+  colours and a neon glow, with faces on bio only (mech: visors, lights, rivets; ethereal: see-through light shapes with rings and symbols). Geo mobs (meteor,
+  fragment, splitter, ice shard) and the Rock Hauler's towed rock keep the classic art; the Rock Hauler ship is drawn as a mech ship. The classic art stays in
+  the code behind one switch, Settings "Aliens: Cartoon / Classic" (saved on the device, Cartoon by default); a piece with no cartoon art draws classic.
+  Drawing only: sizes, hitboxes, types and damage are unchanged. State the player needs still shows on top (Commander shield ring, Leviathan ice helm,
+  Dreadnought plates, the Prism Warden's colour, crusted beetles). `tests/toon344.test.mjs` checks it.
+
+- **Rock Hauler: three massive rocks, then the ship (Dec 28 2026, build 344).** "Let's make that boss actually bring in several massive asteroids that break
+  into smaller pieces and that's the core of its phases. Say three then the final phase is killing the hauler"; "Those will have to start being dripped near
+  the top for time to break them up completely"; "They are five times the size of our biggest asteroid and physics makes them move proportionally slower".
+  The Hauler holds near the top (HAUL_TOP) and tows in one massive rock per phase, three in all. Each is five times the Splitter (r 140) and falls at a speed
+  inversely proportional to its size (HAUL_VK / r); it breaks into 3 halves, each half into 2 quarters, each quarter into 2 fragments, and each smaller piece
+  falls faster in the same proportion. The ship takes no damage while it tows or while any piece of its rock is still in the air; after the third rock it
+  is exposed, flings rocks and rams, and killing it ends the fight. Elite: once exposed, at 40% health it hooks one more massive rock and shields itself
+  again until that rock is gone. First guesses: rock health 9% of the ship's, a 3 s tow, 2.5 s to hook the next. Retuned: level 20 band 0.36 -> 0.22,
+  elite 20 trim 0.74 -> 0.523. `tests/bosses309.test.mjs` and `tests/boss321.test.mjs` check it.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
