@@ -32,7 +32,8 @@ await t('the Core Dreadnought patrols at an even speed; the Infested Dreadnought
 await t('the Infested Dreadnought has no flak, no shield core and never opens its core; it bursts mites out all round', async()=>{
   const G=bossFight(70,'belt'), b=G.boss; R.MAN.ai=false; tick(6); b.wind=0; b.t4=0; const n0=G.enemies.length; tick(0.05);
   const ring=G.enemies.slice(n0).filter(e=>e.type==='swarm'&&e.brood==='mite'); assert(ring.length>=8,'mite burst '+ring.length);
-  const xs=ring.map(e=>e.x); assert(Math.max(...xs)-Math.min(...xs)>b.r*1.5&&ring.some(e=>e.y<b.y-20)&&ring.some(e=>e.y>b.y+20),'a ring all round it');   /* x can be clipped at a wall */
+  const LX=e=>e.lch?e.lch.tx:e.x, LY=e=>e.lch?e.lch.ty:e.y;   /* build 349: they launch out of the hull toward these spots */
+  const xs=ring.map(LX); assert(Math.max(...xs)-Math.min(...xs)>b.r*1.5&&ring.some(e=>LY(e)<b.y-20)&&ring.some(e=>LY(e)>b.y+20),'a ring all round it');   /* x can be clipped at a wall */
   for(const hp of [0.62,0.3]){ b.hp=b.maxhp*hp; tick(0.1); for(let i=0;i<30*20;i++){ tick(1/30); assert(!(R.flakK()<1),'no flak'); } assert.equal(R.bossParts(b,'gen').length,0,'no shield core'); }
   assert(b.plates>0||b.res.k!==R.DREAD_CORE_K,'core stays shut'); R.MAN.ai=true;
   const D=bossFight(40,'belt'), c=D.boss; tick(6); c.hp=c.maxhp*0.3; tick(0.1); assert.equal(c.plates,0,'the Core Dreadnought still opens its core');

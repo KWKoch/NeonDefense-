@@ -900,6 +900,16 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   the mortar shell's landing marker. A shell now shows only itself in flight and then its blast: no dashed ring, crosshair or target flash where it will land.
   The aim reticle you see while dragging a weapon icon is unchanged. `tests/toon344.test.mjs` checks it.
 
+- **Bosses launch what they bring in (Dec 28 2026, build 349).** "The mobs the boss drops need to actually come from the boss, like they were being launched.
+  Give them some sort of exit pattern and almost like a tractor beam or runway light coming from the boss that protects them until they are in formation and
+  in play. Also the projectiles need to actually come from the boss. They sort of just appeared. There should be a shot animation as they launch too."
+  Every mob a boss brings in while it acts (escort rows, creatures, gravel) starts inside its hull and leaves one by one (0.12 s apart) on a curving exit
+  path that swings out to its side, to its formation slot or the spot it was dropped at, in 0.45-1.1 s by distance (1.1 s for a formation slot). A beam
+  of light with runway lights runs from the boss to it, and it takes no damage until it is in place. Every boss shot leaves the hull with a muzzle flash and
+  reaches its launch point in 0.14 s. The Hauler's massive rocks and boss parts are not launched this way. All timings are first guesses (LCH). Sims after
+  the change: every boss level stays in its band (level 10 9 of 20, 20 15 of 30, 30-80 between 30% and 57%), so nothing was retuned.
+  `tests/launch349.test.mjs` checks it.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

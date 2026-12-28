@@ -43,7 +43,8 @@ await t('the Warden splits into three shards that break left to right, then swee
 await t('the Dreadnought\'s flak slows the turret, its core opens in phase 3, and it fires a full-width broadside', async()=>{
   const G=bossFight(40,'belt'); const b=G.boss; tick(6); b.hp=b.maxhp*0.6; tick(0.1); b.wind=0; b.t4=0; tick(0.05); assert(R.flakK()<1,'flak'); 
   b.hp=b.maxhp*0.3; tick(0.1); assert.equal(b.plates,0,'core open'); b.wind=0; b.t4=0; const n0=G.enemies.filter(e=>e.type==='phantom').length; tick(0.05);   /* build 334: its broadside is a row of phantoms (its own wing), not swarms */
-  const ds=G.enemies.filter(e=>e.type==='phantom'&&!e.dead); assert(ds.length>=n0+5,'broadside'); assert(Math.max(...ds.map(e=>e.x))-Math.min(...ds.map(e=>e.x))>R.W*0.8,'across the width');
+  const ds=G.enemies.filter(e=>e.type==='phantom'&&!e.dead); assert(ds.length>=n0+5,'broadside'); const LX=e=>e.lch?e.lch.tx:e.x;   /* build 349: they launch out of the hull toward these spots */
+  assert(Math.max(...ds.map(LX))-Math.min(...ds.map(LX))>R.W*0.8,'across the width');
 });
 await t('the Leviathan loops over the whole field, and the Sovereign drifts in its eclipse', async()=>{
   let G=bossFight(LB().lev,'belt'); let b=G.boss; tick(6); let ylo=1e9,yhi=-1e9,xlo=1e9,xhi=-1e9; for(let i=0;i<20*30;i++){ tick(1/30); ylo=Math.min(ylo,b.y); yhi=Math.max(yhi,b.y); xlo=Math.min(xlo,b.x); xhi=Math.max(xhi,b.x); }
