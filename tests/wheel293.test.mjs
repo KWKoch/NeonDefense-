@@ -1,6 +1,7 @@
 /* Build 293 (Keith, Dec 24 2026: "Make the turret boost ad trap a wheel spin that you watch an ad or purchase spins for in game boost." and "It should be a
    tap, then fly over"): the Battle screen's Boost wheel button opens a wheel over the screen with its odds listed; one spin per level, free by ad or bought
-   with gems (never on portals); the result is one boost for the next run. Also keeps every run's built-in +20% turret fire rate (BASE_HASTE).
+   with gems (never on portals); the result is one boost for the next run. Build 353 (Keith, Dec 28 2026: "Yeah remove that"): the built-in +20% turret
+   fire rate (BASE_HASTE) is gone, so the base is 1 and the wheel's Rapid fire gives 1.2.
    Loads the real game in jsdom. Needs jsdom. Run: node tests/wheel293.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
@@ -35,9 +36,9 @@ await t('odds add to 100, every slice is listed with its odds, slices are sized 
 });
 
 await t('every run keeps its built-in +20% fire rate; the boost adds only on the run it was won for', async()=>{
-  R.startLevel(3,'belt',false); settle(); const h0=R.turretHaste(); assert(Math.abs(h0-1.2)<1e-9,'base '+h0);
-  R.P.wb='rate'; R.startLevel(3,'belt',false); settle(); assert(Math.abs(R.turretHaste()-1.44)<1e-9,'Rapid fire'); assert.equal(R.P.wb,'','used up');
-  R.startLevel(3,'belt',false); settle(); assert(Math.abs(R.turretHaste()-1.2)<1e-9,'next run back to base');
+  R.startLevel(3,'belt',false); settle(); const h0=R.turretHaste(); assert(Math.abs(h0-1)<1e-9,'base '+h0);
+  R.P.wb='rate'; R.startLevel(3,'belt',false); settle(); assert(Math.abs(R.turretHaste()-1.2)<1e-9,'Rapid fire'); assert.equal(R.P.wb,'','used up');
+  R.startLevel(3,'belt',false); settle(); assert(Math.abs(R.turretHaste()-1)<1e-9,'next run back to base');
   R.P.wb='hull'; R.startLevel(3,'belt',false); const hp=R.G.maxHp; R.startLevel(3,'belt',false); assert(Math.abs(hp/R.G.maxHp-1.25)<1e-9,'Thick hull');
   R.P.wb='dmg'; R.startLevel(3,'belt',false); assert.equal(R.wbX('dmg'),1.2); R.startLevel(3,'belt',false); assert.equal(R.wbX('dmg'),1);
   R.P.wb='card'; R.startLevel(3,'belt',false); assert(R.G.pickQ>=1,'Head start pick'); settle(); R.toArmory();

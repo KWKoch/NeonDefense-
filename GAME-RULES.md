@@ -942,6 +942,14 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   shows a one-time bubble on what the weapon is for, in its lane: laser energy single target, cryo elemental area that also damages, railgun physical
   single target and armor breaker. No weakness hints and no boss tips. `tests/wnew352.test.mjs` checks it.
 - Level 10's band moved 0.29 -> 0.31 after the Slow Bubble and Ammo Rack cards were pulled (the average player won 15 of 20 without them; 10 of 20 at 0.31).
+- **Weapons carry the load: turret tune and the mortar wall (Dec 28 2026, build 353).** Keith's real runs at levels 10-15 had the mortar at upgrade level
+  0 and the turret doing 90-97% of the damage. "Yeah remove that" (the hidden +20% turret fire rate, BASE_HASTE, now 1). "We need the defense weapons to
+  carry more of the load so they matter more to the build and in run cards." "Raise the turret upgrade costs and nerf it too so that mortar has to do more
+  damage." So every two Hard Hitter steps add 12% turret damage (TURRET_DMG_STEP, was 18%; about 29% less turret damage at step 13), the mortar's shells start 40% stronger (MORT_BASE 20, was 14), and
+  every turret upgrade costs 1.5x the crystals (TURRET_PRICE). The turret stays the generalist; it just stops being the only place crystals pay off.
+  Levels 15-20 are the mortar wall after rail opens: they are tuned for a mixed build (the average player buying the cheapest line, no turret bias) to
+  win about half on first tries, and a turret-only build (weapon lines at 0) must lose there. Every other level keeps the turret-first aims, refit for
+  the tune. The Rules check plays level 15 with the mixed build and checks that turret-only wins at most 2 in 10 at levels 15 and 18.
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.

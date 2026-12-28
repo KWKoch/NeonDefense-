@@ -22,14 +22,15 @@ async function boot(store){
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({}); const R=w.__rr; const U=id=>R.UPS.find(u=>u.id===id), line=(id,k)=>{ const u=U(id), c=[]; for(let l=0;l<(k||u.max0||u.max);l++) c.push(R.upCost(u,l)); return c; };
 await t('Pierce and Extra Barrels cost what the turret damage line costs at the same share of the way', async()=>{
-  assert.deepEqual(line('pierce'),[37,89,234,569]); assert.deepEqual(line('barrels'),[89,569]);
+  /* build 353 (Keith, Dec 28 2026: "Raise the turret upgrade costs"): every turret line costs 1.5x (TURRET_PRICE); was [37,89,234,569] and [89,569] */
+  assert.deepEqual(line('pierce'),[55,134,350,854]); assert.deepEqual(line('barrels'),[134,854]);
   const d=line('dmg'); assert.equal(line('pierce')[1],d[Math.round(d.length/2)-1],'step 2 of 4 = halfway up the damage line');
 });
 await t('every short base defense line follows its own damage line; the long lines and the base shield keep their own prices', async()=>{
   assert.deepEqual(line('mortmax'),[50,123,321]); assert.deepEqual(line('mrad'),[28,44,78,123,193,304]); assert.deepEqual(line('cfk'),[78,304]);
   for(const u of R.UPS){ const m=u.max0||u.max; if(u.ty==='pow'||m>8) continue; const pw=R.UPS.find(x=>x.tab===u.tab&&x.ty==='pow'); if(!pw) continue;
     const c=line(u.id), p=line(pw.id); assert.equal(c[m-1],p[(pw.max0||pw.max)-1],u.id+' tops out with its damage line'); for(let i=1;i<m;i++) assert(c[i]>c[i-1],u.id+' climbs'); }
-  assert.deepEqual(line('armor',3),[15,20,27],'base shield unchanged'); assert.deepEqual(line('rate',3),[15,16,17],'long lines unchanged');
+  assert.deepEqual(line('armor',3),[15,20,27],'base shield unchanged'); assert.deepEqual(line('rate',3),[23,24,25],'long lines keep their curve (x1.5 on the turret since build 353)');
 });
 await t('past its base length (lines grow in later chapters) a short line keeps climbing with the damage line', async()=>{
   const u=U('pierce'); assert(R.upCost(u,4)>R.upCost(u,3)&&R.upCost(u,5)>R.upCost(u,4));

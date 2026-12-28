@@ -1552,8 +1552,12 @@ const CHAIN_DMG=0.375, CHAIN_SPD=0.75;   /* chain lightning nerfs: damage is 75%
    levels (about an hour of battle) bought a 250-gem skin; at 3x that skin is 750. Gem rewards (levels, stars, achievements, chest, ads) are not scaled. */
 const GEMX=3;
 const EN_MAX=50, EN_COST=5, EN_REGEN=96*1000, EN_AD=5, EN_GEM=20*GEMX;   /* build 279 (Keith, Dec 24 2026, picked "Gems refill energy"): a full bar for EN_GEM gems */   /* 50 max, 5 per attempt (10 elite), ~8 min per attempt back, rewarded ad = +5 */
+/* build 353 (Keith, Dec 28 2026: "Raise the turret upgrade costs and nerf it too so that mortar has to do more damage"; "We need the defense weapons to carry
+   more of the load so they matter more to the build and in run cards"): each Hard Hitter level adds 12% turret damage (was 18%), the mortar's shells start 40%
+   stronger (20, was 14), and every turret upgrade costs TURRET_PRICE times as many crystals, so crystals pay off sooner in the weapons. */
+const TURRET_DMG_STEP=1.12, MORT_BASE=20, TURRET_PRICE=1.5;
 const ST={
-  rate:l=>0.36*Math.pow(RATE_STEP,l), dmg:l=>Math.pow(1.18,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>125, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
+  rate:l=>0.36*Math.pow(RATE_STEP,l), dmg:l=>Math.pow(TURRET_DMG_STEP,l), barrels:l=>1+l, pierce:l=>l, slide:l=>300+l*45, armor:l=>125, shield:l=>24+l*8, shreg:l=>0.2+0.03*l,
   mdmg:l=>8*Math.pow(1.18,l), mrad:l=>2*(48+l*8), mstock:l=>2+l, mrech:l=>5.6*Math.pow(0.88,l),
   fslow:l=>0.55-0.05*l, fdur:l=>5+l, fwid:l=>100+l*25, fdps:l=>1.2*Math.pow(1.2,l), frech:l=>9.8*Math.pow(0.9,l),
   cdmg:l=>5*Math.pow(1.18,l), cj:l=>3+l, ccool:l=>2.8*Math.pow(0.93,l), cfk:l=>1+l,
@@ -1562,7 +1566,7 @@ const ST={
   cyrech:l=>6*Math.pow(0.9,l), cyrad:l=>70+l*8, cyfrz:l=>2+0.25*l,
   rdmg:l=>18*Math.pow(1.18,l), rchg:l=>2.6*Math.pow(0.93,l),   /* build 266 (Keith, Dec 24 2026: "Second pass on rail"): slug 12 -> 18, charge 3.8 -> 2.6 s, so the armor breaker wins the brute levels */   /* build 219 (Keith, Dec 17 2026: slow the reload so the armor breaker isn't an auto win): was 2.2 */ rwid:l=>2+0.2*l,   /* build 265 (Phase 4, rail is the armor breaker): Armor Piercer 1.5x + 0.15 a level -> 2x + 0.2 a level (2.4x -> 3.2x at world 1 max) */   /* build 256 (Keith, Dec 23 2026, picked "Armor Piercer" over Wide Bore): the line now raises the railgun's bonus vs armored, elite and boss mobs, 1.5x at level 0 up to 2.4x at 6. Same id, so saved levels and talents carry over */
   sdmg:l=>3*Math.pow(1.18,l), slife:l=>8+l, ssz:l=>2*22.75*(1+0.07*l), scool:l=>0.18*Math.pow(0.9,l),
-  mortdmg:l=>14*Math.pow(1.18,l), mortrad:l=>64+l*8, mortrech:l=>7*Math.pow(0.9,l), mortmax:l=>2+l
+  mortdmg:l=>MORT_BASE*Math.pow(1.18,l), mortrad:l=>64+l*8, mortrech:l=>7*Math.pow(0.9,l), mortmax:l=>2+l
 };
 const fslowLv=l=>Math.min(6,Math.floor(l/4));
 /* build 264, Phase 1 of the balance plan (Keith, Dec 23 2026, picked "A, C, A" and then "Start Phase 1"): the short upgrade lines of the weapons in play
@@ -1739,6 +1743,10 @@ const LVBAL_339={6:0.256,7:0.269,8:0.306,9:0.148,10:0.172,11:0.114,12:0.0904,13:
 Object.assign(LVBAL,LVBAL_339);
 const LVBAL_340={6:1.17,7:0.334,8:0.19,9:0.193,10:0.31,11:0.192,12:0.166,13:0.0467,14:0.102,15:0.163,16:0.156,17:0.158,18:0.0492,19:0.0428,20:0.18,21:0.42,22:0.144,23:0.236,24:0.498,25:0.156,26:0.639,27:0.176,28:0.706,29:0.318,30:0.0761,31:0.654,32:0.304,33:0.498,34:0.675,35:1.39,36:0.588,37:0.819,38:0.727,39:0.568,40:0.39,41:0.237,42:0.291,43:0.204,44:0.134,45:0.127,46:0.228,47:0.28,48:0.302,49:0.168,50:0.207,51:0.464,52:0.161,53:0.568,54:0.232,55:0.288,56:0.107,57:0.271,58:0.104,59:0.118,60:0.103,61:0.169,62:0.157,63:0.102,64:0.095,65:0.0878,66:0.113,67:0.0596,68:0.0545,69:0.0474,70:0.0314,71:0.0594,72:0.0451,73:0.0696,74:0.0398,75:0.0635,76:0.0553,77:0.0316,78:0.0515,79:0.0317,80:0.0239};   /* build 342: retuned again for the chapter themes */   /* build 340: retuned for the five weapon lanes, four paths, at least two winning from 32 */
 Object.assign(LVBAL,LVBAL_340);
+/* build 353: refit for the turret tune (no +20%, Hard Hitter +12% a level, mortar 40% stronger, turret upgrades 1.5x price). Levels 15-20 fit the mixed build to
+   about half; level 19 is decided by its swarm (fast mobs that leak whatever their health), so its band stays low and laser builds lose there. */
+const LVBAL_353={6:1.72,7:0.32,8:0.247,9:0.0462,10:0.155,11:0.155,12:0.145,13:0.0509,14:0.0822,15:0.0656,16:0.404,17:0.233,18:0.0492,19:0.0214,20:0.18,21:0.284,22:0.102,23:0.146,24:0.477,25:0.125,26:0.639,27:0.114,28:0.998,29:0.206,30:0.152,31:0.327,32:0.197,33:0.309,34:0.323,35:0.695,36:0.269,37:0.409,38:0.293,39:0.184,40:0.264,41:0.0997,42:0.159,43:0.0896,44:0.0797,45:0.0635,46:0.129,47:0.14,48:0.18,49:0.0804,50:0.166,51:0.328,52:0.1,53:0.324,54:0.102,55:0.179,56:0.0636,57:0.228,58:0.0567,59:0.0383,60:0.0515,61:0.0924,62:0.082,63:0.058,64:0.0643,65:0.0707,66:0.091,67:0.0202,68:0.0458,69:0.0183,70:0.0157,71:0.0338,72:0.0152,73:0.0492,74:0.032,75:0.043,76:0.0344,77:0.0145,78:0.016,79:0.0173,80:0.00548};
+Object.assign(LVBAL,LVBAL_353);
 /* levels whose own mobs are all capped (domes, formations, fast movers): meteors fill the gaps so the head count can reach the budget */
 const LVFILL={7:1,9:1,41:1,50:1,52:1,53:1,60:1,62:1,64:1,70:1,71:1,78:1,80:1};
 const cntK=n=>G&&!G.elite&&!G.endless&&LVCNT[n]||1;
@@ -2306,8 +2314,9 @@ function hbTick(dt){
 }
 /* build 293: since build 184 every run has had +20% turret fire rate. The pre-level boost set G.boost=1, but the same line then set G.boost={} (the card
    boosts), which is always true, so the boost was on for everyone and its ad added nothing. The levels are tuned with it, so it stays as BASE_HASTE, and the
-   boost wheel's Rapid fire adds its own +20% on top. */
-const BASE_HASTE=1.2;
+   boost wheel's Rapid fire adds its own +20% on top.
+   build 353 (Keith, Dec 28 2026: "Yeah remove that"): the hidden +20% is gone, so BASE_HASTE is 1 (the levels are retuned for it). */
+const BASE_HASTE=1;
 /* the turret's speed boosts: Supercharge and commander haste stack as before; Hot Barrel replaces them when it is the bigger one */
 function turretHaste(){
   const o=(G.superOn>0?2:1)*(G.cm&&G.cm.over>0?(G.cm.omul||2):1);
@@ -9577,7 +9586,7 @@ const UPP={pow:{t:[15,1.16],d:[20,1.12]},tmp:{t:[15,1.25],d:[15,1.22]},rch:{t:[1
 const SHORT_LINE=8;
 const shortOf=u=>{ if(u.ty==='pow'||(u.max0||u.max)>SHORT_LINE) return null; return UPS.find(x=>x.tab===u.tab&&x.ty==='pow')||null; };
 const upCost=(u,lv)=>{ const pw=shortOf(u); if(pw){ const m=u.max0||u.max, pm=pw.max0||pw.max; return upCost0(pw,Math.max(0,Math.round(pm*(lv+1)/m)-1)); }   /* past its base length (later chapters lengthen lines) it keeps climbing with the damage line */ return upCost0(u,lv); };
-const upCost0=(u,lv)=>{ const q=UPP[u.ty]||UPP.cap, k=(u.tab==='turret'||u.tab==='base')?q.t:q.d; return Math.max(3,Math.round(k[0]*Math.pow(k[1],lv/(u.sx||1))*((u.sx||1)>1?STEP2_PRICE:1))); };   /* build 309: price follows level/steps */   /* build 264: a long line's price climbs half as fast per step, so each step costs about what the old step at half its level did */   /* crystals of the upgrade's type for the next level */
+const upCost0=(u,lv)=>{ const q=UPP[u.ty]||UPP.cap, k=(u.tab==='turret'||u.tab==='base')?q.t:q.d; return Math.max(3,Math.round(k[0]*Math.pow(k[1],lv/(u.sx||1))*((u.sx||1)>1?STEP2_PRICE:1)*(u.tab==='turret'?TURRET_PRICE:1))); };   /* build 309: price follows level/steps */   /* build 264: a long line's price climbs half as fast per step, so each step costs about what the old step at half its level did */   /* crystals of the upgrade's type for the next level */
 const upCostOld=(u,lv,n)=>{ n=n||upStage(); const c=(UPC0+(UPC1-UPC0)*(DL(n)-1)/(DL(PRICE_TOP)-1))*Math.min(3,Math.sqrt(25/u.max))*Math.pow(UPG,lv/u.max)*typeClear(u.ty,n)/DS(n); return Math.max(3,niceN(c)); };   /* pre-233 price, kept for comparison in tests */
 function canBuy(id){ const u=UPS.find(x=>x.id===id); if(!u) return false; { const g=guideNeed(); if(g==='mortar'||(g==='barrel'&&id!=='pierce')) return false; } if(EQW.indexOf(u.tab)>=0&&!wOwned(u.tab)) return false; const lv=L(id); return lv<u.max&&cry(u.ty)>=upCost(u,lv); }
 function buyUp(id){
@@ -10717,14 +10726,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 352</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 353</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=352; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=353; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

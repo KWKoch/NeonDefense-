@@ -28,9 +28,10 @@ const w=await boot({'rave-rampart-v5':save({})}); const R=w.__rr;
 await t('smooth lines have twice the steps again, same top power; whole-count lines keep theirs', async()=>{
   const u=id=>R.UPS.find(x=>x.id===id);
   assert.equal(u('dmg').max,50); assert.equal(u('rate').max,48); assert.equal(u('mortrech').max,32); assert.equal(u('rwid').max,24); assert.equal(u('pierce').max,4);
-  assert(Math.abs(R.ST.dmg(50)-Math.pow(1.18,25))<1e-9,'top damage unchanged'); assert(Math.abs(R.ST.dmg(2)-1.18)<1e-9,'two steps = one old step');
+  /* build 353 (Keith, Dec 28 2026: "Raise the turret upgrade costs and nerf it too"): an old Hard Hitter level is now +12%, not +18% */
+  assert(Math.abs(R.ST.dmg(50)-Math.pow(1.12,25))<1e-9,'top damage at the build 353 step'); assert(Math.abs(R.ST.dmg(2)-1.12)<1e-9,'two steps = one old step');
   assert(Math.abs(R.ST.mortrech(32)/R.ST.mortrech(0)-Math.pow(0.9,8))<1e-9,'long line reads a quarter of the level');
-  const d=u('dmg'); assert.equal(R.upCost(d,2),Math.max(3,Math.round(15*Math.pow(1.16,1))),'price follows level / steps');
+  const d=u('dmg'); assert.equal(R.upCost(d,2),Math.max(3,Math.round(15*Math.pow(1.16,1)*1.5)),'price follows level / steps (turret x1.5 since build 353)');
 });
 await t('an older save is carried over once at double the level, same power', async()=>{
   const w2=await boot({'rave-rampart-v5':JSON.stringify(Object.assign({},base,{lvx:2,lv:{dmg:10,rate:8,pierce:2,ldps:3}}))}), R2=w2.__rr;
