@@ -890,6 +890,12 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   Commander's stances move a target point along its route and the hull follows it with capped acceleration and speed (CMD_GLIDE), so it never jumps or
   turns on the spot. `tests/boss321.test.mjs` fails a Commander that moves more than 9 px in a frame or changes speed sharply.
 
+- **The Commander uses the upper field, with no circle (Dec 28 2026, build 347).** "It still never leaves the bottom half of play area above the ozone. Also get
+  rid of the dotted circle around it". Its routes are fractions of the play area it can see, from the top of the screen to the ozone line (CMD_SPAN): march rows
+  from 14% to 58% of the way down, the bombing box from 14% to 55%, so it flies high on tall phones too. No dotted shield circle is drawn around it in either
+  art style (the escort shield still works). Level 10 stays at 0.29 (10 of 20); elite 10 trim 1.63 -> 1.94 (4 of 8). `tests/boss321.test.mjs` checks it
+  reaches the upper field.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

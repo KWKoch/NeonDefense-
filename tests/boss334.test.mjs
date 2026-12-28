@@ -33,7 +33,8 @@ await t('escort march: the Commander steps across the sky like an invader row, a
   const G=bossFight(10,'belt'), b=G.boss; R.MAN.ai=false; let lo=1e9,hi=-1e9,ys=[];
   for(let i=0;i<30*30;i++){ if(G.state!=='playing'){ G.teachQ=[]; G.state='playing'; } R.update(1/30); if(i>30*8){ lo=Math.min(lo,b.x); hi=Math.max(hi,b.x); ys.push(b.y); } }
   R.MAN.ai=true; const yMax=Math.max(...ys), yMin=Math.min(...ys);
-  assert(yMin<R.CMD_Y+25,'climbs back to the top: '+Math.round(yMin)); assert(yMax>R.CMD_Y+80,'steps down the sky: '+Math.round(yMax)); assert(yMax+b.r<R.OZ_Y,'above the line: '+Math.round(yMax));
+  const top=R.cmdY(R.CMD_SPAN.top);   /* build 347: rows run from near the top of the screen (Keith: "It still never leaves the bottom half") */
+  assert(yMin<top+25,'climbs back to the top: '+Math.round(yMin)); assert(yMax>top+80,'steps down the sky: '+Math.round(yMax)); assert(yMin<R.OZ_Y*0.3,'flies through the upper field'); assert(yMax+b.r<R.OZ_Y,'above the line: '+Math.round(yMax));
   assert(hi-lo>R.W*0.55,'crosses the sky: '+Math.round(hi-lo));
   const f=G.enemies.find(e=>e.type==='invader'&&e.esc===b); assert(f&&f.y>b.y,'escort below it');
 });

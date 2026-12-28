@@ -28,8 +28,9 @@ await t('bosses hold about 40% down the field, above the defense line (the Comma
 });
 await t('build 346: the Commander glides like a ship in every phase and never slides along the bottom (no dive sweep)', async()=>{
   const G=bossFight(10,'belt'); const b=G.boss; tick(6); assert.equal(R.BOSS_ST.cmd.indexOf('dive'),-1,'no dive sweep stance');
-  for(const hp of [0.9,0.5,0.3]){ b.hp=b.maxhp*hp; tick(0.1); b.wind=0; let px=b.x, py=b.y, pv=0, maxStep=0, maxDv=0, lo=1e9, hi=-1e9, yMax=0;
-    for(let i=0;i<12*30;i++){ tick(1/30); const st=Math.hypot(b.x-px,b.y-py); maxStep=Math.max(maxStep,st); if(i>0) maxDv=Math.max(maxDv,Math.abs(st-pv)); pv=st; px=b.x; py=b.y; lo=Math.min(lo,b.x); hi=Math.max(hi,b.x); yMax=Math.max(yMax,b.y); }
+  for(const hp of [0.9,0.5,0.3]){ b.hp=b.maxhp*hp; tick(0.1); b.wind=0; let px=b.x, py=b.y, pv=0, maxStep=0, maxDv=0, lo=1e9, hi=-1e9, yMax=0, yMin=1e9;
+    for(let i=0;i<12*30;i++){ tick(1/30); const st=Math.hypot(b.x-px,b.y-py); maxStep=Math.max(maxStep,st); if(i>0) maxDv=Math.max(maxDv,Math.abs(st-pv)); pv=st; px=b.x; py=b.y; lo=Math.min(lo,b.x); hi=Math.max(hi,b.x); yMax=Math.max(yMax,b.y); yMin=Math.min(yMin,b.y); }
+    assert(yMin<R.OZ_Y*0.3,'build 347: it flies through the upper field too: '+Math.round(yMin));
     assert(!b.dvS,'never dives'); assert(maxStep<9,'no jumps: '+maxStep.toFixed(1)+' px in a frame'); assert(maxDv<2,'eases its speed: '+maxDv.toFixed(2));
     assert(yMax<R.OZ_Y-50,'stays off the bottom: '+Math.round(yMax)); assert(hi-lo>R.W*0.4,'still crosses the field '+Math.round(hi-lo)); }
 });
