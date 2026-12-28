@@ -113,6 +113,18 @@ breaker. Without mods."; "Mods should make it at most 1.0"; "The bonus IS the cr
   Fire still stops bio mobs from regrowing.
 - **Kept:** crowd levels (more, lighter mobs) and heavy levels (fewer, tougher mobs) as head counts.
 - **Chapter 2 (levels 11-20)** is now mech-led with ethereal second, so a turret-and-mortar player isn't walled before the laser opens.
+- **Level rosters rebuilt (Keith: "Rebuild and update elite").** Measured on the first build 340 cut, the lead type was the biggest share of mob health on
+  only 38 of 75 levels (ethereal-led levels about 16% ethereal). Now each level 6-80 rosters only its lead and second types: up to 3 lead mobs (the plan's
+  own first) and 2 second-type mobs, lighter ones first (LVT_HV heavy: brute, splitter, egg, regenerator, shield drone). A creature and its host never split
+  onto an off type. Each wave's squad leads are steered so its planned health is about 75% lead type (LVT_W.tgt; hatchlings, pieces and mites counted by
+  LVT_KID); lead-type mobs may make up twice the usual share of a wave (fast movers, and formations in waves 1-2, keep the old cap, so the opening never
+  fills the screen); a wave whose lead type is capped out ends rather than fill with the second type; meteors only fill gaps on levels that geo leads; elite
+  Gunner formations only where mech is a level type. Result (one sim run per level, health of every mob that appears, bosses and shots left out): the lead
+  type is at least half on all 75 levels (lowest 50%, medians mech 71%, bio 89%, geo 85%, ethereal 78%); the second type's median share is about 18%.
+  All weights are first guesses.
+- **Elite retuned (Keith: "update elite").** Every elite level's ELITE_TRIM was re-searched with the four paths on the gear of normal level 30+n (capped at
+  80) to about half of first tries won, with at least two paths winning. Elite bosses 50 (Ring Leviathan), 70 (Overgrown Dreadnought) and 80 (Ring Sovereign) could not
+  be won at any wave health, so they got their own elite health (ELITE_BOSS_XK lev 3.33, idr 1.85, sov 0.683; was 6).
 - **Retune:** levels 6-80 again with all four paths (LVBAL_340), same aims, at least two paths winning from 32; level 15 set by the rules check itself (0.055). Elite keeps the build 337 ratio.
 
 ## Build 339: mortar in the balance check (Dec 27 2026)

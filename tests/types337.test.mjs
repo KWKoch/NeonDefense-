@@ -57,6 +57,10 @@ await t('the loadout screen shows the level\'s kind and types and a tap changes 
   const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lg'); assert(/Drill Beam/.test(el.textContent));
   R.preClose(); R.P.ver={}; assert.deepStrictEqual(errs,[]);
 });
+await t('build 340: every level 6-80 rosters only its lead and second types, with at least two lead mobs', async()=>{
+  lvl(6); for(let n=6;n<=80;n++){ const t=R.lvType(n), ro=R.profileFor(R.WORLDS[0],n,false).roster, ty=ro.map(k=>R.rosterType(k,n));
+    assert(ty.every(c=>c===t.l||c===t.s),'L'+n+' '+ro.join(',')+' '+ty.join(',')); assert(ty.filter(c=>c===t.l).length>=Math.min(2,ty.length),'L'+n+' lead '+ty.join(',')); }
+});
 await t('build 340: five lanes, nothing above 1.0, mortar weak on armor and lone targets, mods only cancel a penalty', async()=>{
   const G=lvl(44); R.P.ver={};
   for(const ty in R.MT_X) for(const w2 in R.MT_X[ty]) assert(R.MT_X[ty][w2]<=1);
