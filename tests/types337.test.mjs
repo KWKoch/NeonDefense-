@@ -39,7 +39,8 @@ await t('each weapon has a job: a wrong matchup is near-useless but never immune
   for(const ty of TYPES) assert(Object.values(X[ty]).some(m=>m<=0.5)||ty==='mech',ty+' has a near-useless weapon');
   const rock=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtOf(rock),'mineral'); assert(Math.abs(R.mtMul(rock,'laser')-0.25)<1e-9); assert(Math.abs(R.mtMul(rock,'laser-ignite')-0.25)<1e-9);
   const ph=R.spawn('phantom',100,100,{cr:0}); assert(R.mtMul(ph,'turret')<=0.5&&R.mtMul(ph,'mortar')<=0.25&&R.mtMul(ph,'cryo')===1);
-  const hb=R.spawn('boss',200,100,{bk:'haul',cr:0}); assert(Math.abs(R.mtMul(hb,'laser')-(1-(1-0.25)*0.5))<1e-9,'boss halves it');
+  const hv=R.spawn('boss',200,100,{bk:'hive',cr:0}); assert(Math.abs(R.mtMul(hv,'cryo')-(1-(1-0.25)*0.5))<1e-9,'boss halves it');
+  const hb=R.spawn('boss',200,100,{bk:'haul',cr:0}); assert.equal(R.mtOf(hb),'mech','build 345: the Hauler is a ship'); assert.equal(R.mtMul(hb,'laser'),1,'laser hits the Hauler ship at full strength');
   lvl(3); const r3=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtMul(r3,'laser'),1,'levels 1-5 have no matchups yet');
 });
 await t('versions lift their own type and mixes add the other weapon\'s effect', async()=>{

@@ -1536,7 +1536,7 @@ let ELITE_K=3.5, ELITE_TOP=2.2;
    elite 2, since the model plays it with two base defenses (the real elite 1 has one). Before: [0.75,1.1,1.1,1.2,2.6,0.95,0.75,0.5,0.38,0.35]. */
 /* build 313: elite n is played at about the power of normal level 30+n (elite chapters open one at a time from 30), so its base health is normal 30+n's
    (capped at 80), and ELITE_TRIM puts each elite level on its threat budget (tests/sim/level-budget.mjs --elite). */
-let ELITE_TRIM=[106,3.95,11.2,5.08,5.46,1.48,3.12,0.41,1.78,1.5,3.02,0.714,0.19,0.509,0.644,0.529,0.342,1.5,2.64,0.523,0.982,0.27,0.47,0.527,0.316,0.126,0.98,0.648,0.775,0.333,0.577,0.31,1.78,0.825,0.181,0.554,0.328,1.33,0.655,0.0872,0.125,0.0517,0.169,0.0909,0.259,0.0544,0.361,0.0636,0.277,0.074,0.264,0.141,0.358,0.391,0.535,0.605,0.361,0.295,0.17,0.239,0.336,0.14,0.134,0.59,0.236,0.935,0.0378,0.725,0.234,0.469,0.514,0.386,1,0.99,0.108,0.765,0.354,0.628,1.59,0.868];   /* build 340: every elite level retuned for the five lanes and the new rosters, about half of first tries with two paths winning (old values in GAME-RULES history) */   /* elite 1-80 on their budgets: Ke 66 from sim anchors elite 14, 34 and 57 (half of first tries won); elite 1-5 x2.19 from anchor elite 4; elite 70 and 80 halved (elite 70 lost by wave 5 in every sim run) */
+let ELITE_TRIM=[106,3.95,11.2,5.08,5.46,1.48,3.12,0.41,1.78,1.5,3.02,0.714,0.19,0.509,0.644,0.529,0.342,1.5,2.64,0.57,0.982,0.27,0.47,0.527,0.316,0.126,0.98,0.648,0.775,0.333,0.577,0.31,1.78,0.825,0.181,0.554,0.328,1.33,0.655,0.0872,0.125,0.0517,0.169,0.0909,0.259,0.0544,0.361,0.0636,0.277,0.074,0.264,0.141,0.358,0.391,0.535,0.605,0.361,0.295,0.17,0.239,0.336,0.14,0.134,0.59,0.236,0.935,0.0378,0.725,0.234,0.469,0.514,0.386,1,0.99,0.108,0.765,0.354,0.628,1.59,0.868];   /* build 340: every elite level retuned for the five lanes and the new rosters, about half of first tries with two paths winning (old values in GAME-RULES history) */   /* elite 1-80 on their budgets: Ke 66 from sim anchors elite 14, 34 and 57 (half of first tries won); elite 1-5 x2.19 from anchor elite 4; elite 70 and 80 halved (elite 70 lost by wave 5 in every sim run) */
 const ELITE_HP=n=>ELITE_HP0(n)*ELITE_TRIM[Math.min(n,ELITE_TRIM.length)-1];
 const ELITE_HP0=n=>{ const m=Math.min(LEVELS,30+n), b=k=>hpScale(k)*LATE_HP(k); return b(m)*(ELITE_REF[m]||1)/b(n)*(ELITE_337K[n]||1); };
 let WAVEHP=0.1, CRK=1, HPK=6.0, MOBN=18, MOBF=3.2, HPG=1.07, HPA=0, POOL0=55, POOLG=1.145, COSTK=1;
@@ -1734,7 +1734,7 @@ const ELITE_337K={}; for(const k in LVBAL_337) if(LVBAL_MX[k]) ELITE_337K[k]=LVB
    the build 337 change above. */
 const LVBAL_339={6:0.256,7:0.269,8:0.306,9:0.148,10:0.172,11:0.114,12:0.0904,13:0.171,14:0.116,15:0.115,16:0.185,17:0.195,18:0.133,19:0.222,20:0.277,21:0.52,22:0.407,23:0.207,24:0.352,25:0.441,26:0.76,27:0.352,28:0.386,29:0.225,30:0.535,31:0.812,32:0.938,33:0.619,34:0.592,35:0.791,36:0.613,37:0.466,38:0.453,39:0.402,40:0.426,41:1.46,42:0.976,43:0.778,44:0.334,45:0.89,46:0.673,47:0.431,48:0.686,49:0.249,50:1.81,51:1.1,52:0.307,53:0.438,54:0.173,55:0.18,56:0.103,57:0.169,58:0.13,59:0.134,60:0.378,61:0.477,62:0.274,63:0.0894,64:0.0617,65:0.161,66:0.108,67:0.271,68:0.0336,69:0.0435,70:0.24,71:0.128,72:0.0413,73:0.0292,74:0.0217,75:0.0412,76:0.033,77:0.0488,78:0.0472,79:0.0303,80:0.0324};
 Object.assign(LVBAL,LVBAL_339);
-const LVBAL_340={6:1.17,7:0.334,8:0.19,9:0.193,10:0.266,11:0.192,12:0.166,13:0.0467,14:0.102,15:0.163,16:0.156,17:0.158,18:0.0492,19:0.0428,20:0.22,21:0.42,22:0.144,23:0.236,24:0.498,25:0.156,26:0.639,27:0.176,28:0.706,29:0.318,30:0.0761,31:0.654,32:0.304,33:0.498,34:0.675,35:1.39,36:0.588,37:0.819,38:0.727,39:0.568,40:0.39,41:0.237,42:0.291,43:0.204,44:0.134,45:0.127,46:0.228,47:0.28,48:0.302,49:0.168,50:0.207,51:0.464,52:0.161,53:0.568,54:0.232,55:0.288,56:0.107,57:0.271,58:0.104,59:0.118,60:0.103,61:0.169,62:0.157,63:0.102,64:0.095,65:0.0878,66:0.113,67:0.0596,68:0.0545,69:0.0474,70:0.0314,71:0.0594,72:0.0451,73:0.0696,74:0.0398,75:0.0635,76:0.0553,77:0.0316,78:0.0515,79:0.0317,80:0.0239};   /* build 342: retuned again for the chapter themes */   /* build 340: retuned for the five weapon lanes, four paths, at least two winning from 32 */
+const LVBAL_340={6:1.17,7:0.334,8:0.19,9:0.193,10:0.266,11:0.192,12:0.166,13:0.0467,14:0.102,15:0.163,16:0.156,17:0.158,18:0.0492,19:0.0428,20:0.18,21:0.42,22:0.144,23:0.236,24:0.498,25:0.156,26:0.639,27:0.176,28:0.706,29:0.318,30:0.0761,31:0.654,32:0.304,33:0.498,34:0.675,35:1.39,36:0.588,37:0.819,38:0.727,39:0.568,40:0.39,41:0.237,42:0.291,43:0.204,44:0.134,45:0.127,46:0.228,47:0.28,48:0.302,49:0.168,50:0.207,51:0.464,52:0.161,53:0.568,54:0.232,55:0.288,56:0.107,57:0.271,58:0.104,59:0.118,60:0.103,61:0.169,62:0.157,63:0.102,64:0.095,65:0.0878,66:0.113,67:0.0596,68:0.0545,69:0.0474,70:0.0314,71:0.0594,72:0.0451,73:0.0696,74:0.0398,75:0.0635,76:0.0553,77:0.0316,78:0.0515,79:0.0317,80:0.0239};   /* build 342: retuned again for the chapter themes */   /* build 340: retuned for the five weapon lanes, four paths, at least two winning from 32 */
 Object.assign(LVBAL,LVBAL_340);
 /* levels whose own mobs are all capped (domes, formations, fast movers): meteors fill the gaps so the head count can reach the budget */
 const LVFILL={7:1,9:1,41:1,50:1,52:1,53:1,60:1,62:1,64:1,70:1,71:1,78:1,80:1};
@@ -3905,7 +3905,7 @@ const BRD_TRAITS='Living creatures regrow unless burning, take extra damage from
      CRW[1], more and lighter mobs) or a heavy level (even levels: CRW[-1], fewer and tougher). Boss levels and levels 1-5 stay as they were (CRW[0]). */
 const MT_BOSS_K=0.5;
 const MT_BRD={sac:'bio',mite:'bio',wasp:'bio',cent:'bio',beetle:'bio',ray:'eth',jelly:'eth',shard:'mineral'};
-const MT_BOSS={haul:'mineral',cmd:'mech',prism:'eth',car:'bio',dread:'mech',lev:'bio',hive:'bio',idr:'mech',sov:'eth'};
+const MT_BOSS={haul:'mech',cmd:'mech',prism:'eth',car:'bio',dread:'mech',lev:'bio',hive:'bio',idr:'mech',sov:'eth'};   /* build 345 (Keith, Dec 28 2026: "The hauler of the rock isn't geo, that's a ship. The rock is geo"): the Hauler ship is mech; its massive rocks and their pieces stay geo */
 function mtOf(e){ return e&&(e.brood&&MT_BRD[e.brood]||(e.type==='boss'&&e.bk&&MT_BOSS[e.bk])||CLSOF[e.type])||'mech'; }
 /* build 340 (Keith, Dec 27 2026: "Mods should make it at most 1.0", "The bonus IS the crowds", "Physical aoe (mortar) elemental aoe (cryo) physical single
    target (rail) energy single target (laser)", "Turret stays generalist", then "build and test it"): penalties only, nothing above 1.0. */
@@ -10523,14 +10523,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 344</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 345</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=344; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=345; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

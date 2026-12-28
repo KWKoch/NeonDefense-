@@ -876,8 +876,9 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   inversely proportional to its size (HAUL_VK / r); it breaks into 3 halves, each half into 2 quarters, each quarter into 2 fragments, and each smaller piece
   falls faster in the same proportion. The ship takes no damage while it tows or while any piece of its rock is still in the air; after the third rock it
   is exposed, flings rocks and rams, and killing it ends the fight. Elite: once exposed, at 40% health it hooks one more massive rock and shields itself
-  again until that rock is gone. First guesses: rock health 9% of the ship's, a 3 s tow, 2.5 s to hook the next. Retuned: level 20 band 0.36 -> 0.22,
-  elite 20 trim 0.74 -> 0.523. `tests/bosses309.test.mjs` and `tests/boss321.test.mjs` check it.
+  again until that rock is gone. First guesses: rock health 9% of the ship's, a 3 s tow, 2.5 s to hook the next. Build 345: the Hauler ship counts as
+  mech for weapon matchups ("The hauler of the rock isn't geo, that's a ship. The rock is geo"); its rocks and their pieces stay geo. Retuned: level 20 band
+  0.36 -> 0.18, elite 20 trim 0.74 -> 0.57. `tests/bosses309.test.mjs` and `tests/boss321.test.mjs` check it.
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
