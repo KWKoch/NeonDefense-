@@ -33,17 +33,17 @@ await t('crowd levels bring lighter mobs, heavy levels tougher ones', async()=>{
 });
 await t('each weapon has a job: a wrong matchup is near-useless but never immune, bosses feel half of it', async()=>{
   const G=lvl(40); const X=R.MT_X;   /* a boss level: neither crowd nor heavy */
-  for(const ty of TYPES) for(const wpn of ['turret','mortar','laser','cryo','rail']){ const m=X[ty][wpn]; assert(m>=0.25&&m<=1.35,ty+' '+wpn+' '+m); }
+  for(const ty of TYPES) for(const wpn of ['turret','mortar','laser','cryo','rail']){ const m=X[ty][wpn]; assert(m>=0.25&&m<=1,ty+' '+wpn+' '+m+' (build 340: nothing above 1.0)'); }
   for(const ty of TYPES) assert(Object.values(X[ty]).some(m=>m<=0.5)||ty==='mech',ty+' has a near-useless weapon');
   const rock=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtOf(rock),'mineral'); assert(Math.abs(R.mtMul(rock,'laser')-0.25)<1e-9); assert(Math.abs(R.mtMul(rock,'laser-ignite')-0.25)<1e-9);
-  const ph=R.spawn('phantom',100,100,{cr:0}); assert(R.mtMul(ph,'turret')<=0.5&&R.mtMul(ph,'cryo')>1);
+  const ph=R.spawn('phantom',100,100,{cr:0}); assert(R.mtMul(ph,'turret')<=0.5&&R.mtMul(ph,'mortar')<=0.25&&R.mtMul(ph,'cryo')===1);
   const hb=R.spawn('boss',200,100,{bk:'haul',cr:0}); assert(Math.abs(R.mtMul(hb,'laser')-(1-(1-0.25)*0.5))<1e-9,'boss halves it');
   lvl(3); const r3=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtMul(r3,'laser'),1,'levels 1-5 have no matchups yet');
 });
 await t('versions lift their own type and mixes add the other weapon\'s effect', async()=>{
   const G=lvl(40); R.P.ver={};
   const rock=R.spawn('rock',100,100,{cr:0}), inv=R.spawn('invader',100,100,{cr:0});
-  R.P.ver={laser:'lg'}; assert(Math.abs(R.mtMul(rock,'laser')-0.8*1.35)<1e-9,'Drill Beam on geo'); assert(Math.abs(R.mtMul(inv,'laser')-R.MT_X.mech.laser*0.85)<1e-9,'off type');
+  R.P.ver={laser:'lg'}; assert.equal(R.mtMul(rock,'laser'),1,'Drill Beam cancels the penalty, no bonus'); assert.equal(R.mtMul(inv,'laser'),1,'no cost off type');
   R.P.ver={laser:'lx'}; inv.chl=0; R.hurt(inv,0.5,'e',true,0,'laser'); assert(inv.chl>0,'Frost Beam chills');
   R.P.ver={mortar:'mx'}; const sw=R.spawn('swarm',100,100,{cr:0}); R.hurt(sw,0.1,'b',false,0,'mortar'); assert(sw.chl>=1.5,'Frost Shells chill');
   R.P.ver={rail:'rx'}; const br=R.spawn('brute',100,100,{cr:0}); R.hurt(br,5,'k',false,0,'rail'); assert(br.ign&&br.ign.dps>0,'Burning Slug burns');
@@ -54,13 +54,19 @@ await t('the loadout screen shows the level\'s kind and types and a tap changes 
   for(const x of R.loadout().slice()) R.toggleEquip(x); R.toggleEquip('laser');
   R.preOpen(21,false,false); const el=w.document.getElementById('pre'); assert(el&&!el.hidden,'loadout open');
   assert(/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Ethereal/.test(el.textContent),el.textContent.slice(0,200));
-  const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lm'); assert(/Ion Beam/.test(el.textContent));
+  const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lg'); assert(/Drill Beam/.test(el.textContent));
   R.preClose(); R.P.ver={}; assert.deepStrictEqual(errs,[]);
 });
-await t('build 339: crowd levels favor blasts and cold, heavy levels beams and slugs', async()=>{
-  const c=R.CRW_W; lvl(33); const a=R.spawn('rock',100,100,{cr:0}); const cm=R.mtMul(a,'mortar'), cl=R.mtMul(a,'laser');
-  lvl(34); const b=R.spawn('rock',100,100,{cr:0}); assert(R.mtMul(b,'mortar')<cm,'mortar softer on a heavy level'); assert(R.mtMul(b,'laser')>cl,'laser harder on a heavy level');
-  assert(c[1].mortar>1&&c[1].rail<1&&c[-1].mortar<1&&c[-1].rail>1);
-  lvl(40); const d=R.spawn('rock',100,100,{cr:0}); assert(Math.abs(R.mtMul(d,'mortar')-R.MT_X.mineral.mortar)<1e-9,'boss levels are neither');
+await t('build 340: five lanes, nothing above 1.0, mortar weak on armor and lone targets, mods only cancel a penalty', async()=>{
+  const G=lvl(44); R.P.ver={};
+  for(const ty in R.MT_X) for(const w2 in R.MT_X[ty]) assert(R.MT_X[ty][w2]<=1);
+  assert.deepStrictEqual(Object.keys(R.CRW_W),[],'no crowd or heavy damage factors');
+  const br=R.spawn('brute',100,100,{cr:0}); assert(R.isArmored(br)); assert(Math.abs(R.mtMul(br,'mortar')-R.MT_ARM/Math.max(1,br.res.b))<1e-9,'a quarter on armor'); assert.equal(R.mtMul(br,'rail'),1);
+  br.ncT=G.time+5; assert.equal(R.mtMul(br,'mortar'),1,'Nutcracker cancels it');
+  const ph=R.spawn('phantom',100,100,{cr:0}); R.P.ver={mortar:'me'}; assert.equal(R.mtMul(ph,'mortar'),1,'Ion Shells cancel it'); R.P.ver={};
+  G.enemies.length=0; const a=R.spawn('rock',300,300,{cr:0}); a.vy=0; a.hp=a.maxhp=1e6; R.blast(300,300,60,100,0,'mortar'); const lone=1e6-a.hp;
+  const b2=R.spawn('rock',305,300,{cr:0}), c2=R.spawn('rock',295,300,{cr:0}); for(const e of [b2,c2]){ e.vy=0; e.hp=e.maxhp=1e6; } a.hp=1e6; R.blast(300,300,60,100,0,'mortar'); const crowd=1e6-a.hp;
+  assert(Math.abs(lone/crowd-R.LONE_X)<0.02,'lone shell '+(lone/crowd).toFixed(2));
+  assert.equal(R.lvType(15).l,'mech','chapter 2 is mech-led');
 });
 console.log('All '+n+' passed'); process.exit(0);

@@ -69,7 +69,7 @@ await t('mortar: charges are owned talents, the loadout picks one, and each chan
   assert.deepEqual(R.mChOwned(),['pt','tx']); assert.equal(R.mCh(),'pt','first owned by default'); R.P.mch='tx'; assert.equal(R.mCh(),'tx'); R.P.mch='px'; assert.equal(R.mCh(),'pt','an unowned pick falls back');
   R.P.mch='tx'; const n0=G.delay.length; R.mortCharge({tx:300,ty:300},60,10); assert.equal(G.delay.length-n0,6,'Carpet Bomb queues 6 bomblets');
   w.Math.random=()=>0; R.P.mch='pt'; const m=dummy(R,300,300,'invader'); R.mortCharge({tx:300,ty:300},60,1); assert(m.frz>=0.5,'EM Rounds stun a mech');   /* build 337: darts are ethereal now */
-  const w2=await boot({'rave-rampart-v5':save({tn:tn('mortar_px')})}), R2=w2.__rr; play(w2,24); const ar=dummy(R2,300,300,'brute'); ar.res={k:0.3,b:0.3,e:1};
+  const w2=await boot({'rave-rampart-v5':save({tn:tn('mortar_px')})}), R2=w2.__rr; play(w2,24); const ar=dummy(R2,300,300,'brute'); ar.res={k:0.3,b:0.3,e:1}; dummy(R2,310,300,'invader'); dummy(R2,290,300,'invader');   /* build 340: a shell that catches one mob does a third, so the armor test is in a crowd */
   R2.mortCharge({tx:300,ty:300},60,10); assert(1e6-ar.hp>=9.9*0.6,'Nutcracker hits through armor'); assert(ar.ncT>R2.G.time,'armor melted');
 });
 await t('the loadout screen offers the owned charges when the mortar is equipped', async()=>{

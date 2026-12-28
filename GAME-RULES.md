@@ -95,6 +95,26 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 340: five weapon lanes, nothing above 1.0 (Dec 27 2026)
+Keith: "Ethereal mobs should be a weakness to mortar"; "mortar is an aoe specialist so should have single target damage limited. It shouldn't be an armor
+breaker. Without mods."; "Mods should make it at most 1.0"; "The bonus IS the crowds"; "Physical aoe (mortar) elemental aoe (cryo) physical single target
+(rail) energy single target (laser)"; "Turret stays generalist"; then "build and test it".
+- **Lanes:** turret generalist, mortar physical AoE, cryo elemental AoE, rail physical single target, laser energy single target.
+- **No weapon ever does more than 1.0 against a mob type.** Penalties (MT_X, first guesses): turret 0.5 on ethereal and never lower anywhere; mortar 0.25 on
+  ethereal; cryo 0.25 on bio; rail 0.25 on ethereal; laser 0.25 on geo. Everything else 1.0. Bosses feel half of any penalty.
+- **Mortar is not an armor breaker:** armored mobs (brute, shield drone, splitter chunk, carrier drop, crust beetle, a boss with plates) take 0.25 from plain
+  shells, whatever their old blast weakness. The Nutcracker charge cancels it. Rail keeps the armor-breaker job.
+- **AoE's edge is the crowd, not bigger numbers:** a mortar shell or a cryo burst that catches 2 mobs or fewer does a third to each (LONE_N 2, LONE_X 1/3,
+  first guesses). Bosses feel half of it. Levels 1-5 and endless are exempt.
+- **Mods and versions only cancel a penalty, up to 1.0:** Ion Shells, or fire (Hot Shells or Firebed), bring the mortar to full on ethereal; Frostbite brings
+  cryo to full on bio; Drill Beam brings the laser to full on geo; Phase Slug brings the rail to full on ethereal; Phase Rounds bring the turret to full on
+  ethereal. The other type versions were dropped. Mixes (Frost Beam, Frost Shells, Burning Slug) keep their effect at full damage.
+- **Removed:** the 1.35x versions (build 337), the crowd and heavy weapon factors (build 339 CRW_W), and the bio heat weakness (1.3x from lasers and burns).
+  Fire still stops bio mobs from regrowing.
+- **Kept:** crowd levels (more, lighter mobs) and heavy levels (fewer, tougher mobs) as head counts.
+- **Chapter 2 (levels 11-20)** is now mech-led with ethereal second, so a turret-and-mortar player isn't walled before the laser opens.
+- **Retune:** levels 6-80 again with all four paths (LVBAL_340), same aims, at least two paths winning from 32; level 15 set by the rules check itself (0.055). Elite keeps the build 337 ratio.
+
 ## Build 339: mortar in the balance check (Dec 27 2026)
 Keith: "Your high-level winning weapon estimates don't take into account mortar at all. Why is that? And let's fix that."
 - **Why it was missing:** the simulated average player (tests/sim/lib.mjs loadoutFor) buys the mortar at level 1, then saves for its path's weapon (laser,
