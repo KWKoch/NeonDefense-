@@ -32,7 +32,7 @@ await t('crowd levels bring lighter mobs, heavy levels tougher ones', async()=>{
   R.LVBAL[33]=R.LVBAL[34]=1; const a=hp(33), b=hp(34); assert(b/a>1.6,'heavy/crowd health '+(b/a).toFixed(2));
 });
 await t('each weapon has a job: a wrong matchup is near-useless but never immune, bosses feel half of it', async()=>{
-  const G=lvl(44); const X=R.MT_X;
+  const G=lvl(40); const X=R.MT_X;   /* a boss level: neither crowd nor heavy */
   for(const ty of TYPES) for(const wpn of ['turret','mortar','laser','cryo','rail']){ const m=X[ty][wpn]; assert(m>=0.25&&m<=1.35,ty+' '+wpn+' '+m); }
   for(const ty of TYPES) assert(Object.values(X[ty]).some(m=>m<=0.5)||ty==='mech',ty+' has a near-useless weapon');
   const rock=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtOf(rock),'mineral'); assert(Math.abs(R.mtMul(rock,'laser')-0.25)<1e-9); assert(Math.abs(R.mtMul(rock,'laser-ignite')-0.25)<1e-9);
@@ -41,7 +41,7 @@ await t('each weapon has a job: a wrong matchup is near-useless but never immune
   lvl(3); const r3=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtMul(r3,'laser'),1,'levels 1-5 have no matchups yet');
 });
 await t('versions lift their own type and mixes add the other weapon\'s effect', async()=>{
-  const G=lvl(44); R.P.ver={};
+  const G=lvl(40); R.P.ver={};
   const rock=R.spawn('rock',100,100,{cr:0}), inv=R.spawn('invader',100,100,{cr:0});
   R.P.ver={laser:'lg'}; assert(Math.abs(R.mtMul(rock,'laser')-0.8*1.35)<1e-9,'Drill Beam on geo'); assert(Math.abs(R.mtMul(inv,'laser')-R.MT_X.mech.laser*0.85)<1e-9,'off type');
   R.P.ver={laser:'lx'}; inv.chl=0; R.hurt(inv,0.5,'e',true,0,'laser'); assert(inv.chl>0,'Frost Beam chills');
@@ -56,5 +56,11 @@ await t('the loadout screen shows the level\'s kind and types and a tap changes 
   assert(/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Ethereal/.test(el.textContent),el.textContent.slice(0,200));
   const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lm'); assert(/Ion Beam/.test(el.textContent));
   R.preClose(); R.P.ver={}; assert.deepStrictEqual(errs,[]);
+});
+await t('build 339: crowd levels favor blasts and cold, heavy levels beams and slugs', async()=>{
+  const c=R.CRW_W; lvl(33); const a=R.spawn('rock',100,100,{cr:0}); const cm=R.mtMul(a,'mortar'), cl=R.mtMul(a,'laser');
+  lvl(34); const b=R.spawn('rock',100,100,{cr:0}); assert(R.mtMul(b,'mortar')<cm,'mortar softer on a heavy level'); assert(R.mtMul(b,'laser')>cl,'laser harder on a heavy level');
+  assert(c[1].mortar>1&&c[1].rail<1&&c[-1].mortar<1&&c[-1].rail>1);
+  lvl(40); const d=R.spawn('rock',100,100,{cr:0}); assert(Math.abs(R.mtMul(d,'mortar')-R.MT_X.mineral.mortar)<1e-9,'boss levels are neither');
 });
 console.log('All '+n+' passed'); process.exit(0);

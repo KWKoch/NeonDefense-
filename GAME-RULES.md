@@ -95,6 +95,24 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 339: mortar in the balance check (Dec 27 2026)
+Keith: "Your high-level winning weapon estimates don't take into account mortar at all. Why is that? And let's fix that."
+- **Why it was missing:** the simulated average player (tests/sim/lib.mjs loadoutFor) buys the mortar at level 1, then saves for its path's weapon (laser,
+  cryo or rail), puts every upgrade into that weapon and equips only one weapon. So from about level 32 the mortar was never in a checked loadout, there was
+  no player who keeps the mortar, and the second slot (earned by beating level 40) was never used.
+- **Fixed in the check:** the rules check and the tuner now play four paths: mortar (keeps upgrading the mortar), laser, cryo and rail. From level 41 a path
+  that owns two weapons equips both, so the mortar rides beside the laser, cryo or rail.
+- **Crowd or heavy, made explicit (CRW_W, first guesses):** on a crowd level the mortar and cryo do 1.15x and the laser and rail 0.85x; on a heavy level the
+  mortar and cryo 0.7x and the laser and rail 1.2x. Boss levels and 1-5 are neither. The loadout screen says "Blasts and cold hit harder" or "Beams and slugs
+  hit harder".
+- **Retune:** levels 6-80 again (LVBAL_339), same aims, at least two paths winning from 32. Elite keeps the build 337 change. Rules check: level 45 mortar
+  10/10, laser+mortar 0, cryo+mortar 10, rail+mortar 0; 55 mortar 10, cryo+mortar 5, laser+mortar 0, rail+mortar 0; 65 mortar 8, cryo+mortar 10, others 0.
+- The power curve (tests/sim/power-curve.json) was rewritten for the two-weapon loadouts from 41 (level 41 average 62 -> 77).
+- **Open for Keith:** a fully upgraded mortar on its own wins almost every level from 40, heavy and ethereal levels included. Its upgraded shell covers a wide
+  area every few seconds, so even at a third of its damage on heavy levels it still wins (tested at 0.7, 0.5 and 0.35). How to fix that is his call.
+- **Keith's real runs (levels 7-10, build 325-335, mortar with no mortar upgrades):** he won 7, 8 and 9 (base 100%, 100%, 82%). The sim with his exact gear
+  wins 4/4, 2/4 and 2/4, and its mortar share (6-16% on 7, 19-34% on 9) is close to his (28% and 17%); on 8 the sim leans on the mortar more (52-74% vs 22%).
+
 ## Build 337: four mob types, a job for each weapon, no factions (Dec 27 2026)
 Keith's core rule, in his words: "on low pop heavy health levels you need the single target heavy hitters, and on high pop low/med health levels you need
 ape [AoE] and cc." "And there being versions of each for different types of mobs (mech - bio - geo) gives users a strategy point." "There can be mixes

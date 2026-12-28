@@ -43,6 +43,9 @@ export function econ(R){
     /* build 313: a player who has just bought a weapon keeps the stronger one equipped until the new one's lines catch up
        (the curve dipped at level 19 when a fresh cryo replaced a levelled mortar) */
     let use=eq; for(const o of own) if(power(lv,[o])>power(lv,[use])) use=o;
+    /* build 339 (Keith, Dec 27 2026: "Your high-level winning weapon estimates don't take into account mortar at all. Why is that? And let's fix that."):
+       the second slot is earned by beating level 40, so from level 41 a player who owns two weapons takes both (mortar stays from the early game) */
+    if(n>40&&own.length>=2) return {lv,own:own.slice().sort((a,b)=>power(lv,[b])-power(lv,[a])).slice(0,2),owned:own,buying:eq};
     return {lv,own:use?[use]:[],owned:own,buying:eq};
   }
   /* power rating: turret plus each owned weapon's damage output from its stat formulas (weights measured in sims of levels 3-16, build 239) */

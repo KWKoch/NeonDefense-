@@ -37,8 +37,8 @@ for(const lvl of Object.keys(A.gear||{})){ const g=A.gear[lvl];
 const E=econ(R), BAND=n=>n<=5?['easy',0.9,1]:n%10===1?(n<=30?['breather',0.8,1]:['breather',0.6,1]):n%10===0?(n<=30?['boss wall',0.3,0.8]:['hard wall',0.1,0.5]):n%10===5?(n<=30?['soft wall',0.3,0.8]:['soft wall',0.2,0.6]):n<=30?['normal',0.6,1]:['normal',0.3,0.8];
 for(const lvl of [4,7,11,15,21,25,35,40,45,55,65]){ const [kind,lo,hi]=BAND(lvl);
   await t(`level ${lvl} (${kind}) plays in its band for the turret-first average player`, async()=>{
-    const seen=new Set(), gears=[]; for(const w2 of ['laser','cryo','rail']){ const g=E.loadoutFor(lvl,A.income,w2,A.bias); const k=JSON.stringify(g.lv)+g.own; if(!seen.has(k)){ seen.add(k); gears.push(g); } }
-    let wins=0, tot=0; const per=[]; for(const g of gears){ let ww=0; for(let s=1;s<=10;s++){ const o=play(w,R,lvl,g.lv,g.own,s,A,false); tot++; if(o.won){ wins++; ww++; } } per.push(g.own[0]+' '+ww+'/10'); }
+    const seen=new Set(), gears=[]; for(const w2 of ['mortar','laser','cryo','rail']){ const g=E.loadoutFor(lvl,A.income,w2,A.bias);   /* build 339: the mortar path too (a player who keeps the mortar) */ const k=JSON.stringify(g.lv)+g.own; if(!seen.has(k)){ seen.add(k); gears.push(g); } }
+    let wins=0, tot=0; const per=[]; for(const g of gears){ let ww=0; for(let s=1;s<=10;s++){ const o=play(w,R,lvl,g.lv,g.own,s,A,false); tot++; if(o.won){ wins++; ww++; } } per.push(g.own.join('+')+' '+ww+'/10'); }
     const wr=wins/tot; console.log(`  level ${lvl}: ${wins}/${tot} wins (${per.join(', ')})`);
     assert(wr>=lo-1e-9&&wr<=hi+1e-9,`level ${lvl} (${kind}): the turret-first average player won ${wins}/${tot}; its band is ${Math.round(lo*100)}% to ${Math.round(hi*100)}%. Retune its LVBAL band value (GAME-RULES.md, build 309 retune).`);
   });
