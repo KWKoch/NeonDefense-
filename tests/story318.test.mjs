@@ -13,7 +13,7 @@ await t('level 1 opens with one row of green marching invaders, no meteors', asy
   for(let wv=2;wv<=R.G.NW;wv++){ G.enemies.length=0; for(const q of R.buildWave(1,wv).ev) q.fn(); assert(!G.enemies.some(e=>e.type==='rock'),'no meteors on level 1, wave '+wv); }
 });
 await t('the story is Keith\'s 2099 moon base: the envoy ship is taken, defend the moon base', async()=>{
-  const cine=R.CINE.map(c=>c.x).join(' '); assert(/2099/.test(cine)&&/moon base/i.test(cine)&&/envoy/.test(cine)&&/taking it/.test(cine)&&/Defend the moon base/.test(cine));
+  const cine=R.CINE.map(c=>c.x).join(' '); assert(/2099/.test(cine)&&/moon base/i.test(cine)&&/envoy/.test(cine)&&/taking it/.test(cine)&&/Defend the city/.test(cine)&&/Camp Armstrong/.test(cine));   /* build 342: Camp Armstrong is a city (Keith: "This is a civilization level outpost") */
   assert(/envoy/.test(R.STORY.belt[1])&&/formation/.test(R.STORY.belt[1])); assert(/envoy/.test(R.STORY.belt[40])); assert(/Moon/.test(R.STORY.belt[41]));
   assert(!/Belt still has power|last city in the Belt/.test(cine+R.STORY.intro.join(' ')),'old Belt city story gone');
   for(const k in R.STORY.belt) assert(R.STORY.belt[k].length>10);

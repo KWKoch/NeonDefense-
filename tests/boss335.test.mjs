@@ -9,16 +9,18 @@ const B=await boot(); if(!B){ console.log('SKIP: jsdom is not installed (npm i j
 const {w,R}=B; const errs=[]; w.addEventListener('error',e=>errs.push(String(e.message)));
 const bossFight=(lv,world,elite)=>{ R.P.world=world; R.P.prog=Object.assign({belt:{best:80,sel:lv,perf:{},eclr:{},stars:{}}},{[world]:{best:80,sel:lv,perf:{},eclr:{},stars:{}}}); R.P.own={belt:true,[world]:true};
   R.startLevel(lv,world,!!elite); const G=R.G; G.teachQ=[]; G.state='playing'; G.enemies.length=0; R.startWave(G.NW); for(const ev of G.events) ev.fn(); G.events=[]; G.nextT=1e9; G.hp=G.maxHp=1e9; G.teachQ=[]; { const o=w.document.getElementById('teachov'); if(o) o.remove(); } G.state='playing'; return G; };
+const LB=()=>{ const o={}; for(const k in R.BOSS_OF.belt) o[R.BOSS_OF.belt[k]]=+k; return o; };   /* build 342: bosses moved (Hauler 20, Hive Mother 30, Prism Warden 50, Ring Leviathan 60); tests find a boss by kind */
+const carFight=(el)=>{ const o=R.BOSS_OF.belt[30]; R.BOSS_OF.belt[30]='car'; const G=bossFight(30,'belt',el); R.BOSS_OF.belt[30]=o; return G; };   /* the Hive Carrier is set aside but kept in code */
 const tick=(s)=>{ for(let i=0;i<s*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); } };
 const kindOf=e=>e.type+(e.brood?'/'+e.brood:'');
 const path=(lv,s,hp)=>{ const G=bossFight(lv,'belt'), b=G.boss; R.MAN.ai=false; tick(6); if(hp) { b.hp=b.maxhp*hp; tick(0.1); } const xs=[],ys=[]; for(let i=0;i<s*30;i++){ tick(1/30); xs.push(b.x); ys.push(b.y); } R.MAN.ai=true; return {G,b,xs,ys}; };
 await t('only the Carrier has side pods; the Hive Mother has none and takes full damage', async()=>{
-  let G=bossFight(30,'belt'); tick(0.2); assert.equal(R.bossParts(G.boss,'bay').length,2,'carrier bays');
-  G=bossFight(60,'belt'); tick(0.2); assert.equal(R.bossParts(G.boss,'bay').length,0,'no hive sacs'); assert.equal(R.bossDR(G.boss),1);
+  let G=carFight(); tick(0.2); assert.equal(R.bossParts(G.boss,'bay').length,2,'carrier bays');
+  G=bossFight(LB().hive,'belt'); tick(0.2); assert.equal(R.bossParts(G.boss,'bay').length,0,'no hive sacs'); assert.equal(R.bossDR(G.boss),1);
 });
 await t('the Hive Mother stays anchored in the middle; the Warden blinks between three spots', async()=>{
-  const h=path(60,20); assert(Math.max(...h.xs)-Math.min(...h.xs)<30,'anchored: '+Math.round(Math.max(...h.xs)-Math.min(...h.xs)));
-  const p=path(20,20); const jumps=p.xs.slice(1).filter((x,i)=>Math.abs(x-p.xs[i])>80).length; assert(jumps>=2,'blinks: '+jumps);
+  const h=path(LB().hive,20); assert(Math.max(...h.xs)-Math.min(...h.xs)<30,'anchored: '+Math.round(Math.max(...h.xs)-Math.min(...h.xs)));
+  const p=path(LB().prism,20); const jumps=p.xs.slice(1).filter((x,i)=>Math.abs(x-p.xs[i])>80).length; assert(jumps>=2,'blinks: '+jumps);
   const spots=new Set(p.xs.map(x=>Math.round(x/R.W*10))); assert(spots.size<=4,'only a few spots: '+[...spots]);
 });
 await t('the Core Dreadnought patrols at an even speed; the Infested Dreadnought lurches in uneven jumps', async()=>{

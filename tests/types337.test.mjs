@@ -18,9 +18,11 @@ await t('no factions: no Brood, Reaver, Infested or faction in the story, names 
   for(const word of ['Brood','Reaver','Infested','faction']) assert(txt.indexOf(word)<0,word);
   for(let n=61;n<=70;n++){ const G=lvl(n); for(const k of G.prof.roster){ const e=R.spawn(k,100,-20); assert(!e.inf,'infested '+k+' on '+n); } }
 });
-await t('the level map: a lead and a second type, crowd on odd levels, heavy on even ones, every type leads somewhere', async()=>{
+await t('the level map (build 342): each chapter has its type theme in Keith\'s order, a level leads with one of its chapter\'s types, crowd on odd levels, heavy on even ones, every type leads somewhere', async()=>{
+  assert.equal(JSON.stringify(R.CH_NAME),JSON.stringify(['Envoy Lost','Shattered Sky','The Seeding','Dark Side','Ghost Signal','Overgrowth','The Ring','Sovereign']));
+  assert.equal(JSON.stringify(R.CH_THEME),JSON.stringify({1:['mech'],2:['mech','mineral'],3:['bio','mech'],4:['mineral','bio'],5:['eth','mech'],6:['eth','bio'],7:['eth','mineral','bio'],8:['mech','mineral','bio','eth']}));
   const leads={};
-  for(let n=6;n<=80;n++){ const v=R.lvType(n); assert(TYPES.includes(v.l)&&TYPES.includes(v.s)&&v.l!==v.s,'level '+n); leads[v.l]=(leads[v.l]||0)+1;
+  for(let n=6;n<=80;n++){ const v=R.lvType(n); assert(v.set.includes(v.l)&&v.set.includes(v.s)&&(v.set.length===1||v.l!==v.s),'level '+n); leads[v.l]=(leads[v.l]||0)+1;
     assert.equal(v.c,n%10===0?0:n%2?1:-1,'level '+n+' crowd or heavy');
     const ro=R.profileFor(R.WORLDS[0],n,false).roster; assert(ro.some(k=>R.rosterType(k,n)===v.l),'level '+n+' has a '+v.l+' mob: '+ro); }
   for(const ty of TYPES) assert(leads[ty]>=10,ty+' leads '+leads[ty]+' levels');
@@ -53,13 +55,13 @@ await t('the loadout screen shows the level\'s kind and types and a tap changes 
   const P=R.P; P.wown=Object.assign({},P.wown,{laser:1}); P.en=99; P.prog={belt:{best:20,sel:21,perf:{},eclr:{},stars:{}}};
   for(const x of R.loadout().slice()) R.toggleEquip(x); R.toggleEquip('laser');
   R.preOpen(21,false,false); const el=w.document.getElementById('pre'); assert(el&&!el.hidden,'loadout open');
-  assert(/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Ethereal/.test(el.textContent),el.textContent.slice(0,200));
+  assert(/Chapter 3 · The Seeding/.test(el.textContent)&&/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Mech/.test(el.textContent),el.textContent.slice(0,200));
   const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lg'); assert(/Drill Beam/.test(el.textContent));
   R.preClose(); R.P.ver={}; assert.deepStrictEqual(errs,[]);
 });
-await t('build 340: every level 6-80 rosters only its lead and second types, with at least two lead mobs', async()=>{
+await t('build 342: every level 6-80 rosters only its chapter\'s types, with at least two lead mobs', async()=>{
   lvl(6); for(let n=6;n<=80;n++){ const t=R.lvType(n), ro=R.profileFor(R.WORLDS[0],n,false).roster, ty=ro.map(k=>R.rosterType(k,n));
-    assert(ty.every(c=>c===t.l||c===t.s),'L'+n+' '+ro.join(',')+' '+ty.join(',')); assert(ty.filter(c=>c===t.l).length>=Math.min(2,ty.length),'L'+n+' lead '+ty.join(',')); }
+    assert(ty.every(c=>t.set.includes(c)),'L'+n+' '+ro.join(',')+' '+ty.join(',')); assert(ty.filter(c=>c===t.l).length>=Math.min(2,ty.length),'L'+n+' lead '+ty.join(',')); }
 });
 await t('build 340: five lanes, nothing above 1.0, mortar weak on armor and lone targets, mods only cancel a penalty', async()=>{
   const G=lvl(44); R.P.ver={};
@@ -71,6 +73,6 @@ await t('build 340: five lanes, nothing above 1.0, mortar weak on armor and lone
   G.enemies.length=0; const a=R.spawn('rock',300,300,{cr:0}); a.vy=0; a.hp=a.maxhp=1e6; R.blast(300,300,60,100,0,'mortar'); const lone=1e6-a.hp;
   const b2=R.spawn('rock',305,300,{cr:0}), c2=R.spawn('rock',295,300,{cr:0}); for(const e of [b2,c2]){ e.vy=0; e.hp=e.maxhp=1e6; } a.hp=1e6; R.blast(300,300,60,100,0,'mortar'); const crowd=1e6-a.hp;
   assert(Math.abs(lone/crowd-R.LONE_X)<0.02,'lone shell '+(lone/crowd).toFixed(2));
-  assert.equal(R.lvType(15).l,'mech','chapter 2 is mech-led');
+  assert.equal(R.lvType(15).ch,2); assert(R.lvType(15).set.includes('mech'),'chapter 2 has mech');
 });
 console.log('All '+n+' passed'); process.exit(0);

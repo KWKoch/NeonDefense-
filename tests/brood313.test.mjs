@@ -11,7 +11,7 @@ const lvl=(k,el)=>{ R.P.world='belt'; R.P.prog={belt:{best:80,sel:k,perf:{},eclr
 const run=s=>{ for(let i=0;i<s*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); } };
 await t('one world of 80 levels in eight chapters, a boss on every chapter end, breathers on x1', async()=>{
   assert.equal(R.LEVELS,80); assert.equal(R.WORLDS.length,1); for(let c=1;c<=8;c++) assert(R.isBoss(10*c),'boss on '+10*c);
-  assert.deepEqual(Object.keys(R.BOSS_OF.belt).map(Number),[5,10,20,30,40,50,60,70,80]); assert.equal(R.BOSS_OF.belt[70],'idr');
+  assert.deepEqual(Object.keys(R.BOSS_OF.belt).map(Number),[10,20,30,40,50,60,70,80]);   /* build 342: level 5 is no longer a boss */ assert.equal(R.BOSS_OF.belt[70],'idr');
   for(let k=1;k<=80;k++) if(k>10) assert(R.BELT_PLAN[k]&&R.BELT_PLAN[k].t,'plan for '+k);
 });
 await t('the scale is stretched: level 40 stands where old level 25 stood, level 80 at old step 90; structural formulas cap at 50', async()=>{

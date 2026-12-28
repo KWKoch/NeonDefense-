@@ -9,12 +9,14 @@ const B=await boot(); if(!B){ console.log('SKIP: jsdom is not installed (npm i j
 const {w,R}=B; const errs=[]; w.addEventListener('error',e=>errs.push(String(e.message)));
 const bossFight=(lv,world,elite)=>{ R.P.world=world; R.P.prog=Object.assign({belt:{best:80,sel:lv,perf:{},eclr:{},stars:{}}},{[world]:{best:80,sel:lv,perf:{},eclr:{},stars:{}}}); R.P.own={belt:true,[world]:true};
   R.startLevel(lv,world,!!elite); const G=R.G; G.teachQ=[]; G.state='playing'; G.enemies.length=0; R.startWave(G.NW); for(const ev of G.events) ev.fn(); G.events=[]; G.nextT=1e9; G.hp=G.maxHp=1e9; G.teachQ=[]; { const o=w.document.getElementById('teachov'); if(o) o.remove(); } G.state='playing'; return G; };
+const LB=()=>{ const o={}; for(const k in R.BOSS_OF.belt) o[R.BOSS_OF.belt[k]]=+k; return o; };   /* build 342: bosses moved (Hauler 20, Hive Mother 30, Prism Warden 50, Ring Leviathan 60); tests find a boss by kind */
+const carFight=(el)=>{ const o=R.BOSS_OF.belt[30]; R.BOSS_OF.belt[30]='car'; const G=bossFight(30,'belt',el); R.BOSS_OF.belt[30]=o; return G; };   /* the Hive Carrier is set aside but kept in code */
 const tick=(s)=>{ for(let i=0;i<s*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); } };
 await t('every chapter boss has three phases, in order, at two thirds and one third of its health; the Hauler has two', async()=>{
-  for(const lv of [10,20,30,40,50,60,70,80]){ const G=bossFight(lv,'belt'); const b=G.boss; tick(6); assert(b.armed,'armed '+lv); assert.equal(R.BOSS_ST[b.bk].length,3,b.bk);
+  for(const lv of [10,20,30,40,50,60,70,80].filter(l=>R.BOSS_OF.belt[l]!=='haul')){ const G=bossFight(lv,'belt'); const b=G.boss; tick(6); assert(b.armed,'armed '+lv); assert.equal(R.BOSS_ST[b.bk].length,3,b.bk);
     assert.equal(b.st,0); b.hp=b.maxhp*0.65; tick(0.1); assert.equal(b.st,1,b.bk+' phase 2'); assert(b.wind>0,'it pauses as the phase starts');
     b.hp=b.maxhp*0.32; tick(0.1); assert.equal(b.st,2,b.bk+' phase 3'); }
-  const G=bossFight(5,'belt'); const b=G.boss; tick(6); assert.equal(R.BOSS_ST.haul.length,2); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.st,1);
+  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(6); assert.equal(R.BOSS_ST.haul.length,2); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.st,1);
 });
 await t('each phase attacks faster, and the final push below 10% faster again', async()=>{
   const G=bossFight(10,'belt'); const b=G.boss; tick(6); b.wind=0; b.t1=100; R.bossAI(b,1); const r0=100-b.t1;
@@ -30,7 +32,7 @@ await t('the Commander dives to the line and sweeps across the whole screen in p
   assert(hi-lo>R.W*0.7,'crossed '+Math.round(hi-lo)); assert(yMax>R.OZ_Y-b.r*1.2&&yMax<R.OZ_Y,'down at the line '+Math.round(yMax)); assert(!b.dvS,'back up');
 });
 await t('the Warden splits into three shards that break left to right, then sweeps a beam that glances rounds off', async()=>{
-  const G=bossFight(20,'belt'); const b=G.boss; tick(6); b.hp=b.maxhp*0.6; tick(0.1); const sh=R.bossParts(b,'gen'); assert.equal(sh.length,3); assert.equal(R.bossDR(b),0.25);
+  const G=bossFight(LB().prism,'belt'); const b=G.boss; tick(6); b.hp=b.maxhp*0.6; tick(0.1); const sh=R.bossParts(b,'gen'); assert.equal(sh.length,3); assert.equal(R.bossDR(b),0.25);
   tick(0.1); const s=sh.sort((x,y)=>x.so-y.so); assert(s[0].lit&&!s[1].lit&&s[1].res.k<0.2,'only the left shard is open');
   R.killEnemy(s[0],true); tick(0.1); assert(s[1].lit&&s[1].res.k===1,'the middle opens next'); R.killEnemy(s[1],true); R.killEnemy(s[2],true); tick(0.1); assert.equal(R.bossDR(b),1);
   b.hp=b.maxhp*0.3; tick(0.1); b.wind=0; b.t4=0; tick(0.1); assert(G.pbeam,'beam'); const x=G.pbeam.x; G.bullets.push({x:x,y:b.y+150,vx:0,vy:-1,dmg:1,pierce:0,hits:[],sp:0}); tick(1/30); assert(!G.bullets.some(q=>q.y>b.y&&Math.abs(q.x-x)<5&&q.dmg===1),'glanced off'); tick(4); assert(!G.pbeam,'beam ends');
@@ -41,24 +43,24 @@ await t('the Dreadnought\'s flak slows the turret, its core opens in phase 3, an
   const ds=G.enemies.filter(e=>e.type==='phantom'&&!e.dead); assert(ds.length>=n0+5,'broadside'); assert(Math.max(...ds.map(e=>e.x))-Math.min(...ds.map(e=>e.x))>R.W*0.8,'across the width');
 });
 await t('the Leviathan loops over the whole field, and the Sovereign drifts in its eclipse', async()=>{
-  let G=bossFight(50,'belt'); let b=G.boss; tick(6); let ylo=1e9,yhi=-1e9,xlo=1e9,xhi=-1e9; for(let i=0;i<20*30;i++){ tick(1/30); ylo=Math.min(ylo,b.y); yhi=Math.max(yhi,b.y); xlo=Math.min(xlo,b.x); xhi=Math.max(xhi,b.x); }
+  let G=bossFight(LB().lev,'belt'); let b=G.boss; tick(6); let ylo=1e9,yhi=-1e9,xlo=1e9,xhi=-1e9; for(let i=0;i<20*30;i++){ tick(1/30); ylo=Math.min(ylo,b.y); yhi=Math.max(yhi,b.y); xlo=Math.min(xlo,b.x); xhi=Math.max(xhi,b.x); }
   assert(yhi-ylo>120&&xhi-xlo>R.W*0.6,'loops '+Math.round(xhi-xlo)+'x'+Math.round(yhi-ylo));
   G=bossFight(80,'belt'); b=G.boss; tick(6); b.hp=b.maxhp*0.3; tick(0.1); assert(R.w2Has('shadow'),'eclipse'); ylo=1e9; yhi=-1e9; for(let i=0;i<20*30;i++){ tick(1/30); ylo=Math.min(ylo,b.y); yhi=Math.max(yhi,b.y); } assert(yhi-ylo>100,'drifts '+Math.round(yhi-ylo)); assert(yhi+b.r<=R.OZ_Y+2);
 });
 await t('the Carrier regrows its bays and creeps toward the line; the Hive Mother builds an egg wall', async()=>{
-  let G=bossFight(30,'belt'); let b=G.boss; tick(6); for(const p of R.bossParts(b,'bay')) R.killEnemy(p,true); b.hp=b.maxhp*0.3; tick(0.1); assert.equal(R.bossParts(b,'bay').length,2,'regrown'); const y0=b.y; tick(60); assert(b.y>y0+20,'crept '+Math.round(b.y-y0)); assert(b.y+b.r<R.OZ_Y);
-  G=bossFight(60,'belt'); b=G.boss; tick(6); b.hp=b.maxhp*0.3; tick(0.1); b.wind=0; b.t4=0; const n0=G.enemies.filter(e=>e.type==='egg').length; tick(0.05); assert(G.enemies.filter(e=>e.type==='egg').length>=n0+5,'egg wall');
+  let G=carFight(); let b=G.boss; tick(6); for(const p of R.bossParts(b,'bay')) R.killEnemy(p,true); b.hp=b.maxhp*0.3; tick(0.1); assert.equal(R.bossParts(b,'bay').length,2,'regrown'); const y0=b.y; tick(60); assert(b.y>y0+20,'crept '+Math.round(b.y-y0)); assert(b.y+b.r<R.OZ_Y);
+  G=bossFight(LB().hive,'belt'); b=G.boss; tick(6); b.hp=b.maxhp*0.3; tick(0.1); b.wind=0; b.t4=0; const n0=G.enemies.filter(e=>e.type==='egg').length; tick(0.05); assert(G.enemies.filter(e=>e.type==='egg').length>=n0+5,'egg wall');
 });
 await t('every boss runs its whole fight, through all phases and the final push, without errors', async()=>{
-  for(const lv of [5,10,20,30,40,50,60,70,80]){ const G=bossFight(lv,'belt'); const b=G.boss; for(const f of [1,0.6,0.3,0.08]){ b.hp=b.maxhp*f; for(let i=0;i<20*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); if(i%10===0) R.render(1/30); } } }
+  for(const lv of Object.keys(R.BOSS_OF.belt).map(Number)){ const G=bossFight(lv,'belt'); const b=G.boss; for(const f of [1,0.6,0.3,0.08]){ b.hp=b.maxhp*f; for(let i=0;i<20*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); if(i%10===0) R.render(1/30); } } }
   assert.deepEqual(errs,[]);
 });
 await t('an elite Hauler hooks a fresh rock after the drop and drops it too (build 322)', async()=>{
-  const G=bossFight(5,'belt',true); const b=G.boss; tick(6); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.rk,0); b.hp=b.maxhp*0.35; tick(2); assert(b.rk>0,'hooked');
+  const G=bossFight(LB().haul,'belt',true); const b=G.boss; tick(6); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.rk,0); b.hp=b.maxhp*0.35; tick(2); assert(b.rk>0,'hooked');
   b.hp=b.maxhp*0.2; tick(0.1); assert.equal(b.rk,0); assert(G.enemies.some(e=>!e.dead&&e.type==='chunk'&&e.gr===2),'second drop');
 });
 await t('build 323: bosses show no tips: no narration, no callouts, no stance name on the health bar, no new-enemy card', async()=>{
-  for(const lv of [5,10,20,40,50,80]){ const G=bossFight(lv,'belt'); const b=G.boss; const ban=w.document.getElementById('banner'); if(ban) ban.innerHTML='';
+  for(const lv of ['haul','cmd','prism','dread','lev','sov'].map(k=>LB()[k])){ const G=bossFight(lv,'belt'); const b=G.boss; const ban=w.document.getElementById('banner'); if(ban) ban.innerHTML='';
     G.floats.length=0; tick(6); for(const f of [0.6,0.3,0.08]){ b.hp=b.maxhp*f; tick(2.5); } b.wind=0; b.t4=0; tick(1);
     const words=G.floats.map(x=>String(x.text)).filter(x=>/WEAPONS HOT|FINAL PUSH|PHASE|DIVE|PRISM|LUNGE|RAMMING|EGG|FLAK|SHIFTS|SHARD|ROCK|PLATE|CORE|SPLIT|BAYS|SACS|SKIN|EELS|MARCH|VOLLEY|SWARM|BROADSIDE|ECLIPSE|FEEDING|BIOMASS|MOLT|HAUL|FLING|BURST|SHIELD CORE/.test(x)); assert.deepEqual(words,[],b.bk+' callouts');
     assert(!ban||!new RegExp(R.BOSS_NAME?R.BOSS_NAME[b.bk]:'@@').test(ban.textContent),b.bk+' narration'); assert(!(G.teachQ||[]).some(q=>q.type==='boss'),'no boss card'); }

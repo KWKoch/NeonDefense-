@@ -36,7 +36,8 @@ await t('no wave from level 17 to 25 sends more Brutes than the cap (3, or 4 fro
 });
 await t('eight minutes of level 18 (build 313: the Brutes arrive on 18) never has more than BRUTE_LIVE Brutes on the field at once (base kept alive)',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; R.MAN.ai=true;
-  R.startLevel(18,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing';
+  let L=18; while(R.profileFor(R.WORLDS[0],L,false).roster.indexOf('brute')<0&&L<80) L++;   /* build 342: chapter themes moved the first Brute level, so the test finds it */
+  R.startLevel(L,'belt',false); const G=R.G; G.teachQ=[]; const o=w.document.getElementById('teachov'); if(o) o.remove(); G.state='playing';
   let steps=0, peak=0;
   while(steps<30*60*8&&G.state!=='won'&&G.state!=='over'){ if(G.state==='cards'){ R.pickCard(0); continue; } if(G.state!=='playing') G.state='playing'; G.hp=G.maxHp; R.update(1/30); steps++;
     peak=Math.max(peak,G.enemies.filter(e=>e.type==='brute'&&!e.dead).length); }

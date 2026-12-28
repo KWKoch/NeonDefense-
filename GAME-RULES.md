@@ -95,6 +95,32 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 342: chapter themes, the Camp Armstrong story, boss moves (Dec 27 2026)
+Keith: "I want themes for each ten level chapter. It may be all mech, or all four, or two or three"; "The level and chapter titles have been so in your
+face ... rather than a plot"; "I like the order"; "Camp Armstrong it is"; "Titles and swaps work". This replaces build 341's lock of every level to two types.
+- **Chapters (CH_NAME, CH_THEME):** 1 Envoy Lost (mech), 2 Shattered Sky (mech + geo), 3 The Seeding (bio + mech), 4 Dark Side (geo + bio), 5 Ghost Signal
+  (ethereal + mech), 6 Overgrowth (ethereal + bio), 7 The Ring (ethereal + geo + bio), 8 Sovereign (all four). Each level leads with one of its chapter's
+  types (CH_LEAD, first guesses) and the chapter's other types fill it out; no mob from outside the chapter's theme. The lead's health aim depends on how many
+  types the chapter has (LVT_TGT: 2 types 65%, 3 types 55%, 4 types 50%; first guesses). Levels 1-5 keep their teaching rosters (meteors and darts too).
+  Level 15 leads with mech and 16 with geo (at a geo lead, level 15 could not be won at any health: swarms and formations got through).
+- **Titles:** all 80 level titles from the approved list; level names carry no twist label any more. The loadout shows "Chapter n · Name" with the level's
+  kind and types in small print.
+- **Story:** the moon base is Camp Armstrong (the first landing camp that grew into a city and kept the name); Halcyon is gone everywhere. Story lines follow
+  the chapter beats: envoy taken (1), rocks at the dome (2), pods hatch living things (3), Earth goes quiet and the envoy's beacon pings from inside the Core
+  Dreadnought, with Earth's resupply (the second slot) after 40 (4), energy beings and the envoy crew's voices in the static (5), the hive and the light fuse
+  (6), the ring around the Moon (7), the Sovereign (8). The ending (envoy rescued or avenged) is open, Keith's call. "Defend the moon base" is now "Defend
+  the city".
+- **Bosses (BOSS_OF):** 10 Formation Commander, 20 Rock Hauler (moved from 5), 30 Hive Mother ("Mother"), 40 Core Dreadnought, 50 Prism Warden, 60 Ring
+  Leviathan, 70 Overgrown Dreadnought, 80 Ring Sovereign. Level 5 is no longer a boss level and the Hive Carrier is set aside (kept in code). Titles 50 and
+  60 were swapped so each finale names its boss ("The Prism", "Leviathan Rising"). Moved bosses take the health factor of the boss that held their level
+  before (BOSS_HPX haul 6.5, hive 12, prism 15, lev 7; first guesses).
+- **Retune:** all 75 normal levels (LVBAL_340) and all 80 elite levels (ELITE_TRIM) again, same aims. Elite boss health: Ring Leviathan 0.862, Prism Warden
+  1.46 (ELITE_BOSS_XK). Elite 50 (Prism Warden) only reached about 1 in 4 first tries in the sim at any setting; it needs a closer look.
+- **Opening waves:** an all-mech chapter packs more bodies per budget than meteors did, so on levels 6+ the first two waves stop at OPEN_BODIES (18, first
+  guess) bodies; the build 225 rule (no level fills the screen in its first 30 s) holds. Level 21 (breather) set by the rules check itself (0.42).
+- **Tests that named boss levels by number** now find a boss by kind (the Hive Carrier's tests place it on 30 for the test only); the Brute cap test finds
+  the first level with Brutes; the power curve was rewritten (level 5 no longer pays as a boss level, about 2-4 points at levels 38-43).
+
 ## Build 340: five weapon lanes, nothing above 1.0 (Dec 27 2026)
 Keith: "Ethereal mobs should be a weakness to mortar"; "mortar is an aoe specialist so should have single target damage limited. It shouldn't be an armor
 breaker. Without mods."; "Mods should make it at most 1.0"; "The bonus IS the crowds"; "Physical aoe (mortar) elemental aoe (cryo) physical single target

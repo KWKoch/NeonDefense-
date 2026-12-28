@@ -18,7 +18,7 @@ function drops(lv,elite){ const G=bossFight(lv,'belt',elite), b=G.boss, seen=new
     for(const e of G.enemies) if(e!==b&&!e.host){ e.dead=true; } if(b.dead) break; } }
   R.MAN.ai=true; return [...out].sort(); }
 await t('every boss fields only its own kinds of mob: no kind is shared between two bosses, elite or not', async()=>{
-  const by={}; for(const lv of [5,10,20,30,40,50,60,70,80]){ const a=drops(lv,false), e=drops(lv,true), bk=R.BOSS_OF.belt[lv]; by[bk]=[...new Set(a.concat(e))]; console.log('  '+bk+': '+by[bk].join(', ')); assert(by[bk].length>=1,bk+' drops something'); }
+  const by={}; for(const lv of [10,20,30,40,50,60,70,80]){ const a=drops(lv,false), e=drops(lv,true), bk=R.BOSS_OF.belt[lv]; by[bk]=[...new Set(a.concat(e))]; console.log('  '+bk+': '+by[bk].join(', ')); assert(by[bk].length>=1,bk+' drops something'); }
   const owner={}; for(const bk in by) for(const k of by[bk]){ assert(!owner[k],k+' is dropped by both '+owner[k]+' and '+bk); owner[k]=bk; }
   assert.deepStrictEqual(errs,[]);
 });

@@ -10,10 +10,12 @@ const B=await boot(); if(!B){ console.log('SKIP: jsdom is not installed (npm i j
 const {w,R}=B; const errs=[]; w.addEventListener('error',e=>errs.push(String(e.message)));
 const bossFight=(lv,world,elite)=>{ R.P.world=world; R.P.prog=Object.assign({belt:{best:80,sel:lv,perf:{},eclr:{},stars:{}}},{[world]:{best:80,sel:lv,perf:{},eclr:{},stars:{}}}); R.P.own={belt:true,[world]:true};
   R.startLevel(lv,world,!!elite); const G=R.G; G.teachQ=[]; G.state='playing'; G.enemies.length=0; R.startWave(G.NW); for(const ev of G.events) ev.fn(); G.events=[]; G.nextT=1e9; G.hp=G.maxHp=1e9; G.teachQ=[]; { const o=w.document.getElementById('teachov'); if(o) o.remove(); } G.state='playing'; return G; };
+const LB=()=>{ const o={}; for(const k in R.BOSS_OF.belt) o[R.BOSS_OF.belt[k]]=+k; return o; };   /* build 342: bosses moved (Hauler 20, Hive Mother 30, Prism Warden 50, Ring Leviathan 60); tests find a boss by kind */
+const carFight=(el)=>{ const o=R.BOSS_OF.belt[30]; R.BOSS_OF.belt[30]='car'; const G=bossFight(30,'belt',el); R.BOSS_OF.belt[30]=o; return G; };   /* the Hive Carrier is set aside but kept in code */
 const tick=(s)=>{ for(let i=0;i<s*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); } };
 await t('one boss per boss level in the one world (build 313: 80 levels)', async()=>{
-  assert.deepEqual([5,10,20,30,40,50,60,70,80].map(l=>R.bossKind('belt',l)),['haul','cmd','prism','car','dread','lev','hive','idr','sov'],'all nine bosses'); assert.equal(R.bossKind('nebula',10),null);
-  assert(R.isBoss(5,'belt')&&R.isBoss(20,'belt')&&!R.isBoss(15,'belt')&&!R.isBoss(6,'belt')&&R.isBoss(80,'belt'));
+  assert.deepEqual([10,20,30,40,50,60,70,80].map(l=>R.bossKind('belt',l)),['cmd','haul','hive','dread','prism','lev','idr','sov'],'eight chapter bosses (build 342 order)'); assert.equal(R.bossKind('nebula',10),null);
+  assert(!R.isBoss(5,'belt')&&R.isBoss(20,'belt')&&!R.isBoss(15,'belt')&&!R.isBoss(6,'belt')&&R.isBoss(80,'belt'));
 });
 await t('the Formation Commander arrives with its own health, changes tactic at each third of its health (build 321), and its escorts shield it', async()=>{
   const G=bossFight(10,'belt'); const b=G.boss; assert(b&&b.bk==='cmd','boss '+(b&&b.bk));
@@ -23,7 +25,7 @@ await t('the Formation Commander arrives with its own health, changes tactic at 
   assert.equal(R.bossDR(b),0.35,'four escorts shield it');
 });
 await t('the Hive Carrier brings two bays that halve the damage it takes until they fall', async()=>{
-  const G=bossFight(30,'belt'); const b=G.boss; tick(3); assert.equal(R.bossParts(b,'bay').length,2); assert.equal(R.bossDR(b),0.5);
+  const G=carFight(); const b=G.boss; tick(3); assert.equal(R.bossParts(b,'bay').length,2); assert.equal(R.bossDR(b),0.5);
   for(const p of R.bossParts(b,'bay')) R.killEnemy(p,true); assert.equal(R.bossDR(b),1);
 });
 await t('the Core Dreadnought loses an armor plate at each tenth of its health in phase 1 (build 321), with an animated crack and debris that blocks nothing', async()=>{
@@ -36,11 +38,11 @@ await t('elite bosses add an ability: the Commander\'s escort shield repairs its
   const G=bossFight(10,'belt',true); const b=G.boss; tick(3); for(let i=0;i<5;i++){ const e=R.spawn('invader',100+i*40,200,{form:{ox:0,oy:0,dir:1,vx:1,slow:1,n0:5,rush:1,bt:0},col:i,row:0}); e.esc=b; } b.hp=b.maxhp*0.8; b.wind=0; const h0=b.hp; R.bossAI(b,1); assert(b.hp>h0,'repairs');
 });
 await t('the Prism Warden resists one damage kind at a time and turns it on a timer all fight', async()=>{
-  const G=bossFight(20,'belt'); const b=G.boss; tick(3); assert.equal(b.bk,'prism'); assert(b.res.k<0.5&&b.res.b>1&&b.res.e>1,'kinetic first');
+  const G=bossFight(LB().prism,'belt'); const b=G.boss; tick(3); assert.equal(b.bk,'prism'); assert(b.res.k<0.5&&b.res.b>1&&b.res.e>1,'kinetic first');
   tick(R.PRISM_ROT[0]+3); assert(b.pc>0,'turned'); const kk=R.PRISM_K[['pk','pb','pe'][b.pc]]; for(const q of ['k','b','e']) assert(q===kk?b.res[q]<0.5:b.res[q]>1,'resists '+kk+' now: '+JSON.stringify(b.res));
 });
 await t('the Rock Hauler\'s rock cracks at 75%, then it drops the rock at half health as a giant meteor that breaks up three times (build 322)', async()=>{
-  const G=bossFight(5,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'haul'); assert.equal(b.rk,3);
+  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'haul'); assert.equal(b.rk,3);
   const rocks=()=>G.enemies.filter(e=>!e.dead&&(e.type==='rock'||e.type==='small')).length;
   let n0=rocks(); b.hp=b.maxhp*0.7; tick(0.1); assert.equal(b.rk,2); assert(rocks()>n0,'rocks fall as it cracks');
   b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.rk,0,'rock let go'); const gi=G.enemies.find(e=>!e.dead&&e.type==='chunk'&&e.gr===3); assert(gi,'giant meteor falls'); assert(gi.r>=40,'huge');
@@ -51,11 +53,11 @@ await t('the Rock Hauler\'s rock cracks at 75%, then it drops the rock at half h
   b.hp=b.maxhp*0.2; tick(0.1); assert(!G.enemies.some(e=>!e.dead&&e.gr===3&&e!==gi),'a normal Hauler drops one rock');
 });
 await t('rail hits crack the Leviathan\'s armored head and the Dreadnought\'s plates', async()=>{
-  let G=bossFight(50,'belt'); let b=G.boss; tick(6); assert(b.helm&&b.res.k<0.5,'head armored'); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(!b.helm&&b.res.k===1,'head cracked');
+  let G=bossFight(LB().lev,'belt'); let b=G.boss; tick(6); assert(b.helm&&b.res.k<0.5,'head armored'); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(!b.helm&&b.res.k===1,'head cracked');
   G=bossFight(40,'belt'); b=G.boss; tick(6); assert.equal(b.plates,3); R.hurt(b,b.maxhp*0.2,'k',false,1,'rail'); assert(b.plates<3,'a plate cracked by the rail');
 });
 await t('the Hive Mother changes tactic with her health (build 321); since build 335 she has no side sacs and her lantern jellies heal her', async()=>{
-  const G=bossFight(60,'belt'); const b=G.boss; tick(6); const s0=b.st; assert.equal(R.bossParts(b,'bay').length,0,'no side sacs'); assert.equal(R.bossDR(b),1);
+  const G=bossFight(LB().hive,'belt'); const b=G.boss; tick(6); const s0=b.st; assert.equal(R.bossParts(b,'bay').length,0,'no side sacs'); assert.equal(R.bossDR(b),1);
   b.hp=b.maxhp*0.62; tick(0.1); b.wind=0; b.t1=0; R.MAN.ai=false; tick(0.2); const nur=G.enemies.filter(e=>!e.dead&&e.nurse===b); assert(nur.length>=1&&nur.every(e=>e.brood==='jelly'),'her jellies come out');
   const h0=b.hp; tick(2); assert(b.hp>h0,'they heal her'); for(const e of nur) R.killEnemy(e,true); const h1=b.hp; tick(2); assert(b.hp<=h1+1e-6,'no healing once they are gone'); R.MAN.ai=true;
   b.hp=b.maxhp*0.9; tick(0.1);
@@ -68,7 +70,7 @@ await t('the Ring Sovereign brings one Brood mechanic per season, never molting 
   assert.deepEqual([...seen].sort(),['food','harvest','molt','shadow']); R.killEnemy(b,true); assert(!R.G.sovM,'season ends with the boss');
 });
 await t('every boss draws and runs a minute without errors', async()=>{
-  for(const [lv,wd] of [[5,'belt'],[10,'belt'],[20,'belt'],[30,'belt'],[40,'belt'],[50,'belt'],[60,'belt'],[70,'belt'],[80,'belt']]){ bossFight(lv,wd); for(let i=0;i<60*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); if(i%10===0) R.render(1/30); } }
+  for(const [lv,wd] of [[10,'belt'],[20,'belt'],[30,'belt'],[40,'belt'],[50,'belt'],[60,'belt'],[70,'belt'],[80,'belt']]){ bossFight(lv,wd); for(let i=0;i<60*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); if(i%10===0) R.render(1/30); } }
   assert.deepEqual(errs,[]);
 });
 console.log('All '+n+' passed'); process.exit(0);
