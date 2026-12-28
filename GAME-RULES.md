@@ -880,6 +880,16 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   mech for weapon matchups ("The hauler of the rock isn't geo, that's a ship. The rock is geo"); its rocks and their pieces stay geo. Retuned: level 20 band
   0.36 -> 0.18, elite 20 trim 0.74 -> 0.57. `tests/bosses309.test.mjs` and `tests/boss321.test.mjs` check it.
 
+- **No sliding along the bottom (Dec 28 2026, build 346).** "the side to side slide at the bottom of the screen has been stated as something we don't want as
+  a baseline mechanic. Can we please save that so I don't have to babysit?" No mob or boss gets a move whose pattern is sliding side to side along the bottom
+  of the screen (the ozone line, the city or the turret's row). The Formation Commander's dive sweep (down to the line, across the whole screen, back up) is
+  gone; its phase 3 is a Final assault that keeps to its march route with more zigzag shots and escorts. A strike that dives at one spot and comes back (the
+  Leviathan's lunge, the Hauler's ram) is not a slide. `tests/boss321.test.mjs` checks the Commander. Retuned: level 10 band 0.266 -> 0.29,
+  elite 10 trim 1.5 -> 1.63.
+- **Bosses glide like ships (Dec 28 2026, build 346).** "the faction commander seems to be jumpy vice gliding like a real spaceship. Hurts they eyes". The
+  Commander's stances move a target point along its route and the hull follows it with capped acceleration and speed (CMD_GLIDE), so it never jumps or
+  turns on the spot. `tests/boss321.test.mjs` fails a Commander that moves more than 9 px in a frame or changes speed sharply.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

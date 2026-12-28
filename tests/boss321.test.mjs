@@ -26,10 +26,12 @@ await t('each phase attacks faster, and the final push below 10% faster again', 
 await t('bosses hold about 40% down the field, above the defense line (the Commander flies its own pattern since build 334, see boss334)', async()=>{
   for(const lv of [30,40,60,70]){ const G=bossFight(lv,'belt'); const b=G.boss; tick(15); assert(Math.abs(b.y-R.BOSS_HOME)<30,b.bk+' at '+Math.round(b.y)); assert(b.y+b.r<R.OZ_Y,'above the line'); }
 });
-await t('the Commander dives to the line and sweeps across the whole screen in phase 3, taking extra damage', async()=>{
-  const G=bossFight(10,'belt'); const b=G.boss; tick(6); b.hp=b.maxhp*0.3; tick(0.1); b.wind=0; b.t4=0; tick(0.05); assert(b.dvS,'diving'); assert.equal(R.bossDR(b),R.CMD_DIVE.dmg);
-  let lo=1e9,hi=-1e9,yMax=0; for(let i=0;i<3.5*30;i++){ tick(1/30); lo=Math.min(lo,b.x); hi=Math.max(hi,b.x); yMax=Math.max(yMax,b.y); }
-  assert(hi-lo>R.W*0.7,'crossed '+Math.round(hi-lo)); assert(yMax>R.OZ_Y-b.r*1.2&&yMax<R.OZ_Y,'down at the line '+Math.round(yMax)); assert(!b.dvS,'back up');
+await t('build 346: the Commander glides like a ship in every phase and never slides along the bottom (no dive sweep)', async()=>{
+  const G=bossFight(10,'belt'); const b=G.boss; tick(6); assert.equal(R.BOSS_ST.cmd.indexOf('dive'),-1,'no dive sweep stance');
+  for(const hp of [0.9,0.5,0.3]){ b.hp=b.maxhp*hp; tick(0.1); b.wind=0; let px=b.x, py=b.y, pv=0, maxStep=0, maxDv=0, lo=1e9, hi=-1e9, yMax=0;
+    for(let i=0;i<12*30;i++){ tick(1/30); const st=Math.hypot(b.x-px,b.y-py); maxStep=Math.max(maxStep,st); if(i>0) maxDv=Math.max(maxDv,Math.abs(st-pv)); pv=st; px=b.x; py=b.y; lo=Math.min(lo,b.x); hi=Math.max(hi,b.x); yMax=Math.max(yMax,b.y); }
+    assert(!b.dvS,'never dives'); assert(maxStep<9,'no jumps: '+maxStep.toFixed(1)+' px in a frame'); assert(maxDv<2,'eases its speed: '+maxDv.toFixed(2));
+    assert(yMax<R.OZ_Y-50,'stays off the bottom: '+Math.round(yMax)); assert(hi-lo>R.W*0.4,'still crosses the field '+Math.round(hi-lo)); }
 });
 await t('the Warden splits into three shards that break left to right, then sweeps a beam that glances rounds off', async()=>{
   const G=bossFight(LB().prism,'belt'); const b=G.boss; tick(6); b.hp=b.maxhp*0.6; tick(0.1); const sh=R.bossParts(b,'gen'); assert.equal(sh.length,3); assert.equal(R.bossDR(b),0.25);
