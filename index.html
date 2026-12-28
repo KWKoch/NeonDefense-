@@ -2420,7 +2420,7 @@ function toonDraw(g,type,r,o){
   if(k==='sac'||k==='boss_hive'||k==='egg'){ const br=1+0.04*Math.sin(t*2.2+sd); g.scale(br,1/br); }
   if(k==='jelly'||k==='boss_sov'||k==='ray') g.translate(0,Math.sin(t*1.6+sd)*r*0.06);
   g.drawImage(im,-s,-s,2*s,2*s);
-  if(o.flash>0&&TOON.wh[k]){ g.globalAlpha=ga*0.7; g.drawImage(TOON.wh[k],-s,-s,2*s,2*s); }
+  if(o.flash>0&&TOON.wh[k]){ g.globalAlpha=ga*(POLISH.on?Math.min(1,0.72+o.flash*2):0.7); g.drawImage(TOON.wh[k],-s,-s,2*s,2*s); if(POLISH.on&&o.flash>0.06){ g.globalAlpha=ga*Math.min(0.6,(o.flash-0.06)*6); g.drawImage(TOON.wh[k],-s,-s,2*s,2*s); } }
   g.restore(); g.globalAlpha=ga;
   toonOver(g,k,r,o); return true;
 }
@@ -2776,11 +2776,47 @@ const Music=(function(){
     shot(){
       if(!on()) return; const t=ac.currentTime; if(t-lastShot<0.07) return; lastShot=t;
       const o=ac.createOscillator(); o.type='square'; o.frequency.setValueAtTime(1200,t); o.frequency.exponentialRampToValueAtTime(300,t+0.07);
-      o.connect(env(t,0.04,0.07,sfx)); o.start(t); o.stop(t+0.1);
+      o.connect(env(t,POLISH.on?0.05:0.04,0.07,sfx)); o.start(t); o.stop(t+0.1);
+      if(POLISH.on){   /* build 355: a short noise tick and a low body under the zap */
+        const n=nsrc(t,0.03), hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2500; n.connect(hp); hp.connect(env(t,0.05,0.025,sfx));
+        const b=ac.createOscillator(); b.type='triangle'; b.frequency.setValueAtTime(220,t); b.frequency.exponentialRampToValueAtTime(90,t+0.06); b.connect(env(t,0.06,0.06,sfx)); b.start(t); b.stop(t+0.08);
+      }
+    },
+    /* build 355: a hit tick, throttled so a stream of hits stays a texture, not a buzz; strong hits get a lower, louder knock */
+    hit(boss,strong){
+      if(!POLISH.on||!on()) return; const t=ac.currentTime; if(t-(this._lh||-9)<(strong?0.05:0.045)) return; this._lh=t;
+      const o=ac.createOscillator(); o.type='square'; const f=strong?520:boss?700:900; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.45,t+0.04);
+      o.connect(env(t,strong?0.05:0.025,strong?0.06:0.035,sfx)); o.start(t); o.stop(t+0.08);
+      if(strong||boss){ const n=nsrc(t,0.05), bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=strong?1800:1200; n.connect(bp); bp.connect(env(t,0.07,0.045,sfx)); }
+    },
+    crit(){
+      if(!POLISH.on||!on()) return; const t=ac.currentTime; if(t-(this._lc||-9)<0.08) return; this._lc=t;
+      const o=ac.createOscillator(); o.type='square'; o.frequency.setValueAtTime(1800,t); o.frequency.exponentialRampToValueAtTime(700,t+0.09);
+      o.connect(env(t,0.06,0.09,sfx)); o.start(t); o.stop(t+0.11);
+      const b=ac.createOscillator(); b.type='triangle'; b.frequency.setValueAtTime(300,t); b.frequency.exponentialRampToValueAtTime(80,t+0.1); b.connect(env(t,0.12,0.1,sfx)); b.start(t); b.stop(t+0.12);
+    },
+    power(){
+      if(!POLISH.on||!on()) return; const t=ac.currentTime;
+      [440,659.25,880].forEach((f,i)=>{ const o=ac.createOscillator(); o.type='square'; o.frequency.value=f; o.connect(env(t+i*0.05,0.07,0.12,sfx)); o.start(t+i*0.05); o.stop(t+i*0.05+0.16); });
+    },
+    evolve(){
+      if(!POLISH.on||!on()) return; const t=ac.currentTime;
+      const r=ac.createOscillator(); r.type='sawtooth'; r.frequency.setValueAtTime(160,t); r.frequency.exponentialRampToValueAtTime(1280,t+0.35);
+      const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(600,t); lp.frequency.exponentialRampToValueAtTime(5000,t+0.35); r.connect(lp); lp.connect(env(t,0.07,0.4,sfx,0.25)); r.start(t); r.stop(t+0.45);
+      [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{ const o=ac.createOscillator(); o.type='square'; o.frequency.value=f; o.connect(env(t+0.3+i*0.06,0.08,0.22,sfx)); o.start(t+0.3+i*0.06); o.stop(t+0.3+i*0.06+0.28); });
+    },
+    phase(){
+      if(!POLISH.on||!on()) return; const t=ac.currentTime;
+      const o=ac.createOscillator(); o.type='square'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(45,t+0.5); o.connect(env(t,0.16,0.5,sfx)); o.start(t); o.stop(t+0.55);
+      const n=nsrc(t,0.4), bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(600,t); bp.frequency.exponentialRampToValueAtTime(2400,t+0.4); n.connect(bp); bp.connect(env(t,0.12,0.4,sfx,0.1));
     },
     boom(big){
       if(!on()) return; const t=ac.currentTime;
       if(!big){ if(t-lastPop<0.035) return; lastPop=t; }
+      if(POLISH.on){   /* build 355: a crisp noise crack on top of every kill */
+        const c=nsrc(t,0.04), hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=big?900:1800; c.connect(hp); hp.connect(env(t,big?0.3:0.12,0.035,sfx));
+        if(big&&t-(this._lb||-9)>0.25){ this._lb=t; const d=ac.createOscillator(); d.type='triangle'; d.frequency.setValueAtTime(90,t); d.frequency.exponentialRampToValueAtTime(28,t+0.6); d.connect(env(t,0.35,0.6,sfx)); d.start(t); d.stop(t+0.65); }   /* big kills: a deep tail */
+      }
       if(VEC.on){   /* build 271 retro look: a short square-wave drop over crunchy filtered noise */
         const s=nsrc(t,0.3), f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(big?900:1400,t); f.frequency.exponentialRampToValueAtTime(200,t+0.25); f.Q.value=0.7;
         s.connect(f); f.connect(env(t,big?0.55:0.22,big?0.32:0.16,sfx));
@@ -3716,6 +3752,11 @@ function bossStance(B,why){   /* build 321: the stance follows the phase */
   const L=BOSS_ST[B.bk]; B.st=Math.min(L.length-1,B.ph); B.wind=BOSS_WIND; const k=L[B.st]; B.stName=BOSS_STNAME[k]; bossEnter(B,k);
   bossTip(B.x,B.y+B.r+20,B.stName.toUpperCase(),B.color); bossSay(BOSS_NAME[B.bk],why||B.stName+'.'); G.shake=Math.max(G.shake||0,4);
   G.rings.push({x:B.x,y:B.y,r:B.r*0.6,max:B.r*2.4,life:0.7,t:0,color:'#ffffff'}); G.rings.push({x:B.x,y:B.y,r:B.r*0.6,max:B.r*2,life:0.6,t:0,color:B.color}); B.flash=1;
+  if(POLISH.on){   /* build 355: a bigger phase-change moment (no text: boss tips stay off) */
+    G.rings.push({x:B.x,y:B.y,r:B.r*2.6,max:B.r*0.8,life:0.6,t:0,color:'#ffffff'}); G.rings.push({x:B.x,y:B.y,r:B.r*0.4,max:B.r*3.6,life:0.9,t:0,color:B.color});
+    if(!G.blobs) G.blobs=[]; G.blobs.push({x:B.x,y:B.y,r:B.r*0.3,max:B.r*1.5,t:0,life:0.3,color:'#ffffff'});
+    for(let i=0;i<16&&G.parts.length<500;i++){ const a=i/16*6.2832, sp=260; G.parts.push({x:B.x+Math.cos(a)*B.r,y:B.y+Math.sin(a)*B.r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.55,max:0.55,color:i%2?'#ffffff':B.color,size:9,seg:1,a:a,vr:0}); }
+    G.flashA=Math.max(G.flashA||0,0.25); Music.phase(); }
 }
 /* what each phase sets up as it starts (build 321) */
 function bossEnter(B,k){
@@ -4294,9 +4335,85 @@ function w2Bloom(){ const d=ST.dmg(L('dmg'))*2.5; float(W/2,OZ_Y-80,'HEAT BLOOM'
 /* living city: each clean wave (no base damage) grows one pod on the stems, each adding a little turret damage for the rest of the run */
 function w2Wave(w){ if(!LIVING_CITY||!w2On()) return;   /* build 313: the living city is not in the Belt (left out until Keith decides) */ if(w>1&&G.w2hp!==undefined&&G.hp>=G.w2hp-0.01&&(G.pods|0)<W2_POD_MAX){ G.pods=(G.pods|0)+1; float(W/2,GROUND-110,'THE CITY GROWS: +'+Math.round(100*W2_POD_X*G.pods)+'% TURRET DAMAGE','#9fe2ff'); } G.w2hp=G.hp; }
 const w2Shadowed=e=>w2Has('shadow')&&G.shY!==undefined&&e.y>G.shY&&e.y<G.shY+W2_SHADOW.h;
-function drawBio(){ if(!G.bio||!G.bio.length) return; ctx.save(); ctx.shadowBlur=8*sx; ctx.shadowColor='#9dff6b'; for(const b of G.bio){ ctx.fillStyle='rgba(157,255,107,.75)'; ctx.beginPath(); ctx.arc(b.x,b.y,6+Math.sin(b.t*5)*1.5,0,6.2832); ctx.fill(); } ctx.restore();
+function drawBio(){ if(!G.bio||!G.bio.length) return; ctx.save(); ctx.shadowBlur=8*sx; ctx.shadowColor='#9dff6b'; for(const b of G.bio){ const br=6+Math.sin(b.t*5)*1.5; if(POLISH.on&&GSPR.ok){ glowDot(b.x,b.y,br,'#9dff6b',8*sx,0.75); continue; } ctx.fillStyle='rgba(157,255,107,.75)'; ctx.beginPath(); ctx.arc(b.x,b.y,br,0,6.2832); ctx.fill(); } ctx.restore();
   if(w2Has('harvest')){ ctx.save(); ctx.fillStyle='rgba(157,255,107,.85)'; ctx.font='600 12px "Chakra Petch", monospace'; ctx.textAlign='left'; ctx.fillText('BIOMASS '+(G.bioN|0)+'/'+W2_BIO_FULL,10,GROUND-18); ctx.restore(); } }
 function drawShadowBand(){ if(!w2Has('shadow')||G.shY===undefined) return; ctx.save(); const g=ctx.createLinearGradient(0,G.shY,0,G.shY+W2_SHADOW.h); g.addColorStop(0,'rgba(0,0,10,0)'); g.addColorStop(0.2,'rgba(0,0,12,.62)'); g.addColorStop(0.8,'rgba(0,0,12,.62)'); g.addColorStop(1,'rgba(0,0,10,0)'); ctx.fillStyle=g; ctx.fillRect(0,G.shY,W,W2_SHADOW.h); ctx.restore(); }
+/* ================= build 355: combat polish (Keith, Dec 28 2026: "Actually I'd like you to do all of them now.") =================
+   Hits, kills, power moments, mob and boss motion, sound and glow caching. Drawing, timing of effects and sound only:
+   no damage, health, economy or progression number changes. Hit-stop holds the whole simulation (game time included) for a few frames,
+   so fights play out exactly as before, only a few frames later on the clock. Reduced motion (prefers-reduced-motion) keeps the
+   brighter flashes and labels but drops recoil, squash, idle motion and hit-stop. */
+const POLISH={on:true,flash:0.14,stop:0};
+const REDUCED_MOTION=(()=>{ try{ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } })();
+function hitStop(sec){ if(!POLISH.on||REDUCED_MOTION||G.state!=='playing') return; if((G.hsCd||0)>0) return; POLISH.stop=Math.max(POLISH.stop,sec); G.hsCd=0.3; }
+/* damage numbers on big hits: a hit that takes a good bite of the mob (or a boss hit), at most one per mob every 0.3 s */
+function dmgNum(e,dealt){
+  if(!POLISH.on||!(dealt>0)||G.floats.length>=22) return;
+  const big=e.type==='boss'?dealt>=e.maxhp*0.012:dealt>=Math.max(6,e.maxhp*0.2);
+  if(!big||(e.dnT||0)>G.time) return; e.dnT=G.time+0.3; e.dnAt=G.time;
+  G.floats.push({x:e.x+(Math.random()-0.5)*e.r*0.6,y:e.y-e.r-6,text:String(Math.round(dealt)),color:'#ffffff',life:0.65,t:0,dn:1});
+}
+/* power moment: a card that upgrades a weapon (or brings a new one, an evolution or an ultimate) shows on the field once play resumes */
+function powerMoment(c){
+  if(!POLISH.on||!c||!c.w) return;
+  if(c.w==='base'&&!c.evo&&!c.ult) return;
+  const kind=c.evo||c.ult?'evo':c.unlock?'new':'up';
+  G.powQ=G.powQ||[]; if(G.powQ.length<3) G.powQ.push({kind:kind,name:String(c.name||'').toUpperCase(),w:c.w,t:0});
+}
+function powerStart(){
+  if(!G.powQ||!G.powQ.length||G.state!=='playing') return;
+  const q=G.powQ.shift(); q.t=0; G.powFx=q;
+  const col=q.kind==='evo'?'#ffd23f':((WEAPN[q.w]||{}).color||C.cyan), x=T.x, y=TY()-46; q.color=col;
+  if(!G.blobs) G.blobs=[]; G.blobs.push({x:x,y:y,r:6,max:q.kind==='evo'?70:46,t:0,life:0.28,color:'#ffffff'});
+  G.rings.push({x:x,y:y,r:6,max:q.kind==='evo'?150:100,life:0.5,t:0,color:'#ffffff'});
+  G.rings.push({x:x,y:y,r:4,max:q.kind==='evo'?210:140,life:0.7,t:0,color:col});
+  if(q.kind==='evo') G.rings.push({x:x,y:y,r:2,max:260,life:0.9,t:0,color:'#ffffff'});
+  /* vector sparks: short lines flying out, like the retro debris */
+  for(let i=0,n=q.kind==='evo'?18:12;i<n&&G.parts.length<500;i++){ const a=i/n*6.2832+Math.random()*0.2, sp=rnd(120,q.kind==='evo'?300:220); G.parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(0.35,0.6),max:0.6,color:i%2?'#ffffff':col,size:rnd(5,10),seg:1,a:a,vr:0}); }
+  if(q.kind==='evo') Music.evolve(); else Music.power();
+}
+function drawPowerFx(){
+  const q=G.powFx; if(!q) return;
+  const k=q.t/(q.kind==='evo'?1.5:1.15); if(k>=1){ G.powFx=null; return; }
+  const a=k<0.12?k/0.12:Math.min(1,(1-k)/0.3), y=TY()-92-(REDUCED_MOTION?0:18*Math.min(1,k*3));
+  const lab=q.kind==='evo'?(q.name.indexOf('ULTIMATE')>=0?'ULTIMATE':'EVOLUTION'):q.kind==='new'?'NEW WEAPON':'UPGRADE';
+  ctx.save(); ctx.textAlign='center'; ctx.globalAlpha=a; ctx.shadowBlur=0;
+  ctx.font='700 12px "Chakra Petch", monospace'; ctx.fillStyle=q.color; ctx.fillText(lab,W/2,y-20);
+  ctx.font='800 '+(q.kind==='evo'?24:20)+'px "Chakra Petch", monospace';
+  ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText(q.name,W/2,y);
+  ctx.fillStyle=q.kind==='evo'?'#fff4c2':'#ffffff'; ctx.fillText(q.name,W/2,y);
+  ctx.restore();
+}
+/* glow sprites: a blurred dot or ring drawn once to a small offscreen canvas, then stamped wherever that glow is needed.
+   shadowBlur is costly on phones; a stamped sprite looks the same (same colour, same blur) and is a plain drawImage. */
+const GSPR={m:new Map(),ok:typeof document!=='undefined'&&!!document.createElement};
+function glowSprite(kind,color,blur,lw){
+  if(!GSPR.ok||!(blur>0)) return null;
+  blur=Math.round(blur*2)/2; lw=Math.round((lw||2)*4)/4;
+  const key=kind+'|'+color+'|'+blur+'|'+lw; let s=GSPR.m.get(key); if(s) return s;
+  const R=kind==='dot'?8:32, pad=Math.ceil(blur*2.5)+Math.ceil(lw)+2, size=Math.ceil((R+pad)*2), q=2;
+  const cv=document.createElement('canvas'); cv.width=cv.height=size*q; const g=cv.getContext('2d'); if(!g) return null;
+  g.setTransform(q,0,0,q,0,0); g.shadowColor=color; g.shadowBlur=blur*q; g.strokeStyle=color; g.fillStyle=color; g.lineWidth=lw;
+  g.beginPath(); g.arc(size/2,size/2,R,0,6.2832); kind==='dot'?g.fill():g.stroke();
+  s={cv:cv,half:size/2,R:R}; if(GSPR.m.size>300) GSPR.m.clear(); GSPR.m.set(key,s); return s;
+}
+/* stamp the glow of a filled dot of radius r (the caller still draws the crisp dot itself if the sprite includes it: it does) */
+function glowDot(x,y,r,color,blur,alpha){
+  const s=glowSprite('dot',color,blur); if(!s){ ctx.save(); ctx.shadowColor=color; ctx.shadowBlur=blur; ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill(); ctx.restore(); return; }
+  const h=s.half*r/s.R, a=ctx.globalAlpha; if(alpha!=null) ctx.globalAlpha=a*alpha; ctx.drawImage(s.cv,x-h,y-h,2*h,2*h); ctx.globalAlpha=a;
+}
+/* the glow halo of a ring (stroke only, the caller draws the crisp ring): drawn as four quadrants of a cached glowing ring so the
+   line width stays the same however big the ring grows */
+function glowRing(x,y,r,color,blur,lw,alpha){
+  const s=glowSprite('ring',color,blur,lw); if(!s||r<s.R*0.5) return false;
+  const k=r/s.R, c=s.cv, hw=c.width/2, a=ctx.globalAlpha; if(alpha!=null) ctx.globalAlpha=a*alpha;
+  ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  ctx.drawImage(c,0,0,hw,hw,-s.half,-s.half,s.half,s.half);
+  ctx.drawImage(c,hw,0,hw,hw,0,-s.half,s.half,s.half);
+  ctx.drawImage(c,0,hw,hw,hw,-s.half,0,s.half,s.half);
+  ctx.drawImage(c,hw,hw,hw,hw,0,0,s.half,s.half);
+  ctx.restore(); ctx.globalAlpha=a; return true;
+}
 /* ================= combat ================= */
 function burst(x,y,color,n,spd,sz){
   for(let i=0;i<n&&G.parts.length<500;i++){ const a=Math.random()*6.283,s=rnd(spd*0.3,spd); G.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(0.35,0.9),max:0.9,color:color,size:rnd(1.5,3.6)*(sz||1),tri:Math.random()<0.35}); }
@@ -4322,12 +4439,19 @@ function explode(e){
   if(VEC.on){   /* build 271 retro look: the hull breaks into spinning line segments and an outline ring instead of a fireball */
     const n=Math.min(14,5+Math.round(e.r*0.25)), big=e.type==='boss';
     for(let i=0;i<n&&G.parts.length<500;i++){ const a=Math.random()*6.283, sp=rnd(60,big?260:180); G.parts.push({x:e.x+Math.cos(a)*e.r*0.3,y:e.y+Math.sin(a)*e.r*0.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(0.5,1),max:1,color:e.color,size:rnd(0.35,0.7)*e.r+3,seg:1,a:Math.random()*6.283,vr:rnd(-9,9)}); }
+    if(POLISH.on){   /* build 355: more line debris and a bright core flash */
+      for(let i=0;i<Math.round(n*0.6)&&G.parts.length<500;i++){ const a=Math.random()*6.283, sp=rnd(90,big?320:230); G.parts.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rnd(0.3,0.6),max:0.6,color:i%3?'#ffffff':e.color,size:rnd(3,6),seg:1,a:a,vr:rnd(-12,12)}); }
+      if(!G.blobs) G.blobs=[]; G.blobs.push({x:e.x,y:e.y,r:e.r*0.3,max:e.r*(big?2.2:1.3),t:0,life:big?0.26:0.16,color:'#ffffff'});
+      G.rings.push({x:e.x,y:e.y,r:e.r*0.3,max:e.r*(big?2.2:1.3),life:0.18,t:0,color:'#ffffff'});
+    }
     burst(e.x,e.y,'#ffffff',Math.round(e.r*0.25)+3,160,0.7);
     G.rings.push({x:e.x,y:e.y,r:e.r*0.5,max:e.r*(big?3.4:2.2),life:0.35,t:0,color:e.color});
     if(big){ burst(e.x,e.y,C.cyan,40,360); G.shake=1; }
     return;
   }
   fireball(e.x,e.y,e.r*(e.type==='boss'?3.2:2.3)+8,e.color,e.r<20?1:e.r<40?2:3);
+  if(POLISH.on){ const bg=e.type==='boss'; if(!G.blobs) G.blobs=[]; G.blobs.push({x:e.x,y:e.y,r:e.r*0.3,max:e.r*(bg?2.4:1.4),t:0,life:bg?0.28:0.16,color:'#ffffff'});
+    burst(e.x,e.y,'#ffffff',Math.round(e.r*0.4)+4,bg?380:240,0.8); molten(e.x,e.y,Math.round(e.r*0.25)+3,bg?320:200,false); }
   burst(e.x,e.y,e.color,Math.round(e.r*0.9)+6,e.r>40?300:200);
   G.rings.push({x:e.x,y:e.y,r:e.r,max:e.r*(e.type==='boss'?4:3),life:0.4,t:0,color:e.color});
   if(e.type==='boss'){ burst(e.x,e.y,C.cyan,60,360); G.shake=1; }
@@ -4371,6 +4495,7 @@ function killEnemy(e,reward,src){
     if(e.brk&&src!=='shield') splitMid(e);
   }
   Music.boom(e.type==='boss'||e.type==='chunk'||e.type==='brute');
+  if(reward&&(e.type==='boss'||e.type==='brute'||e.type==='chunk'||e.r>=30)) hitStop(e.type==='boss'?0.08:0.045);   /* build 355: a few frames of hit-stop on big kills */
   if(e.carry&&reward&&src!=='shield') releaseCarry(e,false);
   if(e.type==='boss'){ G.boss=null; G.pbeam=null; G.flakT=0; for(const o of G.enemies) if(!o.dead&&o!==e) killEnemy(o,false); }
 }
@@ -4467,8 +4592,10 @@ function hurt(e,amt,kind,dot,floor,src){
     if(jg){ dd/=jg.length; for(const o of jg) if(o!==e&&!o.dead){ o.hp-=dd; o.lh=G.time; if(o.hp<=0) killEnemy(o,true,src); } } e.hp-=dd; } if(src){ stHit(e,src,kind,m); rlDmg(src,Math.min(amt*m,hp0)); }
   if(e.hp<=0&&src==='turret'&&hp0>0) vampHeal(Math.min(amt*m,hp0));   /* Vampire Shot */
   if(src&&P.ver) verFx(e,src,dot,amt*m);   /* build 337: a mix's added effect */
+  if(!dot){ const dl=hp0-Math.max(0,e.hp); dmgNum(e,dl); Music.hit(e.type==='boss',dl>=e.maxhp*0.2); }
   if(!dot){
-    e.flash=0.08; burst(e.x,e.y,KIND[kind].color,3,120);
+    e.flash=POLISH.on?POLISH.flash:0.08; burst(e.x,e.y,KIND[kind].color,POLISH.on?4:3,120);
+    if(POLISH.on){ if(!REDUCED_MOTION){ e.hk=1; e.hka=Math.random()*6.2832; } if(e.type==='boss') hitStop(0.028); }
     if((m*mtk>=1.5||m*mtk<=0.6)&&e.ft<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,m*mtk>=1.5?'WEAK':'RESIST',m*mtk>=1.5?KIND[kind].color:'#8a9aa3'); }
   } else if(Math.random()<0.12) burst(e.x,e.y,KIND[kind].color,1,70);
   if(e.hp<=0){ if(src==='rail'&&tnHas('rail_pt')) G.railRef=1;   /* build 306 Capacitor Surge */
@@ -6391,7 +6518,7 @@ function updateEnemies(dt){
   for(const e of G.enemies){
     if(e.dead) continue;
     const d=dt*e.slow, y0=e.y;
-    e.t+=d; e.flash=Math.max(0,e.flash-dt); e.ft=Math.max(0,e.ft-dt); e.rot+=e.spin*d; if(e.clk){ e.ct=(e.ct||0)+dt; if(e.rev>0) e.rev-=dt; }
+    e.t+=d; e.flash=Math.max(0,e.flash-dt); if(e.hk>0) e.hk=Math.max(0,e.hk-dt*6); e.ft=Math.max(0,e.ft-dt); e.rot+=e.spin*d; if(e.clk){ e.ct=(e.ct||0)+dt; if(e.rev>0) e.rev-=dt; }
     if(e.lch&&lchTick(e,dt)) continue;   /* build 349: still launching out of its boss */
     if(e.perch){ perchTick(e,d); continue; }   /* build 315: a landed beetle or wasp stays on its rooftop and bites */
     if(e.type==='invader'){ e.x=e.form.ox+e.col*56; e.y=e.form.oy+e.row*50; e.vx=e.form.dir*e.form.vx*(e.form.rush||1); }
@@ -6683,7 +6810,7 @@ function updateBullets(dt){
         const d0=b.dmg; b.hits.push(e); if(b.frag){ hurt(e,b.dmg,'k',false,0,'turret'); boltSplash(b.x,b.y,b); b.dead=true; break; }
         if(bst('shard')&&!b.rico&&G.bullets.length<150) shardOff(b,e);
         hurt(e,b.dmg*(bst('cmexpo')&&inField(e)?1.4:1)*(b.pc&&b.np>0?PC_THRU:1),'k',false,0,'turret'); b.np=(b.np||0)+1; b.pierce--; boltSplash(b.x,b.y,b);   /* build 206: with Piercing Rounds, every mob after the first takes half */
-        if(b.crit&&G.floats.length<24) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1});
+        if(b.crit&&G.floats.length<24&&e.dnAt!==G.time) G.floats.push({x:e.x,y:e.y-e.r-8,text:String(Math.round(b.dmg))+'!',color:'#ffd23f',life:0.8,t:0,big:1}); if(b.crit) Music.crit();
         if(bst('rico')&&!b.rico&&b.np===1) ricochet(b,e,d0);   /* build 231: every round glances off the first mob it hits */
         if(bst('arc')&&!e.dead){ hurt(e,b.dmg*0.35*bst('arc'),'e',true,0,'turret'); const nf=bst('arc'), fk=G.enemies.filter(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170).sort((p,q)=>Math.hypot(p.x-e.x,p.y-e.y)-Math.hypot(q.x-e.x,q.y-e.y)); for(let q=0;q<3;q++){ const o=fk[q]; if(o){ hurt(o,b.dmg*0.15*nf,'e',true,0,'turret'); G.bolts.push({a:[e.x,e.y],b:[o.x,o.y],t:0,life:0.22,color:C.cyan}); } else { const a=Math.random()*6.283, d=e.r+18+12*nf+Math.random()*14; G.bolts.push({a:[e.x,e.y],b:[e.x+Math.cos(a)*d,e.y+Math.sin(a)*d],t:0,life:0.22,color:C.cyan}); } } G.rings.push({x:e.x,y:e.y,r:4,max:e.r+24+14*bst('arc'),life:0.25,t:0,color:C.cyan}); }
         if(bst('xr')&&Math.random()<xrP()) xrBoom(e.x,e.y,b.dmg,0);   /* build 273 Blast Rounds */
@@ -6695,6 +6822,7 @@ function updateBullets(dt){
   }
 }
 function update(dt){
+  if(G.powQ&&G.powQ.length) powerStart(); if(G.powFx) G.powFx.t+=dt;   /* build 355: power moments play once the battle resumes */
   G.time+=dt;
   if(G.state!=='playing') return;
   if(G.vic>0){ G.vic-=dt; G.pickQ=0; if(G.vic<=0){ G.vic=0; win(); return; } }
@@ -6733,7 +6861,43 @@ function update(dt){
 }
 
 /* ================= drawing ================= */
+/* build 355: glow caching for mob art. shape() draws vector outlines with shadowBlur, which is costly on phones.
+   Each distinct mob picture (type, size, colour, flash, animation frame, rotation, state) is drawn once with its real glow into a small
+   offscreen canvas, then stamped with drawImage. Animation time and rotation are rounded to small steps so frames repeat.
+   Only on the battle canvas, only at rest alpha and normal blending; anything unusual falls back to drawing directly. */
+const SHC={m:new Map(),max:700,on:true,hit:0,miss:0,skip:0};
+function shapeKey(g,type,r,o){
+  const rf=o.ref, m=g.getTransform();
+  const tq=Math.round(((o.t||0)%62.832)*12), rq=Math.round((((o.rot||0)%6.2832)+6.2832)%6.2832*12), ax=Math.round(Math.atan2(-(o.vx||0),o.vy||1)*24);
+  const q=(v,k)=>typeof v==='number'?Math.round(v*k):v==null?'':v;
+  return [type,Math.round(r*4),o.color,o.flash>0?Math.ceil(o.flash*20):0,VEC.on?1:0,TOON.on?1:0,TOON.ready?1:0,tq,rq,ax,q(o.seed||0,1000),o.lw||0,Math.round((o.bs||1)*20),o.col||0,
+    o.bk||'',q(o.st,1),o.plates==null?'':o.plates,q(o.tn||0,1),o.brood||'',o.inf?1:0,o.w2?1:0,o.zz?1:0,G.enemies.length>12?1:0,G.enemies.length>14?1:0,GLOW.k,
+    Math.round(Math.hypot(m.a,m.b)*20),Math.round(Math.atan2(m.b,m.a)*24),Math.round((m.d/(Math.hypot(m.c,m.d)||1))*50),
+    rf?(rf.crust?1:0)+(rf.coc>0?2:0)+(rf.helm?4:0)+(rf.shed>0?8:0)+'|'+(rf.rk||0)+'|'+(rf.plates==null?'':rf.plates)+'|'+(rf.st||'')+'|'+(rf.dvS?1:0):''].join(',');
+}
 function shape(g,type,r,o){
+  if(!POLISH.on||!SHC.on||g!==ctx||!GSPR.ok||!g.getTransform||g.globalAlpha<0.999||g.globalCompositeOperation!=='source-over'||!(r>0)) return shapeRaw(g,type,r,o);
+  let key; try{ key=shapeKey(g,type,r,o); }catch(e){ return shapeRaw(g,type,r,o); }
+  let s=SHC.m.get(key);
+  const m=g.getTransform();
+  if(!s){
+    const pad=Math.ceil(r*2.4+36), det=m.a*m.d-m.b*m.c; if(!det) return shapeRaw(g,type,r,o);
+    const px=Math.ceil(pad*2*Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)))+2; if(px>900) return shapeRaw(g,type,r,o);
+    const cv=document.createElement('canvas'); cv.width=cv.height=px; const og=cv.getContext('2d'); if(!og) return shapeRaw(g,type,r,o);
+    /* same linear part as the battle transform, origin at the middle of the sprite */
+    og.setTransform(m.a,m.b,m.c,m.d,px/2,px/2);
+    shapeRaw(og,type,r,o);
+    s={cv:cv,px:px,a:m.a,b:m.b,c:m.c,d:m.d,det:det};
+    if(SHC.m.size>=SHC.max) SHC.m.clear(); SHC.m.set(key,s); SHC.miss++;
+  } else SHC.hit++;
+  /* stamp: map sprite pixels back through the inverse linear transform so the picture lands exactly where the direct draw would */
+  const px=s.px, hx=px/2;
+  g.save();
+  g.setTransform(1,0,0,1,0,0);   /* sprite pixels are device pixels, drawn centred on the local origin */
+  g.drawImage(s.cv,m.e-hx,m.f-hx);
+  g.restore();
+}
+function shapeRaw(g,type,r,o){
   if(TOON.on&&toonDraw(g,type,r,o)) return;   /* build 344: cartoon alien art */
   const col=o.flash>0?'#ffffff':o.color, sd=o.seed||0;
   const vec=VEC.on;   /* build 271 retro vector look: near-empty hulls, brighter and slightly thicker outlines */
@@ -7095,12 +7259,24 @@ function drawEnemy(e){
   if(e.type==='shield'&&e.bub>0) drawDome(e);
   steer(e); const burn=e.oz&&e.type!=='boss'&&!e.latched&&!e.onT; if(burn) entryBurn(e,false);
   ctx.save(); ctx.translate(e.x,e.y);
+  if(POLISH.on&&!REDUCED_MOTION&&!e.onT){   /* build 355: small idle motion (bob, tilt, boss pulse), drawing only */
+    const ip=e.ph||0, bs=e.type==='boss'; ctx.translate(0,Math.sin(G.time*(bs?1.6:2.3)+ip)*(bs?2.2:1.5)); ctx.rotate(Math.sin(G.time*(bs?0.9:1.5)+ip*1.7)*(bs?0.025:0.05));
+    if(bs){ const pu=1+0.018*Math.sin(G.time*3.1+ip); ctx.scale(pu,pu); }
+    if(e.hk>0){ const h=e.hk*e.hk; ctx.translate(Math.cos(e.hka||0)*h*1.2,-h*2.2); ctx.scale(1+0.13*h,1-0.15*h); }   /* hit recoil and squash */
+  } else if(POLISH.on&&e.hk>0&&!REDUCED_MOTION){ const h=e.hk*e.hk; ctx.scale(1+0.13*h,1-0.15*h); }
   if(TOPX>0&&e.type==='invader'&&e.y<30) ctx.globalAlpha=clamp((e.y+100)/130,0.12,1);   /* a formation fades in instead of popping into the taller field */
   if(ROCKY[e.type]){ const tg=0.55+0.45*Math.max(0,Math.min(1,e.hp/e.maxhp)); e.sc=e.sc===undefined?1:e.sc+(tg-e.sc)*0.25; ctx.scale(e.sc,e.sc); }
   shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:e.tn||0,bk:e.bk,st:e.st,plates:e.plates,ph:e.ph,ref:e,w2:e.w2,brood:e.brood,inf:e.inf});   /* build 309: boss kind, tactic, plates, world 2 look */
   if(e.inf) infestShape(ctx,e.r,{seed:e.ph});   /* build 313: infested Reavers */
   ctx.restore();
   if(burn) entryBurn(e,true);
+  if(POLISH.on&&e.type==='boss'&&e.wind>0&&!e.dead){   /* build 355: wind-up before a boss acts: dashed rings close in on the hull and it brightens */
+    const u=Math.max(0,Math.min(1,e.wind/(e.fp&&e.wind<=0.8?0.8:BOSS_WIND))), rr=e.r*(1.12+1.1*u);
+    ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=e.color; ctx.lineWidth=1.6+1.6*(1-u); ctx.globalAlpha=0.35+0.55*(1-u);
+    ctx.setLineDash([7,6]); ctx.lineDashOffset=G.time*40; ctx.beginPath(); ctx.arc(e.x,e.y,rr,0,6.2832); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle='#ffffff'; ctx.globalAlpha=0.25+0.6*(1-u); ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(e.x,e.y,e.r*(1.05+0.5*u),0,6.2832); ctx.stroke();
+    for(let i=0;i<4;i++){ const a=G.time*2.2+i*1.5708; ctx.globalAlpha=0.5+0.5*(1-u); ctx.beginPath(); ctx.moveTo(e.x+Math.cos(a)*rr,e.y+Math.sin(a)*rr); ctx.lineTo(e.x+Math.cos(a)*(rr+7),e.y+Math.sin(a)*(rr+7)); ctx.stroke(); }
+    ctx.restore(); }
   drawBurn(e);   /* build 305: burning mobs show flames */
   if(e.vet){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.6; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+4,0,6.2832); ctx.stroke(); ctx.globalAlpha=0.45; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+8,0,6.2832); ctx.stroke(); ctx.restore(); }
   if(e.carry){ ctx.save(); ctx.shadowBlur=0; ctx.strokeStyle=C.yellow; ctx.lineWidth=1.4; ctx.setLineDash([4,5]); ctx.lineDashOffset=-G.time*20; ctx.beginPath(); ctx.arc(e.x,e.y,e.r+13,0,6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=MOB[e.carry].color; for(let k=0;k<3;k++){ const a=G.time*2+k*2.094; ctx.beginPath(); ctx.arc(e.x+Math.cos(a)*(e.r+13),e.y+Math.sin(a)*(e.r+13),2.6,0,6.2832); ctx.fill(); } ctx.restore(); }
@@ -8496,10 +8672,13 @@ function render(dt){
     else { const hw=fieldHW(); drawField({x:clamp(g.x,hw*0.4,W-hw*0.4),y:clamp(g.y,140,GROUND-100),hw:hw,h:22,t:0,dur:1},true); }
   }
   drawGrab();
+  drawPowerFx();   /* build 355 */
   ctx.font='700 14px "Chakra Petch", monospace'; ctx.textAlign='center'; ctx.shadowBlur=0;
-  for(const f of G.floats){ if(f.big) continue; ctx.globalAlpha=Math.min(1,(1-f.t/f.life)*1.6); ctx.fillStyle=f.color; ctx.shadowColor=f.color; ctx.shadowBlur=f.text.charAt(0)==='+'?8*sx:0; ctx.fillText(f.text,f.x,f.y); }
+  for(const f of G.floats){ if(f.big||f.dn) continue; ctx.globalAlpha=Math.min(1,(1-f.t/f.life)*1.6); ctx.fillStyle=f.color; ctx.shadowColor=f.color; ctx.shadowBlur=f.text.charAt(0)==='+'?8*sx:0; ctx.fillText(f.text,f.x,f.y); }
   ctx.font='800 22px "Chakra Petch", monospace';   /* crit numbers */
   for(const f of G.floats){ if(!f.big) continue; ctx.globalAlpha=Math.min(1,(1-f.t/f.life)*1.6); ctx.fillStyle=f.color; ctx.shadowColor=f.color; ctx.shadowBlur=6*sx; ctx.fillText(f.text,f.x,f.y); }
+  ctx.font='800 15px "Chakra Petch", monospace'; ctx.shadowBlur=0;   /* build 355: damage numbers on big hits */
+  for(const f of G.floats){ if(!f.dn) continue; ctx.globalAlpha=Math.min(1,(1-f.t/f.life)*1.8); ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(f.text,f.x,f.y); ctx.fillStyle=f.color; ctx.fillText(f.text,f.x,f.y); }
   ctx.shadowBlur=0;
   ctx.globalAlpha=1;
   if(tagShown()){ ctx.globalAlpha=Math.max(0,Math.min(1,(2.4-G.tag.t)/0.8)); ctx.fillStyle=G.tag.color; ctx.font='700 20px "Chakra Petch", monospace'; ctx.shadowColor=G.tag.color; ctx.shadowBlur=10*sx; ctx.fillText(G.tag.text,W/2,64); ctx.shadowBlur=0; ctx.globalAlpha=1; }
@@ -10484,7 +10663,7 @@ function closeCards(){ G.state='playing'; shopEl.hidden=true; shopEl.classList.r
 function pickCard(i){
   if(G.state!=='cards') return;
   const c=G.offer[i]; if(!c) return;
-  applyCard(c); if(G.rl) G.rl.c.push(c.id); Music.up(); if(c.unlock){ P.seenW=P.seenW||{}; if(!P.seenW[c.w]){ P.seenW[c.w]=1; persistSeen(); try{ save(); }catch(e){} queueTeach({kind:'weapon',w:c.w}); } }
+  applyCard(c); if(G.rl) G.rl.c.push(c.id); Music.up(); powerMoment(c); if(c.unlock){ P.seenW=P.seenW||{}; if(!P.seenW[c.w]){ P.seenW[c.w]=1; persistSeen(); try{ save(); }catch(e){} queueTeach({kind:'weapon',w:c.w}); } }
   if(G.pickQ>0){ G.pickQ--; nextOffer(); } else closeCards();
 }
 function rerollCards(){ if(G.state!=='cards'||G.rerolls<=0) return; G.rerolls--; G.offer=offerCards(); renderCards(); }
@@ -10622,7 +10801,9 @@ function frame(now){
   const raw=(now-last)/1000, dt=Math.min(0.033,raw); last=now;
   if(G.state==='playing'&&holdSt!=='playing'){ inHold=performance.now()+250; input.active=false; } holdSt=G.state;
   if(!appEl.hidden&&!Ads.busy){
-    { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
+    if(G.hsCd>0) G.hsCd-=raw;
+    if(POLISH.stop>0&&G.state==='playing'){ POLISH.stop-=raw; }   /* build 355: hit-stop, the simulation holds for a few frames */
+    else { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
     render(dt); renderHud(); renderTools();
     if(GLOW.on){ bctx.globalCompositeOperation='copy'; bctx.drawImage(canvas,0,0,bloomCv.width,bloomCv.height);
       /* after 4 s of play, drop the glow if frames average slower than ~45 fps */
@@ -10727,14 +10908,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 354</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 355</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=354; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=355; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

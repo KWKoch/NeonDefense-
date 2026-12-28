@@ -95,6 +95,23 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 355: combat polish (Dec 28 2026)
+Keith: "How can we polish I HTML5 now", then "Actually I'd like you to do all of them now." Drawing, effect timing and sound only; no damage, health, economy or
+progression number changes. Keeps the retro arcade / vector look (Galaxy Defense is a model for in-run power, not the look).
+- Hits: the hit flash lasts 0.14 s (was 0.08 s) and is brighter on cartoon aliens; the mob recoils and squashes for a moment; a hit that takes a good bite
+  of a mob (a fifth of its health, or 1.2% of a boss) shows a white damage number, at most one per mob every 0.3 s (crit numbers stay).
+- Kills: a bright white core flash and more debris (line debris in the vector look); a few frames of hit-stop on big kills (boss, Brute, Splitter, big mobs)
+  and on boss hits. Hit-stop holds the whole simulation, game time included, so fights play out the same.
+- Power moments: picking a card that upgrades a weapon, brings a new weapon, an evolution or an ultimate shows a burst, rings, vector sparks and a label
+  (UPGRADE / NEW WEAPON / EVOLUTION + card name) over the turret once the battle resumes, with its own sound.
+- Motion: mobs bob and tilt slightly, bosses pulse; while a boss winds up (its BOSS_WIND pause) dashed rings close in on its hull; phase changes add rings,
+  a core flash, line sparks and a light screen flash (still no boss text: boss tips stay off).
+- Sound: punchier turret shot, a throttled hit tick, stronger sounds for strong hits and crits, a crack on kills and a deep tail on big kills, and new
+  sounds for upgrades, evolutions and phase changes. All synthesized, and they follow the Sound FX switch.
+- Glow caching: mob art drawn with shadowBlur is drawn once per distinct picture into a small offscreen canvas and stamped after that; biomass dots use
+  cached glow sprites. The look is unchanged (checked pixel by pixel, cartoon and classic art).
+- Reduced motion (prefers-reduced-motion): keeps flashes, numbers and labels, drops recoil, squash, idle motion and hit-stop.
+
 ## Build 342: chapter themes, the Camp Armstrong story, boss moves (Dec 27 2026)
 Keith: "I want themes for each ten level chapter. It may be all mech, or all four, or two or three"; "The level and chapter titles have been so in your
 face ... rather than a plot"; "I like the order"; "Camp Armstrong it is"; "Titles and swaps work". This replaces build 341's lock of every level to two types.
