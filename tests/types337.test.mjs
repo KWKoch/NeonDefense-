@@ -55,7 +55,7 @@ await t('the loadout screen shows the level\'s kind and types and a tap changes 
   const P=R.P; P.wown=Object.assign({},P.wown,{laser:1}); P.en=99; P.prog={belt:{best:20,sel:21,perf:{},eclr:{},stars:{}}};
   for(const x of R.loadout().slice()) R.toggleEquip(x); R.toggleEquip('laser');
   R.preOpen(21,false,false); const el=w.document.getElementById('pre'); assert(el&&!el.hidden,'loadout open');
-  assert(/Chapter 3 · The Seeding/.test(el.textContent)&&/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Mech/.test(el.textContent),el.textContent.slice(0,200));
+  assert(/The Seeding/.test(el.textContent)&&/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Mech/.test(el.textContent),el.textContent.slice(0,200));
   const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lg'); assert(/Drill Beam/.test(el.textContent));
   R.preClose(); R.P.ver={}; assert.deepStrictEqual(errs,[]);
 });

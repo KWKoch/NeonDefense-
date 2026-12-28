@@ -103,7 +103,7 @@ face ... rather than a plot"; "I like the order"; "Camp Armstrong it is"; "Title
   types (CH_LEAD, first guesses) and the chapter's other types fill it out; no mob from outside the chapter's theme. The lead's health aim depends on how many
   types the chapter has (LVT_TGT: 2 types 65%, 3 types 55%, 4 types 50%; first guesses). Levels 1-5 keep their teaching rosters (meteors and darts too).
   Level 15 leads with mech and 16 with geo (at a geo lead, level 15 could not be won at any health: swarms and formations got through).
-- **Titles:** all 80 level titles from the approved list; level names carry no twist label any more. The loadout shows "Chapter n · Name" with the level's
+- **Titles:** all 80 level titles from the approved list; level names carry no twist label any more. The loadout shows the chapter name with the level's
   kind and types in small print.
 - **Story:** the moon base is Camp Armstrong (the first landing camp that grew into a city and kept the name); Halcyon is gone everywhere. Story lines follow
   the chapter beats: envoy taken (1), rocks at the dome (2), pods hatch living things (3), Earth goes quiet and the envoy's beacon pings from inside the Core

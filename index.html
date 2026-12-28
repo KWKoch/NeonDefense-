@@ -3894,7 +3894,7 @@ function alignRoster(ro,n,avail,uw){ if(n<=5) return ro; const t=lvType(n), ty=k
   for(let i=0;r.length<5&&i<LVT_W.keep2;i++) for(const q of oth) if(q[i]&&r.length<5) r.push(q[i]);
   return r.length>=2?r:ro; }
 function lvTypeHtml(n){ const t=lvType(n), nm=c=>'<b style="color:'+CLS[c].color+'">'+CLS[c].name+'</b>';   /* build 342: the chapter's name, then the mob types in small print */
-  return '<div class="lvt" style="margin:6px 0 2px;font-size:13px;opacity:.9">Chapter '+t.ch+' &middot; '+CH_NAME[t.ch-1]+'<br><small style="opacity:.8">'+(t.c>0?'Crowd level':t.c<0?'Heavy level':isBoss(n,'belt')?'Boss level':'Level')+' &middot; '+[t.l].concat(t.set.filter(c=>c!==t.l)).map(nm).join(' + ')+'</small></div>'; }
+  return '<div class="lvt" style="margin:6px 0 2px;font-size:12px;opacity:.9">'+CH_NAME[t.ch-1]+' &middot; <small style="opacity:.85">'+(t.c>0?'Crowd level':t.c<0?'Heavy level':isBoss(n,'belt')?'Boss level':'Level')+' &middot; '+[t.l].concat(t.set.filter(c=>c!==t.l)).map(nm).join(' + ')+'</small></div>'; }   /* one line, so the loadout still fits a phone screen */
 const BRD_RES={}; for(const k in BRD_INFO){ const r=BRD_INFO[k].r; BRD_RES[k]={k:r[0],b:r[1],e:r[2]}; }
 /* build 314 (Keith, Dec 26 2026: "Don't make a one to one of each faction (shield drones/phantoms) find a new mechanic for the new faction. Centipedes can
    actually impact the turrets speed of slew and it's fire rate", then "build them", with the ice shard at 1.5% every 4 s, "only after damage", "only to 125pct"):
@@ -10442,14 +10442,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 342</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 343</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=342; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=343; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
