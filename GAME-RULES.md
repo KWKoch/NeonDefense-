@@ -910,6 +910,15 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   the change: every boss level stays in its band (level 10 9 of 20, 20 15 of 30, 30-80 between 30% and 57%), so nothing was retuned.
   `tests/launch349.test.mjs` checks it.
 
+- **Boss shots leave the boss on every screen (Dec 28 2026, build 350).** "Still getting mothership projectiles that are coming from the sky not the shi[p]"
+  (level 10 screenshot on a tall phone). On a tall phone the field grows upward; anything spawned above y=0 used to be lifted to the top of the sky, so a boss
+  in the upper field threw its shots and drops from the top edge. What a boss brings in is never lifted: every boss's shots leave its hull with the muzzle
+  flash and its drops start inside it, on any screen height. The classic Mothership's darts, drops and orb volleys launch from its hull the same way.
+  `tests/bossfire350.test.mjs` runs every boss level on a 3:4 screen and a tall phone and fails if a shot or drop starts away from its boss.
+- **Boss health bar on the right (Dec 28 2026, build 350).** "Let's make boss health bar a vertical on the right hand side and not avoid the middle for boss
+  mechanics." The boss bar is a tall bar down the right edge, from below the base meter to just above the ozone, draining from the top, with the three phase
+  marks across it, the boss's name along its left side and the cyan outline while its shield holds. Nothing is drawn across the middle of the field for a boss.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
