@@ -896,6 +896,10 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   art style (the escort shield still works). Level 10 stays at 0.29 (10 of 20); elite 10 trim 1.63 -> 1.94 (4 of 8). `tests/boss321.test.mjs` checks it
   reaches the upper field.
 
+- **No landing marker for mortar shells (Dec 28 2026, build 348).** On the yellow dashed ring and crosshair around the Commander: "Remove that ring too". It was
+  the mortar shell's landing marker. A shell now shows only itself in flight and then its blast: no dashed ring, crosshair or target flash where it will land.
+  The aim reticle you see while dragging a weapon icon is unchanged. `tests/toon344.test.mjs` checks it.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
