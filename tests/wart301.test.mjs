@@ -13,6 +13,7 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
   w.Ads=new Proxy({},{get:(t,k)=>k==='busy'||k==='rewardAvailable'?false:noop}); }});
 await new Promise(r=>setTimeout(r,200));
 const w=dom.window, R=w.__rr, d=w.document; assert(R,'game loaded: '+errs.join(' | '));
+R.TOON.on=false;   /* build 351: these checks are for the vector and classic looks; the cartoon look (on by default) wins over both and has its own test, tests/toon351.test.mjs */
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const paint=cv=>{ const s0=strokes; R.wArtPaint(cv,1.2); assert(cv.isConnected,'painter fell back to the old icon for '+cv.dataset.wart); assert(strokes>s0,cv.dataset.wart+' drew nothing'); };
 await t('every weapon has battle artwork that draws, the turret too',()=>{ for(const wp of ['turret','mortar','laser','cryo','rail','saw','chain','field','mine']){ const div=d.createElement('div'); div.innerHTML=R.wArt(wp,20); d.body.appendChild(div);

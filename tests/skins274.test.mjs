@@ -28,6 +28,7 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
 }});
 await new Promise(r=>setTimeout(r,200));
 const w=dom.window, R=w.__rr; assert(R,'game loaded: '+errs.join(' | '));
+R.TOON.on=false;   /* build 351: these checks are for the vector and classic looks; the cartoon look (on by default) wins over both and has its own test, tests/toon351.test.mjs */
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const hex=h=>{ const v=parseInt(h.slice(1),16); return (v>>16&255)+','+(v>>8&255)+','+(v&255); };
 const turret=(id,rec)=>{ const sk=R.SKT.find(x=>x.id===id); rec.reset(); R.paintTurret(rec.ctx,{id:'sk_'+id,rgb:hex(sk.color),look:sk.look,r:sk.r||0,t:1.3,hot:0,recoil:0,over:0,n:3,sh:1,flash:0}); return rec.ops.join(''); };

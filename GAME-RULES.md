@@ -919,6 +919,16 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   mechanics." The boss bar is a tall bar down the right edge, from below the base meter to just above the ozone, draining from the top, with the three phase
   marks across it, the boss's name along its left side and the cyan outline while its shield holds. Nothing is drawn across the middle of the field for a boss.
 
+- **Cartoon turret, weapons and skins (Dec 28 2026, build 351).** "Let's go ahead and give the weapons turret and skins the artwork makeover that the mobs
+  have. Let's just go full in with the design style." With the Aliens: Cartoon switch on (the same switch as the mobs, so Classic reverts all of it), the
+  stock turret, every turret skin, the base weapons in battle and in the menus, the rounds and the mortar shell are drawn in the mobs' style: a thick dark ink
+  outline (only outside each shape, so thin parts keep their colour), shaded metal flattened into two hard cel bands, and the neon kept on top with an ink
+  line under it. The weapons' dark metal bodies become a light steel tinted with the weapon's colour. Round skins keep their own themed shapes, inked. The
+  classic painters are unchanged, and the cartoon look wins over vector art, as it does for the mobs. Geo mobs and the Hauler's rocks keep their art:
+  "Actually the geo mobs fit the vibe. Leave em." `tests/toon351.test.mjs` checks it.
+- **Toxic round (Dec 28 2026, build 351).** "The toxic round skin looks like sperm. Fix it." The Toxic round is a capsule of bubbling acid with bubbles
+  rising inside and two drops falling off behind, with no wriggling tail, the same size as a bolt and the same hits. `tests/toon351.test.mjs` checks it.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
