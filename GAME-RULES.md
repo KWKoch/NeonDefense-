@@ -1000,7 +1000,7 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
 - **7-day daily bonus, beside the ad daily chest (Dec 29 2026, builds 360-361).** Keith: "Also let's add a daily login bonus", then "Build it" on the 7-day
   plan; then (build 361) "Keep the watch to claim chest in addition to the logon reward chest. And day seven should just be gems. No card" and "Make the Gem
   reward 30 for day 7". The first menu visit of each day opens a claim screen with the week's calendar (not over the intro, a tip or the sign-in gate, and
-  only after a first clear); Shop > Daily shows the same bonus. Rewards: day 1 10 gems, day 2 15 gems, day 3 10 crystals, day 4 20 gems, day 5 15 crystals,
+  only after a first clear); Shop > Daily shows the same bonus as one compact row and the Daily chest is one too (build 363, so the tab still fits one screen). Rewards: day 1 10 gems, day 2 15 gems, day 3 10 crystals, day 4 20 gems, day 5 15 crystals,
   day 6 25 gems + 15 crystals, day 7 30 gems. No day pays a card. Missing a day starts the week over at day 1; after day 7 the next day is day 1 again.
   Free, no ad. Crystals are a random mix, the pass doubles them, and each claim pays 10 Season XP (SP.chest).
   The Daily chest stays as it was, a separate daily claim in Shop > Daily: 8 gems + 3 crystal drops behind a rewarded ad (pass: no ad, double crystals).

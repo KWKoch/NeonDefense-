@@ -220,6 +220,11 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 #ctlov .cbox{width:min(340px,100%); background:#05070c; border:1px solid var(--cyan); box-shadow:0 0 26px rgba(0,240,255,.4); border-radius:18px; padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; box-sizing:border-box}
 #ctlov .ch2{margin-top:2px}
 /* build 360: the daily bonus claim screen */
+/* build 363: Shop > Daily's daily bonus card is one row */
+.card.drow{flex-direction:row; align-items:center; gap:10px}
+.card.drow .dri{display:flex; flex-direction:column; gap:2px; flex:1; min-width:0}
+.card.drow .drs{font-size:12px; color:var(--dim)}
+.card.drow .btn{margin-top:0; flex:none}
 #dlyov{position:fixed; inset:0; z-index:72; background:rgba(0,0,0,.8); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box}
 #dlyov .dbox{width:min(380px,100%); background:#05070c; border:1px solid #ffc400; box-shadow:0 0 26px rgba(255,196,0,.35); border-radius:18px; padding:14px 14px 16px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; text-align:center}
 #dlyov h2{margin:0; font-size:20px; letter-spacing:.14em; text-transform:uppercase; color:#ffc400; text-shadow:0 0 10px rgba(255,196,0,.6)}
@@ -10016,11 +10021,11 @@ function shopHtml(){
   if(st==='skins') return h+skinsHtml()+'</div>';   /* build 271 (Keith: "Move skins to the shop"): prices and owned skins unchanged */
   if(st==='daily'){
   h+=skinPackHtml()+welcomeHtml();
-  { const dn=dlyNext(), dd=dn||Math.floor(+(P.lgn||{}).n)||0;   /* build 360: the daily bonus takes the chest's place */
-    h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily bonus</span><span class="chip" style="--c:#ffc400">Day '+dd+' of 7</span></div><div class="cv">'+(dn?'Today: '+dlyTxt(DLY[dn-1])+'.':'Claimed today. Tomorrow: '+dlyTxt(DLY[dd%7])+'.')+'</div>'
-    +'<button class="btn" data-dly="1" type="button" style="--c:#ffc400">'+(dn?'Claim day '+dn:'See the week')+'</button></div>'; }
-  h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
-    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
+  { const dn=dlyNext(), dd=dn||Math.floor(+(P.lgn||{}).n)||0;   /* build 360 daily bonus; build 363: one compact row so the Daily tab still fits one screen next to the chest */
+    h+='<div class="card drow" style="--c:#ffc400"><div class="dri"><span class="cn">Daily bonus</span><span class="drs">Day '+dd+' of 7 \u00b7 '+(dn?dlyTxt(DLY[dn-1]):'claimed')+'</span></div>'
+    +'<button class="btn" data-dly="1" type="button" style="--c:#ffc400">'+(dn?'Claim':'Week')+'</button></div>'; }
+  h+='<div class="card drow" style="--c:#ffc400"><div class="dri"><span class="cn">Daily chest</span><span class="drs">8 gems, '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled)':'')+', '+SP.chest+' Season XP</span></div>'   /* build 363: one row, like the bonus */
+    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open'+(pa?'':' <small>(watch ad)</small>'):'Tomorrow')+'</button></div>';
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
@@ -11205,14 +11210,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 362</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 363</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=362; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=363; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
