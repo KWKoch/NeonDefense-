@@ -444,15 +444,14 @@ async function runDevice(d, url, expectBuild) {
     await scr('fit-sheet-round', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:r:prism'; __rr.renderArmory(); });
     for (const k of ['t:dracula', 't:frank', 't:mummy', 'r:bat']) await scr('fit-sheet-' + k.replace(':', '-'), "__rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:" + k + "'; __rr.renderArmory();");
     await scr('fit-sheet-coal', () => { __rr.UI.nav = 'shop'; __rr.UI.stab = 'skins'; __rr.UI.gs = 's:r:w2coal'; __rr.renderArmory(); });   // build 308: Krampus removed (Keith), its Coal round stays   // build 284: winter shop skin, with its season line
-    await scr('fit-sheet-slot2', () => { const P = __rr.P; P.slot2 = 0; __rr.UI.gs = ''; __rr.UI.nav = 'arsenal'; __rr.UI.s2 = 1; __rr.renderArmory(); });   // build 286: the locked slot's two ways in
-    await page.evaluate(() => { __rr.UI.s2 = 0; });
+    await page.evaluate(() => { __rr.UI.gs = ''; __rr.UI.s2 = 0; });   // build 358: both slots open from the start, so the locked slot's sheet is gone
     // build 288: the loadout screen before a level, with the locked second slot as a plus, then its level 15 / price sheet; Start and every button on screen
     const preFit = () => page.evaluate(() => { const p = document.getElementById('pre'); if (!p || p.hidden) return { err: 'loadout screen not shown' }; const bad = [];
       for (const b of p.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) bad.push((b.textContent || b.dataset.p).trim().slice(0, 16)); } return { bad }; });
     await scr('fit-pre-level', () => { const R = __rr; R.P.slot2 = 0; R.P.wown = Object.assign({}, R.P.wown, { mortar: 1, laser: 1 }); R.P.en = Math.max(R.P.en | 0, 20); R.UI.nav = 'battle'; R.renderArmory(); R.preOpen(5, false); });
     const pf1 = await preFit(); chk('loadout screen before a level fits the screen', !pf1.err && !pf1.bad.length, JSON.stringify(pf1));
-    await scr('fit-pre-level-slot2', () => { document.querySelector('#pre [data-p="s2"]').click(); });
-    const pf2 = await preFit(); chk('loadout screen with the second slot sheet fits the screen', !pf2.err && !pf2.bad.length, JSON.stringify(pf2));
+    await scr('fit-pre-level-two', () => { const b = document.querySelector('#pre [data-p="eq"][data-w="laser"]'); if (b && !b.classList.contains('on')) b.click(); });   // build 358: both slots filled
+    const pf2 = await preFit(), nLo = await page.evaluate(() => __rr.loadout().length); chk('loadout screen with both slots filled fits the screen', !pf2.err && !pf2.bad.length && nLo === 2, JSON.stringify(pf2) + ' slots used ' + nLo);
     await page.evaluate(() => __rr.preClose());
     // build 302 (Keith: "replace the icons for the weapons in the menu with actual artwork"): Arsenal tabs, Battle loadout chips and the loadout screen
     // show each weapon as the battle draws it, in both looks; every art canvas has drawn pixels

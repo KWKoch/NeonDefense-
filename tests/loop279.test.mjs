@@ -53,26 +53,17 @@ await t('gems refill energy: a full bar for 20 gems, only when not full', async(
   assert(!R.buyEnergy(),'not when full'); R.P.en=0; assert(!R.buyEnergy(),'not without 20 gems'); assert.equal(R.P.en,0);
 });
 
-await t('second slot (build 309): one base defense until an elite level is cleared; no milestone at level 10 or on the win', async()=>{
-  R.P.slot2=0; R.P.st.ach={}; R.P.xpl=999; R.P.prog.belt.best=9; assert.equal(R.slotMax(),1);
-  R.toggleEquip('mortar'); R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar'],'only one weapon fits');
-  assert(/data-slot2/.test(R.loadoutHtml()),'locked slot shown'); assert(!/Lvl 15/.test(R.loadoutHtml()),'build 288: no level label on the slot'); assert(/lslot lock add[^>]*><svg class="pl"[\s\S]*?<span>Add<\/span>/.test(R.loadoutHtml()),'build 288: an empty slot with a plus');
-  winAt(10); assert.equal(R.slotMax(),1,'level 10 no longer opens it'); assert(!/slot/i.test(d.getElementById('overlay').innerHTML),'nothing about the slot on the win screen');
-  R.P.prog.belt.best=14; winAt(15); assert.equal(R.slotMax(),1,'build 309: level 15 no longer opens it');
-  R.P.prog.belt.best=24; R.P.prog.belt.perf={3:true}; winAt(3,true); assert.equal(R.slotMax(),2,'build 309: the first elite clear opens it'); assert(!/slot/i.test(d.getElementById('overlay').innerHTML),'no milestone on the win that opened it');
-  R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar','rail']);
+await t('second slot (build 358, Keith Dec 29 2026: "We need a second weapon slot opened when the first one opens"): both slots open from the start; no locked slot, no milestone', async()=>{
+  R.P.slot2=0; R.P.st.ach={}; R.P.xpl=0; R.P.prog.belt.best=1; R.P.prog.belt.eclr={}; assert.equal(R.slotMax(),2,'two slots on a fresh save');
+  for(const x of R.loadout().slice()) R.toggleEquip(x); R.toggleEquip('mortar'); R.toggleEquip('rail'); assert.deepEqual(R.loadout(),['mortar','rail'],'two weapons fit');
+  const h=R.loadoutHtml(); assert(!/data-slot2/.test(h),'no locked slot'); assert(!/lslot lock add/.test(h),'no Add plus');
+  winAt(10); assert.equal(R.slotMax(),2); assert(!/slot/i.test(d.getElementById('overlay').innerHTML),'nothing about the slot on the win screen');
 });
 
-await t('second slot (build 309): not in the Shop; tapping the locked slot shows clear an elite level, and the buy (800 gems or $6.99) from level 25 (build 313; was 20)', async()=>{
-  R.P.slot2=0; R.P.prog.belt.best=12; R.P.prog.belt.eclr={}; assert.equal(R.slotMax(),1); assert.equal(R.COST.slot2,800*R.GEMX,'build 301: x GEMX'); assert.equal(R.PRICES.slot2,'$6.99');
-  R.UI.stab='gems'; assert(!/Second base defense slot/.test(R.shopHtml()),'gone from the Shop'); assert(!/data-gem="slot2"/.test(R.shopHtml()));
-  R.UI.nav='arsenal'; R.renderArmory(); d.querySelector('[data-slot2]').click(); let h=R.loadoutHtml();
-  assert(/Elite clear or level 40/.test(h)&&/12\/25/.test(h)&&!/data-gem="slot2"/.test(h),'elite earn path, buy opens at 25');
-  R.P.prog.belt.best=25; h=R.loadoutHtml(); assert(/data-gem="slot2"/.test(h)&&/\$6\.99/.test(h),'both ways in from level 25'); assert.equal(R.UI.nav,'arsenal','stays in the Arsenal');
-  assert(h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().split(' ').length<=20,'short');
-  R.P.gems=800*R.GEMX-1; R.buyGems('slot2'); assert.equal(R.slotMax(),1,'not enough gems');
-  R.P.gems=800*R.GEMX+100; R.buyGems('slot2'); assert.equal(R.P.gems,100); assert.equal(R.slotMax(),2); assert(!/Beat level 15/.test(R.loadoutHtml()),'sheet closes once owned');
-  R.buyGems('slot2'); assert.equal(R.P.gems,100,'cannot buy twice');
+await t('second slot (build 358): never sold; the Shop, gems and money buy all refuse it', async()=>{
+  R.P.slot2=0; R.P.prog.belt.best=25; R.UI.stab='gems'; assert(!/Second base defense slot/.test(R.shopHtml()),'not in the Shop'); assert(!/data-gem="slot2"/.test(R.shopHtml()));
+  R.UI.nav='arsenal'; R.renderArmory(); assert(!d.querySelector('[data-slot2]'),'no locked slot to tap'); assert(!/data-gem="slot2"|data-sku="slot2"/.test(R.loadoutHtml()));
+  R.P.gems=800*R.GEMX+100; R.buyGems('slot2'); assert.equal(R.P.gems,800*R.GEMX+100,'gems not taken'); R.Billing.buy('slot2'); assert.equal(R.P.slot2|0,0,'money buy does nothing');
 });
 
 await t('lifetime XP for an older save starts from its first clears and stars', async()=>{ R.P.xpl=undefined; R.P.prog={belt:{best:12,sel:1,perf:{},eclr:{},stars:{1:7}}}; assert.equal(R.xpl(),12*10+3*5); });

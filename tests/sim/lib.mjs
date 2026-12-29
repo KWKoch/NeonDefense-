@@ -45,6 +45,8 @@ export function econ(R){
     let use=eq; for(const o of own) if(power(lv,[o])>power(lv,[use])) use=o;
     /* build 339 (Keith, Dec 27 2026: "Your high-level winning weapon estimates don't take into account mortar at all. Why is that? And let's fix that."):
        the second slot is earned by beating level 40, so from level 41 a player who owns two weapons takes both (mortar stays from the early game) */
+    /* build 358 (Keith, Dec 29 2026): both slots open from the start in the game. This model still equips one weapon until 41, so the power curve,
+       budgets and Rules check bands are unchanged; a retune for two slots waits on Keith (GAME-RULES.md, build 358). */
     if(n>40&&own.length>=2) return {lv,own:own.slice().sort((a,b)=>power(lv,[b])-power(lv,[a])).slice(0,2),owned:own,buying:eq};
     return {lv,own:use?[use]:[],owned:own,buying:eq};
   }

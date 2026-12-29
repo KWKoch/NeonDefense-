@@ -984,6 +984,15 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   win about half on first tries, and a turret-only build (weapon lines at 0) must lose there. Every other level keeps the turret-first aims, refit for
   the tune. The Rules check plays level 15 with the mixed build and checks that turret-only wins at most 2 in 10 at levels 15 and 18.
 
+- **Both base defense slots open together (Dec 29 2026, build 358).** Keith: "We need a second weapon slot opened when the first one opens." Both slots are
+  open from the start (slotMax is always 2), so the guided mortar buy after level 1 goes in the first slot and the second weapon (laser at account level 8,
+  cryo 15, railgun 24) can sit beside it instead of replacing it. Replaces build 309/313's "one base defense until elite" (earned by an elite clear or
+  level 40, bought from 25): the locked "+ Add" slot, its sheet and the gem/money buy are gone; the code and P.slot2 stay for old saves and receipts.
+  Measured effect (turret-first average player model, 10 runs each, one slot -> two): levels 1-8 unchanged (only the mortar is owned until the laser opens);
+  a player who buys the laser and keeps the mortar: level 10 boss 4 -> 10 wins, 12: 6 -> 10, 13: 6 -> 8, 14: 7 -> 10, 15: 3 -> 9, 17: 0 -> 8, 18: 0 -> 7;
+  the cryo buyer at 19: 3-4 -> 10. A player who keeps only the mortar is unchanged. Levels were not retuned (the sim model in tests/sim/lib.mjs still
+  equips one weapon until 41, so the Rules check bands are as before); a retune for two slots waits on Keith.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

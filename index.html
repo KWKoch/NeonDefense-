@@ -2183,7 +2183,10 @@ function xpl(){ if(!isFinite(+P.xpl)){ let v=0; for(const k in (P.prog||{})){ co
 const slot2Ach=()=>{ for(const k in (P.prog||{})) if(Object.keys(((P.prog[k]||{}).eclr)||{}).some(n=>(P.prog[k].eclr||{})[n])) return true; return false; };   /* build 309: any elite level cleared */
 const SLOT2_EARN_LV=40;   /* build 313: beating the Dreadnought on 40 also earns the second slot (a default in the 80-level plan) */
 const slot2Earned=()=>slot2Ach()||bestAny()>=SLOT2_EARN_LV;
-const slotMax=()=>(P.slot2||slot2Earned())?LOADMAX:1;
+/* build 358 (Keith, Dec 29 2026: "We need a second weapon slot opened when the first one opens"): both base defense slots are open from the start, the same
+   moment the first one is. The earn and buy paths above (elite clear, level 40, the gem and money buy) are no longer used; their code and P.slot2 stay so old
+   saves and receipts still load. */
+const slotMax=()=>LOADMAX;
 const loadout=()=>LOAD.filter((w,i)=>EQW.indexOf(w)>=0&&!shelved(w)&&LOAD.indexOf(w)===i).slice(0,slotMax());
 function toggleEquip(w){
   if(EQW.indexOf(w)<0||shelved(w)) return false; const cur=loadout(), i=cur.indexOf(w);
@@ -9502,7 +9505,7 @@ function adGems(){
 /* Test accounts: the owner's email can wipe its save and run the paid flows (starter pack, gem bundles) without being charged, to experience a brand-new player's path again and again. */
 const TEST_EMAILS=['keith.wyat.koch@gmail.com'];
 const isTestAcct=()=>!!(window.RRcloud&&RRcloud.user&&RRcloud.user.email&&TEST_EMAILS.indexOf(String(RRcloud.user.email).toLowerCase())>=0);
-const Billing={ready:false, buy(sku){ if(sku==='slot2'&&!slot2BuyOk()) return; if(onPortal()){ if(storeOn()&&typeof Ads.buy==='function') Ads.buy(sku,()=>grantSku(sku)); return; }   /* build 287: the portal's own store */
+const Billing={ready:false, buy(sku){ if(sku==='slot2'&&(slotMax()>=2||!slot2BuyOk())) return; if(onPortal()){ if(storeOn()&&typeof Ads.buy==='function') Ads.buy(sku,()=>grantSku(sku)); return; }   /* build 287: the portal's own store */
   if(isTestAcct()){ grantSku(sku); toast('Test purchase: nothing was charged'); return; } if(PAID_SOON){ toast('Coming soon'); return; } if(Billing.ready&&Billing.native) return Billing.native(sku,()=>grantSku(sku)); toast('Store purchases open with the Android and iOS release. Nothing was charged.'); }};
 function grantSku(sku){
   if(sku==='g100') P.gems+=100*GEMX; else if(sku==='g550') P.gems+=550*GEMX; else if(sku==='g1200') P.gems+=1200*GEMX;   /* build 301: same dollars, GEMX times the gems */
@@ -11135,14 +11138,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 357</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 358</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=357; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=358; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
