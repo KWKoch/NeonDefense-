@@ -855,6 +855,9 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Classic art: shaded solid parts. Vector art: the same shapes as a dark body with one clean neon edge. Same footprint, barrels and hits; the old painters
   stay in code. Test: tests/skins304.test.mjs.
 
+- **Glacier is the Cryo Core (Dec 29 2026).** Keith picked "2" (Cryo Core) from the new Glacier concepts: a steel cooling unit with a glowing cryo
+  cylinder and frost vents breathing mist, in cartoon, classic and vector looks. Same size, barrels and hits.
+
 - **The Shop is drawn in the game's own art (Dec 29 2026, build 367).** "Also let's improve the market visuals to match the art of the rest of the game".
   With the cartoon look on, the Shop tabs, crystals, crates, gems, chests, daily rows, boosts, revives, cards and skins are inked cartoon pictures (thick dark
   outline, flat bold colours, shine, soft glow), like the aliens and weapons; card tiles show the weapon each card belongs to. Classic and vector art stay

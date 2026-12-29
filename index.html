@@ -8455,6 +8455,16 @@ const SKP={
 /* build 308 (Keith, Dec 25 2026, picking from the concept sheets: "Ember C, Glacier none redo, Volt V, Phantom A, Bastion C, Reaper B, Nova B, Aurora A, kill pulsar,
    Dracula C, Frankenstein C, Mummy A, kill Krampus, Snowman B", then "Volt C"): the picked concepts replace the build 304 art. Phantom, Aurora, Mummy and Solar keep theirs. */
 Object.assign(SKP,{
+  /* Cryo Core (Keith, Dec 29 2026, picking from the new Glacier concepts: "2"): a steel cooling unit with a glowing cryo cylinder, frost vents breathing cold mist. */
+  glacier:P=>{ const {g,t,rgb}=P;
+   for(let k=0;k<5;k++){ const ph=(t*.5+k/5)%1, x=(k-2)*7+Math.sin(t+k)*2; tsGlow(g,x,14+ph*16,5+ph*6,'200,240,255',.35*(1-ph)); }
+   for(const sg of [-1,1]) P.body(tsPoly(tsMir([14,18,14,-2,24,2,24,18],sg)),-2,18,'150,170,190');
+   for(const sg of [-1,1]) for(let k=0;k<3;k++) P.hole(tsPoly(tsMir([16,4+k*4,22,5+k*4,22,6.5+k*4,16,5.5+k*4],sg)),.85);
+   P.barrels('twin');
+   P.body(tsPoly([-13,18,-13,-8,13,-8,13,18]),-8,18,'150,170,190');
+   const cyl=g2=>{ g2.beginPath(); g2.roundRect?g2.roundRect(-7,-5,14,20,4):g2.rect(-7,-5,14,20); };
+   cyl(g); g.fillStyle='rgba(10,30,50,.95)'; g.fill(); g.save(); cyl(g); g.clip(); const lq=g.createLinearGradient(-7,0,7,0); lq.addColorStop(0,'rgba(80,200,255,.5)'); lq.addColorStop(.5,'rgba(200,245,255,.95)'); lq.addColorStop(1,'rgba(80,200,255,.5)'); g.fillStyle=lq; g.fillRect(-7,-5+3*(.5+.5*Math.sin(t*2)),14,22); g.restore();
+   vLine(g,'200,245,255',cyl,1,.9); tsGlow(g,0,5,14,rgb,.6); },
   /* Plasma Globe (Keith: "Volt C"): a glass plasma ball on a metal base, live arcs reaching from its core to the glass. */
   volt:P=>{ const {g,t,rgb}=P, st=Math.floor(t*10);
    P.barrels('coil'); P.body(tsPoly([-14,19,-10,11,10,11,14,19]),11,19,'90,100,110');
@@ -11477,14 +11487,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 369</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 370</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=369; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=370; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
