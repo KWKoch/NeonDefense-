@@ -22,16 +22,17 @@ async function boot(store){
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({}); const R=w.__rr; const DAY=864e5;
 R.P.prem={}; R.P.sub=null;
-await t('no gem price; three money options with their prices', async()=>{
+await t('no gem price; the money options with their prices (one season and monthly; build 365 dropped yearly)', async()=>{
   assert.equal(R.COST.pass,undefined); const g=R.P.gems=5000; R.buyGems('pass'); assert.equal(R.P.gems,g,'gems cannot buy the pass'); assert(!R.premActive());
-  const h=R.seasonHtml(); assert(!/data-gem="pass"/.test(h)); for(const p of ['$4.99','$3.99','$29.99']) assert(h.includes(p),p); assert(/Best value/.test(h));
+  const h=R.seasonHtml(); assert(!/data-gem="pass"/.test(h)); for(const p of ['$4.99','$3.99']) assert(h.includes(p),p); assert(!h.includes('$29.99')&&!/Yearly/.test(h),'build 365 (Keith: "pull the yearly out"): no yearly option');
   assert(!/data-sku="pass/.test(h),'buttons wait for store billing (not the test account)');
 });
 await t('one season: premium for this season only', async()=>{ R.grantSku('pass'); assert(R.premActive()); R.P.prem={}; assert(!R.premActive()); });
-await t('monthly and yearly subscriptions keep premium on while they run and stack', async()=>{
+await t('monthly subscriptions keep premium on while they run and stack', async()=>{
   const now=Date.now(); R.grantSku('passm'); assert(R.premActive()); assert(Math.abs(R.P.sub.u-(now+30*DAY))<5000); assert.equal(R.P.sub.p,'m');
-  R.grantSku('passy'); assert.equal(R.P.sub.p,'y'); assert(Math.abs(R.P.sub.u-(now+395*DAY))<5000,'time adds on');
-  assert(/Yearly pass active until/.test(R.seasonHtml()));
+  R.grantSku('passm'); assert.equal(R.P.sub.p,'m'); assert(Math.abs(R.P.sub.u-(now+60*DAY))<5000,'time adds on');
+  const u=R.P.sub.u; R.grantSku('passy'); assert.equal(R.P.sub.u,u,'build 365: no yearly sku grants anything');
+  assert(/Monthly pass active until/.test(R.seasonHtml()));
   R.P.sub={p:'m',u:Date.now()-1000}; assert(!R.premActive(),'an ended subscription stops');
 });
 await t('the ownership vault keeps a subscription', async()=>{ R.P.sub={p:'y',u:Date.now()+10*DAY}; R.save(); const u=R.P.sub.u; R.P.sub=null; R.hydrate(JSON.stringify(Object.assign({},JSON.parse(w.localStorage.getItem('rave-rampart-v5')||'{}')))); assert(R.P.sub&&R.P.sub.u>=u-2000&&R.premActive(),'restored (the vault keeps the latest end it has seen)'); });

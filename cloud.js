@@ -115,6 +115,7 @@ else (async()=>{
       /* build 279: the bought second slot and lifetime XP are kept from either side; the featured level's daily claim from the newer day */
       if(a.eb||b.eb) o.eb=maxObj(a.eb,b.eb);
       { const sa=a.sub, sb=b.sub; if(sa||sb) o.sub=(+((sa||{}).u)||0)>=(+((sb||{}).u)||0)?sa:sb; }   /* build 281: the later-ending pass subscription */   /* build 280: best endless waves per world */
+      if(a.vip||b.vip) o.vip=Math.max(+a.vip||0,+b.vip||0); o.vipL=(a.vipL||b.vipL)?1:0; { const dd=x=>{ const q=String(x||'').split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }; if(a.vipDay||b.vipDay) o.vipDay=dd(a.vipDay)>=dd(b.vipDay)?a.vipDay:b.vipDay; }   /* build 365: VIP from either side */
       o.slot2=(a.slot2||b.slot2)?1:0; if(isFinite(+a.xpl)||isFinite(+b.xpl)) o.xpl=Math.max(+a.xpl||0,+b.xpl||0);
       { const fa=String(a.ftd||''), fb=String(b.ftd||''), dd=x=>{ const q=x.split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }; if(fa||fb) o.ftd=dd(fa)>=dd(fb)?fa:fb; }
       /* build 360: the daily bonus (lgn {d: day of the last claim, n: day of the week}) from the newer claim day; the same day keeps the further week day */
@@ -194,8 +195,8 @@ else (async()=>{
      sk is the equipped turret skin (rule published Dec 24 2026); if a write with sk is ever refused, it is sent again without it. */
   R.lbPost=async(world,rec)=>{ const u=auth.currentUser; if(!u) return false; const ref=F.doc(db,'leaderboards',world,'scores',u.uid);
     try{ const cur=await F.getDoc(ref); if(cur.exists()&&(+cur.data().score||0)>=rec.score) return false; }catch(e){}
-    const d={name:String(rec.name||'Pilot').slice(0,24),score:Math.floor(+rec.score||0),wave:Math.floor(+rec.wave||0),ts:Math.floor(+rec.ts||Date.now())}; if(rec.sk) d.sk=String(rec.sk).slice(0,16);
-    try{ await F.setDoc(ref,d); return true; }catch(e){ if(code(e)!=='permission-denied'||!d.sk) return false; delete d.sk; try{ await F.setDoc(ref,d); return true; }catch(e2){ return false; } } };
+    const d={name:String(rec.name||'Pilot').slice(0,24),score:Math.floor(+rec.score||0),wave:Math.floor(+rec.wave||0),ts:Math.floor(+rec.ts||Date.now())}; if(rec.sk) d.sk=String(rec.sk).slice(0,16); if(rec.vip==='s'||rec.vip==='g') d.vip=rec.vip;   /* build 365: VIP name colour (s silver, g gold) */
+    try{ await F.setDoc(ref,d); return true; }catch(e){ if(code(e)!=='permission-denied'||!(d.sk||d.vip)) return false; delete d.sk; delete d.vip; try{ await F.setDoc(ref,d); return true; }catch(e2){ return false; } } };
   R.lbTop=async(world,n)=>{ try{ const q=F.query(F.collection(db,'leaderboards',world,'scores'),F.orderBy('score','desc'),F.limit(n||10)); const r=await F.getDocs(q); return r.docs.map(x=>Object.assign({uid:x.id},x.data())); }catch(e){ return null; } };
   /* test accounts only (the game checks the email): delete this account's cloud save and clear the device copy, so the next load starts as a brand-new player on the same sign-in */
   R.reset=async()=>{ const u=auth.currentUser; if(!u) return false; freeze(); for(let i=0;busy&&i<100;i++) await new Promise(r=>setTimeout(r,50)); if(busy){ R.hold=false; return false; } try{ await F.deleteDoc(mine(u)); wipeLocal(); try{ localStorage.removeItem(SKEY); Object.keys(localStorage).filter(k=>/^nd[_-]/.test(k)&&k!==HINT).forEach(k=>localStorage.removeItem(k)); sessionStorage.removeItem('nd-synced'); }catch(e){} reload(); return true; }catch(e){ R.hold=false; return false; } };

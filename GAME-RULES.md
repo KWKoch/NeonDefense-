@@ -787,6 +787,20 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   Snowman turret and Snowball rounds for reaching wave 40 in endless (any world). The endless screen shows the goal until it is earned.
 - Folklore and generic looks only, never a trademarked character. Vector art on the VEC switch, inside the same turret and round footprint as every skin.
 
+## VIP and pop-up offers (Dec 29 2026, build 365)
+Keith shared Galaxy Defense's ad-removal card: "This is their ad removal plan. I like it." / "Plan it for Neon". Then on price: "let's make it $34.99", "pull the
+yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.test.mjs (portal side in tests/portal287.test.mjs).
+- **VIP:** $4.99 for 30 days (buying again adds 30 days) or $34.99 for life. No yearly option of anything: the $29.99 yearly pass is gone too.
+- **VIP is the ad removal:** no banners, no full-screen ads, and rewarded ads (revive, bonus crystals, wheel spin, free gems, rerolls) pay without playing.
+  Ad-free moved off the Season pass; the pass keeps its premium track and double daily bonus crystals.
+- **VIP perks:** +20 max energy (50 becomes 70 while it runs); 25 gems and 5 crystals of the player's pick once a day, on top of the 7-day daily bonus; a silver
+  name on the Endless leaderboard (gold for lifetime). Lifetime adds the Gold Commander turret skin, cosmetic only and never sold.
+- **Portals:** no VIP, no VIP skin and no pop-up offers on portal builds.
+- **Pop-up offers:** one when the app opens each day; a small gem pack beside Revive on every 3rd loss; one on the menu every 6 levels played (wins and losses).
+  The Season pass is offered first; once it is owned, gems. At least 10 minutes apart, 3 a day at most, never while an ad is due or playing (the banner hides
+  while an offer is up), never mid-battle, and only where purchases work. Payments stay simulated: only the test account can buy, and nothing is charged.
+- **Leaderboard rule:** the `vip` field ('s' or 'g') needs the build 365 Firestore leaderboard rule published; until then the game posts without it.
+
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
   describe them in words. Don't sim-test or build an idea he hasn't approved. Diagnosis sims of what's already shipped are fine.
@@ -809,6 +823,8 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   is where the interstitial comes and it's weird." The fifth win's full-screen ad plays first and the win screen (with the rewarded bonus crystals) opens when it
   closes; leaving the win screen never shows one. Still every fifth win only, never after a loss, never for pass holders, simulated on testing.
   Test: tests/inter252.test.mjs.
+- **VIP is the ad removal (Dec 29 2026, build 365; replaces "never for pass holders" above).** Season pass holders now see ads; VIP holders see none and
+  get rewarded-ad rewards without playing. See VIP and pop-up offers.
 
 ## Screens
 - **Level intro stays readable (Dec 18 and Dec 23 2026).** "make sure that the level info doesn't cover up the lvl number when introducing the level",

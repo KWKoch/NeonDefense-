@@ -371,6 +371,15 @@ async function runDevice(d, url, expectBuild) {
     const dlyPaid = await page.evaluate(g => (__rr.P.gems || 0) - g, g0); chk('Daily bonus: tapping Claim pays day 1 (10 gems)', dlyPaid === 10, 'paid ' + dlyPaid);
     await page.locator('#dlyov [data-dly="close"]').tap(); chk('Daily bonus: Continue closes it', await page.evaluate(() => !document.getElementById('dlyov')));
     await scr('06-shop', () => { __rr.UI.nav = 'shop'; __rr.renderArmory(); });
+    // build 365 (Keith: VIP like Galaxy Defense's ad removal, then "Both"): the VIP card on Gems, the VIP reward on Daily and a pop-up offer fit the phone
+    const inView = sel => page.evaluate(q => { const b = document.querySelector(q); if (!b) return 'missing ' + q; const r = b.getBoundingClientRect(); return (r.left < 0 || r.right > innerWidth + 1 || r.width < 40) ? q + ' off screen ' + Math.round(r.left) + '-' + Math.round(r.right) : ''; }, sel);
+    await scr('06c-shop-vip', () => { __rr.P.vip = 0; __rr.P.vipL = 0; __rr.UI.nav = 'shop'; __rr.UI.stab = 'gems'; __rr.renderArmory(); const c = document.querySelector('.vipc'); if (c) c.scrollIntoView({ block: 'center' }); });
+    { const v = await inView('.vipc'); chk('VIP card shows on Shop > Gems and fits', !v, v); }
+    await scr('06d-shop-vip-reward', () => { __rr.P.vip = Date.now() + 864e5; __rr.P.vipDay = ''; __rr.UI.nav = 'shop'; __rr.UI.stab = 'daily'; __rr.renderArmory(); const c = document.querySelector('.vipc'); if (c) c.scrollIntoView({ block: 'center' }); });
+    { const v = await inView('.vipc .vipd'); chk('VIP reward card shows on Shop > Daily with the crystal picks', !v, v); }
+    await scr('06e-offer', () => { __rr.P.vip = 0; __rr.UI.nav = 'battle'; __rr.renderArmory(); const o = __rr.ofrEl; o.innerHTML = __rr.ofrHtml(__rr.ofrPick()); o.hidden = false; });
+    { const v = await page.evaluate(() => { const b = document.querySelector('#ofrov .ocard'); if (!b) return 'no offer'; const r = b.getBoundingClientRect(); return (r.top < 0 || r.bottom > innerHeight + 1 || r.left < 0 || r.right > innerWidth + 1) ? 'offer off screen' : ''; }); chk('Pop-up offer fits on screen', !v, v); }
+    await page.evaluate(() => { __rr.ofrClose(); __rr.UI.stab = ''; __rr.renderArmory(); });
     // build 238: in-run card previews play on the Shop's card list
     await scr('06b-shop-cards', () => { for (const id of ['gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); } __rr.UI.nav = 'shop'; __rr.UI.stab = 'cards'; const t0 = Object.keys(__rr.CU_PRICE).find(k => __rr.CDEMO[k]); __rr.UI.gs = 'c:' + t0; __rr.renderArmory(); const c = document.querySelector('canvas[data-cd]'); if (c) c.scrollIntoView({ block: 'start' }); });
     const cdOk = await page.evaluate(async () => { const c = document.querySelector('canvas[data-cd]'); if (!c) return 'no preview'; await new Promise(r => setTimeout(r, 300)); const d = c.getContext('2d').getImageData(150, 75, 300, 150).data; let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 120) lit++; return lit > 50 ? '' : 'preview looks empty (' + lit + ' lit px)'; });

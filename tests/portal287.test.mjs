@@ -56,4 +56,10 @@ await t('the CrazyGames provider offers nothing for money until the invite setup
   const src=fs.readFileSync(REPO+'/portal/crazygames.js','utf8'); assert(/projectId:''/.test(src),'Xsolla setup empty'); assert(/storeAvailable=\(\)=>ready&&store&&signed&&!!XSOLLA\.projectId/.test(src));
 });
 
+await t('build 365: no VIP, no VIP skin and no pop-up offers on the portal', async()=>{
+  R.P.vip=Date.now()+864e5; R.P.vipL=1; assert(!R.vipActive()&&!R.adFree(),'VIP does nothing here'); assert.equal(R.enMax(),50); assert.equal(R.vipCardHtml(true),'');
+  assert(!/Gold Commander/.test(R.skinsHtml()),'lifetime VIP skin hidden'); R.P.ofr={}; assert(!R.ofrOk(),'no offers'); assert.equal(R.ofrLossHtml()+R.ofrLossHtml()+R.ofrLossHtml(),'');
+  R.P.vip=0; R.P.vipL=0;
+});
+
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

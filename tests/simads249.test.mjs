@@ -43,7 +43,7 @@ await t('the menu banner keeps its ad through tab changes until it has had 60 s'
 });
 w.Date.now=realNow0;
 await t('tapping a test banner pauses the run', async()=>{ const G=play(w,5); d.querySelector('#playad .simad').click(); assert.equal(G.state,'paused'); });
-await t('season pass holders see no banner', async()=>{ R.P.pass=Date.now()+86400000; play(w,5); assert(d.getElementById('playad').hidden); R.P.pass=0; });
+await t('VIP holders see no banner (build 365: was the season pass)', async()=>{ R.P.vip=Date.now()+86400000; play(w,5); assert(d.getElementById('playad').hidden); R.P.vip=0; });
 const realNow=w.Date.now.bind(w.Date); let off=0; w.Date.now=()=>realNow()+off;
 const lose=()=>{ const G=play(w,5); G.hp=0; R.gameOver(); G.revived=false; return G; };
 await t('closing the test rewarded ad early gives no revive', async()=>{

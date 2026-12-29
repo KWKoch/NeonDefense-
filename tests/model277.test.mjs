@@ -34,24 +34,24 @@ await t('1. the season pass shows no daily 15 gems and claiming it pays nothing'
   const g=R.P.gems=100; R.claim('pass'); assert.equal(R.P.gems,g); pass(false);
 });
 
-await t('2. one ad reroll per card pick, also for pass holders; the next pick gets its own', async()=>{
-  pass(true); const G=play(5); G.pickQ=2; G.rerolls=0; R.openCards(); assert.equal(G.state,'cards'); assert(!G.adRr);
+await t('2. one ad reroll per card pick, also for VIP holders (build 365: was pass holders); the next pick gets its own', async()=>{
+  R.P.vip=Date.now()+864e5; const G=play(5); G.pickQ=2; G.rerolls=0; R.openCards(); assert.equal(G.state,'cards'); assert(!G.adRr);
   assert(d.querySelector('[data-pick="ad"]'),'ad reroll offered');
   R.adReroll(); assert.equal(G.adRr,1,'reroll used'); assert(!d.querySelector('[data-pick="ad"]'),'no second ad reroll button'); assert(/Rerolled/.test(d.getElementById('shop').innerHTML));
   const before=G.offer.map(c=>c.id).join(); R.adReroll(); assert.equal(G.offer.map(c=>c.id).join(),before,'a second ad reroll does nothing');
   R.pickCard(0); assert.equal(G.state,'cards','next pick'); assert(!G.adRr,'reset for the next pick'); assert(d.querySelector('[data-pick="ad"]'),'ad reroll back for the new pick');
-  pass(false);
+  R.P.vip=0;
 });
 
 await t('3. (build 291, replaces Double) bonus crystals after every win, 15% of the win\'s crystals, no gems, no daily cap', async()=>{
-  pass(true); const tot=()=>['pow','tmp','cap'].reduce((a,t)=>a+R.cry(t),0);
+  R.P.vip=Date.now()+864e5; const tot=()=>['pow','tmp','cap'].reduce((a,t)=>a+R.cry(t),0);
   for(let i=0;i<3;i++){ winAt(5); const b=d.querySelector('#overlay [data-o="bonus"]'); assert(b,'offered on win '+(i+1)); assert(!d.querySelector('#overlay [data-o="double"]'),'no Double');
     const want=R.bonusAmt(R.G.lastGot); let exp=0; for(const t in R.G.lastGot) exp+=Math.ceil(R.G.lastGot[t]*0.15); assert.equal(want,exp); assert(/Bonus crystals/.test(b.textContent)&&!/\d/.test(b.textContent),'build 292: no amount on the button');
     const g=R.P.gems, c=tot(); b.click(); assert.equal(tot()-c,want,'paid the bonus'); assert.equal(R.P.gems,g,'no gems');
     assert.equal(R.P.rl[R.P.rl.length-1].bc,1,'run log marks the bonus win'); assert(/Bonus crystals added/.test(d.getElementById('overlay').innerHTML));
     const c2=tot(); R.bonusRewards(); assert.equal(tot(),c2,'once per win'); }
   assert.equal(R.BONUS_X,0.15);
-  pass(false);
+  R.P.vip=0;   /* build 365: VIP (was the pass) skips the ad */
 });
 
 await t('4. a Shop crate pays every crystal as the type the player picked', async()=>{

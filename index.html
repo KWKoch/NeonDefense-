@@ -456,7 +456,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .nav{flex:none; display:flex; gap:6px; padding:8px 0 2px; border-top:1px solid rgba(0,240,255,.18); margin-top:6px}
 .nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0 6px; background:transparent; border:1px solid transparent; border-radius:16px; color:var(--dim); font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; cursor:pointer}
 /* build 245 (Keith: "reduce the in game play screen enough to put ad space at the very top above the top info bar"): a 320x50 slot above the battle HUD.
-   It takes its height out of #stage, so the field scales down to fit (fit() measures the stage). Placeholder only for now; season pass holders never see it. */
+   It takes its height out of #stage, so the field scales down to fit (fit() measures the stage). Placeholder only for now; VIP holders (build 365; was season pass holders)) never see it. */
 #playad{flex:none; margin:0 auto 4px; height:66px; overflow:hidden; width:min(100%,320px); text-align:center; opacity:.92}
 #playad .adl{font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:2px}
 #playad .adb:has(.simad), #adban .adb:has(.simad){border:0}
@@ -509,9 +509,21 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .lbr .lbn{color:var(--dim); font-variant-numeric:tabular-nums}
 .lbr .lbsk{width:42px; height:29px}
 .lbr .lbp{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lbr .lbp.vs{color:#dfe7f0; text-shadow:0 0 6px rgba(220,232,245,.7)}   /* build 365: 30-day VIP */
+.lbr .lbp.vg{color:#ffd84a; text-shadow:0 0 8px rgba(255,216,74,.75)}   /* build 365: lifetime VIP */
+.vipd{display:flex; gap:6px; margin-top:8px}
+.vipd .btn{flex:1 1 0; min-width:0}
+#ofrov{position:fixed; inset:0; z-index:57; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); box-sizing:border-box}   /* build 365 offers fly over like the wheel */
+#ofrov[hidden]{display:none}
+#ofrov .ocard{position:relative; width:min(100%,340px); box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:10px; padding:18px 14px 12px; border-radius:16px; border:1px solid rgba(255,216,74,.6); background:#05070c; box-shadow:0 0 24px rgba(255,216,74,.3); text-align:center; animation:wfly .28s ease-out}
+#ofrov h3{margin:0; font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:.08em; text-transform:uppercase; color:#ffd84a; text-shadow:0 0 10px rgba(255,216,74,.5)}
+#ofrov .tclose{position:absolute; top:8px; right:8px}
+#ofrov .btn{width:100%}
+.ofrl{margin-top:6px}
 .lbr b{font-variant-numeric:tabular-nums; color:#ffd84a}
 .enrow{display:flex; gap:6px; justify-content:center; flex-wrap:wrap}
-.paythree{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px}   /* build 281 */
+.paythree{display:flex; gap:6px; margin-top:8px}   /* build 281; build 365: as many columns as buttons (the yearly pass is gone) */
+.paythree .btn{flex:1 1 0; min-width:0}
 .paythree .btn{position:relative; display:flex; flex-direction:column; align-items:center; gap:0; padding:4px 4px; min-height:0; line-height:1.15}
 .paythree span{font-size:10px; letter-spacing:.06em; text-transform:uppercase}
 .paythree b{font-size:14px}
@@ -1576,7 +1588,7 @@ const CHAIN_DMG=0.375, CHAIN_SPD=0.75;   /* chain lightning nerfs: damage is 75%
    so a dollar buys the same items and free gem earn (unchanged) goes GEMX times slower. Set from the Dec 25 gem audit: about 250 gems from the first 14
    levels (about an hour of battle) bought a 250-gem skin; at 3x that skin is 750. Gem rewards (levels, stars, achievements, chest, ads) are not scaled. */
 const GEMX=3;
-const EN_MAX=50, EN_COST=5, EN_REGEN=96*1000, EN_AD=5, EN_GEM=20*GEMX;   /* build 279 (Keith, Dec 24 2026, picked "Gems refill energy"): a full bar for EN_GEM gems */   /* 50 max, 5 per attempt (10 elite), ~8 min per attempt back, rewarded ad = +5 */
+const EN_MAX=50, VIP_EN=20, EN_COST=5, EN_REGEN=96*1000, EN_AD=5, EN_GEM=20*GEMX;   /* build 279 (Keith, Dec 24 2026, picked "Gems refill energy"): a full bar for EN_GEM gems */   /* 50 max, 5 per attempt (10 elite), ~8 min per attempt back, rewarded ad = +5 */
 /* build 353 (Keith, Dec 28 2026: "Raise the turret upgrade costs and nerf it too so that mortar has to do more damage"; "We need the defense weapons to carry
    more of the load so they matter more to the build and in run cards"): each Hard Hitter level adds 12% turret damage (was 18%), the mortar's shells start 40%
    stronger (20, was 14), and every turret upgrade costs TURRET_PRICE times as many crystals, so crystals pay off sooner in the weapons. */
@@ -2051,7 +2063,7 @@ function vaultOf(p){
   for(const k in (p.cm||{})) add('cm:'+k,p.cm[k]);
   for(const k in (p.own||{})) if(p.own[k]) add('world:'+k,1);
   const c=p.cmd; if(c&&c.own) for(const k in c.own) add('cmd:'+k,(+c.own[k]||0)+1);
-  add('pass',p.pass); add('starter',p.starter); add('slot2',p.slot2); if(p.sub&&+p.sub.u) add('sub'+(p.sub.p==='y'?'y':'m'),Math.floor(+p.sub.u/1000)); add('tester',p.tester); add('welcome',p.tw); for(const k in (p.rdm||{})) if(p.rdm[k]) add('rdm:'+k,1); for(const k in (p.tn||{})) if(p.tn[k]) add('tn:'+k,1);
+  add('pass',p.pass); add('starter',p.starter); add('slot2',p.slot2); add('vip',Math.floor((+p.vip||0)/1000)); add('vipL',p.vipL); if(p.sub&&+p.sub.u) add('sub'+(p.sub.p==='y'?'y':'m'),Math.floor(+p.sub.u/1000)); add('tester',p.tester); add('welcome',p.tw); for(const k in (p.rdm||{})) if(p.rdm[k]) add('rdm:'+k,1); for(const k in (p.tn||{})) if(p.tn[k]) add('tn:'+k,1);
   for(const k in (p.prem||{})) if(p.prem[k]) add('prem:'+k,1);
   for(const k in (p.cu||{})) if(p.cu[k]) add('cu:'+k,1); for(const k in (p.cb||{})) add('cb:'+k,p.cb[k]);
   for(const k in ((p.st||{}).ach||{})) add('ach:'+k,1);
@@ -2069,6 +2081,8 @@ function vaultHeal(){
     else if(t==='pass') P.pass=Math.max(+P.pass||0,n);
     else if(t==='starter') P.starter=1;
     else if(t==='slot2') P.slot2=1;
+    else if(t==='vip') P.vip=Math.max(+P.vip||0,n*1000);
+    else if(t==='vipL'){ P.vipL=1; skinP().own.t.vipgold=1; }
     else if(t==='subm'||t==='suby'){ const u=n*1000; if(!(P.sub&&+P.sub.u>=u)) P.sub={p:t==='suby'?'y':'m',u:u}; }
     else if(t==='tester') P.tester=1;
     else if(t==='welcome') P.tw=1;
@@ -2116,7 +2130,7 @@ function hydrate(s){
     if(!(+o.lvx>=2)){ for(const id of LONG2) if(+P.lv[id]>0) P.lv[id]=Math.round(+P.lv[id]*2); }   /* build 264: long lines carried over once at double the level, same power */
     if(!(+o.lvx>=3)){ for(const id of STEP2) if(+P.lv[id]>0) P.lv[id]=Math.round(+P.lv[id]*2); }   /* build 309: doubled lines carried over once at double the level, same power */
     P.lvx=3;
-    P.en=(o.enV===2&&isFinite(+o.en))?Math.max(0,Math.min(EN_MAX,+o.en)):EN_MAX; P.enT=+o.enT||Date.now();
+    P.en=(o.enV===2&&isFinite(+o.en))?Math.max(0,Math.min(EN_MAX+VIP_EN,+o.en)):EN_MAX;   /* build 365: room for VIP's bigger bar */ P.enT=+o.enT||Date.now();
     if(o.prog){ for(const k in o.prog){ const q=o.prog[k]||{}; P.prog[k]={best:Math.min(LEVELS,+q.best||0),sel:Math.max(1,Math.min(LEVELS,+q.sel||1)),perf:cutLv(q.perf),eclr:cutLv(q.eclr),stars:cutLv(q.stars),bw:cutBw(q.bw),ff:cutBw(q.ff)}; } P.own=Object.assign({belt:true},o.own); if(WORLDS.some(w=>w.id===o.world)) P.world=o.world; }
     else P.prog.belt={best:+o.best||0,sel:+o.sel||1,perf:{},eclr:{}};
     if(o.seenW&&typeof o.seenW==='object') P.seenW=o.seenW; if(o.cm&&typeof o.cm==='object') P.cm=o.cm;
@@ -6684,6 +6698,7 @@ const SKT=[
   /* build 284 (Keith, Dec 24 2026: "We can also do seasonal adds that are purchase / pass /achievement based", then "Build the winter set"):
      sw: the season a skin belongs to. It shows and can be bought or earned only in that season, and stays owned after. ea: earned by reaching that endless wave, never sold. */
   /* build 308 (Keith: "kill Krampus"): the Krampus skin is removed; its Coal round stays in the winter shop. */
+  {id:'vipgold',name:'Gold Commander',color:'#ffd84a',r:3,price:0,vip:1,look:{hull:'crown',brl:'cannon',side:'wings',fx:'halo'}},   /* build 365: lifetime VIP only, never sold */
   {id:'w2snowman',name:'Snowman',color:'#e6f4ff',r:2,price:0,sw:2,ea:40,look:{hull:'dome',brl:'twin',side:'orbs',fx:'pulse'}}
 ];
 const SKR=[
@@ -6705,7 +6720,7 @@ const SKR=[
 ];
 for(const x of SKT.concat(SKR)) x.price=(x.price||0)*GEMX;   /* build 303: gem prices x GEMX */
 const SEASON_SK={2:{t:'s2aurora',r:'s2frost'},3:{r:'s3spark'}};   /* build 308: no Season 3 turret skin (Pulsar removed) */   /* build 279: each season's pass skins; add the next season's pair (with its art) before it starts */
-const skSeen=(x,kind)=>(!!kind&&x.id!=='std'&&skinOwned(kind,x.id)&&!!(P.rdm&&P.rdm.allsk1))||!(x.ss>seasonNo())&&!(x.ss&&!storeOn()&&!(kind&&skinOwned(kind,x.id)))&&(!x.sw||x.sw===seasonNo()||!!(kind&&skinOwned(kind,x.id)));   /* a season's skins show in the Shop once that season has started; build 284: a seasonal shop or endless skin shows only in its season, or once owned */
+const skSeen=(x,kind)=>!(x.vip&&onPortal()&&!(kind&&skinOwned(kind,x.id)))&&((!!kind&&x.id!=='std'&&skinOwned(kind,x.id)&&!!(P.rdm&&P.rdm.allsk1))||!(x.ss>seasonNo())&&!(x.ss&&!storeOn()&&!(kind&&skinOwned(kind,x.id)))&&(!x.sw||x.sw===seasonNo()||!!(kind&&skinOwned(kind,x.id))));   /* build 365: the lifetime VIP skin stays off portals unless owned; a season's skins show in the Shop once that season has started; build 284: a seasonal shop or endless skin shows only in its season, or once owned */
 const swThru=n=>new Date(seasonEnd(n)-1).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Los_Angeles'});   /* last day a season's own skins can be bought or earned */
 /* build 284: this season's endless skins, granted the first time a run reaches their wave. Returns the names granted now. */
 function seasonEA(done){ const n=seasonNo(), got=[];
@@ -6722,7 +6737,7 @@ const skinOwned=(kind,id)=>id==='std'||!!skinP().own[kind][id];
 function skinAct(a){
   const [op,kind,id]=a.split(':'), L0=kind==='t'?SKT:SKR, sk=L0.find(x=>x.id===id); if(!sk||(kind!=='t'&&kind!=='r')) return;
   const k=skinP();
-  if(op==='buy'&&!skinOwned(kind,id)){ if(sk.ss||sk.ea||(sk.sw&&sk.sw!==seasonNo())) return;
+  if(op==='buy'&&!skinOwned(kind,id)){ if(sk.vip||sk.ss||sk.ea||(sk.sw&&sk.sw!==seasonNo())) return;
     if((P.gems||0)<sk.price){ toast('You need '+sk.price+' gems for '+sk.name+'. Play levels and claim daily rewards to earn more.'); return; }
     P.gems-=sk.price; k.own[kind][id]=1; k[kind]=id; logEv('skin',kind+':'+id); save(); Music.up(); toast(sk.name+' is yours and equipped.'); return;
   }
@@ -6732,12 +6747,13 @@ function skinsHtml(){
   /* build 271: skins live in the Shop as a tile grid; tap one for a big preview and Buy / Equip. Prices and owned skins unchanged. */
   const k=skinP(); let sheet='';
   const tile=(kind,x)=>{ const own=skinOwned(kind,x.id), on=k[kind]===x.id, key='s:'+kind+':'+x.id, sel=UI.gs===key;
-    const st=on?'Equipped':own?'Owned':x.ss?'Season pass':x.ea?'Endless wave '+x.ea:ico('gem',11)+x.price;
+    const st=on?'Equipped':own?'Owned':x.vip?'Lifetime VIP':x.ss?'Season pass':x.ea?'Endless wave '+x.ea:ico('gem',11)+x.price;
     if(sel) sheet=gSheet('<div class="sktile'+(on?' eq':'')+'" style="--c:'+x.color+'"><canvas class="'+(kind==='t'?'tprev':'rprev')+'" width="150" height="105" data-sk="'+x.id+'"></canvas>'
       +'<div class="skn">'+x.name+'</div>'+(x.sw&&!own?'<div class="skw">'+(x.ea?'Reach wave '+x.ea+' in Endless':'Winter only')+' · through '+swThru(x.sw)+'</div>':'')
       +(()=>{ const m=kind==='t'?x.mon&&SKR.find(q=>q.id===x.mon):SKT.find(q=>q.mon===x.id); return m?'<div class="note" style="margin:-2px 0 6px;text-align:center">Pairs with '+m.name+(kind==='t'?' rounds':'')+'</div>':''; })()
       +(on?'<button class="btn sm" type="button" disabled>Equipped</button>'
         :own?'<button class="btn sm" type="button" data-skin="eq:'+kind+':'+x.id+'" style="--c:'+x.color+'">Equip</button>'
+        :x.vip?'<button class="btn sm" type="button" disabled>Lifetime VIP</button>'
         :x.ss?'<button class="btn sm" type="button" disabled>Season pass</button>'
         :x.ea?'<button class="btn sm" type="button" disabled>Endless wave '+x.ea+'</button>'
         :'<button class="btn sm" type="button" data-skin="buy:'+kind+':'+x.id+'" style="--c:'+x.color+'"'+((P.gems||0)<x.price?' title="You have '+(P.gems||0)+' gems"':'')+'>'+ico('gem',11)+' '+x.price+'</button>')
@@ -8050,6 +8066,7 @@ function vRarity(g,r,rr,t){
   if(r>=1) vLine(g,rr,g2=>{ g2.beginPath(); g2.moveTo(-6,14); g2.lineTo(0,10); g2.lineTo(6,14); },1);
   if(r>=2) for(let k=0;k<2;k++){ const a=t*1.1+k*3.1416, px=Math.cos(a)*36, py=-4+Math.sin(a)*10; vLine(g,rr,tsPoly([px,py-3.5,px+2.4,py,px,py+3.5,px-2.4,py]),1); }
 }
+const tsStar=(cx,cy,R,r)=>{ const a=[]; for(let i=0;i<10;i++){ const q=-1.5708+i*.6283, d=i%2?r:R; a.push(cx+Math.cos(q)*d,cy+Math.sin(q)*d); } return tsPoly(a); };   /* build 365: a five-point star */
 const SKV={
   /* Ember: a forge. Pixel embers rise past swept wings, and a flame flickers in the core. */
   ember(g,o,rgb,t,r,rr,hot){
@@ -8108,6 +8125,14 @@ const SKV={
     vShape(g,rgb,tsPoly([-14,17,-16,4,-12,-4,-8,-14,-4,-6,0,-19,4,-6,8,-14,12,-4,16,4,14,17]),1.7);
     for(const p of [[-8,-14],[0,-19],[8,-14]]){ vLine(g,'255,255,255',vArc(p[0],p[1],1.4),.8); tsGlow(g,p[0],p[1],6,rgb,.5+.3*Math.sin(t*4+p[0])); }
     vLine(g,rgb,vArc(0,6,5.5),1.2); tsGlow(g,0,6,12+hot*4,rgb,.85);
+  },
+  /* Gold Commander (build 365, lifetime VIP only): a shield hull with a commander's star, laurel leaves on both sides and a slow dashed halo. */
+  vipgold(g,o,rgb,t,r,rr,hot){
+    g.save(); g.translate(0,4); g.rotate(t*.25); g.setLineDash([5,7]); vLine(g,rgb,vArc(0,0,33),1,.5); g.setLineDash([]); g.restore();
+    for(const sg of [-1,1]) for(let k=0;k<4;k++){ const x=sg*(19+k*3.2), y=15-k*7.5; vShape(g,rgb,tsPoly([x,y+4,x+sg*3.5,y,x,y-4,x-sg*2,y]),.9); }
+    vBarrels(g,o,rgb,'cannon',t,hot);
+    vShape(g,rgb,tsPoly([-14,17,-15,0,-9,-10,0,-14,9,-10,15,0,14,17]),1.7);
+    vLine(g,'255,255,255',tsStar(0,4,7,3),1); tsGlow(g,0,4,12+hot*4,rgb,.85);
   },
   /* Reaper: a skull shield with two swaying scythe blades and falling sparks. */
   reaper(g,o,rgb,t,r,rr,hot){
@@ -8303,6 +8328,13 @@ const SKP={
     P.body(tsPoly([-14,17,-16,4,-12,-4,-8,-14,-4,-6,0,-19,4,-6,8,-14,12,-4,16,4,14,17]),-19,17,'255,200,60');
     for(const p of [[-8,-14],[0,-19],[8,-14]]) P.mark(vArc(p[0],p[1],1.7),'255,255,255',p[0],p[1],5,.9);
     P.mark(vArc(0,7,5.2),'255,230,120',0,7,13+P.hot*4); },
+  /* Gold Commander (build 365, lifetime VIP only): a shield hull with a commander's star, laurel leaves and a slow ring of gold sparks. */
+  vipgold(P){ const {g,t,rgb}=P;
+    g.save(); g.translate(0,4); g.rotate(t*.25); for(let k=0;k<10;k++){ g.rotate(.6283); const d=tsPoly([-1.6,-30,0,-35,1.6,-30]); if(P.vec) vLine(g,rgb,d,.8,.5); else { d(g); g.fillStyle='rgba('+rgb+',.35)'; g.fill(); } } g.restore();
+    for(const sg of [-1,1]) for(let k=0;k<4;k++){ const x=sg*(19+k*3.2), y=15-k*7.5; P.part(tsPoly([x,y+4,x+sg*3.5,y,x,y-4,x-sg*2,y]),'255,214,90',y-4,y+4); }
+    P.barrels('cannon');
+    P.body(tsPoly([-14,17,-15,0,-9,-10,0,-14,9,-10,15,0,14,17]),-14,17,'255,200,60');
+    P.mark(tsStar(0,4,7,3),'255,250,220',0,4,12+P.hot*4,.95); },
   /* Reaper: a hooded cloak with a dark face and two burning eyes, and one scythe blade at its side. */
   reaper(P){ const {g,t,rgb}=P, sw=Math.sin(t*1.3)*.06;
     g.save(); g.translate(17,10); g.rotate(sw); P.part(tsPoly([-1,8,1,8,2,-26,0,-26]),'120,110,130',-26,8); P.part(g2=>{ g2.beginPath(); g2.moveTo(1,-25); g2.quadraticCurveTo(14,-30,20,-14); g2.quadraticCurveTo(12,-22,1,-20); g2.closePath(); },'225,230,245',-30,-14); g.restore();
@@ -9132,7 +9164,7 @@ function wheelRender(){
   let h='<div class="wcard"><button class="tclose" type="button" data-w="x" aria-label="Close">\u00d7</button><h3>Boost wheel</h3>'+wheelDisc();
   if(wLast) h+='<div class="wres" style="--c:'+WHEELBY[wLast].c+'">'+ico(WHEELBY[wLast].ic,16)+' <b>'+WHEELBY[wLast].name+'</b> '+WHEELBY[wLast].d+'</div>';
   if(ready) h+='<div class="wnote">'+(wLast?'':'<b>'+ready.name+'</b> ')+'Ready for your next level</div>';
-  else h+='<div class="wbtns"><button class="btn big" type="button" data-w="ad">'+(passActive()?'Spin':'Spin <small>(watch ad)</small>')+'</button>'
+  else h+='<div class="wbtns"><button class="btn big" type="button" data-w="ad">'+(adFree()?'Spin':'Spin <small>(watch ad)</small>')+'</button>'
     +(sp>0?'<button class="btn" type="button" data-w="use">Use a spin <small>('+sp+')</small></button>':'')+'</div>';
   if(spinsBuyable()) h+='<div class="wbuy"><button class="btn sm" type="button" data-w="b1">1 spin '+ico('gem',12)+SPIN_COST[1]+'</button><button class="btn sm" type="button" data-w="b5">5 spins '+ico('gem',12)+SPIN_COST[5]+'</button></div>';
   h+='<div class="wodds" aria-label="Odds">'+WHEEL.map(x=>'<div><i style="background:'+x.c+'"></i><span><b>'+x.name+'</b> '+x.d+'</span><em>'+x.p+'%</em></div>').join('')+'</div></div>';
@@ -9197,7 +9229,7 @@ function dropsHtml(got){
   if(!ks.length) return '';
   return '<div class="drops">'+ks.map(t=>'<span class="dcard" style="--g:'+CT[t].color+'" aria-label="'+got[t]+' '+CT[t].name+' crystals">'+ico('crystal',20)+'<b>+'+got[t]+'</b><i>'+CT[t].name+'</i></span>').join('')+'</div>';
 }
-function enLine(){ enTick(); return '<div class="stat1" title="Energy"><span style="color:var(--fg)">'+ico('bolt',16)+P.en+'/'+EN_MAX+'</span></div>'; }
+function enLine(){ enTick(); return '<div class="stat1" title="Energy"><span style="color:var(--fg)">'+ico('bolt',16)+P.en+'/'+enMax()+'</span></div>'; }
 /* build 279 (Keith, Dec 24 2026, picked the daily featured level): each day one level the player has already cleared in this world is featured.
    The first win on it that day pays a first clear's crystals and Season XP instead of a replay's. The pick is fixed for the day once made. */
 function featN(){ const pr=pw(P), best=Math.min(LEVELS,(pr&&pr.best)||0); if(best<1) return 0;
@@ -9236,14 +9268,14 @@ function win(){
     +(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')
     +enLine()
     +(welcomeReady()?'<div class="note" style="color:#ffc400;text-align:center;margin-top:6px"><b>Tester welcome package unlocked.</b> '+WELCOME.gems+' gems, '+welcomeCry()+' crystals, full energy'+(SEASON.free.indexOf(seasonNo())>=0?' and Season '+seasonNo()+' premium':'')+'.</div>':'')
-    +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(bonusAmt(G.lastGot)?'<button class="btn dbl" data-o="bonus" type="button">'+ico('crystal',16)+' Bonus crystals '+(passActive()?'':'<small>(watch ad)</small>')+'</button>':'')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
+    +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(bonusAmt(G.lastGot)?'<button class="btn dbl" data-o="bonus" type="button">'+ico('crystal',16)+' Bonus crystals '+(adFree()?'':'<small>(watch ad)</small>')+'</button>':'')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
   /* build 276 (Keith, Dec 24 2026): "When the interstitial hits every five levels, it needs to trigger before the end of level summary where the reward ad is".
      The fifth win's full-screen ad plays first; the results (with the rewarded Double button) open when it closes, so no ad ever follows a rewarded ad. */
   const showRes=()=>{ if(G.state!=='won') return; overlay.innerHTML=h; overlay.hidden=false; focusFirst(); };
   /* build 354 (Keith, Dec 28 2026: "The ad message isn't necessary"): no line under Continue telling the player an ad comes next.
   /* build 323: on an ad win, a victory card comes first (the title, the story line and the base left, no buttons but Continue); Continue plays the
      full-screen ad, and the results with the rewarded Double button open when it closes. The two ads never share a screen and the win is always seen first. */
-  if(G.adDue&&!passActive()){ G.adDue=false;
+  if(G.adDue&&!adFree()){ G.adDue=false;
     overlay.innerHTML='<div class="ovb vicc"><h1>'+(last?'Installment clear':(el?'Elite ':'Level ')+G.n+' clear')+'</h1>'+(tx?'<p class="sub">'+tx+'</p>':'')
       +'<div class="stat1"><span style="color:var(--red)">'+ico('heart',16)+Math.round(frac*100)+'%</span></div></div><div class="ovf"><button class="btn big" data-o="vcont" type="button" style="width:100%">Continue</button></div>';
     overlay.hidden=false; focusFirst(); G.vcont=()=>{ G.vcont=null; overlay.hidden=true; Ads.interstitial('level_end',showRes); };
@@ -9328,7 +9360,7 @@ function gameOver(){
   overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 fell on wave '+G.wave+' of '+G.NW+'</p>'
     +lossProgHtml(done,G.NW,prevB,newB,ffs,(pr.ff||{})[bk]|0,G.elite)+dropsHtml(got)+closerHtml(got,gem+ffg)
     +enLine()
-    +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow">'+((+P.rev||0)>0?'<button class="btn dbl" data-o="revtok" type="button">'+ico('heart',16)+' Use revive token <small>('+P.rev+' left)</small></button>':'')+'<button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(passActive()?'':'<small>(watch ad)</small>')+'</button></div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
+    +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow">'+((+P.rev||0)>0?'<button class="btn dbl" data-o="revtok" type="button">'+ico('heart',16)+' Use revive token <small>('+P.rev+' left)</small></button>':'')+'<button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(adFree()?'':'<small>(watch ad)</small>')+'</button>'+ofrLossHtml()+'</div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
   overlay.hidden=false; focusFirst();
 }
 function focusFirst(){ const b=overlay.querySelector('button.big')||overlay.querySelector('button'); if(b) b.focus({preventScroll:true}); }
@@ -9339,11 +9371,12 @@ function togglePause(){
     overlay.hidden=false; focusFirst();
   } else if(G.state==='paused'){ Ads.gameplayStart(); G.state='playing'; Music.resume(); overlay.hidden=true; $('pauseBtn').textContent='Pause'; }
 }
-/* build 252 (Keith, Dec 22 2026: "Add it that way"): an interstitial after every fifth win, never after a loss, never for season pass holders. The count lives
+/* build 252 (Keith, Dec 22 2026: "Add it that way"): an interstitial after every fifth win, never after a loss, never for VIP holders (build 365; was season pass holders). The count lives
    in the save (P.adw). Build 276: it plays before the win screen (see win()), so leaving the results never shows one. */
 const IST_EVERY=5;
-function istCount(){ if(passActive()) return false; P.adw=(P.adw|0)+1; return P.adw%IST_EVERY===0; }
+function istCount(){ if(adFree()) return false; P.adw=(P.adw|0)+1; return P.adw%IST_EVERY===0; }
 overlay.addEventListener('click',e=>{
+  { const k=e.target.closest('[data-sku]'); if(k){ Billing.buy(k.dataset.sku); return; } }   /* build 365: the loss screen's gem pack offer */
   const b=e.target.closest('[data-o]'); if(!b) return; const o=b.dataset.o;
   ovAct(b,o);
 });
@@ -9363,29 +9396,29 @@ function ovAct(b,o){
 }
 function toArmory(){ setTimeout(wantReward,0); achCheck(true);
   UI.nav='battle'; G.state='armory'; overlay.hidden=true; $('shop').hidden=true; Music.setIntensity(0); Music.menu();
-  P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS)); renderArmory(); showView('armory');
+  P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS)); renderArmory(); showView('armory'); setTimeout(ofrAfterLevel,600);
 }
 
 
 /* ================= energy + card economy ================= */
 const fmtT=ms=>{ const t=Math.ceil(ms/1000), m=Math.floor(t/60), r=t%60; return m+':'+(r<10?'0':'')+r; };
-function buyEnergy(){ enTick(); if(P.en>=EN_MAX) return false; if((P.gems||0)<EN_GEM){ toast('You need '+EN_GEM+' gems for full energy.'); return false; } P.gems-=EN_GEM; P.en=EN_MAX; P.enT=Date.now(); logEv('engem',''); save(); Music.up(); toast('Energy full'); renderArmory(); return true; }
-function grantAdEnergy(){ enTick(); if(P.en<EN_MAX){ P.en=Math.min(EN_MAX,P.en+EN_AD); if(P.en>=EN_MAX) P.enT=Date.now(); } save(); renderArmory(); }
+function buyEnergy(){ enTick(); if(P.en>=enMax()) return false; if((P.gems||0)<EN_GEM){ toast('You need '+EN_GEM+' gems for full energy.'); return false; } P.gems-=EN_GEM; P.en=enMax(); P.enT=Date.now(); logEv('engem',''); save(); Music.up(); toast('Energy full'); renderArmory(); return true; }
+function grantAdEnergy(){ enTick(); if(P.en<enMax()){ P.en=Math.min(enMax(),P.en+EN_AD); if(P.en>=enMax()) P.enT=Date.now(); } save(); renderArmory(); }
 /* ads hooks: pause loop + audio during an ad, refresh armory when a rewarded ad becomes available */
 Ads.onPause=()=>{ Music.pause(); };
 Ads.onResume=()=>{ Music.resume(); last=performance.now(); };
 Ads.onChange=()=>{ if(!armoryEl.hidden) renderArmory(); };
 Ads.onSimTap=()=>{ if(G.state==='playing') togglePause(); toast('Test ad tapped. A real ad would open the advertiser\u2019s page here.'); };
-function wantReward(){ if(P.en<EN_MAX) Ads.prepareReward(); }
+function wantReward(){ if(P.en<enMax()) Ads.prepareReward(); }
 function enTick(){
   const now=Date.now();
-  if(P.en>=EN_MAX){ P.en=EN_MAX; P.enT=now; return; }
+  if(P.en>=enMax()){ P.en=enMax(); P.enT=now; return; }
   if(now<P.enT){ P.enT=now; return; }
   const k=Math.floor((now-P.enT)/EN_REGEN);
-  if(k>0){ P.en=Math.min(EN_MAX,P.en+k); P.enT=P.en>=EN_MAX?now:P.enT+k*EN_REGEN; }
+  if(k>0){ P.en=Math.min(enMax(),P.en+k); P.enT=P.en>=enMax()?now:P.enT+k*EN_REGEN; }
 }
-const enNext=()=>P.en>=EN_MAX?0:Math.max(0,EN_REGEN-(Date.now()-P.enT));
-function useEnergy(c){ c=c||EN_COST; enTick(); if(P.en<c) return false; if(P.en>=EN_MAX) P.enT=Date.now(); P.en-=c; save(); return true; }
+const enNext=()=>P.en>=enMax()?0:Math.max(0,EN_REGEN-(Date.now()-P.enT));
+function useEnergy(c){ c=c||EN_COST; enTick(); if(P.en<c) return false; if(P.en>=enMax()) P.enT=Date.now(); P.en-=c; save(); return true; }
 /* build 235 (Keith, Dec 19 2026: "we need to give enough for lvl 1 win to get the mortar and let's force that purchase, and then the next should give enough
    for a second barrel"): a guided start. The first level 1 clear pays at least the mortar's price, and level 2 cannot start until the mortar is bought.
    The first level 2 clear pays at least a second barrel in Aurum, and level 3 cannot start until it is bought. While a step is waiting, other upgrades
@@ -9467,6 +9500,7 @@ function rlHeal(h){ const r=G.rl; if(r&&h>0) r.hl=(r.hl||0)+h; }   /* build 263:
 function rlDmg(k,d){ const r=G.rl; if(r&&d>0&&k) r.wd[k]=(r.wd[k]||0)+d; }
 const RL_LIVE={playing:1,paused:1,cards:1,shop:1};
 function rlEnd(res){
+  if(res==='win'||res==='loss') ofrLevelDone();   /* build 365 */
   try{ const r=G.rl; if(!r) return null;
     const lo=loadout(), tab={turret:1,base:1}; lo.forEach(w=>{ tab[w]=1; });
     const lv={}; for(const u of UPS){ const v=+P.lv[u.id]||0; if(tab[u.tab]&&v>0) lv[u.id]=v; }
@@ -9481,12 +9515,22 @@ function rlEnd(res){
 }
 function logEv(k,d){ try{ (P.ledger=P.ledger||[]).push({t:Date.now(),k:k,d:String(d||'')}); if(P.ledger.length>100) P.ledger.splice(0,P.ledger.length-100); }catch(e){} }
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-const passActive=()=>(P.pass||0)>Date.now()||premActive();   /* premium perks: the current season's premium track, or an old 30-day Neon Pass still running */
+const passActive=()=>(P.pass||0)>Date.now()||premActive();
+/* build 365 VIP (Keith, Dec 28-29 2026: Galaxy Defense's ad-removal card, "Plan it for Neon", then the prices "$34.99", no yearly, "Both"): VIP is $4.99 for
+   30 days or $34.99 for life. VIP skips every ad (banners and full-screen ads gone, rewarded ads pay without playing), adds VIP_EN max energy, pays a daily
+   VIP_DAY reward, shows a silver (30 days) or gold (lifetime) name on the Endless leaderboard, and lifetime adds the Gold Commander turret skin. Ad-free
+   moved here from the Season pass, which keeps its premium track and double daily bonus crystals. Never on portals (they earn from the portal's ads). */
+const VIP_DAYS=30, VIP_DAY={g:25,c:5};
+function vipLife(){ return !!P.vipL&&!onPortal(); }
+function vipActive(){ return !onPortal()&&(!!P.vipL||(+P.vip||0)>Date.now()); }
+function adFree(){ return vipActive(); }
+function enMax(){ return EN_MAX+(vipActive()?VIP_EN:0); }
+function vipName(){ return vipLife()?'g':vipActive()?'s':''; }   /* premium perks: the current season's premium track, or an old 30-day Neon Pass still running */
 
 /* ---- menu banner: one small display ad pinned at the very top of the menu screens, above the top bar and outside the scrolling content, so it is always on screen (never in a battle, never over a control). A fresh ad is requested each time the
    player switches to a different menu tab, but never more often than every BANNER_GAP ms (AdSense only allows a refresh that follows a player's own action, and a floor
    keeps fast tab flipping from counting as inflated impressions). Re-renders on the same tab keep the ad on screen without a new request. It stays off until BANNER_SLOT
-   holds the ad unit id from AdSense, and season pass holders never see it. ?adban=demo shows a plain placeholder for layout checks. ---- */
+   holds the ad unit id from AdSense, and VIP holders (build 365; was season pass holders) never see it. ?adban=demo shows a plain placeholder for layout checks. ---- */
 const BANNER_SLOT='';
 /* build 249: the old placeholder box is gone. With ADS_SIMULATED on in ads.js (testing site and APK) both banners show rotating test ads with real-ad timing;
    otherwise a banner shows only once BANNER_SLOT holds a real ad unit, and ?adban=demo shows a plain box for layout checks. */
@@ -9495,10 +9539,10 @@ const BANNER_NAVS=['arsenal','codex','shop'];
 const BANNER_GAP=60000;   /* build 252: every banner ad stays up at least 60 s before a tab change can replace it */
 let adBan=null, adNav='', adAt=0;
 const bannerAny=()=>!!(simAds()||BANNER_SLOT||/[?&]adban=demo/.test(location.search));
-function bannerOn(){ return !passActive()&&bannerAny()&&BANNER_NAVS.includes(UI.nav); }
+function bannerOn(){ return !adFree()&&!ofrOpen()&&bannerAny()&&BANNER_NAVS.includes(UI.nav); }
 /* in-run banner (build 245 box above the field): a fresh test ad at each level start, then one every Ads.SIM_BANNER_S seconds while it is on screen */
 let playAdStop=null;
-function playAdStart(){ const pa=$('playad'); if(!pa) return; pa.hidden=passActive()||!bannerAny(); if(playAdStop){ playAdStop(); playAdStop=null; }
+function playAdStart(){ const pa=$('playad'); if(!pa) return; pa.hidden=adFree()||!bannerAny(); if(playAdStop){ playAdStop(); playAdStop=null; }
   if(!pa.hidden&&simAds()) playAdStop=Ads.simRotate(pa.querySelector('.adb')); }
 function bannerBuild(){
   const el=document.createElement('div'); el.id='adban'; el.setAttribute('role','complementary'); el.setAttribute('aria-label','Advertisement');
@@ -9525,11 +9569,11 @@ const gemLine=g=>'<div class="stat1" style="color:var(--gemc)" title="Gems">'+ic
 let toastEl=null, toastT=0;
 function toast(t){ if(!toastEl){ toastEl=document.createElement('div'); toastEl.className='toast'; toastEl.setAttribute('role','status'); document.body.appendChild(toastEl); } toastEl.textContent=t; toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('on'),2600); }
 /* Real-money purchases need the store's billing (Google Play / App Store). On the web build nothing is charged; the Android/iOS builds replace Billing.buy and call grantSku on success. */
-const PRICES={starter:'$2.99',pass:'$4.99',passm:'$3.99',passy:'$29.99',g100:'$0.99',g550:'$4.99',g1200:'$9.99',slot2:'$6.99'};
+const PRICES={starter:'$2.99',pass:'$4.99',passm:'$3.99',vip:'$4.99',vipL:'$34.99',g100:'$0.99',g550:'$4.99',g1200:'$9.99',slot2:'$6.99'};
 /* build 281 (Keith, Dec 24 2026: "Let's make the pass money only. And offer a one time month, monthly, and annual"): the season pass is sold for money only.
    pass = this season once ($4.99); passm = a monthly subscription ($3.99, 20% under buying each season); passy = a yearly one ($29.99, half of 12 single seasons).
    A subscription keeps premium on while it runs (P.sub {p:'m'|'y', u: end ms}); the store renews it once real billing is in. */
-const SUB_DAYS={passm:30,passy:365};   /* kept for the store release; not shown while PAID_SOON is on */
+const SUB_DAYS={passm:30};   /* build 365 (Keith: "pull the yearly out"): no yearly option */   /* kept for the store release; not shown while PAID_SOON is on */
 const COST={slot2:800*GEMX};   /* build 281: the season pass is no longer sold for gems */   /* build 279: the second slot, about $7 at the gem packs' rate (550 for $4.99, 1200 for $9.99) */   /* gem price of the current season's premium track; only the pass can be bought with gems */
 const ADS_LIVE=false;   /* flip to true once a rewarded-ad provider is approved; until then Free gems is one plain claim a day */
 const AD_GEMS=3, AD_GEMS_DAY=ADS_LIVE?3:1;   /* free gems per watched ad, and how many ads per day pay out */
@@ -9566,13 +9610,54 @@ function grantSku(sku){
   else if(sku==='pass'){ P.prem=P.prem||{}; P.prem[seasonNo()]=1; }
   else if(SUB_DAYS[sku]){ const now=Date.now(), u=Math.max(now,(P.sub&&+P.sub.u)||0); P.sub={p:sku==='passy'?'y':'m',u:u+SUB_DAYS[sku]*864e5}; }
   else if(sku==='slot2') P.slot2=1;
-  else if(sku==='starter'&&!P.starter){ P.starter=1; P.gems+=150*GEMX; CTYPES.forEach(t=>cryAdd(t,8)); enTick(); P.en=Math.min(EN_MAX,P.en+25); }
-  logEv('sku',sku); save(); renderArmory();
+  else if(sku==='vip'){ const now=Date.now(); P.vip=Math.max(now,+P.vip||0)+VIP_DAYS*864e5; enTick(); }
+  else if(sku==='vipL'){ P.vipL=1; const k=skinP(); k.own.t.vipgold=1; k.t='vipgold'; enTick(); }
+  else if(sku==='starter'&&!P.starter){ P.starter=1; P.gems+=150*GEMX; CTYPES.forEach(t=>cryAdd(t,8)); enTick(); P.en=Math.min(enMax(),P.en+25); }
+  logEv('sku',sku); save(); renderArmory(); if(ofrOpen()) ofrClose();
 }
+/* build 365 VIP daily reward: VIP_DAY.g gems and VIP_DAY.c crystals of the player's pick, once a day, on top of the 7-day daily bonus */
+const vipDayReady=()=>vipActive()&&P.vipDay!==today();
+function vipDayClaim(t){ if(!vipDayReady()||CTYPES.indexOf(t)<0) return false; P.vipDay=today(); P.gems=(P.gems||0)+VIP_DAY.g; cryAdd(t,VIP_DAY.c); logEv('vipday',t); save(); Music.up(); toast('VIP reward: +'+VIP_DAY.g+' gems, +'+VIP_DAY.c+' '+CT[t].name); renderArmory(); return true; }
+function vipCardHtml(live){   /* Shop > Gems: what VIP gives and the two ways to buy it; Shop > Daily: the daily reward for VIP holders */
+  if(onPortal()) return '';
+  if(vipActive()){
+    const left=vipLife()?'Lifetime':'Until '+new Date(+P.vip).toLocaleDateString();
+    let h='<div class="card vipc" style="--c:#ffd84a"><div class="ct"><span class="cn">VIP reward</span><span class="chip" style="--c:#ffd84a">'+left+'</span></div>';
+    if(vipDayReady()) h+='<div class="cv">'+VIP_DAY.g+' gems and '+VIP_DAY.c+' crystals. Pick the crystal type.</div><div class="vipd">'+CTYPES.map(t=>'<button class="btn sm" type="button" data-vipd="'+t+'" style="--c:'+CT[t].color+'">'+CT[t].name+'</button>').join('')+'</div>';
+    else h+='<div class="cv">Claimed today. Back tomorrow.</div>';
+    return h+'</div>';
+  }
+  return '<div class="card vipc" style="--c:#ffd84a"><div class="ct"><span class="cn">VIP</span><span class="chip" style="--c:#ffd84a">No ads</span></div>'
+    +'<div class="cv">No ads anywhere, and rewarded ads pay without playing. +'+VIP_EN+' max energy. '+VIP_DAY.g+' gems and '+VIP_DAY.c+' crystals every day. A silver name on the Endless board, gold and the Gold Commander turret for lifetime.</div>'
+    +'<div class="paythree">'+[['vip','30 days'],['vipL','Lifetime']].map(([k,n])=>'<button class="btn'+(k==='vipL'?' best':'')+'" type="button" '+(live?'data-sku="'+k+'"':'disabled title="Store purchases open with the app release"')+'><span>'+n+'</span><b>'+PRICES[k]+'</b></button>').join('')+'</div></div>';
+}
+/* build 365 pop-up offers (Keith, Dec 29 2026, "Both"): one when the app opens each day, a small gem pack beside Revive on every OFR_LOSS-th loss,
+   and one every OFR_LV levels played. The pass comes first; with the pass owned, gems. At least OFR_GAP apart, OFR_DAY a day at most, never while an
+   ad is due or playing (the banner hides while an offer is up), never on portals, and only where purchases work. Saved as P.ofr. */
+const OFR_GAP=10*60*1000, OFR_DAY=3, OFR_LOSS=3, OFR_LV=6;
+var ofrEl=document.createElement('div'); ofrEl.id='ofrov'; ofrEl.hidden=true; ofrEl.setAttribute('role','dialog'); ofrEl.setAttribute('aria-modal','true'); ofrEl.setAttribute('aria-label','Offer'); document.body.appendChild(ofrEl);
+function ofrOpen(){ return !!ofrEl&&!ofrEl.hidden; }
+function ofrS(){ const o=P.ofr&&typeof P.ofr==='object'?P.ofr:(P.ofr={}); if(o.d!==today()){ o.d=today(); o.n=0; } o.n=o.n|0; o.t=+o.t||0; o.loss=o.loss|0; o.lv=o.lv|0; return o; }
+function ofrOk(){ const o=ofrS(); return !onPortal()&&moneyLive()&&o.n<OFR_DAY&&Date.now()-o.t>=OFR_GAP&&!G.adDue&&!(window.Ads&&Ads.busy); }
+function ofrPick(){ return passActive()?{sku:'g550',name:(550*GEMX)+' gems',txt:'Gems for crates, skins and energy.'}:{sku:'pass',name:'Season pass',txt:'The premium track, double daily bonus crystals and the season skins.'}; }
+function ofrMark(){ const o=ofrS(); o.n++; o.t=Date.now(); save(); }
+function ofrShow(why){
+  if(ofrOpen()||!ofrOk()||G.state!=='armory'||$('pre')&&!$('pre').hidden||!wheelEl.hidden||$('dlyov')&&!$('dlyov').hidden||document.getElementById('introov')||guideNeed()) return false;
+  const f=ofrPick(); ofrMark(); if(why==='open') ofrS().od=today();
+  ofrEl.innerHTML=ofrHtml(f); ofrEl.hidden=false; bannerPlace(); playAdStart(); const fb=ofrEl.querySelector('button.big'); if(fb) fb.focus({preventScroll:true}); return true;
+}
+function ofrHtml(f){ return '<div class="wcard ocard"><button class="tclose" type="button" data-of="x" aria-label="Close">\u00d7</button><h3>'+f.name+'</h3><div class="cv">'+f.txt+'</div>'
+    +'<button class="btn big" type="button" data-sku="'+f.sku+'" style="--c:#ffd84a"><span>Get it</span> <b>'+PRICES[f.sku]+'</b></button><button class="btn" type="button" data-of="x">Not now</button></div>'; }
+function ofrClose(){ ofrEl.hidden=true; ofrEl.innerHTML=''; bannerPlace(); playAdStart(); }
+ofrEl.addEventListener('click',e=>{ const b=e.target.closest('[data-of],[data-sku]'); if(!b){ if(e.target===ofrEl) ofrClose(); return; } if(b.dataset.sku){ Billing.buy(b.dataset.sku); return; } ofrClose(); });
+function ofrOnOpen(){ const o=ofrS(); if(o.od===today()) return; let k=0; const iv=setInterval(()=>{ k++; if(ofrS().od===today()||ofrShow('open')||k>=12) clearInterval(iv); },5000); }
+function ofrLevelDone(){ const o=ofrS(); o.lv++; if(o.lv>=OFR_LV) o.lvDue=1; }
+function ofrAfterLevel(){ const o=ofrS(); if(o.lvDue&&ofrShow('lv')){ o.lvDue=0; o.lv=0; save(); } }
+function ofrLossHtml(){ const o=ofrS(); o.loss++; if(o.loss%OFR_LOSS||!ofrOk()) return ''; ofrMark(); return '<button class="btn ofrl" type="button" data-sku="g100" style="--c:var(--gemc)">'+ico('gem',14)+' '+(100*GEMX)+' gems <b>'+PRICES.g100+'</b></button>'; }
 let rwBusy=false;
 function rewardFlow(name,grant){
   if(rwBusy) return;
-  if(passActive()){ grant(); return; }
+  if(adFree()){ grant(); return; }   /* build 365: VIP skips rewarded ads and still gets the reward */
   if(Ads.rewardAvailable()){ Ads.showReward(grant); return; }
   rwBusy=true; toast('Loading ad\u2026'); Ads.prepareReward(name); let n=0;
   const iv=setInterval(()=>{ n++; if(Ads.rewardAvailable()){ clearInterval(iv); rwBusy=false; Ads.showReward(grant); } else if(n>28){ clearInterval(iv); rwBusy=false; toast('No ad is ready right now. Try again in a moment.'); } },300);
@@ -9629,7 +9714,7 @@ function doRevive(){
     say('Base revived','Hold the line.');
   }
 }
-/* build 277 (Keith, Dec 24 2026, "2 agreed"): one ad reroll per card pick (free for pass holders, still one); the run's free reroll is separate */
+/* build 277 (Keith, Dec 24 2026, "2 agreed"): one ad reroll per card pick (free for VIP holders (build 365; was pass holders), still one); the run's free reroll is separate */
 function adReroll(){ if(G.state!=='cards'||G.adRr) return; rewardFlow('card_reroll',()=>{ if(G.state==='cards'&&!G.adRr){ G.adRr=1; G.offer=offerCards(); renderCards(); } }); }
 
 /* ================= testers, welcome package, season pass ================= */
@@ -9794,7 +9879,7 @@ const welcomeCry=()=>(PACKS.find(x=>x.id===WELCOME.pack)||{cry:0}).cry;
 const welcomeReady=()=>TESTERS_OPEN&&!!P.tester&&!P.tw&&Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=WELCOME.lvl);
 function claimWelcome(){
   if(!welcomeReady()) return false;
-  P.tw=1; P.gems=(P.gems||0)+WELCOME.gems; enTick(); P.en=Math.max(P.en,EN_MAX); P.enT=Date.now();
+  P.tw=1; P.gems=(P.gems||0)+WELCOME.gems; enTick(); P.en=Math.max(P.en,enMax()); P.enT=Date.now();
   const n=seasonNo(), prem=SEASON.free.indexOf(n)>=0; if(prem){ P.prem=P.prem||{}; P.prem[n]=1; }
   const got=spreadCry(welcomeCry()); cryAddMap(got);
   logEv('welcome',prem?'s'+n:''); save(); Music.up(); toast('Welcome aboard! You received '+WELCOME.gems+' gems and full energy'+(prem?', plus Season '+n+' premium':''));
@@ -9875,11 +9960,11 @@ function seasonHtml(){
     h+='<div class="spcol'+(t<=tier?' on':'')+(t===tier+1?' next':'')+'" role="listitem"><div class="spn">'+t+'</div>'+tile(false)+(pv?tile(true):'')+'</div>';
   }
   h+='</div></div>';
-  h+='<div class="sptrack-end"></div>'+'<div class="cv spx">Play to earn XP.'+(pv?' <b>Premium:</b> no ads, double chest and bonus crystals.':'')+'</div>';   /* build 271: short copy so the pass fits one screen */
+  h+='<div class="sptrack-end"></div>'+'<div class="cv spx">Play to earn XP.'+(pv?' <b>Premium:</b> double chest and bonus crystals.':'')+'</div>';   /* build 271: short copy so the pass fits one screen */
   /* build 277 (Keith, Dec 24 2026: "drop the 15 a day"): the pass no longer pays 15 gems a day, so it can't pay for the next season by itself */
   if(pv){ const live=moneyLive(), sub=P.sub&&+P.sub.u>Date.now()?P.sub:null;   /* Monthly and Yearly renew by themselves through the store */   /* build 281: money only, three ways to buy */
     if(sub) h+='<div class="note">'+(sub.p==='y'?'Yearly':'Monthly')+' pass active until '+new Date(+sub.u).toLocaleDateString()+'</div>';
-    else if(!pa) h+='<div class="paythree">'+[['pass','One season'],['passm','Monthly'],['passy','Yearly']].filter(x=>x[0]==='pass'||subsOn()).map(([k,n])=>'<button class="btn'+(k==='passy'?' best':'')+'" type="button" '+(live?'data-sku="'+k+'"':'disabled title="Store purchases open with the app release"')+'><span>'+n+'</span><b>'+PRICES[k]+'</b>'+(k==='passy'?'<i class="vtag best">Best value</i>':'')+'</button>').join('')+'</div>'; }   /* build 281: fits the Pass tab on one screen (Pixel 7 phone check) */
+    else if(!pa) h+='<div class="paythree">'+[['pass','One season'],['passm','Monthly']].filter(x=>x[0]==='pass'||subsOn()).map(([k,n])=>'<button class="btn'+(k==='passy'?' best':'')+'" type="button" '+(live?'data-sku="'+k+'"':'disabled title="Store purchases open with the app release"')+'><span>'+n+'</span><b>'+PRICES[k]+'</b>'+(k==='passy'?'<i class="vtag best">Best value</i>':'')+'</button>').join('')+'</div>'; }   /* build 281: fits the Pass tab on one screen (Pixel 7 phone check) */
   return h+'</div></div>';
 }
 
@@ -10058,12 +10143,14 @@ function shopHtml(){
     h+='<div class="card drow" style="--c:#ffc400"><div class="dri"><span class="cn">Daily bonus</span><span class="drs">Day '+dd+' of 7 \u00b7 '+(dn?dlyTxt(DLY[dn-1]):'claimed')+'</span></div>'
     +'<button class="btn" data-dly="1" type="button" style="--c:#ffc400">'+(dn?'Claim':'Week')+'</button></div>'; }
   h+='<div class="card drow" style="--c:#ffc400"><div class="dri"><span class="cn">Daily chest</span><span class="drs">8 gems, '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled)':'')+', '+SP.chest+' Season XP</span></div>'   /* build 363: one row, like the bonus */
-    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open'+(pa?'':' <small>(watch ad)</small>'):'Tomorrow')+'</button></div>';
+    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open'+(adFree()?'':' <small>(watch ad)</small>'):'Tomorrow')+'</button></div>';
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
-    +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
+    +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(adFree()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
+  if(vipActive()) h+=vipCardHtml(true);
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
   return h+'</div>'; }
   const payLive=moneyLive();
+  if(!vipActive()) h+=vipCardHtml(payLive);   /* build 365 */
   if(isTestAcct()&&!P.starter) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Starter pack</span><span class="chip" style="--c:var(--gemc)">Test purchase</span></div><div class="cv">'+(150*GEMX)+' gems, 8 crystals of every type and 25 energy. Test account: nothing is charged.</div><button class="btn" data-sku="starter" type="button" style="--c:var(--gemc)">Buy starter pack <small>'+PRICES.starter+'</small></button></div>';
   /* build 286: the second slot is no longer offered in the Shop; it is bought from the locked slot in the Arsenal */
   const gb=[['g100',100*GEMX],['g550',550*GEMX],['g1200',1200*GEMX]], gt=valTags(gb.map(b=>[b[1],parseFloat(PRICES[b[0]].replace(/[^0-9.]/g,''))]));
@@ -10119,7 +10206,7 @@ const TABICO={skins:'gem',command:'bolt',turret:'turret',base:'frt',mine:'mine',
 const NAVS=[['arsenal','Arsenal','pow'],['codex','Codex','eye'],['battle','Battle','aim'],['shop','Shop','gem']];
 function fillEnergy(){
   enTick(); const cost=UI.elite&&UI.nav==='battle'?EN_COST*2:EN_COST, nx=enNext();
-  const box=$('enBox'); if(box) box.innerHTML=ico('bolt',16)+P.en+'/'+EN_MAX+(P.en>=EN_MAX?'':'<small>'+fmtT(nx)+'</small>');
+  const box=$('enBox'); if(box) box.innerHTML=ico('bolt',16)+P.en+'/'+enMax()+(P.en>=enMax()?'':'<small>'+fmtT(nx)+'</small>');
   const d=armoryEl.querySelector('button[data-act="deploy"]');
   if(d){ const lk=d.dataset.lock==='1'; d.disabled=lk||P.en<cost; d.innerHTML=lk?ico('lock',18)+'Locked':(P.en<cost?ico('bolt',18)+fmtT(nx):'Battle '+ico('bolt',18)+cost); }
 }
@@ -10194,7 +10281,7 @@ function endlessOver(){
   if(typeof leagueRun==='function') leagueRun(done);
   const sp=spAdd(Math.min(30,SP.replay*Math.floor(done/5)));
   if(G.rl) G.rl.ex=1; rlEnd('loss'); logEv('endless',done+' '+wid); save();
-  if(nb&&done>0&&window.RRcloud&&RRcloud.lbPost){ const sk=(skinP().t)||'std'; RRcloud.lbPost(wid,{name:lbName(),score:done,wave:done,ts:Date.now(),sk:sk}).then(()=>lbFetch(true)).catch(()=>{}); }
+  if(nb&&done>0&&window.RRcloud&&RRcloud.lbPost){ const sk=(skinP().t)||'std'; RRcloud.lbPost(wid,Object.assign({name:lbName(),score:done,wave:done,ts:Date.now(),sk:sk},vipName()?{vip:vipName()}:{})).then(()=>lbFetch(true)).catch(()=>{}); }
   overlay.innerHTML='<div class="ovb"><h1>Endless run over</h1><p class="sub">'+G.wd.name+' \u00b7 '+done+' wave'+(done===1?'':'s')+' cleared</p>'
     +'<div class="stat1"><span>'+(nb?'<em>New best</em>':'Best: '+prev)+'</span></div>'+dropsHtml(got)+gemLine(gem)+(eaGot.length?'<div class="stat1" style="color:#e6f4ff">'+eaGot.join(' and ')+' unlocked</div>':'')+(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')+enLine()+'</div>'
     +'<div class="ovf"><div class="obtns"><button class="btn" data-o="armory" type="button">Home</button><button class="btn big" data-o="endless" type="button">Again</button></div></div>';
@@ -10208,7 +10295,7 @@ function endlessHtml(){
     +leagueHtml()   /* build 309: the weekly league */
     +'<div class="lb" role="list" aria-label="Leaderboard"><div class="lbh">Top pilots</div>';
   if(rows&&rows.length){ const me=(window.RRcloud&&RRcloud.user&&RRcloud.user.uid)||''; rows.slice(0,10).forEach((r,i)=>{ const sk=SKT.find(x=>x.id===r.sk)?r.sk:'std';
-      h+='<div class="lbr'+(r.uid===me?' me':'')+'" role="listitem"><span class="lbn">'+(i+1)+'</span><canvas class="tprev lbsk" width="150" height="105" data-sk="'+sk+'" aria-hidden="true"></canvas><span class="lbp">'+String(r.name||'Pilot').replace(/[<>&"]/g,'')+'</span><b>'+(r.wave|0)+'</b></div>'; }); }
+      h+='<div class="lbr'+(r.uid===me?' me':'')+'" role="listitem"><span class="lbn">'+(i+1)+'</span><canvas class="tprev lbsk" width="150" height="105" data-sk="'+sk+'" aria-hidden="true"></canvas><span class="lbp'+(r.vip==='g'?' vg':r.vip==='s'?' vs':'')+'">'+String(r.name||'Pilot').replace(/[<>&"]/g,'')+'</span><b>'+(r.wave|0)+'</b></div>'; }); }
   else h+='<div class="note">'+(rows===null?'Loading\u2026':'No runs yet. Be the first.')+'</div>';
   return h+'</div></div>';
 }
@@ -10621,7 +10708,7 @@ armoryEl.addEventListener('click',e=>{
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-skpack],[data-dly],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
+  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-skpack],[data-dly],[data-vipd],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
@@ -10655,6 +10742,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.claim){ claim(t.dataset.claim); return; }
   if(t.dataset.welcome){ claimWelcome(); return; }
   if(t.dataset.skpack){ claimSkinPack(); return; }   /* build 328 */
+  if(t.dataset.vipd){ vipDayClaim(t.dataset.vipd); return; }   /* build 365 */
   if(t.dataset.dly){ dlyOpen(); return; }   /* build 360: Shop > Daily opens the daily bonus */
   if(t.dataset.gift){ claimGift(); return; }
   if(t.dataset.tier){ const q=t.dataset.tier.split(':'); spClaim(+q[0],q[1]==='p'); return; }
@@ -10915,7 +11003,7 @@ const lvStat=c=>{ const t=c.txt(1).replace(/^[+-]?[\d.]+%?s?\s+/,''); return t.c
 const lvTxt=(c,l)=>lvStat(c)+' \u00b7 '+(l?'Lv '+l+' \u2192 ':'')+'Lv '+(l+1);
 const WIC={turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',laser:'laser',cryo:'cryo',saw:'saw',rail:'rail',mortar:'mortar'};
 function renderCards(){
-  const rr=G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':G.adRr?'<button class="btn" type="button" disabled>Rerolled</button>':'<button class="btn" data-pick="ad" type="button">Reroll '+(passActive()?'':'<small>(ad)</small>')+'</button>';
+  const rr=G.rerolls>0?'<button class="btn" data-pick="re" type="button" aria-label="Reroll, '+G.rerolls+' left">Reroll '+G.rerolls+'</button>':G.adRr?'<button class="btn" type="button" disabled>Rerolled</button>':'<button class="btn" data-pick="ad" type="button">Reroll '+(adFree()?'':'<small>(ad)</small>')+'</button>';
   let h='<div class="wrap"><div class="ahead"><h1>Level up</h1><div class="fhr"><span class="note">Wave '+G.wave+(G.endless?'':'/'+G.NW)+(G.pickQ>0?' \u00b7 +'+G.pickQ:'')+'</span>'+rr+'</div></div><div class="pickgrid">';
   G.offer.forEach((c,i)=>{
     const wc=WEAPN[c.w], l=bst(c.id), tcol=RAR[c.t-1].color;
@@ -11149,7 +11237,7 @@ if(!WGL.on) WGL.unsupported=true; else if(QUAL.lv) QUAL.set(QUAL.lv,false);   /*
 applyCaps();   /* build 313: line lengths follow the best level reached */
 P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS));
 setMode('auto');
-renderArmory(); showView('armory'); wantReward(); Ads.loadingDone();
+renderArmory(); showView('armory'); wantReward(); Ads.loadingDone(); ofrOnOpen();
 /* ================= opening cinematic =================
    A short scripted film drawn on its own canvas (build 318, Keith's 2099 story): Camp Armstrong (build 342; was Halcyon) under the Earth, our envoy ship launching, the Mothership
    catching it in a beam, the Reavers' rocks falling on the base, and RAVE waking up. It plays once on a new
@@ -11237,20 +11325,20 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={QUAL:QUAL,glNote:glNote,WGL:WGL,SPR:SPR,POLISH:POLISH,SHC:SHC,GLOW:GLOW,glowSet:glowSet,get tab(){ return tab; },set tab(v){ tab=v; },wNew:wNew,anyWNew:anyWNew,WNEW_TXT:WNEW_TXT,TOON:TOON,drawShell:drawShell,toonCtx:toonCtx,toonRound:toonRound,tcFlat:tcFlat,tcParse:tcParse,WART_DRAW:WART_DRAW,WCOL:WCOL,DEF_FILL:DEF_FILL,onCtx:onCtx,neon:neon,hexRgb:hexRgb,bossBarBox:bossBarBox,BOSS_BAR:BOSS_BAR,LCH:LCH,bossShoot:bossShoot,bossLaunch:bossLaunch,lchTick:lchTick,HAUL_MASS_R:HAUL_MASS_R,HAUL_VK:HAUL_VK,HAUL_MASS_HP:HAUL_MASS_HP,HAUL_ROCKS:HAUL_ROCKS,HAUL_TOP:HAUL_TOP,haulTick:haulTick,TOON:TOON,toonKey:toonKey,CH_NAME:CH_NAME,CH_THEME:CH_THEME,ELITE_BOSS_XK:ELITE_BOSS_XK,ELITE_BOSS_X:ELITE_BOSS_X,LVT_W:LVT_W,lvtW:lvtW,alignRoster:alignRoster,blast:blast,isArmored:isArmored,loneK:loneK,LONE_X:LONE_X,MT_ARM:MT_ARM,CRW_W:CRW_W,lvType:lvType,VER:VER,verOf:verOf,verNext:verNext,verHtml:verHtml,alignRoster:alignRoster,rosterType:rosterType,mtOf:mtOf,mtMul:mtMul,MT_X:MT_X,CRW:CRW,broShare:broShare,LVCNT:LVCNT,coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={vipActive:vipActive,vipLife:vipLife,vipName:vipName,adFree:adFree,enMax:enMax,vipDayReady:vipDayReady,vipDayClaim:vipDayClaim,vipCardHtml:vipCardHtml,ofrShow:ofrShow,ofrS:ofrS,ofrOk:ofrOk,ofrOpen:ofrOpen,ofrClose:ofrClose,ofrLossHtml:ofrLossHtml,ofrLevelDone:ofrLevelDone,ofrAfterLevel:ofrAfterLevel,ofrOnOpen:ofrOnOpen,ofrHtml:ofrHtml,ofrPick:ofrPick,LB:LB,endlessHtml:endlessHtml,VIP_EN:VIP_EN,VIP_DAY:VIP_DAY,OFR_GAP:OFR_GAP,OFR_DAY:OFR_DAY,PRICES:PRICES,SKT:SKT,skinAct:skinAct,rewardFlow:rewardFlow,bannerOn:bannerOn,istCount:istCount,toArmory:toArmory,ofrEl:ofrEl,QUAL:QUAL,glNote:glNote,WGL:WGL,SPR:SPR,POLISH:POLISH,SHC:SHC,GLOW:GLOW,glowSet:glowSet,get tab(){ return tab; },set tab(v){ tab=v; },wNew:wNew,anyWNew:anyWNew,WNEW_TXT:WNEW_TXT,TOON:TOON,drawShell:drawShell,toonCtx:toonCtx,toonRound:toonRound,tcFlat:tcFlat,tcParse:tcParse,WART_DRAW:WART_DRAW,WCOL:WCOL,DEF_FILL:DEF_FILL,onCtx:onCtx,neon:neon,hexRgb:hexRgb,bossBarBox:bossBarBox,BOSS_BAR:BOSS_BAR,LCH:LCH,bossShoot:bossShoot,bossLaunch:bossLaunch,lchTick:lchTick,HAUL_MASS_R:HAUL_MASS_R,HAUL_VK:HAUL_VK,HAUL_MASS_HP:HAUL_MASS_HP,HAUL_ROCKS:HAUL_ROCKS,HAUL_TOP:HAUL_TOP,haulTick:haulTick,TOON:TOON,toonKey:toonKey,CH_NAME:CH_NAME,CH_THEME:CH_THEME,ELITE_BOSS_XK:ELITE_BOSS_XK,ELITE_BOSS_X:ELITE_BOSS_X,LVT_W:LVT_W,lvtW:lvtW,alignRoster:alignRoster,blast:blast,isArmored:isArmored,loneK:loneK,LONE_X:LONE_X,MT_ARM:MT_ARM,CRW_W:CRW_W,lvType:lvType,VER:VER,verOf:verOf,verNext:verNext,verHtml:verHtml,alignRoster:alignRoster,rosterType:rosterType,mtOf:mtOf,mtMul:mtMul,MT_X:MT_X,CRW:CRW,broShare:broShare,LVCNT:LVCNT,coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyReady:dlyReady,dlyClaim:dlyClaim,dlyOpen:dlyOpen,dlyMaybe:dlyMaybe,dlyCards:dlyCards,dlyHtml:dlyHtml,yday:yday,bossInit:bossInit,claimSkinPack:claimSkinPack,skinPackReady:skinPackReady,skinPackHtml:skinPackHtml,allSkins:allSkins,skinOwned:skinOwned,BOSS_NAME:BOSS_NAME,haulDrop:haulDrop,giantSplit:giantSplit,HAUL_GIANT_HP:HAUL_GIANT_HP,bossEnter:bossEnter,W:W,BOSS_HOME:BOSS_HOME,PRISM_BEAM:PRISM_BEAM,CMD_DIVE:CMD_DIVE,BOSS_FP:BOSS_FP,flakK:flakK,PRISM_ROT:PRISM_ROT,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,CMD_Y:CMD_Y,CMD_SPAN:CMD_SPAN,cmdY:cmdY,CY_BOSS:CY_BOSS,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 364</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 365</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=364; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=365; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
