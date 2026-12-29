@@ -1,5 +1,5 @@
 /* Build 369 (Keith, Dec 29 2026): "let's nerf the laser a bit. It never shuts off. Give it a finite amount of time it can run before overheating. And a
-   cooling period." and "I'm getting two different hot round cards for the turret augment. Make sure there's only one."
+   cooling period." (build 371: both burning-ammo cards are offered again)
    Loads the real game page in jsdom (no cloud). Needs jsdom (npm i jsdom). Run: node tests/overheat369.test.mjs */
 let JSDOM,VirtualConsole; try{ ({JSDOM,VirtualConsole}=await import('jsdom')); }catch(e){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 import fs from 'fs'; import assert from 'assert';
@@ -47,9 +47,8 @@ await t('the heat meter shows on the button and draws in both looks', async()=>{
   for(const v of [false,true]){ R.vecSet(v); assert.equal(R.VEC.on,v); R.drawDefenses(); R.lasMeter(1); }
   assert.deepEqual(errs,[]);
 });
-await t('only one hot rounds card: Hot Shells stays, Ignite Rounds is never offered', async()=>{
+await t('both burning-ammo cards are offered with the laser (build 371, Keith: "put the turret burn back in")', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,10); G.tools={laser:true,mortar:true};
-  assert(!R.eligible(R.CARDBY.amig),'Ignite Rounds not offered'); assert(R.eligible(R.CARDBY.mhot),'Hot Shells offered with the laser');
-  for(let i=0;i<300;i++){ const o=R.offerCards(); assert(!o.some(c=>c.id==='amig')); }
+  assert(R.eligible(R.CARDBY.amig),'Ignite Rounds offered'); assert(R.eligible(R.CARDBY.mhot),'Hot Shells offered');
 });
 console.log(n+' passed'); process.exit(0);

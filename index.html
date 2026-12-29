@@ -11091,11 +11091,9 @@ const cuNeeds=id=>!!ELITE_C[id]||CU_PRICE[cuKey(id)]!==undefined;
 const cuOut=id=>{ const k=cuKey(id); return CU_PRICE[k]!==undefined&&!!(P.cx&&P.cx[k]); };
 const cuHas=id=>!cuNeeds(id)||!!(P.cu&&P.cu[cuKey(id)]);
 const cbLv=id=>Math.max(0,Math.min(CB_COST.length,(P.cb&&+P.cb[cuKey(id)])||0));
-const CARD_HIDE=['amig','focus','rico','mortbust','cjump','fwidb','mcount','fcount','scount','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge','ajet','hbar','abub','mortcap'];   /* build 352 (Keith, Dec 28 2026: "Get rid of slow bubble", "Same for mortar ammo rack"): the Slow Bubble and Ammo Rack cards are never offered; the mortar keeps its 2 shells */   /* build 215 (Keith: "pull hotbarrell in run"): the Hot Barrel card is never offered */   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either. build 213 (Keith: "pull the strike wing card"): Strike Wing is never offered; its jet now flies the cryo gun's cloud */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
-/* build 369 (Keith, Dec 29 2026: "I'm getting two different hot round cards for the turret augment. Make sure there's only one."): Ignite Rounds (turret, amig)
-   and Hot Shells (mortar, mhot) were the same card twice: both need the laser and both read "set mobs burning, and burning mobs can't heal". Hot Shells
-   stays, because it is the fire mod that brings the mortar to full damage on ethereal mobs (his Dec 27 rule); Ignite Rounds is never offered. Its code and
-   any copy in an old run stay. */
+const CARD_HIDE=['focus','rico','mortbust','cjump','fwidb','mcount','fcount','scount','arc','frag','super','shard','steady','cmexpo','ovc','cold','surge','ajet','hbar','abub','mortcap'];   /* build 352 (Keith, Dec 28 2026: "Get rid of slow bubble", "Same for mortar ammo rack"): the Slow Bubble and Ammo Rack cards are never offered; the mortar keeps its 2 shells */   /* build 215 (Keith: "pull hotbarrell in run"): the Hot Barrel card is never offered */   /* build 209 (Keith, Dec 16 2026: "pull the cold snap card"): Cold Snap is never offered. build 210 (Keith: "remove power surge"): Power Surge is never offered either. build 213 (Keith: "pull the strike wing card"): Strike Wing is never offered; its jet now flies the cryo gun's cloud */   /* build 201: Overcharge is a turret damage card, cut with the other turret cards */   /* in-run cards that are switched off: Extra Barrel (barrels are an armory upgrade now), Mortar Ammo Rack, Chain Extra Jumps the turret's Piercing Rounds and Deep Pierce, and the field's Field Width */
+/* build 371 (Keith, Dec 29 2026: "No that was my mistake put the turret burn back in"): Ignite Rounds (turret) and Hot Shells (mortar) are both offered
+   again, as before build 369. */
 function eligible(c){
   if(shelved(c.w)||CARD_HIDE.indexOf(c.id)>=0) return false;
   if(!cuHas(c.id)) return false;   /* build 234: locked until bought in the Shop */
@@ -11487,14 +11485,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 370</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 371</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=370; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=371; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

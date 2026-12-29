@@ -1062,10 +1062,8 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   the laser button (red, "HOT" and the seconds left). Numbers are first guesses for "a bit". Measured (laser-path average player, 40 runs each, before ->
   after): levels 8, 10, 12 and 25 40/40 -> 40/40; 15 34 -> 25; 18 24 -> 16; laser damage per run 7-14% lower. Rules check before -> after: every band the
   same except level 15 (19/20 -> 18/20, red before and after: band 30-80%); turret-only 15 4-6/20 -> 5/20 and 18 5/20 -> 6/20 (red before and after, noise).
-- **One hot rounds card (Dec 29 2026, build 369).** Keith: "I'm getting two different hot round cards for the turret augment. Make sure there's only one."
-  Ignite Rounds (turret) and Hot Shells (mortar) were the same card: both need the laser and both set mobs burning so they can't heal (his build 365 runs
-  picked both). Hot Shells stays, because it is the fire mod that brings the mortar to full damage on ethereal mobs; Ignite Rounds is never offered
-  (CARD_HIDE). Don't add a second burning-ammo card.
+- **Both burning-ammo cards stay (Dec 29 2026, build 371).** Build 369 hid Ignite Rounds (turret) because Keith asked for "only one" hot round card;
+  then he said "No that was my mistake put the turret burn back in". Ignite Rounds (turret) and Hot Shells (mortar) are both offered with the laser.
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
@@ -1078,7 +1076,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Build 309 tests (need jsdom): `tests/econ309.test.mjs` (steps, income, elite pay, replay drop-off, endless at 20, account level, talents in world 2, card
   locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
   `tests/world2_309.test.mjs` (world 2 rules and mechanics; replaced in build 313).
-- Build 369 (needs jsdom): `tests/overheat369.test.mjs` (laser overheat and cooling, the meter, one hot rounds card). The Rules check runs it.
+- Build 369 (needs jsdom): `tests/overheat369.test.mjs` (laser overheat and cooling, the meter, both burning-ammo cards offered). The Rules check runs it.
 - Build 313 (needs jsdom): `tests/brood313.test.mjs` (80 levels and chapters, the stretched scale and chapter pay, Brood creatures and infested Reavers, their
   mechanics by level, the Infested Dreadnought, the gates at 25, 31, 40 and 61, weapons by account level, elite by chapter). The Rules check plays levels
   4, 7, 11, 15, 21, 25, 35, 40, 45, 55 and 65 against the 80-level aims. Balance tools: `tests/sim/power-curve.mjs`, `tests/sim/threat-price.mjs`,
