@@ -149,6 +149,7 @@ if (process.argv.includes('--idle')) {
       return await new Promise(res => { const ts = []; const t0 = performance.now(); const f = t => { ts.push(t); if (t - t0 < 3000) requestAnimationFrame(f); else { const d = ts.slice(1).map((t, i) => t - ts[i]); res({ fps: Math.round(d.length / ((ts.at(-1) - ts[0]) / 1000)), over50: d.filter(x => x > 50).length, gl: R.WGL.on, spr: R.SPR.on, glow: R.GLOW.on, q: R.QUAL ? R.QUAL.lv : null, px: document.getElementById('c').width + 'x' + document.getElementById('c').height, tag: document.getElementById('buildtag').textContent, mobs: G.enemies.length, state: G.state }); } }; requestAnimationFrame(f); }); }, fn);
     console.log('IDLE ' + label.padEnd(26) + JSON.stringify(r)); };
   await idle('as loaded (auto quality)', '');
+  await idle('auto quality, 5 s later', '');
   await idle('quality high (pinned)', 'R.QUAL.lock=true; R.QUAL.set(0,false);');
   await idle('quality medium (pinned)', 'R.QUAL.set(1,false);');
   await idle('quality low (pinned)', 'R.QUAL.set(2,false);');

@@ -7335,7 +7335,7 @@ WGL.resize=function(w,h){ if(!this.ok) return; if(this.cv.width!==w||this.cv.hei
 /* build 361 (Keith, Dec 29 2026: make sure slow phones don't get reverted back to the old drawing, "so that all phones are drawn the same way"; approved
    "Both"): WebGL is the only drawing path. A slow phone keeps it and steps down a quality level instead: the same art and gameplay with
    1 (medium) a lower draw resolution (1.5x pixels) and fewer sparks and debris on screen; 2 (low) 1x pixels, fewer still, and no glow pass.
-   It steps down after about 2 s of play averaging under ~45 fps, may step back up once a session after 10 s averaging over ~64 fps, and remembers
+   It steps down after each 2 s of play averaging under ~45 fps, may step back up once a session after 10 s averaging over ~64 fps, and remembers
    its level on the device. Tests: localStorage nd-q (0-2) with nd-qlock='1' pins a level. */
 const QUAL={lv:(()=>{ try{ const v=+localStorage.getItem('nd-q'); return v>=0&&v<=2?Math.floor(v):0; }catch(e){ return 0; } })(),
   lock:(()=>{ try{ return localStorage.getItem('nd-qlock')==='1'; }catch(e){ return false; } })(),
@@ -7351,7 +7351,7 @@ QUAL.set=function(lv,keep){
 QUAL.tick=function(raw){
   if(this.lock||!WGL.on||raw>=0.25) return;
   this.n++; this.sum+=raw;
-  if(this.n<120) return;
+  if(this.sum<2) return;   /* judge every 2 s of play, however few frames that is */
   const avg=this.sum/this.n; this.n=0; this.sum=0;
   if(avg>0.022&&this.lv<2){ this.set(this.lv+1,true); return; }
   if(avg<0.0155&&this.lv>0&&!this.upped){ if(++this.fast>=5){ this.upped=true; this.set(this.lv-1,true); } } else this.fast=0;
