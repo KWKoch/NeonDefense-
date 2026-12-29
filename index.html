@@ -60,6 +60,9 @@ button{font-family:inherit}
 /* glow pass: a quarter-size copy of the field, blurred and screened back over it */
 #bloom{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; mix-blend-mode:screen; filter:blur(5px) contrast(1.5) brightness(.9); opacity:.7}
 #bloom.off{display:none}
+/* build 356: the GPU battle layer and the top 2D layer sit exactly over the field canvas */
+#glc,#c2{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none}
+#glc.off,#c2.off{display:none}
 
 @media (max-width:480px){ #hint{display:none} #row1{gap:6px; flex-wrap:wrap; justify-content:space-between} #row1 .seg button{padding-left:10px;padding-right:10px} #row1 .mini{padding-left:7px;padding-right:7px;font-size:11px} }
 .pickgrid{display:grid; gap:10px}
@@ -1325,6 +1328,8 @@ html.apk{--sbf:52px}
   <main id="stage">
     <div id="play">
       <canvas id="c" aria-label="Neon Defense play field"></canvas>
+      <canvas id="glc" class="off" aria-hidden="true"></canvas>
+      <canvas id="c2" class="off" aria-hidden="true"></canvas>
       <canvas id="bloom" aria-hidden="true"></canvas>
       <div id="hud" aria-label="Level, wave and base health">
         <div class="hl"><div class="stat"><span class="lbl">Level</span><span class="val" id="lvlVal">1/50</span></div>
@@ -6876,6 +6881,7 @@ function shapeKey(g,type,r,o){
     rf?(rf.crust?1:0)+(rf.coc>0?2:0)+(rf.helm?4:0)+(rf.shed>0?8:0)+'|'+(rf.rk||0)+'|'+(rf.plates==null?'':rf.plates)+'|'+(rf.st||'')+'|'+(rf.dvS?1:0):''].join(',');
 }
 function shape(g,type,r,o){
+  if(sprOk(g,type,o)&&sprDraw(g,type,r,o)) return;   /* build 356: stamp the mob picture (GPU layer, or 2D) */
   if(!POLISH.on||!SHC.on||g!==ctx||!GSPR.ok||!g.getTransform||g.globalAlpha<0.999||g.globalCompositeOperation!=='source-over'||!(r>0)) return shapeRaw(g,type,r,o);
   let key; try{ key=shapeKey(g,type,r,o); }catch(e){ return shapeRaw(g,type,r,o); }
   let s=SHC.m.get(key);
@@ -7117,6 +7123,193 @@ function shapeRaw(g,type,r,o){
       break;
   }
 }
+/* ================= build 356: GPU battle layer (WebGL) =================
+   Keith, Dec 29 2026: "Then make the move to web gl." The battle used to draw every mob, spark, ring and flash with the browser's 2D canvas,
+   path by path with a blur for the glow, every frame. Now:
+   - SPR: each common mob picture (type, size, colour, look, hit flash, engine-flame frame, rock shape) is drawn ONCE with its real glow and kept.
+     Rotation, the polish bob and tilt, recoil, squash and fading are applied when it is stamped, so the picture matches the direct draw.
+   - WGL: a WebGL canvas between the field and a top 2D canvas. It stamps those mob pictures and draws the sparks, debris, rings and flash blobs
+     in a few batched GPU draws. Everything drawn under the mobs stays on the field canvas; everything over them goes on the top canvas.
+   - The motion trails (each frame fades the last by 42%) are kept on every layer, and the glow pass copies all three layers.
+   - No game logic changes. Phones without WebGL 2, or a lost GPU context, draw the old way (2D) with the same mob pictures stamped.
+   Switches for testing: ?gl=0 in the address, or localStorage nd-gl='0', turns the GPU layer off; nd-spr='0' also turns the picture stamps off. */
+const SPR={live:false,on:(()=>{ try{ return localStorage.getItem('nd-spr')!=='0'; }catch(e){ return true; } })(),m:new Map(),cap:700,hit:0,miss:0};
+/* rotation the picture carries (1 rock spin, 2 half spin, 3 heading, 4 soft heading); period of the animated frames in seconds and how many */
+const SPR_TY={rock:{rot:1,v:8},small:{rot:1,v:8},chunk:{rot:2,v:8},dart:{rot:3,per:0.2,nf:4},leech:{rot:3},swarm:{rot:4,per:0.2,nf:4},hatch:{rot:4},
+  invader:{per:0.2,nf:4,bob:'inv'},drop:{per:0.2,nf:4},brute:{per:0.2,nf:4,bob:'bru'},shield:{per:0.6833,nf:12},phantom:{per:0.2,nf:4,ph:1}};
+function sprOk(g,type,o){
+  if(!SPR.on||!SPR.live||TOON.on||o.brood||o.inf||o.w2||o.zz||!SPR_TY[type]||g.globalCompositeOperation!=='source-over') return false;
+  return g===ctx||(WGL.on&&g===WGL.tctx);
+}
+function sprAngle(d,o){ return d.rot===1?(o.rot||0):d.rot===2?(o.rot||0)*0.5:d.rot===3?Math.atan2(-(o.vx||0),o.vy||1):d.rot===4?Math.atan2(-(o.vx||0)*0.6,o.vy||1):0; }
+/* the picture for this mob as it looks right now; built on first use */
+function sprGet(type,r,o,s){
+  const d=SPR_TY[type], ph=o.seed||0, vi=d.v?Math.floor(((ph%6.2832)+6.2832)%6.2832/6.2832*d.v)%d.v:0;
+  const fi=d.nf?(Math.floor((o.t||0)/(d.per/d.nf)+ph*7)%d.nf+d.nf)%d.nf:0;
+  const tn=d.per?Math.max(-1,Math.min(1,Math.round((o.tn||0)*2)/2)):0, n=G.enemies.length, crowd=(type==='rock'||type==='small')?(n>12?1:0)+(n>14?2:0):0;
+  const key=type+'|'+Math.round(r*4)+'|'+o.color+'|'+(o.flash>0?1:0)+'|'+(VEC.on?1:0)+'|'+vi+'|'+fi+'|'+tn+'|'+crowd+'|'+Math.round((o.lw||2)*10)+'|'+Math.round(s*20);
+  let sp=SPR.m.get(key); if(sp){ SPR.hit++; return sp; }
+  SPR.miss++;
+  const tf=d.nf?fi*d.per/d.nf:(d.ph?0.19635:0), sv=d.v?(vi+0.5)/d.v*6.2832:0;
+  const o2={color:o.color,flash:o.flash>0?1:0,t:tf,rot:0,vx:0,vy:1,bs:o.bs,lw:o.lw,col:d.bob==='inv'?-tf*5:0,seed:sv,tn:tn};
+  const ext=r*1.75+22, px=Math.ceil(ext*2*s)+2, cv=document.createElement('canvas'); cv.width=cv.height=px;
+  const og=cv.getContext('2d'); if(!og) return null;
+  og.setTransform(s,0,0,s,px/2,px/2); og.lineJoin='round';
+  shapeRaw(og,type,r,o2);
+  sp={cv:cv,px:px,s:s,bob:d.bob==='bru'?Math.sin(tf*2.2+sv)*1.2:0,al:d.ph?0.55+0.4*Math.sin(tf*8):1,tex:null};
+  if(SPR.m.size>=SPR.cap){ SPR.m.clear(); if(WGL.on) WGL.atlasReset(); }
+  SPR.m.set(key,sp); return sp;
+}
+/* draw a mob picture with the context's current transform; returns false to let the caller draw it directly */
+function sprDraw(g,type,r,o){
+  const d=SPR_TY[type], m=g.getTransform&&g.getTransform(); if(!m||typeof m.a!=='number') return false;
+  const sp=sprGet(type,r,o,sx); if(!sp) return false;   /* drawn once at the battle's pixel scale; any extra scale (shrinking rocks, squash, pulse) is applied when stamped */
+  let oy=0; if(d.bob==='inv') oy=Math.sin((o.t||0)*5+(o.col||0))*1.5; else if(d.bob==='bru') oy=Math.sin((o.t||0)*2.2+(o.seed||0))*1.2-sp.bob;
+  const an=sprAngle(d,o), ca=Math.cos(an), sa=Math.sin(an), k=1/sp.s;
+  /* local unit transform: rotate, then the bob offset, then sprite pixels -> units */
+  const a=(m.a*ca+m.c*sa)*k, b=(m.b*ca+m.d*sa)*k, c=(m.c*ca-m.a*sa)*k, dd=(m.d*ca-m.b*sa)*k;
+  const e=m.e+(m.c*ca-m.a*sa)*oy, f=m.f+(m.d*ca-m.b*sa)*oy;
+  let al=g.globalAlpha; if(d.ph) al*=(0.55+0.4*Math.sin((o.t||0)*8))/sp.al;
+  if(WGL.on&&g===WGL.tctx){ WGL.sprite(sp,a,b,c,dd,e,f,al); return true; }
+  g.save(); g.setTransform(a,b,c,dd,e,f); g.globalAlpha=al; g.drawImage(sp.cv,-sp.px/2,-sp.px/2); g.restore(); return true;
+}
+
+const WGL={on:false,ok:false,gl:null,cv:null,top:null,tctx:null,main:null,lost:false,
+  want:(()=>{ try{ if(/[?&]gl=0\b/.test(location.search)) return false; return localStorage.getItem('nd-gl')!=='0'; }catch(e){ return true; } })(),
+  si:new Float32Array(14*512), sn:0, pi:new Float32Array(12*2048), pn:0, pages:[], col:new Map(), mx:[1,0,0,1,0,0], n:{spr:0,fx:0,draws:0}};
+WGL.init=function(){
+  const cv=document.getElementById('glc'), top=document.getElementById('c2'); if(!cv||!top) return false;
+  let gl=null; try{ gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'}); }catch(e){}
+  if(!gl) return false;
+  const sh=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog=(vs,fs)=>{ const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+  try{
+    /* mob pictures: one instance per mob, a 2x3 matrix from picture pixels to screen pixels */
+    this.ps=prog(`#version 300 es
+in vec2 q; in vec4 ab; in vec2 ef; in vec2 hs; in vec4 uv; in float al; uniform vec2 res; out vec2 vu; out float va;
+void main(){ vec2 p=q*hs; vec2 d=vec2(ab.x*p.x+ab.z*p.y+ef.x, ab.y*p.x+ab.w*p.y+ef.y); gl_Position=vec4(d.x/res.x*2.0-1.0,1.0-d.y/res.y*2.0,0.0,1.0); vu=mix(uv.xy,uv.zw,q*0.5+0.5); va=al; }`,
+    `#version 300 es
+precision mediump float; in vec2 vu; in float va; uniform sampler2D tx; out vec4 o; void main(){ o=texture(tx,vu)*va; }`);
+    /* sparks, debris, rings and flash blobs: shapes drawn by distance in the fragment shader, added like the 2D 'lighter' mode */
+    this.pp=prog(`#version 300 es
+in vec2 q; in vec4 xyk; in vec4 prm; in vec4 cl; uniform vec4 bt; uniform float sc; uniform vec2 res; out vec2 lp; out vec4 vp; out vec4 vc; out float vk;
+void main(){ float k=xyk.z, an=xyk.w; vec2 ext; vec4 P=prm*sc;
+  if(k<0.5) ext=vec2(P.x+1.5); else if(k<1.5) ext=vec2(P.x*1.45+2.0); else if(k<2.5) ext=vec2(P.x+P.y*0.5+1.5,P.y*0.5+1.5); else if(k<3.5) ext=vec2(P.x+P.y*0.5+1.5); else ext=vec2(P.x+1.0);
+  vec2 l=q*ext; float c=cos(an), s=sin(an); vec2 w=vec2(l.x*c-l.y*s,l.x*s+l.y*c);
+  vec2 d=vec2(xyk.x*bt.x+bt.z, xyk.y*bt.y+bt.w)+w; gl_Position=vec4(d.x/res.x*2.0-1.0,1.0-d.y/res.y*2.0,0.0,1.0); lp=l; vp=P; vc=cl; vk=k; }`,
+    `#version 300 es
+precision mediump float; in vec2 lp; in vec4 vp; in vec4 vc; in float vk; out vec4 o;
+float tri(vec2 p,vec2 a,vec2 b,vec2 c){ vec2 e0=b-a,e1=c-b,e2=a-c,v0=p-a,v1=p-b,v2=p-c;
+  vec2 p0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.0,1.0),p1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.0,1.0),p2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.0,1.0);
+  float s=sign(e0.x*e2.y-e0.y*e2.x); vec2 d=min(min(vec2(dot(p0,p0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(p1,p1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(p2,p2),s*(v2.x*e2.y-v2.y*e2.x)));
+  return -sqrt(d.x)*sign(d.y); }
+void main(){ float cov; vec4 col=vc;
+  if(vk<0.5){ cov=clamp(vp.x-length(lp)+0.5,0.0,1.0); }
+  else if(vk<1.5){ float s=vp.x; cov=clamp(0.5-tri(lp,vec2(0.0,-1.4*s),vec2(-s,s),vec2(s,s)),0.0,1.0); }
+  else if(vk<2.5){ vec2 q=lp-vec2(clamp(lp.x,-vp.x,vp.x),0.0); cov=clamp(vp.y*0.5-length(q)+0.5,0.0,1.0); }
+  else if(vk<3.5){ cov=clamp(vp.y*0.5-abs(length(lp)-vp.x)+0.5,0.0,1.0); }
+  else { float t=length(lp)/max(vp.x,0.001); if(t>1.0) discard; float a=col.a; vec4 c0=vec4(1.0,1.0,1.0,0.95*a), c1=vec4(col.rgb,a*200.0/255.0), c2=vec4(col.rgb,0.0);
+    vec4 g=t<0.35?mix(c0,c1,t/0.35):mix(c1,c2,(t-0.35)/0.65); o=vec4(g.rgb*g.a,g.a); return; }
+  float a=col.a*cov; o=vec4(col.rgb*a,a); }`);
+  }catch(e){ console.warn('WebGL battle layer off:',e&&e.message); return false; }
+  const quad=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const vao=(p,attrs,stride)=>{ const v=gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER,quad); const lq=gl.getAttribLocation(p,'q'); gl.enableVertexAttribArray(lq); gl.vertexAttribPointer(lq,2,gl.FLOAT,false,0,0);
+    const ib=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,ib); let off=0; for(const [n,sz] of attrs){ const l=gl.getAttribLocation(p,n); if(l>=0){ gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,sz,gl.FLOAT,false,stride*4,off*4); gl.vertexAttribDivisor(l,1); } off+=sz; }
+    gl.bindVertexArray(null); return {v:v,b:ib}; };
+  this.vs=vao(this.ps,[['ab',4],['ef',2],['hs',2],['uv',4],['al',1],['pg',1]],14);
+  this.vp=vao(this.pp,[['xyk',4],['prm',4],['cl',4]],12);
+  this.u={sres:gl.getUniformLocation(this.ps,'res'),stx:gl.getUniformLocation(this.ps,'tx'),pres:gl.getUniformLocation(this.pp,'res'),pbt:gl.getUniformLocation(this.pp,'bt'),psc:gl.getUniformLocation(this.pp,'sc')};
+  cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); WGL.lost=true; WGL.set(false); },false);
+  this.gl=gl; this.cv=cv; this.top=top; this.tctx=top.getContext('2d'); this.ok=true; return true;
+};
+/* atlas pages: 2048 px textures packed shelf by shelf; when full, start over (pictures rebuild as they are needed) */
+WGL.atlasReset=function(){ const gl=this.gl; if(!gl) return; for(const p of this.pages) gl.deleteTexture(p.tex); this.pages=[]; for(const sp of SPR.m.values()) sp.tex=null; };
+WGL.place=function(sp){
+  const gl=this.gl, S=2048, w=sp.px+2;
+  if(w>S) return false;
+  let pg=this.pages[this.pages.length-1];
+  const fits=p=>{ if(p.x+w>S){ p.x=0; p.y+=p.h; p.h=0; } return p.y+w<=S; };
+  if(!pg||!fits(pg)){ if(this.pages.length>=3){ SPR.m.clear(); this.atlasReset(); this.sn=0; }   /* full: start over (pictures already queued this frame are dropped, so none draws from a reused page) */
+    const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex); gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,S,S);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    pg={tex:tex,x:0,y:0,h:0,i:this.pages.length}; this.pages.push(pg); }
+  gl.bindTexture(gl.TEXTURE_2D,pg.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texSubImage2D(gl.TEXTURE_2D,0,pg.x+1,pg.y+1,gl.RGBA,gl.UNSIGNED_BYTE,sp.cv);
+  sp.tex=pg; sp.uv=[(pg.x+1)/S,(pg.y+1)/S,(pg.x+1+sp.px)/S,(pg.y+1+sp.px)/S];
+  pg.x+=w; pg.h=Math.max(pg.h,w); return true;
+};
+WGL.sprite=function(sp,a,b,c,d,e,f,al){
+  if(!sp.tex&&!this.place(sp)) return;
+  if(this.sn*14>=this.si.length){ const n=new Float32Array(this.si.length*2); n.set(this.si); this.si=n; }
+  const o=this.si, i=this.sn++*14, h=sp.px/2;
+  o[i]=a; o[i+1]=b; o[i+2]=c; o[i+3]=d; o[i+4]=e; o[i+5]=f; o[i+6]=h; o[i+7]=h; o[i+8]=sp.uv[0]; o[i+9]=sp.uv[1]; o[i+10]=sp.uv[2]; o[i+11]=sp.uv[3]; o[i+12]=al; o[i+13]=sp.tex.i;
+};
+/* colour string -> [r,g,b,a] 0..1, cached ('#rgb', '#rrggbb', '#rrggbbaa', 'rgb()', 'rgba()') */
+WGL.rgba=function(s){
+  s=s||'#ffffff'; let c=this.col.get(s); if(c) return c;
+  c=[1,1,1,1];
+  if(s[0]==='#'){ let h=s.slice(1); if(h.length===3||h.length===4) h=h.split('').map(x=>x+x).join(''); const n=k=>parseInt(h.substr(k,2),16)/255; c=[n(0),n(2),n(4),h.length>=8?n(6):1]; }
+  else { const m=s.match(/[\d.]+/g); if(m) c=[+m[0]/255,+m[1]/255,+m[2]/255,m[3]!==undefined?+m[3]:1]; }
+  if(this.col.size>400) this.col.clear(); this.col.set(s,c); return c;
+};
+WGL.fx=function(x,y,k,an,p0,p1,col,al){
+  if(this.pn*12>=this.pi.length){ if(this.pi.length>=12*16384) return; const n=new Float32Array(this.pi.length*2); n.set(this.pi); this.pi=n; }
+  const c=this.rgba(col), o=this.pi, i=this.pn++*12;
+  o[i]=x; o[i+1]=y; o[i+2]=k; o[i+3]=an; o[i+4]=p0; o[i+5]=p1; o[i+6]=0; o[i+7]=0; o[i+8]=c[0]; o[i+9]=c[1]; o[i+10]=c[2]; o[i+11]=c[3]*al;
+};
+/* start of a battle frame: fade the GPU layer and the top canvas like the field (motion trails), match the field's transform */
+WGL.begin=function(dx,dy){
+  const gl=this.gl, cv=this.cv, t=this.tctx;
+  this.main=ctx; this.sn=0; this.pn=0; this.mx=[sx,sy,dx*sx,TOPX*sy+dy*sy];
+  gl.viewport(0,0,cv.width,cv.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA); gl.blendColor(0,0,0,0.58);
+  gl.clearColor(0,0,0,0); gl.disable(gl.SCISSOR_TEST);
+  this.fadeQuad();
+  t.setTransform(1,0,0,1,0,0); t.globalCompositeOperation='destination-out'; t.globalAlpha=1; t.shadowBlur=0; t.fillStyle='rgba(0,0,0,0.42)'; t.fillRect(0,0,this.top.width,this.top.height);
+  t.globalCompositeOperation='source-over'; t.setTransform(sx,0,0,sy,0,TOPX*sy); t.translate(dx,dy); t.lineJoin='round';
+};
+WGL.fadeQuad=function(){
+  const gl=this.gl; gl.useProgram(this.pp); gl.uniform2f(this.u.pres,this.cv.width,this.cv.height); gl.uniform4f(this.u.pbt,1,1,0,0); gl.uniform1f(this.u.psc,1);
+  const w=this.cv.width, h=this.cv.height, R=Math.hypot(w,h);
+  gl.bindVertexArray(this.vp.v); gl.bindBuffer(gl.ARRAY_BUFFER,this.vp.b);
+  /* a disc (kind 0) that covers the screen; the blend ignores its colour and keeps 58% of what was there */
+  const a=new Float32Array([w/2,h/2,0,0,R,0,0,0,1,1,1,1]); gl.bufferData(gl.ARRAY_BUFFER,a,gl.STREAM_DRAW);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1); gl.bindVertexArray(null);
+};
+WGL.flush=function(){
+  const gl=this.gl, cv=this.cv; this.n.spr=this.sn; this.n.fx=this.pn; this.n.draws=0;
+  gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  if(this.sn){
+    gl.useProgram(this.ps); gl.uniform2f(this.u.sres,cv.width,cv.height); gl.uniform1i(this.u.stx,0); gl.activeTexture(gl.TEXTURE0);
+    gl.bindVertexArray(this.vs.v); gl.bindBuffer(gl.ARRAY_BUFFER,this.vs.b); gl.bufferData(gl.ARRAY_BUFFER,this.si.subarray(0,this.sn*14),gl.STREAM_DRAW);
+    /* draw runs of instances that share an atlas page, in order */
+    const o=this.si; let s=0;
+    for(let i=1;i<=this.sn;i++){ if(i===this.sn||o[i*14+13]!==o[s*14+13]){ const pg=this.pages[o[s*14+13]]; if(pg){ gl.bindTexture(gl.TEXTURE_2D,pg.tex);
+      for(const [n] of [['ab'],['ef'],['hs'],['uv'],['al'],['pg']]){}
+      this.bindRun(s); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,i-s); this.n.draws++; } s=i; } }
+    this.bindRun(0); gl.bindVertexArray(null);
+  }
+  if(this.pn){
+    gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE);   /* the 2D code draws these with 'lighter' */
+    gl.useProgram(this.pp); gl.uniform2f(this.u.pres,cv.width,cv.height); const m=this.mx; gl.uniform4f(this.u.pbt,m[0],m[1],m[2],m[3]); gl.uniform1f(this.u.psc,sx);
+    gl.bindVertexArray(this.vp.v); gl.bindBuffer(gl.ARRAY_BUFFER,this.vp.b); gl.bufferData(gl.ARRAY_BUFFER,this.pi.subarray(0,this.pn*12),gl.STREAM_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.pn); this.n.draws++; gl.bindVertexArray(null);
+  }
+};
+/* point the sprite instance attributes at instance s, so a run of instances starting there draws with instance index 0 */
+WGL.bindRun=function(s){
+  const gl=this.gl, p=this.ps, st=56, base=s*st; let off=0;
+  for(const [n,sz] of [['ab',4],['ef',2],['hs',2],['uv',4],['al',1],['pg',1]]){ const l=gl.getAttribLocation(p,n); if(l>=0) gl.vertexAttribPointer(l,sz,gl.FLOAT,false,st,base+off*4); off+=sz; }
+};
+WGL.finish=function(){ if(this.gl) this.gl.finish(); };
+WGL.resize=function(w,h){ if(!this.ok) return; if(this.cv.width!==w||this.cv.height!==h){ this.cv.width=w; this.cv.height=h; } if(this.top.width!==w||this.top.height!==h){ this.top.width=w; this.top.height=h; } SPR.m.clear(); this.atlasReset(); };
+WGL.set=function(on){
+  on=!!on&&!this.lost; if(on&&!this.ok&&!this.init()) on=false;
+  this.on=on; const a=document.getElementById('glc'), b=document.getElementById('c2');
+  if(a) a.classList.toggle('off',!on); if(b) b.classList.toggle('off',!on);
+  if(this.ok){ const gl=this.gl; gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); this.tctx.setTransform(1,0,0,1,0,0); this.tctx.clearRect(0,0,this.top.width,this.top.height); if(on) this.resize(canvas.width,canvas.height); }
+  return on;
+};
 /* build 193: the shield is a bowl that projects down from the drone toward the base, with a faint cap over the mobs it covers behind it */
 /* build 300 (Keith, Dec 25 2026: "It's OK that shield drones change the movement pattern of a mob they are protecting, but let's show it as having a tractor
    beam pulling it"): wherever a shield drone moves a mob (a mob riding behind it, or the escorted mob it pushes away from another drone), a beam runs from
@@ -7258,6 +7451,7 @@ function drawEnemy(e){
   if(clk(e)){ ctx.save(); ctx.translate(e.x,e.y); ctx.globalAlpha=0.16+0.06*Math.sin(G.time*6+e.ph); shape(ctx,e.type,e.r,{color:e.color,flash:0,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph}); ctx.restore(); return; }   /* cloaked: a faint shimmer only */
   if(e.type==='shield'&&e.bub>0) drawDome(e);
   steer(e); const burn=e.oz&&e.type!=='boss'&&!e.latched&&!e.onT; if(burn) entryBurn(e,false);
+  if(WGL.on) ctx=WGL.tctx;   /* build 356: what lies under the mob (dome, entry burn, launch beam) stays on the field canvas; the body and what is drawn over it go above */
   ctx.save(); ctx.translate(e.x,e.y);
   if(POLISH.on&&!REDUCED_MOTION&&!e.onT){   /* build 355: small idle motion (bob, tilt, boss pulse), drawing only */
     const ip=e.ph||0, bs=e.type==='boss'; ctx.translate(0,Math.sin(G.time*(bs?1.6:2.3)+ip)*(bs?2.2:1.5)); ctx.rotate(Math.sin(G.time*(bs?0.9:1.5)+ip*1.7)*(bs?0.025:0.05));
@@ -8601,7 +8795,8 @@ function render(dt){
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation='source-over'; ctx.shadowBlur=0; ctx.globalAlpha=1;
   ctx.fillStyle='rgba(0,0,0,0.42)'; ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(sx,0,0,sy,0,TOPX*sy); ctx.lineJoin='round';
-  if(G.shake>0.01){ ctx.translate((Math.random()-0.5)*G.shake*14,(Math.random()-0.5)*G.shake*14); G.shake*=Math.pow(0.02,dt); }
+  let shx=0, shy=0; if(G.shake>0.01){ shx=(Math.random()-0.5)*G.shake*14; shy=(Math.random()-0.5)*G.shake*14; ctx.translate(shx,shy); G.shake*=Math.pow(0.02,dt); }
+  SPR.live=true; if(WGL.on) WGL.begin(shx,shy);   /* build 356: the GPU layer and the top canvas follow the same view */
   for(const s of stars){
     s.y+=s.r*7*dt; if(s.y>H) s.y=-TOPX;
     ctx.fillStyle='rgba(170,215,255,'+(0.18+0.22*Math.sin(G.time*1.5+s.ph)+0.25*pulse)+')';
@@ -8618,12 +8813,14 @@ function render(dt){
   if(G.chips) for(const c of G.chips){ const k=c.life/c.max; ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot); ctx.globalAlpha=Math.max(0,Math.min(1,k*1.6)); ctx.shadowBlur=0; ctx.fillStyle=c.color+'66'; ctx.strokeStyle=c.color; ctx.lineWidth=1.2; ctx.beginPath(); for(let i=0;i<5;i++){ const a=i*1.2566, q=c.s*(0.6+0.7*Math.abs(Math.sin(c.sd+i*2.3))); ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   drawVapor();
   drawBrood();   /* build 314: spore clouds, jelly links, mites on the base */
-  for(const e of G.enemies) drawEnemy(e);
+  for(const e of G.enemies){ drawEnemy(e); if(WGL.on) ctx=WGL.main; }
+  if(WGL.on) ctx=WGL.tctx;   /* build 356: from here on everything draws over the mobs, on the top canvas */
   if(w2On()){ drawShadowBand(); drawBio(); }   /* build 313: ring shadows dim the mobs under them; biomass blobs (Brood levels) */
   drawTractors();   /* over the dome, so the beam reads */
   drawBonus();
   drawWarps();
-  if(G.blobs){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; for(const b of G.blobs){ const k=b.t/b.life, e=1-Math.pow(1-k,2), r=b.r+(b.max-b.r)*e, a=Math.max(0,1-k); const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,r); g.addColorStop(0,'rgba(255,255,255,'+(0.95*a).toFixed(3)+')'); g.addColorStop(0.35,b.color+Math.round(a*200).toString(16).padStart(2,'0')); g.addColorStop(1,b.color+'00'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(b.x,b.y,r,0,6.2832); ctx.fill(); } ctx.restore(); }
+  if(G.blobs&&WGL.on){ for(const b of G.blobs){ const k=b.t/b.life, e=1-Math.pow(1-k,2), r=b.r+(b.max-b.r)*e, a=Math.max(0,1-k); WGL.fx(b.x,b.y,4,0,r,0,b.color,a); } }
+  else if(G.blobs){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.shadowBlur=0; for(const b of G.blobs){ const k=b.t/b.life, e=1-Math.pow(1-k,2), r=b.r+(b.max-b.r)*e, a=Math.max(0,1-k); const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,r); g.addColorStop(0,'rgba(255,255,255,'+(0.95*a).toFixed(3)+')'); g.addColorStop(0.35,b.color+Math.round(a*200).toString(16).padStart(2,'0')); g.addColorStop(1,b.color+'00'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(b.x,b.y,r,0,6.2832); ctx.fill(); } ctx.restore(); }
   for(const sw of G.saws) drawSaw(sw);
   for(const sh of G.shells) drawShell(sh);
   for(const b of G.bolts) drawBolt(b);
@@ -8654,6 +8851,14 @@ function render(dt){
     ctx.lineCap='butt';
   }
   ctx.globalAlpha=1;
+  if(WGL.on){   /* build 356: sparks, debris and rings on the GPU layer (same shapes, sizes, colours and fades) */
+    for(const p of G.parts){ const a=Math.max(0,p.life/p.max);
+      if(p.seg) WGL.fx(p.x,p.y,2,p.a+p.vr*(p.max-p.life),p.size*0.5,1.6,p.color,a);
+      else if(p.stk){ const qx=-p.vx*0.035, qy=-p.vy*0.035; WGL.fx(p.x+qx/2,p.y+qy/2,2,Math.atan2(qy,qx),Math.hypot(qx,qy)/2,Math.max(0.8,p.size*a),p.color,a); }
+      else if(p.tri) WGL.fx(p.x,p.y,1,0,p.size,0,p.color,a);
+      else WGL.fx(p.x,p.y,0,0,p.size*a+0.4,0,p.color,a); }
+    for(const r of G.rings){ const k=r.t/r.life; WGL.fx(r.x,r.y,3,0,r.r+(r.max-r.r)*k,2,r.color,1-k); }
+  } else {
   for(const p of G.parts){
     const a=Math.max(0,p.life/p.max); ctx.globalAlpha=a; ctx.fillStyle=p.color;
     if(p.seg){ const an=p.a+p.vr*(p.max-p.life), h=p.size*0.5, cx=Math.cos(an)*h, cy=Math.sin(an)*h; ctx.strokeStyle=p.color; ctx.lineWidth=1.6; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p.x-cx,p.y-cy); ctx.lineTo(p.x+cx,p.y+cy); ctx.stroke(); }
@@ -8663,6 +8868,7 @@ function render(dt){
   }
   ctx.globalAlpha=1;
   for(const r of G.rings){ const k=r.t/r.life; ctx.globalAlpha=1-k; ctx.strokeStyle=r.color; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(r.x,r.y,r.r+(r.max-r.r)*k,0,6.2832); ctx.stroke(); }
+  }
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
   drawDefenses(); drawTurret(); drawSteadyRing(); drawHotBarrel(); drawCmdFx();
   if(G.armed&&G.ghost.show){
@@ -8695,6 +8901,8 @@ function render(dt){
       ctx.fillStyle=b.wind>0?'#ffffff':'rgba(255,255,255,.75)'; ctx.fillText(BOSS_NAME[b.bk],0,0); ctx.restore();
       if(bossDR(b)<1){ ctx.strokeStyle=C.cyan; ctx.strokeRect(bb.x-2,bb.y-2,bb.w+4,bb.h+4); } }
   }
+  if(WGL.on){ WGL.flush(); ctx=WGL.main; }
+  SPR.live=false;
 }
 
 /* ================= views, HUD, tools UI ================= */
@@ -10792,6 +11000,7 @@ function fit(){
   canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
   if(bloomCv){ bloomCv.width=Math.max(1,Math.round(w/4)); bloomCv.height=Math.max(1,Math.round(h/4)); }
   sx=canvas.width/W; sy=canvas.height/Hv;
+  if(WGL.on) WGL.resize(canvas.width,canvas.height); else SPR.m.clear();   /* build 356 */
 }
 if(window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 window.addEventListener('resize',fit);
@@ -10806,11 +11015,13 @@ function frame(now){
     else { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
     render(dt); renderHud(); renderTools();
     if(GLOW.on){ bctx.globalCompositeOperation='copy'; bctx.drawImage(canvas,0,0,bloomCv.width,bloomCv.height);
+      if(WGL.on){ bctx.globalCompositeOperation='source-over'; bctx.drawImage(WGL.cv,0,0,bloomCv.width,bloomCv.height); bctx.drawImage(WGL.top,0,0,bloomCv.width,bloomCv.height); }   /* build 356: the glow covers all three layers */
       /* after 4 s of play, drop the glow if frames average slower than ~45 fps */
       if(!GLOW.checked&&G.state==='playing'&&raw<0.25){ GLOW.n++; GLOW.sum+=raw; if(GLOW.n>=240){ GLOW.checked=true; if(GLOW.sum/GLOW.n>0.022) glowSet(false); } } }
   }
   requestAnimationFrame(frame);
 }
+WGL.set(WGL.want);   /* build 356: GPU battle layer where WebGL 2 works */
 applyCaps();   /* build 313: line lengths follow the best level reached */
 P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS));
 setMode('auto');
@@ -10902,7 +11113,7 @@ requestAnimationFrame(frame);
 
 /* test hook for headless checks */
 regTester();
-window.__rr={POLISH:POLISH,SHC:SHC,GLOW:GLOW,glowSet:glowSet,get tab(){ return tab; },set tab(v){ tab=v; },wNew:wNew,anyWNew:anyWNew,WNEW_TXT:WNEW_TXT,TOON:TOON,drawShell:drawShell,toonCtx:toonCtx,toonRound:toonRound,tcFlat:tcFlat,tcParse:tcParse,WART_DRAW:WART_DRAW,WCOL:WCOL,DEF_FILL:DEF_FILL,onCtx:onCtx,neon:neon,hexRgb:hexRgb,bossBarBox:bossBarBox,BOSS_BAR:BOSS_BAR,LCH:LCH,bossShoot:bossShoot,bossLaunch:bossLaunch,lchTick:lchTick,HAUL_MASS_R:HAUL_MASS_R,HAUL_VK:HAUL_VK,HAUL_MASS_HP:HAUL_MASS_HP,HAUL_ROCKS:HAUL_ROCKS,HAUL_TOP:HAUL_TOP,haulTick:haulTick,TOON:TOON,toonKey:toonKey,CH_NAME:CH_NAME,CH_THEME:CH_THEME,ELITE_BOSS_XK:ELITE_BOSS_XK,ELITE_BOSS_X:ELITE_BOSS_X,LVT_W:LVT_W,lvtW:lvtW,alignRoster:alignRoster,blast:blast,isArmored:isArmored,loneK:loneK,LONE_X:LONE_X,MT_ARM:MT_ARM,CRW_W:CRW_W,lvType:lvType,VER:VER,verOf:verOf,verNext:verNext,verHtml:verHtml,alignRoster:alignRoster,rosterType:rosterType,mtOf:mtOf,mtMul:mtMul,MT_X:MT_X,CRW:CRW,broShare:broShare,LVCNT:LVCNT,coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
+window.__rr={WGL:WGL,SPR:SPR,POLISH:POLISH,SHC:SHC,GLOW:GLOW,glowSet:glowSet,get tab(){ return tab; },set tab(v){ tab=v; },wNew:wNew,anyWNew:anyWNew,WNEW_TXT:WNEW_TXT,TOON:TOON,drawShell:drawShell,toonCtx:toonCtx,toonRound:toonRound,tcFlat:tcFlat,tcParse:tcParse,WART_DRAW:WART_DRAW,WCOL:WCOL,DEF_FILL:DEF_FILL,onCtx:onCtx,neon:neon,hexRgb:hexRgb,bossBarBox:bossBarBox,BOSS_BAR:BOSS_BAR,LCH:LCH,bossShoot:bossShoot,bossLaunch:bossLaunch,lchTick:lchTick,HAUL_MASS_R:HAUL_MASS_R,HAUL_VK:HAUL_VK,HAUL_MASS_HP:HAUL_MASS_HP,HAUL_ROCKS:HAUL_ROCKS,HAUL_TOP:HAUL_TOP,haulTick:haulTick,TOON:TOON,toonKey:toonKey,CH_NAME:CH_NAME,CH_THEME:CH_THEME,ELITE_BOSS_XK:ELITE_BOSS_XK,ELITE_BOSS_X:ELITE_BOSS_X,LVT_W:LVT_W,lvtW:lvtW,alignRoster:alignRoster,blast:blast,isArmored:isArmored,loneK:loneK,LONE_X:LONE_X,MT_ARM:MT_ARM,CRW_W:CRW_W,lvType:lvType,VER:VER,verOf:verOf,verNext:verNext,verHtml:verHtml,alignRoster:alignRoster,rosterType:rosterType,mtOf:mtOf,mtMul:mtMul,MT_X:MT_X,CRW:CRW,broShare:broShare,LVCNT:LVCNT,coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
 Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPackReady:skinPackReady,skinPackHtml:skinPackHtml,allSkins:allSkins,skinOwned:skinOwned,BOSS_NAME:BOSS_NAME,haulDrop:haulDrop,giantSplit:giantSplit,HAUL_GIANT_HP:HAUL_GIANT_HP,bossEnter:bossEnter,W:W,BOSS_HOME:BOSS_HOME,PRISM_BEAM:PRISM_BEAM,CMD_DIVE:CMD_DIVE,BOSS_FP:BOSS_FP,flakK:flakK,PRISM_ROT:PRISM_ROT,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,CMD_Y:CMD_Y,CMD_SPAN:CMD_SPAN,cmdY:cmdY,CY_BOSS:CY_BOSS,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
 })();
 </script>
