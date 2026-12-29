@@ -7247,7 +7247,7 @@ void main(){ float cov; vec4 col=vc;
   this.vs=vao(this.ps,[['ab',4],['ef',2],['hs',2],['uv',4],['al',1],['pg',1]],14);
   this.vp=vao(this.pp,[['xyk',4],['prm',4],['cl',4]],12);
   this.u={sres:gl.getUniformLocation(this.ps,'res'),stx:gl.getUniformLocation(this.ps,'tx'),pres:gl.getUniformLocation(this.pp,'res'),pbt:gl.getUniformLocation(this.pp,'bt'),psc:gl.getUniformLocation(this.pp,'sc')};
-  /* build 361: a lost GPU context pauses the GPU layer until the browser gives it back; it then rebuilds (no switch to another drawing path) */
+  /* build 364: a lost GPU context pauses the GPU layer until the browser gives it back; it then rebuilds (no switch to another drawing path) */
   if(!this.hooked){ this.hooked=true;
     cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); WGL.lost=true; WGL.on=false; },false);
     cv.addEventListener('webglcontextrestored',()=>{ WGL.lost=false; WGL.ok=false; WGL.pages=[]; for(const sp of SPR.m.values()) sp.tex=null; for(const sp of WGL.imgs.values()) sp.tex=null; WGL.set(true); },false); }
@@ -7339,7 +7339,7 @@ WGL.bindRun=function(s){
 };
 WGL.finish=function(){ if(this.gl) this.gl.finish(); };
 WGL.resize=function(w,h){ if(!this.ok) return; if(this.cv.width!==w||this.cv.height!==h){ this.cv.width=w; this.cv.height=h; } if(this.top.width!==w||this.top.height!==h){ this.top.width=w; this.top.height=h; } SPR.m.clear(); this.atlasReset(); };
-/* build 361 (Keith, Dec 29 2026: make sure slow phones don't get reverted back to the old drawing, "so that all phones are drawn the same way"; approved
+/* build 364 (Keith, Dec 29 2026: make sure slow phones don't get reverted back to the old drawing, "so that all phones are drawn the same way"; approved
    "Both"): WebGL is the only drawing path. A slow phone keeps it and steps down a quality level instead: the same art and gameplay with
    1 (medium) a lower draw resolution (1.5x pixels) and fewer sparks and debris on screen; 2 (low) 1x pixels, fewer still, and no glow pass.
    It steps down after each 2 s of play averaging under ~45 fps, may step back up once a session after 10 s averaging over ~64 fps, and remembers
@@ -8912,7 +8912,7 @@ function render(dt){
     ctx.lineCap='butt';
   }
   ctx.globalAlpha=1;
-  if(WGL.on&&G.parts.length>QUAL.parts[QUAL.lv]) G.parts.splice(0,G.parts.length-QUAL.parts[QUAL.lv]);   /* build 361: lower quality levels keep fewer sparks and debris (the oldest fade first) */
+  if(WGL.on&&G.parts.length>QUAL.parts[QUAL.lv]) G.parts.splice(0,G.parts.length-QUAL.parts[QUAL.lv]);   /* build 364: lower quality levels keep fewer sparks and debris (the oldest fade first) */
   if(WGL.on){   /* build 356: sparks, debris and rings on the GPU layer (same shapes, sizes, colours and fades) */
     for(const p of G.parts){ const a=Math.max(0,p.life/p.max);
       if(p.seg) WGL.fx(p.x,p.y,2,p.a+p.vr*(p.max-p.life),p.size*0.5,1.6,p.color,a);
@@ -9156,7 +9156,7 @@ wheelEl.addEventListener('click',e=>{ if(e.target===wheelEl){ wheelClose(); retu
   else if(w==='use'){ if(P.wb&&P.wb!=='rev'||wBusy||!(+P.spins>0)) return; P.spins--; if(P.wb==='rev') P.wb=''; wheelSpin(); }
   else if(w==='b1') spinsBuy(1); else if(w==='b5') spinsBuy(5);
 });
-/* build 361: a device without WebGL 2 is not supported; it is told so once a session when a battle starts (the game still runs as it can) */
+/* build 364: a device without WebGL 2 is not supported; it is told so once a session when a battle starts (the game still runs as it can) */
 function glNote(){
   if(!WGL.unsupported||WGL.noted||typeof document==='undefined') return; WGL.noted=true;
   const d=document.createElement('div'); d.id='glnote'; d.setAttribute('role','alert');
@@ -11119,7 +11119,7 @@ function fit(){
   const r=stage.getBoundingClientRect(); if(r.width<10||r.height<10) return;
   let s=Math.min(r.width/W,r.height/H);
   TOPX=r.height/s>H+1?Math.min(TOPMAX,Math.floor(r.height/s-H)):0;
-  const Hv=H+TOPX, w=Math.max(120,Math.floor(W*s)), h=Math.max(160,Math.floor(Hv*s)), d=Math.min(window.devicePixelRatio||1,WGL.on?QUAL.dpr[QUAL.lv]:2);   /* build 361: the quality level caps the draw resolution */
+  const Hv=H+TOPX, w=Math.max(120,Math.floor(W*s)), h=Math.max(160,Math.floor(Hv*s)), d=Math.min(window.devicePixelRatio||1,WGL.on?QUAL.dpr[QUAL.lv]:2);   /* build 364: the quality level caps the draw resolution */
   play.style.width=w+'px'; play.style.height=h+'px';
   canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
   if(bloomCv){ bloomCv.width=Math.max(1,Math.round(w/4)); bloomCv.height=Math.max(1,Math.round(h/4)); }
@@ -11136,7 +11136,7 @@ function frame(now){
   if(!appEl.hidden&&!Ads.busy){
     { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
     render(dt); renderHud(); renderTools();
-    if(G.state==='playing') QUAL.tick(raw);   /* build 361: a slow phone lowers the quality level; it never leaves WebGL */
+    if(G.state==='playing') QUAL.tick(raw);   /* build 364: a slow phone lowers the quality level; it never leaves WebGL */
     if(GLOW.on){ bctx.globalCompositeOperation='copy'; bctx.drawImage(canvas,0,0,bloomCv.width,bloomCv.height);
       if(WGL.on){ bctx.globalCompositeOperation='source-over'; bctx.drawImage(WGL.cv,0,0,bloomCv.width,bloomCv.height); bctx.drawImage(WGL.top,0,0,bloomCv.width,bloomCv.height); }   /* build 356: the glow covers all three layers */
       /* without WebGL (unsupported devices only): the old check that drops the glow if frames average slower than ~45 fps */
@@ -11144,7 +11144,7 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
-WGL.set(true);   /* build 361: WebGL is the only drawing path */
+WGL.set(true);   /* build 364: WebGL is the only drawing path */
 if(!WGL.on) WGL.unsupported=true; else if(QUAL.lv) QUAL.set(QUAL.lv,false);   /* start at the quality level this device settled on last time */
 applyCaps();   /* build 313: line lengths follow the best level reached */
 P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS));
@@ -11243,14 +11243,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 363</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 364</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=363; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=364; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

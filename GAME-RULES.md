@@ -95,7 +95,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
-## WebGL is the only drawing path; quality levels for slow phones (Dec 29 2026, build 361)
+## WebGL is the only drawing path; quality levels for slow phones (Dec 29 2026, build 364)
 Keith: make sure slow phones don't get reverted back to the old drawing, "so that all phones are drawn the same way"; then "Both" (approving the plan).
 - Every device draws the battle through WebGL. There is no switch back to the old 2D drawing for slow phones (build 357's fallback is gone).
 - A slow phone steps down a quality level instead, with the same art and gameplay: medium = 1.5x draw resolution and at most 300 sparks and debris;
