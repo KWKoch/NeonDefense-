@@ -1,0 +1,98 @@
+// Swarm frame-cost bench for Neon Defense (Dec 29 2026, WebGL move).
+// Runs the repo's own game in headless Chromium on a Pixel 7 sized page, keeps N mobs alive on level 25 with the mortar and cryo gun firing,
+// and measures how long each frame's game work takes (simulation, battle drawing, HUD, glow copy) for several swarm sizes and renderer settings.
+// GitHub runners have no GPU: canvas and WebGL both run in software here, so the numbers compare settings against each other; they are not phone numbers.
+// Usage: node perf.mjs [--sizes=40,120,250] [--secs=5] [--modes=polish-off,polish-on,webgl]
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
+import { chromium, devices } from 'playwright';
+
+const HERE = path.dirname(new URL(import.meta.url).pathname);
+const ROOT = path.resolve(HERE, '..', '..');
+const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
+const SIZES = arg('sizes', '40,120,250').split(',').map(Number);
+const SECS = +arg('secs', '5');
+const ALL_MODES = {
+  'polish-off': { polish: false, gl: false },
+  'polish-on': { polish: true, gl: false },
+  'webgl': { polish: true, gl: true },
+};
+const MODES = arg('modes', Object.keys(ALL_MODES).join(',')).split(',').filter(m => ALL_MODES[m]);
+const BLOCK = [/gstatic\.com\/firebasejs\//, /googlesyndication\.com/, /doubleclick\.net/, /googletagservices\.com/, /adservice\.google/, /google-analytics\.com/];
+
+function serve() {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css' };
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(ROOT, path.normalize(p));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    fs.createReadStream(f).pipe(res);
+  });
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r({ srv, url: `http://127.0.0.1:${srv.address().port}/` })));
+}
+
+const { srv, url } = await serve();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
+await ctx.addInitScript(() => { try { localStorage.setItem('nd-signed-in', '1'); } catch (e) {} });
+await ctx.route('**/*', r => BLOCK.some(rx => rx.test(r.request().url())) ? r.abort() : r.continue());
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+await page.waitForFunction(() => window.__rr && window.__rr.G, null, { timeout: 30000 });
+const build = await page.evaluate(() => +((document.getElementById('buildtag') || {}).textContent || '').replace(/\D/g, ''));
+const glInfo = await page.evaluate(() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); if (!g) return 'none'; const d = g.getExtension('WEBGL_debug_renderer_info'); return (window.WebGL2RenderingContext && g instanceof WebGL2RenderingContext ? 'webgl2 ' : 'webgl1 ') + (d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''); } catch (e) { return 'error ' + e.message; } });
+console.log(`build ${build}, ${glInfo}, Pixel 7 page (game caps pixel ratio at 2)`);
+
+// timers wrap the game's own frame steps; the glow copy is timed on the bloom canvas's context
+await page.evaluate(() => {
+  const T = window.__perfT = { upd: 0, ren: 0, hud: 0, blm: 0, osc: 0 };
+  const wrap = (name, key) => { const f = window[name]; window[name] = function () { const t = performance.now(); try { return f.apply(this, arguments); } finally { T[key] += performance.now() - t; } }; };
+  wrap('update', 'upd'); wrap('render', 'ren'); wrap('renderHud', 'hud'); wrap('renderTools', 'hud');
+  const b = document.getElementById('bloom'); if (b) { const g = b.getContext('2d'), di = g.drawImage.bind(g); g.drawImage = function () { const t = performance.now(); try { return di.apply(g, arguments); } finally { T.blm += performance.now() - t; } }; }
+  if (window.AudioContext) { const co = AudioContext.prototype.createOscillator; AudioContext.prototype.createOscillator = function () { T.osc++; return co.apply(this, arguments); }; }
+});
+
+async function run(mode, n) {
+  const m = ALL_MODES[mode];
+  return page.evaluate(async ({ m, n, secs }) => {
+    const R = __rr, G = R.G, T = window.__perfT;
+    R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1;
+    if (R.POLISH) R.POLISH.on = m.polish;
+    if (R.WGL) R.WGL.set(m.gl); else if (m.gl) return { skip: 'no WebGL renderer in this build' };
+    R.startLevel(25, 'belt', false);
+    const clear = () => { G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); if (G.state === 'teach') G.state = 'playing'; G.pickQ = 0; if (G.state === 'cards' && R.pickCard) R.pickCard(0); if (R.coachNow && R.coachNow()) R.coachEnd(); };
+    clear(); G.state = 'playing'; G.events = []; G.nextT = 999; G.bonusT = -1; G.introOn = false;
+    G.tools = { mortar: true, cryo: true }; G.mort = 2;
+    G.maxHp = G.hp = 1e9; if (R.GLOW) R.GLOW.checked = true;
+    const types = ['rock', 'dart', 'swarm', 'small', 'phantom', 'rock', 'swarm', 'dart', 'brute', 'chunk'];
+    let ti = 0;
+    const top = () => { clear(); G.hp = G.maxHp; const live = G.enemies.filter(e => !e.dead).length; for (let i = live; i < n; i++) { const e = R.spawn(types[ti++ % types.length], 30 + Math.random() * 540, -20 - Math.random() * 300, { cr: 0 }); e.hp = e.maxhp = Math.max(3, e.maxhp); } };
+    top();
+    const iv = setInterval(top, 100);
+    await new Promise(r => setTimeout(r, 1500));   // warm-up: caches fill, intro clears
+    for (const k in T) T[k] = 0;
+    const s0 = R.SHC ? { h: R.SHC.hit, m: R.SHC.miss } : null, k0 = G.kills;
+    const ft = []; let last = performance.now(), live = 0, lc = 0;
+    await new Promise(res => { const t0 = performance.now(); const f = t => { ft.push(t - last); last = t; live += G.enemies.filter(e => !e.dead).length; lc++; if (t - t0 < secs * 1000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+    clearInterval(iv);
+    const fr = ft.length, ms = x => +(x / fr).toFixed(2);
+    const d = ft.slice(1).sort((a, b) => a - b), p = q => +d[Math.min(d.length - 1, Math.floor(d.length * q))].toFixed(1);
+    return { n, avgLive: Math.round(live / lc), fps: +(fr / secs).toFixed(1), p50: p(0.5), p95: p(0.95), worst: +d.at(-1).toFixed(1), long33: d.filter(x => x > 33.4).length,
+      updMs: ms(T.upd), renderMs: ms(T.ren), hudMs: ms(T.hud), glowCopyMs: ms(T.blm), workMs: ms(T.upd + T.ren + T.hud + T.blm), osc_per_s: Math.round(T.osc / secs),
+      shcHitRate: s0 ? +(((R.SHC.hit - s0.h) / Math.max(1, R.SHC.hit - s0.h + R.SHC.miss - s0.m)) * 100).toFixed(1) : null, shcMiss_per_s: s0 ? Math.round((R.SHC.miss - s0.m) / secs) : null,
+      kills_per_s: Math.round((G.kills - k0) / secs), parts: G.parts.length };
+  }, { m, n, secs: SECS });
+}
+
+const rows = [];
+for (const n of SIZES) for (const mode of MODES) { const r = await run(mode, n); rows.push({ mode, ...r }); console.log(JSON.stringify({ mode, ...r })); }
+console.log('\nmode        mobs   fps   p50  p95  worst >33ms   work ms = sim + draw + hud + glow    osc/s  sprite-hit%  misses/s  kills/s');
+for (const r of rows) {
+  if (r.skip) { console.log(`${r.mode.padEnd(11)} ${String(r.n).padStart(4)}  skipped: ${r.skip}`); continue; }
+  console.log(`${r.mode.padEnd(11)} ${String(r.avgLive).padStart(4)} ${String(r.fps).padStart(5)} ${String(r.p50).padStart(5)} ${String(r.p95).padStart(4)} ${String(r.worst).padStart(6)} ${String(r.long33).padStart(5)}   ${(r.workMs + ' = ' + r.updMs + ' + ' + r.renderMs + ' + ' + r.hudMs + ' + ' + r.glowCopyMs).padEnd(34)} ${String(r.osc_per_s).padStart(5)}  ${String(r.shcHitRate).padStart(10)}  ${String(r.shcMiss_per_s).padStart(8)}  ${String(r.kills_per_s).padStart(7)}`);
+}
+if (errors.length) console.log('page errors:\n' + errors.slice(0, 10).join('\n'));
+fs.mkdirSync(path.join(HERE, 'out'), { recursive: true }); fs.writeFileSync(path.join(HERE, 'out', 'perf.json'), JSON.stringify({ build, glInfo, rows, errors }, null, 1));
+await browser.close(); srv.close();

@@ -1,0 +1,31 @@
+# Swarm frame-cost bench (Dec 29 2026, WebGL move). Free GitHub runner, no secrets, no GPU: numbers compare renderer settings, not phones.
+name: Perf check
+on:
+  push:
+    branches: [testing, webgl]
+    paths: ['index.html', 'tests/perf/**', '.github/workflows/perf-check.yml']
+  workflow_dispatch:
+    inputs:
+      sizes:
+        description: 'Swarm sizes, comma separated'
+        default: '40,120,250'
+permissions:
+  contents: read
+concurrency:
+  group: perf-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test library and browser
+        working-directory: tests/perf
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Run perf bench
+        working-directory: tests/perf
+        run: node perf.mjs --sizes=${{ inputs.sizes || '40,120,250' }}
