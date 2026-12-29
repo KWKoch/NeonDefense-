@@ -8,7 +8,7 @@ on:
     inputs:
       sizes:
         description: 'Swarm sizes, comma separated'
-        default: '40,120,250'
+        default: '40,250'
 permissions:
   contents: read
 concurrency:
@@ -28,4 +28,4 @@ jobs:
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Run perf bench
         working-directory: tests/perf
-        run: node perf.mjs --shots --sizes=${{ inputs.sizes || '40,120,250' }}
+        run: node perf.mjs --shots --sizes=${{ inputs.sizes || '40,250' }}

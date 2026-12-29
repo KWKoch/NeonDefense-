@@ -10,7 +10,8 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(HERE, '..', '..');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
 const SIZES = arg('sizes', '40,120,250').split(',').map(Number);
-const SECS = +arg('secs', '3');
+const SECS = +arg('secs', '2');
+const LOOKS = arg('looks', 'cartoon,classic').split(',');
 const ALL_MODES = {
   'b354-2d': { polish: false, spr: false, gl: false },   // build 354 drawing: no polish
   'b355-2d': { polish: true, spr: false, gl: false },    // build 355: polish, 2D canvas
@@ -55,10 +56,10 @@ await page.evaluate(() => {
   if (window.AudioContext) { const co = AudioContext.prototype.createOscillator; AudioContext.prototype.createOscillator = function () { T.osc++; return co.apply(this, arguments); }; }
 });
 
-async function run(mode, n) {
+async function run(mode, n, look) {
   const m = ALL_MODES[mode];
-  return page.evaluate(async ({ m, n, secs }) => {
-    const R = __rr, G = R.G, T = window.__perfT;
+  return page.evaluate(async ({ m, n, secs, look }) => {
+    const R = __rr, G = R.G, T = window.__perfT; R.TOON.on = look === 'cartoon'; R.vecSet(look === 'vector', false);
     R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1;
     if (R.POLISH) R.POLISH.on = m.polish;
     if (R.SPR) R.SPR.on = m.spr; else if (m.spr) return { skip: 'no sprite stamps in this build' };
@@ -81,7 +82,7 @@ async function run(mode, n) {
     await new Promise(res => { const t0 = performance.now(); const f = t => { ft.push(t - last); last = t; live += G.enemies.filter(e => !e.dead).length; lc++; if (t - t0 < secs * 1000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
     /* direct timing: the game's own simulation step and battle draw, called back to back, with a 1-pixel readback after each draw so the
        canvas really finishes drawing inside the timed span (without it the browser can defer the drawing and the timer sees almost nothing) */
-    const cv = document.getElementById('c'), g2 = cv.getContext('2d'), N = 90, du = [], dr = [];
+    const cv = document.getElementById('c'), g2 = cv.getContext('2d'), N = 40, du = [], dr = [];
     for (let i = 0; i < N; i++) { top(); const a = performance.now(); R.update(1 / 60); const b = performance.now(); R.render(1 / 60); if (R.WGL && R.WGL.on) { R.WGL.finish(); R.WGL.tctx.getImageData(0, 0, 1, 1); } g2.getImageData(0, 0, 1, 1); const c = performance.now(); du.push(b - a); dr.push(c - b); }
     const avg = a => +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2), pct = (a, q) => +a.slice().sort((x, y) => x - y)[Math.floor(a.length * q)].toFixed(2);
     clearInterval(iv);
@@ -92,21 +93,23 @@ async function run(mode, n) {
       sprHitRate: R.SPR && m.spr ? +((R.SPR.hit / Math.max(1, R.SPR.hit + R.SPR.miss)) * 100).toFixed(1) : null, glDraws: R.WGL && R.WGL.on ? R.WGL.n.draws : null, glSprites: R.WGL && R.WGL.on ? R.WGL.n.spr : null,
       shcHitRate: s0 ? +(((R.SHC.hit - s0.h) / Math.max(1, R.SHC.hit - s0.h + R.SHC.miss - s0.m)) * 100).toFixed(1) : null, shcMiss_per_s: s0 ? Math.round((R.SHC.miss - s0.m) / secs) : null,
       kills_per_s: Math.round((G.kills - k0) / secs), parts: G.parts.length };
-  }, { m, n, secs: SECS });
+  }, { m, n, secs: SECS, look });
 }
 
 const rows = [];
-for (const n of SIZES) for (const mode of MODES) { const r = await run(mode, n); rows.push({ mode, ...r }); console.log(JSON.stringify({ mode, ...r })); }
-console.log('\nmode        mobs  rAF-fps  frame ms = sim + draw (draw p95)   osc/s  355-cache-hit%  misses/s  picture-hit%  gl-draws  state');
+await page.waitForFunction(() => __rr.TOON.ready, null, { timeout: 20000 }).catch(() => console.log('cartoon art not ready'));
+for (const look of LOOKS) for (const n of SIZES) for (const mode of MODES) { const r = await run(mode, n, look); rows.push({ mode: mode + '/' + look.slice(0, 4), ...r }); console.log(JSON.stringify({ mode, look, ...r })); }
+console.log('\nmode             mobs  rAF-fps  frame ms = sim + draw (draw p95)   osc/s  355-cache-hit%  misses/s  picture-hit%  gl-draws  state');
 for (const r of rows) {
   if (r.skip) { console.log(`${r.mode.padEnd(11)} ${String(r.n).padStart(4)}  skipped: ${r.skip}`); continue; }
-  console.log(`${r.mode.padEnd(11)} ${String(r.avgLive).padStart(4)} ${String(r.fps).padStart(8)}  ${(r.frameMs + ' = ' + r.simMs + ' + ' + r.drawMs + ' (' + r.drawP95 + ')').padEnd(32)} ${String(r.osc_per_s).padStart(5)}  ${String(r.shcHitRate).padStart(10)}  ${String(r.shcMiss_per_s).padStart(8)}  ${String(r.sprHitRate).padStart(12)}  ${String(r.glDraws).padStart(8)}  ${r.state}`);
+  console.log(`${r.mode.padEnd(16)} ${String(r.avgLive).padStart(4)} ${String(r.fps).padStart(8)}  ${(r.frameMs + ' = ' + r.simMs + ' + ' + r.drawMs + ' (' + r.drawP95 + ')').padEnd(32)} ${String(r.osc_per_s).padStart(5)}  ${String(r.shcHitRate).padStart(10)}  ${String(r.shcMiss_per_s).padStart(8)}  ${String(r.sprHitRate).padStart(12)}  ${String(r.glDraws).padStart(8)}  ${r.state}`);
 }
 // same staged scene in each renderer and art look, so the pictures can be compared side by side (printed into the log as small JPEGs)
-async function stage(mode, vec) {
+async function stage(mode, look) {
+  const vec = look === 'vector', toon = look === 'cartoon';
   const m = ALL_MODES[mode];
-  await page.evaluate(({ m, vec }) => {
-    const R = __rr, G = R.G; R.POLISH.on = m.polish; R.SPR.on = m.spr; R.WGL.set(m.gl); R.vecSet(vec, false);
+  await page.evaluate(({ m, vec, toon }) => {
+    const R = __rr, G = R.G; R.POLISH.on = m.polish; R.SPR.on = m.spr; R.WGL.set(m.gl); R.vecSet(vec, false); R.TOON.on = toon;
     R.startLevel(25, 'belt', false); G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); if (R.coachNow && R.coachNow()) R.coachEnd();
     G.events = []; G.nextT = 999; G.bonusT = -1; G.introOn = false; G.tools = {}; G.enemies.length = 0; G.bullets.length = 0; G.parts.length = 0; G.rings.length = 0; G.floats.length = 0; if (G.blobs) G.blobs.length = 0;
     const L = [['rock', 90, 140], ['rock', 200, 120], ['small', 300, 150], ['chunk', 430, 140], ['dart', 520, 150], ['swarm', 80, 260], ['swarm', 120, 280], ['dart', 220, 260], ['phantom', 320, 260], ['shield', 440, 270],
@@ -115,12 +118,13 @@ async function stage(mode, vec) {
     for (let i = 0; i < 40; i++) G.parts.push({ x: 300 + Math.cos(i) * 120, y: 520 + Math.sin(i * 1.3) * 40, vx: 30, vy: -40, life: 0.5, max: 0.9, color: ['#ffffff', '#00f0ff', '#ff8a00'][i % 3], size: 2 + i % 4, tri: i % 5 === 0, seg: i % 7 === 0 ? 1 : 0, a: i, vr: 0, stk: i % 11 === 0 });
     G.rings.push({ x: 450, y: 560, r: 10, max: 60, life: 1, t: 0.4, color: '#ff2bd6' }); G.blobs = [{ x: 150, y: 560, r: 5, max: 40, t: 0.1, life: 0.4, color: '#00f0ff' }];
     G.state = 'paused';
-  }, { m, vec });
+  }, { m, vec, toon });
   await page.waitForTimeout(500);
   const el = await page.$('#play'); const j = await el.screenshot({ type: 'jpeg', quality: 55, scale: 'css' });
-  console.log(`SHOT ${mode}-${vec ? 'vector' : 'classic'} ${j.toString('base64')}`);
+  console.log(`SHOT ${mode}-${look} ${j.toString('base64')}`);
 }
-if (process.argv.includes('--shots')) for (const vec of [false, true]) for (const mode of ['b355-2d', 'spr-2d', 'webgl']) await stage(mode, vec);
+if (process.argv.includes('--shots')) { await page.waitForFunction(() => __rr.TOON.ready, null, { timeout: 20000 }).catch(() => console.log('cartoon art not ready'));
+  for (const look of ['cartoon', 'classic', 'vector']) for (const mode of ['b355-2d', 'spr-2d', 'webgl']) await stage(mode, look); }
 if (errors.length) console.log('page errors:\n' + errors.slice(0, 10).join('\n'));
 fs.mkdirSync(path.join(HERE, 'out'), { recursive: true }); fs.writeFileSync(path.join(HERE, 'out', 'perf.json'), JSON.stringify({ build, glInfo, rows, errors }, null, 1));
 await browser.close(); srv.close();
