@@ -36,7 +36,7 @@ function serve() {
 const { srv, url } = await serve();
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
-await ctx.addInitScript(() => { try { localStorage.setItem('nd-signed-in', '1'); } catch (e) {} });
+await ctx.addInitScript(() => { try { localStorage.setItem('nd-signed-in', '1'); localStorage.setItem('nd-gl', 'force'); } catch (e) {} });   // the runner has no GPU: allow software WebGL so the WebGL path can be measured
 await ctx.route('**/*', r => BLOCK.some(rx => rx.test(r.request().url())) ? r.abort() : r.continue());
 const page = await ctx.newPage();
 const errors = [];

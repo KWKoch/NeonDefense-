@@ -7181,10 +7181,11 @@ function sprDraw(g,type,r,o){
 
 const WGL={on:false,ok:false,gl:null,cv:null,top:null,tctx:null,main:null,lost:false,
   want:(()=>{ try{ if(/[?&]gl=0\b/.test(location.search)) return false; return localStorage.getItem('nd-gl')!=='0'; }catch(e){ return true; } })(),
+  force:(()=>{ try{ return /[?&]gl=force\b/.test(location.search)||localStorage.getItem('nd-gl')==='force'; }catch(e){ return false; } })(),   /* tests: allow software WebGL */
   imgs:new Map(), si:new Float32Array(14*512), sn:0, pi:new Float32Array(12*2048), pn:0, pages:[], col:new Map(), mx:[1,0,0,1,0,0], n:{spr:0,fx:0,draws:0}};
 WGL.init=function(){
   const cv=document.getElementById('glc'), top=document.getElementById('c2'); if(!cv||!top) return false;
-  let gl=null; try{ gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'}); }catch(e){}
+  let gl=null; try{ gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!this.force});   /* no GPU (software WebGL): keep the 2D path, which is faster there */ }catch(e){}
   if(!gl) return false;
   const sh=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const prog=(vs,fs)=>{ const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
@@ -7317,6 +7318,7 @@ WGL.set=function(on){
   on=!!on&&!this.lost; if(on&&!this.ok&&!this.init()) on=false;
   this.on=on; const a=document.getElementById('glc'), b=document.getElementById('c2');
   if(a) a.classList.toggle('off',!on); if(b) b.classList.toggle('off',!on);
+  const tag=()=>{ const bt=document.getElementById('buildtag'); if(bt) bt.textContent=bt.textContent.replace(/ · WebGL$/,'')+(this.on?' · WebGL':''); }; tag(); setTimeout(tag,0);   /* the build tag shows which renderer this device uses */
   if(this.ok){ const gl=this.gl; gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); this.tctx.setTransform(1,0,0,1,0,0); this.tctx.clearRect(0,0,this.top.width,this.top.height); if(on) this.resize(canvas.width,canvas.height); }
   return on;
 };
