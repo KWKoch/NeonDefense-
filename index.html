@@ -2424,6 +2424,10 @@ function toonDraw(g,type,r,o){
   if(k==='phantom') g.globalAlpha=ga*(0.55+0.4*Math.sin(t*8));
   if(k==='sac'||k==='boss_hive'||k==='egg'){ const br=1+0.04*Math.sin(t*2.2+sd); g.scale(br,1/br); }
   if(k==='jelly'||k==='boss_sov'||k==='ray') g.translate(0,Math.sin(t*1.6+sd)*r*0.06);
+  if(WGL.on&&SPR.live&&g===WGL.tctx&&g.globalCompositeOperation==='source-over'){   /* build 356: the cartoon picture is stamped on the GPU layer with the same transform */
+    const m=g.getTransform(), k2=2*s/im.width; WGL.img(im,m,k2,g.globalAlpha);
+    if(o.flash>0&&TOON.wh[k]){ WGL.img(TOON.wh[k],m,k2,ga*(POLISH.on?Math.min(1,0.72+o.flash*2):0.7)); if(POLISH.on&&o.flash>0.06) WGL.img(TOON.wh[k],m,k2,ga*Math.min(0.6,(o.flash-0.06)*6)); }
+    g.restore(); g.globalAlpha=ga; toonOver(g,k,r,o); return true; }
   g.drawImage(im,-s,-s,2*s,2*s);
   if(o.flash>0&&TOON.wh[k]){ g.globalAlpha=ga*(POLISH.on?Math.min(1,0.72+o.flash*2):0.7); g.drawImage(TOON.wh[k],-s,-s,2*s,2*s); if(POLISH.on&&o.flash>0.06){ g.globalAlpha=ga*Math.min(0.6,(o.flash-0.06)*6); g.drawImage(TOON.wh[k],-s,-s,2*s,2*s); } }
   g.restore(); g.globalAlpha=ga;
@@ -6882,6 +6886,7 @@ function shapeKey(g,type,r,o){
 }
 function shape(g,type,r,o){
   if(sprOk(g,type,o)&&sprDraw(g,type,r,o)) return;   /* build 356: stamp the mob picture (GPU layer, or 2D) */
+  if(SPR.on&&SPR.live&&(g===WGL.tctx&&WGL.on||TOON.on&&toonKey(type,o))) return shapeRaw(g,type,r,o);   /* build 356: the cartoon art is already a picture, and the GPU layer takes it as is; skip the 355 glow cache */
   if(!POLISH.on||!SHC.on||g!==ctx||!GSPR.ok||!g.getTransform||g.globalAlpha<0.999||g.globalCompositeOperation!=='source-over'||!(r>0)) return shapeRaw(g,type,r,o);
   let key; try{ key=shapeKey(g,type,r,o); }catch(e){ return shapeRaw(g,type,r,o); }
   let s=SHC.m.get(key);
@@ -7138,7 +7143,7 @@ const SPR={live:false,on:(()=>{ try{ return localStorage.getItem('nd-spr')!=='0'
 const SPR_TY={rock:{rot:1,v:8},small:{rot:1,v:8},chunk:{rot:2,v:8},dart:{rot:3,per:0.2,nf:4},leech:{rot:3},swarm:{rot:4,per:0.2,nf:4},hatch:{rot:4},
   invader:{per:0.2,nf:4,bob:'inv'},drop:{per:0.2,nf:4},brute:{per:0.2,nf:4,bob:'bru'},shield:{per:0.6833,nf:12},phantom:{per:0.2,nf:4,ph:1}};
 function sprOk(g,type,o){
-  if(!SPR.on||!SPR.live||TOON.on||o.brood||o.inf||o.w2||o.zz||!SPR_TY[type]||g.globalCompositeOperation!=='source-over') return false;
+  if(!SPR.on||!SPR.live||(TOON.on&&toonKey(type,o))||o.brood||o.inf||o.w2||o.zz||!SPR_TY[type]||g.globalCompositeOperation!=='source-over') return false;
   return g===ctx||(WGL.on&&g===WGL.tctx);
 }
 function sprAngle(d,o){ return d.rot===1?(o.rot||0):d.rot===2?(o.rot||0)*0.5:d.rot===3?Math.atan2(-(o.vx||0),o.vy||1):d.rot===4?Math.atan2(-(o.vx||0)*0.6,o.vy||1):0; }
@@ -7176,7 +7181,7 @@ function sprDraw(g,type,r,o){
 
 const WGL={on:false,ok:false,gl:null,cv:null,top:null,tctx:null,main:null,lost:false,
   want:(()=>{ try{ if(/[?&]gl=0\b/.test(location.search)) return false; return localStorage.getItem('nd-gl')!=='0'; }catch(e){ return true; } })(),
-  si:new Float32Array(14*512), sn:0, pi:new Float32Array(12*2048), pn:0, pages:[], col:new Map(), mx:[1,0,0,1,0,0], n:{spr:0,fx:0,draws:0}};
+  imgs:new Map(), si:new Float32Array(14*512), sn:0, pi:new Float32Array(12*2048), pn:0, pages:[], col:new Map(), mx:[1,0,0,1,0,0], n:{spr:0,fx:0,draws:0}};
 WGL.init=function(){
   const cv=document.getElementById('glc'), top=document.getElementById('c2'); if(!cv||!top) return false;
   let gl=null; try{ gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'}); }catch(e){}
@@ -7223,7 +7228,12 @@ void main(){ float cov; vec4 col=vc;
   this.gl=gl; this.cv=cv; this.top=top; this.tctx=top.getContext('2d'); this.ok=true; return true;
 };
 /* atlas pages: 2048 px textures packed shelf by shelf; when full, start over (pictures rebuild as they are needed) */
-WGL.atlasReset=function(){ const gl=this.gl; if(!gl) return; for(const p of this.pages) gl.deleteTexture(p.tex); this.pages=[]; for(const sp of SPR.m.values()) sp.tex=null; };
+WGL.atlasReset=function(){ const gl=this.gl; if(!gl) return; for(const p of this.pages) gl.deleteTexture(p.tex); this.pages=[]; for(const sp of SPR.m.values()) sp.tex=null; for(const sp of this.imgs.values()) sp.tex=null; };
+/* a ready-made picture (the cartoon aliens) stamped with transform m, where k maps its pixels to battle units */
+WGL.img=function(im,m,k,al){
+  let sp=this.imgs.get(im); if(!sp){ sp={cv:im,px:im.width,tex:null}; this.imgs.set(im,sp); }
+  this.sprite(sp,m.a*k,m.b*k,m.c*k,m.d*k,m.e,m.f,al);
+};
 WGL.place=function(sp){
   const gl=this.gl, S=2048, w=sp.px+2;
   if(w>S) return false;
