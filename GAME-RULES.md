@@ -95,6 +95,16 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## WebGL is the only drawing path; quality levels for slow phones (Dec 29 2026, build 361)
+Keith: make sure slow phones don't get reverted back to the old drawing, "so that all phones are drawn the same way"; then "Both" (approving the plan).
+- Every device draws the battle through WebGL. There is no switch back to the old 2D drawing for slow phones (build 357's fallback is gone).
+- A slow phone steps down a quality level instead, with the same art and gameplay: medium = 1.5x draw resolution and at most 300 sparks and debris;
+  low = 1x resolution, at most 160, and no glow pass. It steps down after about 2 s of play under ~45 fps, may step back up once a session after
+  10 s over ~64 fps, and remembers its level (localStorage nd-q). The build tag reads "build N · WebGL", plus "medium" or "low" when lowered.
+- A device with no WebGL 2 gets a "This device isn't supported" note when a battle starts. The old 2D code still sits in the file for it, but it is
+  not maintained or tested.
+- Tests: nd-q (0-2) with nd-qlock='1' pins a level. The phone check pins low (its server has no graphics chip); the perf bench pins high.
+
 ## No hit-stop (Dec 29 2026, build 359)
 Keith: "Remove the freeze". Boss hits and big kills never freeze the fight (build 355's hit-stop is gone). The hit flashes, recoil, squash, debris and
 power moments stay.

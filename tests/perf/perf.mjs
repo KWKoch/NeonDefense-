@@ -36,7 +36,7 @@ function serve() {
 const { srv, url } = await serve();
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
-await ctx.addInitScript(() => { try { localStorage.setItem('nd-signed-in', '1'); localStorage.setItem('nd-gl', 'force'); } catch (e) {} });   // the runner has no GPU: allow software WebGL so the WebGL path can be measured
+await ctx.addInitScript(() => { try { localStorage.setItem('nd-signed-in', '1'); localStorage.setItem('nd-q', '0'); localStorage.setItem('nd-qlock', '1'); } catch (e) {} });   // the runner has no GPU: pin full quality so the WebGL path is measured as phones with a graphics chip run it
 await ctx.route('**/*', r => BLOCK.some(rx => rx.test(r.request().url())) ? r.abort() : r.continue());
 const page = await ctx.newPage();
 const errors = [];
@@ -146,13 +146,12 @@ if (process.argv.includes('--idle')) {
   const idle = async (label, fn) => { const r = await p2.evaluate(async fn => { const R = __rr, G = R.G; (new Function('R', fn))(R);
       const clr = () => { G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); if (R.coachNow && R.coachNow()) R.coachEnd(); if (G.state === 'teach') G.state = 'playing'; };
       clr(); await new Promise(r => setTimeout(r, 800)); clr();
-      return await new Promise(res => { const ts = []; const t0 = performance.now(); const f = t => { ts.push(t); if (t - t0 < 3000) requestAnimationFrame(f); else { const d = ts.slice(1).map((t, i) => t - ts[i]); res({ fps: Math.round(d.length / ((ts.at(-1) - ts[0]) / 1000)), over50: d.filter(x => x > 50).length, gl: R.WGL.on, spr: R.SPR.on, glow: R.GLOW.on, tag: document.getElementById('buildtag').textContent, mobs: G.enemies.length, state: G.state }); } }; requestAnimationFrame(f); }); }, fn);
+      return await new Promise(res => { const ts = []; const t0 = performance.now(); const f = t => { ts.push(t); if (t - t0 < 3000) requestAnimationFrame(f); else { const d = ts.slice(1).map((t, i) => t - ts[i]); res({ fps: Math.round(d.length / ((ts.at(-1) - ts[0]) / 1000)), over50: d.filter(x => x > 50).length, gl: R.WGL.on, spr: R.SPR.on, glow: R.GLOW.on, q: R.QUAL ? R.QUAL.lv : null, px: document.getElementById('c').width + 'x' + document.getElementById('c').height, tag: document.getElementById('buildtag').textContent, mobs: G.enemies.length, state: G.state }); } }; requestAnimationFrame(f); }); }, fn);
     console.log('IDLE ' + label.padEnd(26) + JSON.stringify(r)); };
-  await idle('as loaded', '');
-  await idle('2D, no stamps (355 way)', 'R.WGL.set(false); R.SPR.on=false; R.glowSet(true); R.GLOW.checked=true;');
-  await idle('2D with stamps', 'R.WGL.set(false); R.SPR.on=true; R.glowSet(true); R.GLOW.checked=true;');
-  await idle('2D, no stamps again', 'R.SPR.on=false;');
-  await idle('2D with stamps again', 'R.SPR.on=true;');
+  await idle('as loaded (auto quality)', '');
+  await idle('quality high (pinned)', 'R.QUAL.lock=true; R.QUAL.set(0,false);');
+  await idle('quality medium (pinned)', 'R.QUAL.set(1,false);');
+  await idle('quality low (pinned)', 'R.QUAL.set(2,false);');
   await b2.close();
 }
 if (errors.length) console.log('page errors:\n' + errors.slice(0, 10).join('\n'));
