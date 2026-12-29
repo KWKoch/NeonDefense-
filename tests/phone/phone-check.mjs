@@ -450,7 +450,7 @@ async function runDevice(d, url, expectBuild) {
       for (const b of p.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) bad.push((b.textContent || b.dataset.p).trim().slice(0, 16)); } return { bad }; });
     await scr('fit-pre-level', () => { const R = __rr; R.P.slot2 = 0; R.P.wown = Object.assign({}, R.P.wown, { mortar: 1, laser: 1 }); R.P.en = Math.max(R.P.en | 0, 20); R.UI.nav = 'battle'; R.renderArmory(); R.preOpen(5, false); });
     const pf1 = await preFit(); chk('loadout screen before a level fits the screen', !pf1.err && !pf1.bad.length, JSON.stringify(pf1));
-    await scr('fit-pre-level-two', () => { const b = document.querySelector('#pre [data-p="eq"][data-w="laser"]'); if (b && !b.classList.contains('on')) b.click(); });   // build 358: both slots filled
+    await scr('fit-pre-level-two', () => { const R = __rr; for (const x of R.loadout().slice()) R.toggleEquip(x); R.preRender(); for (const w of ['mortar', 'laser']) { const b = document.querySelector('#pre [data-p="eq"][data-w="' + w + '"]'); if (b && !b.classList.contains('on')) b.click(); } });   // build 358: both slots filled
     const pf2 = await preFit(), nLo = await page.evaluate(() => __rr.loadout().length); chk('loadout screen with both slots filled fits the screen', !pf2.err && !pf2.bad.length && nLo === 2, JSON.stringify(pf2) + ' slots used ' + nLo);
     await page.evaluate(() => __rr.preClose());
     // build 302 (Keith: "replace the icons for the weapons in the menu with actual artwork"): Arsenal tabs, Battle loadout chips and the loadout screen
