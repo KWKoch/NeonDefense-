@@ -74,7 +74,7 @@ service cloud.firestore {
     }
 
     // Leaderboards: public read; one entry per player per world, score may only increase.
-    // Build 365 (not yet published): vip, 's' or 'g', colours the name silver (30-day VIP) or gold (lifetime VIP).
+    // Build 365 (published Dec 29 2026): vip, 's' or 'g', colours the name silver (30-day VIP) or gold (lifetime VIP).
     // Build 280 (published Dec 24 2026): sk, the equipped turret skin id, shown beside the name on the endless mode leaderboard.
     match /leaderboards/{world}/scores/{uid} {
       allow read: if true;

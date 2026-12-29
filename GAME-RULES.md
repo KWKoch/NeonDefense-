@@ -803,7 +803,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   premium-track skins as live turret previews and the track's crates, crystals, elite cards, boosts, revives, round skin and double daily crystals as reward art
   with totals. The gem offer shows the gem amount and what gems buy (crates, skins, energy, wheel spins). The VIP card shows its perks as art, with the Gold
   Commander drawn live. All of it uses the game's own reward art in both looks and fits one phone screen (phone check).
-- **Leaderboard rule:** the `vip` field ('s' or 'g') needs the build 365 Firestore leaderboard rule published; until then the game posts without it.
+- **Leaderboard rule:** the `vip` field ('s' or 'g') is allowed by the Firestore leaderboard rule, published Dec 29 2026 (Keith: "Publish it").
 
 ## How to work with Keith
 - **Options are words (Dec 15 2026).** "I wanted options. Not tests." and "Stop taking liberties I didn't approve". When he asks for options,
