@@ -2223,7 +2223,7 @@ const WELCOME={lvl:5,gems:100,pack:'m'};   /* tester welcome package: once per a
 /* Seasons run back to back from Season 1 (starts Nov 4 2026, midnight Pacific), 30 days each. 30 tiers of 100 season points.
    free = seasons whose premium track a tester gets with the welcome package. */
 const SEASON={start:Date.UTC(2026,10,4,8),days:30,tiers:30,per:100,free:[1]};
-const SP={first:10,replay:3,star:5,chest:10};   /* season points: first clear of a level (normal or elite), replay win, each new star, daily bonus claim (build 360; was the daily chest) */
+const SP={first:10,replay:3,star:5,chest:10};   /* season points: first clear of a level (normal or elite), replay win, each new star, daily chest, daily bonus claim (build 360) */
 const seasonNo=(t=Date.now())=>Math.max(1,Math.floor((t-SEASON.start)/(SEASON.days*864e5))+1);
 const seasonEnd=n=>SEASON.start+n*SEASON.days*864e5;
 let lastBak=0;
@@ -5562,7 +5562,7 @@ const COACH={
   nav_codex:[{t:'Codex',x:'Mobs and achievements.'}],
   gift:[{sel:'.nav [data-nav="shop"]',t:'Your tester gift is waiting',x:'Open the Shop to claim it.'}],
   gift2:[{sel:'[data-gift="1"]',t:'Claim your gift',x:'Tap to claim.'}],
-  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'Daily bonus, crystals and more.'}],
+  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'Daily bonus, chest and more.'}],
   nav_worlds:[{t:'Worlds',x:WORLDS_HIDDEN?'Your levels and stars.':'Earn stars to open worlds.'}],
   command:[
     {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'Bring one into each battle.'},
@@ -9835,7 +9835,7 @@ function seasonHtml(){
     h+='<div class="spcol'+(t<=tier?' on':'')+(t===tier+1?' next':'')+'" role="listitem"><div class="spn">'+t+'</div>'+tile(false)+(pv?tile(true):'')+'</div>';
   }
   h+='</div></div>';
-  h+='<div class="sptrack-end"></div>'+'<div class="cv spx">Play to earn XP.'+(pv?' <b>Premium:</b> no ads, double daily bonus crystals.':'')+'</div>';   /* build 271: short copy so the pass fits one screen */
+  h+='<div class="sptrack-end"></div>'+'<div class="cv spx">Play to earn XP.'+(pv?' <b>Premium:</b> no ads, double chest and bonus crystals.':'')+'</div>';   /* build 271: short copy so the pass fits one screen */
   /* build 277 (Keith, Dec 24 2026: "drop the 15 a day"): the pass no longer pays 15 gems a day, so it can't pay for the next season by itself */
   if(pv){ const live=moneyLive(), sub=P.sub&&+P.sub.u>Date.now()?P.sub:null;   /* Monthly and Yearly renew by themselves through the store */   /* build 281: money only, three ways to buy */
     if(sub) h+='<div class="note">'+(sub.p==='y'?'Yearly':'Monthly')+' pass active until '+new Date(+sub.u).toLocaleDateString()+'</div>';
@@ -9906,13 +9906,16 @@ function crateHtml(){
       +'<span class="pkts">'+(free?'Free':ico('gem',12)+' '+sel.cost)+'</span></div>')+'</div>'; }   /* centred, clear of the nav bar */
   return h;
 }
-function claim(k){ /* build 360: the daily chest is gone; the 7-day daily bonus below replaced it */ }
-/* build 360 (Keith, Dec 29 2026: "Also let's add a daily login bonus", then "Build it" on the 7-day plan): a 7-day daily bonus replaces the daily chest.
-   The first menu visit of each day opens a claim screen with the week's calendar; each day pays more and day 7 pays 50 gems plus a free Shop card.
+function claim(k){   /* build 361 (Keith: "Keep the watch to claim chest in addition to the logon reward chest"): the ad chest is back beside the daily bonus */
+  if(k==='chest'){ if(P.chestDay===today()) return; rewardFlow('daily_chest',()=>{ if(P.chestDay===today()) return; P.chestDay=today(); logEv('chest',''); const m=passActive()?2:1, g=8; P.gems+=g; spAdd(SP.chest); let txt='';
+      const got={}; for(let i=0;i<3*m;i++){ const t=rollType(); got[t]=(got[t]||0)+(Math.random()<0.7?1:4); } cryAddMap(got); save(); Music.up(); toast('Daily chest: +'+g+' gems, +'+Object.values(got).reduce((a,b)=>a+b,0)+' crystals, +'+SP.chest+' Season XP'); renderArmory(); }); }
+}
+/* build 360 (Keith, Dec 29 2026: "Also let's add a daily login bonus", then "Build it" on the 7-day plan): a 7-day daily bonus. Build 361: the ad daily chest stays beside it.
+   The first menu visit of each day opens a claim screen with the week's calendar; each day pays more and day 7 pays 30 gems (build 361; it paid 50 gems and a Shop card in build 360).
    Missing a day starts the week over at day 1; after day 7 the next day is day 1 again. Free, no ad. The pass doubles its crystals (it doubled the chest's),
    and each claim pays the chest's Season XP (SP.chest). Saved as P.lgn={d: day of the last claim, n: the day of the week it paid}; cloud.js keeps the newer day.
    VIP's own daily reward is a separate plan and is not part of this. */
-const DLY=[{g:10},{g:15},{c:10},{g:20},{c:15},{g:25,c:15},{g:50,card:1}], DLY_CARD_G=90;   /* DLY_CARD_G: gems paid instead of the card once every Shop card is owned */
+const DLY=[{g:10},{g:15},{c:10},{g:20},{c:15},{g:25,c:15},{g:30}], DLY_CARD_G=90;   /* build 361 (Keith: "day seven should just be gems. No card", then "Make the Gem reward 30 for day 7"): day 7 is 30 gems; the card code stays for old notes but no day pays one */
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const yday=()=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-1); return dayKey(d); };
 function dlyNext(){ const l=P.lgn; if(!l||!l.d) return 1; if(l.d===today()) return 0; return l.d===yday()?(((Math.floor(+l.n)||0)%7)+1):1; }   /* 0 = already claimed today */
@@ -9992,11 +9995,11 @@ function cuAct(a){
 const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','pass'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['skins','Skins','turret'],['gems','Gems','gem']];
 const shopTabs=()=>SHOP_TABS.filter(x=>x[0]!=='gems'||storeOn());   /* build 287: the Gems tab holds only money items, so a portal with no store has none */
 function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
-  return {daily:(dlyReady()&&dlyEligible())||!!adLeft()||giftReady()||welcomeReady()||skinPackReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
+  return {daily:P.chestDay!==today()||(dlyReady()&&dlyEligible())||!!adLeft()||giftReady()||welcomeReady()||skinPackReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
 /* value tag for a bundle: how much more it gives per gem (or per dollar) than the smallest one; the best one reads Best value */
 const valTags=list=>{ const r=list.map(x=>x[0]/x[1]), b=r[0], m=Math.max.apply(null,r); return r.map((v,i)=>i===0||v<=b*1.02?'':v>=m?'Best value':'+'+Math.round(100*(v/b-1))+'%'); };
 function shopHtml(){
-  const g=P.gems||0, pa=passActive();
+  const g=P.gems||0, can=P.chestDay!==today(), pa=passActive();
   /* build 241 (Keith: "Let's make the season pass a tab on the market, same with cards, and all other categories"): one tab per category.
      build 267: the tabs and the crystal balances stay pinned at the top while the section scrolls; the big title is gone (the menu already says Shop,
      and the gem count is in the top bar). With no tab picked yet, the Shop opens on Daily when something there is free, else on Crystals. */
@@ -10014,6 +10017,8 @@ function shopHtml(){
   { const dn=dlyNext(), dd=dn||Math.floor(+(P.lgn||{}).n)||0;   /* build 360: the daily bonus takes the chest's place */
     h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily bonus</span><span class="chip" style="--c:#ffc400">Day '+dd+' of 7</span></div><div class="cv">'+(dn?'Today: '+dlyTxt(DLY[dn-1])+'.':'Claimed today. Tomorrow: '+dlyTxt(DLY[dd%7])+'.')+'</div>'
     +'<button class="btn" data-dly="1" type="button" style="--c:#ffc400">'+(dn?'Claim day '+dn:'See the week')+'</button></div>'; }
+  h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
+    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
@@ -11198,14 +11203,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 360</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 361</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=360; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=361; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
