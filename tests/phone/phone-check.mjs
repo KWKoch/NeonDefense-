@@ -75,7 +75,8 @@ async function runDevice(d, url, expectBuild) {
   const ctx = await browser.newContext({ ...d.ctx, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'America/Los_Angeles' });
   // returning-player hint: with Firebase blocked, cloud.js lets the game run on a local save (its offline path)
   // __forceTeach: the game hides its tips from automated browsers unless this is set (see coachOn in index.html)
-  await ctx.addInitScript(() => { window.__forceTeach = true; try { localStorage.setItem('nd-signed-in', '1'); } catch (e) {} });
+  // build 361: WebGL is the only drawing path; this runner has no graphics chip, so pin the lowest quality level (nd-q 2, locked) as a slow phone would settle on
+  await ctx.addInitScript(() => { window.__forceTeach = true; try { localStorage.setItem('nd-signed-in', '1'); localStorage.setItem('nd-q', '2'); localStorage.setItem('nd-qlock', '1'); } catch (e) {} });
   await ctx.route('**/*', async route => {
     const u = route.request().url();
     if (BLOCK.some(rx => rx.test(u))) return route.abort();
@@ -584,7 +585,8 @@ async function runPc(url) {
   const checks = [], shots = [], errors = []; const dir = path.join(OUT, 'pc'); fs.mkdirSync(dir, { recursive: true });
   const chk = (name, pass, info) => { checks.push({ name, pass, info }); console.log(`  ${pass ? 'PASS' : 'FAIL'} ${name}${info ? ' (' + info + ')' : ''}`); };
   const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false, serviceWorkers: 'block', locale: 'en-US' });
-  await ctx.addInitScript(() => { window.__forceTeach = true; try { localStorage.setItem('nd-signed-in', '1'); } catch (e) {} });
+  // build 361: WebGL is the only drawing path; this runner has no graphics chip, so pin the lowest quality level (nd-q 2, locked) as a slow phone would settle on
+  await ctx.addInitScript(() => { window.__forceTeach = true; try { localStorage.setItem('nd-signed-in', '1'); localStorage.setItem('nd-q', '2'); localStorage.setItem('nd-qlock', '1'); } catch (e) {} });
   await ctx.route('**/*', r => BLOCK.some(rx => rx.test(r.request().url())) ? r.abort() : r.continue());
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   const shot = async name => { const f = path.join(dir, name + '.png'); await page.screenshot({ path: f }); shots.push(path.relative(OUT, f)); if (process.env.PHONE_LOG_SHOTS) { const j = await page.screenshot({ type: 'jpeg', quality: 40 }); console.log(`SHOT pc/${name} ${j.toString('base64')}`); } };
