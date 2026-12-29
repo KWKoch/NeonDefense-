@@ -55,19 +55,6 @@ if (await deploy.isVisible().catch(() => false)) await deploy.click();
 const inBattle = await page.waitForFunction(() => ['playing', 'teach', 'cards'].includes(__rr.G.state) && !document.getElementById('app').hidden, null, { timeout: 8000 }).then(() => true, () => false);
 console.log('battle screen up: ' + inBattle + ', play field ' + await page.evaluate(() => { const c = document.getElementById('c'); return c.width + 'x' + c.height; }));
 
-// level 1 as a new player sees it: rAF frame rate with each renderer setting (the phone check's frame-rate line measures the same moment)
-if (process.argv.includes('--idle')) {
-  const idle = async (label, fn) => { const r = await page.evaluate(async fn => { const R = __rr; (new Function('R', fn))(R); await new Promise(r => setTimeout(r, 800));
-    return await new Promise(res => { const ts = []; const t0 = performance.now(); const f = t => { ts.push(t); if (t - t0 < 3000) requestAnimationFrame(f); else { const d = ts.slice(1).map((t, i) => t - ts[i]); res({ fps: Math.round(d.length / ((ts.at(-1) - ts[0]) / 1000)), over50: d.filter(x => x > 50).length, gl: R.WGL.on, spr: R.SPR.on, tag: document.getElementById('buildtag').textContent, mobs: R.G.enemies.length, state: R.G.state }); } }; requestAnimationFrame(f); }); }, fn);
-    console.log('IDLE ' + label.padEnd(26) + JSON.stringify(r)); };
-  await idle('as loaded', '');
-  await idle('2D, no stamps (355 way)', 'R.WGL.set(false); R.SPR.on=false;');
-  await idle('2D with stamps', 'R.WGL.set(false); R.SPR.on=true;');
-  await idle('WebGL (software here)', 'R.SPR.on=true; R.WGL.set(true);');
-  await idle('WebGL, glow pass off', 'R.glowSet(false);');
-  await idle('2D, glow pass off', 'R.WGL.set(false);');
-  await page.evaluate(() => __rr.glowSet(true));
-}
 // timers wrap the game's own frame steps; the glow copy is timed on the bloom canvas's context
 await page.evaluate(() => {
   const T = window.__perfT = { upd: 0, ren: 0, hud: 0, blm: 0, osc: 0 };
@@ -146,6 +133,29 @@ async function stage(mode, look) {
 }
 if (process.argv.includes('--shots')) { await page.waitForFunction(() => __rr.TOON.ready, null, { timeout: 20000 }).catch(() => console.log('cartoon art not ready'));
   for (const look of ['cartoon', 'classic', 'vector']) for (const mode of ['b355-2d', 'spr-2d', 'webgl']) await stage(mode, look); }
+// level 1 as a new player sees it, in a plain headless browser launched like the phone check's (its frame-rate line measures the same moment):
+// rAF frame rate with each renderer setting, three seconds each
+if (process.argv.includes('--idle')) {
+  const b2 = await chromium.launch(); const c2 = await b2.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
+  await c2.addInitScript(() => { try { localStorage.setItem('nd-signed-in', '1'); } catch (e) {} });
+  await c2.route('**/*', r => BLOCK.some(rx => rx.test(r.request().url())) ? r.abort() : r.continue());
+  const p2 = await c2.newPage(); await p2.goto(url, { waitUntil: 'load', timeout: 60000 }); await p2.waitForFunction(() => window.__rr && window.__rr.G, null, { timeout: 30000 });
+  const sk = p2.locator('#introov button', { hasText: 'Skip' }); if (await sk.isVisible().catch(() => false)) { await sk.click(); await p2.waitForTimeout(400); }
+  const dp = p2.locator('.pvwrap [data-act="deploy"]').first(); if (await dp.isVisible().catch(() => false)) await dp.click();
+  await p2.waitForFunction(() => __rr.G.state === 'playing' || __rr.G.state === 'teach', null, { timeout: 8000 }).catch(() => {});
+  const idle = async (label, fn) => { const r = await p2.evaluate(async fn => { const R = __rr, G = R.G; (new Function('R', fn))(R);
+      const clr = () => { G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); if (R.coachNow && R.coachNow()) R.coachEnd(); if (G.state === 'teach') G.state = 'playing'; };
+      clr(); await new Promise(r => setTimeout(r, 800)); clr();
+      return await new Promise(res => { const ts = []; const t0 = performance.now(); const f = t => { ts.push(t); if (t - t0 < 3000) requestAnimationFrame(f); else { const d = ts.slice(1).map((t, i) => t - ts[i]); res({ fps: Math.round(d.length / ((ts.at(-1) - ts[0]) / 1000)), over50: d.filter(x => x > 50).length, gl: R.WGL.on, spr: R.SPR.on, glow: R.GLOW.on, tag: document.getElementById('buildtag').textContent, mobs: G.enemies.length, state: G.state }); } }; requestAnimationFrame(f); }); }, fn);
+    console.log('IDLE ' + label.padEnd(26) + JSON.stringify(r)); };
+  await idle('as loaded', '');
+  await idle('2D, no stamps (355 way)', 'R.WGL.set(false); R.SPR.on=false;');
+  await idle('2D with stamps', 'R.WGL.set(false); R.SPR.on=true;');
+  await idle('2D, no stamps again', 'R.SPR.on=false;');
+  await idle('2D, stamps, glow off', 'R.SPR.on=true; R.glowSet(false);');
+  await idle('2D, no stamps, glow off', 'R.SPR.on=false;');
+  await b2.close();
+}
 if (errors.length) console.log('page errors:\n' + errors.slice(0, 10).join('\n'));
 fs.mkdirSync(path.join(HERE, 'out'), { recursive: true }); fs.writeFileSync(path.join(HERE, 'out', 'perf.json'), JSON.stringify({ build, glInfo, rows, errors }, null, 1));
 await browser.close(); srv.close();

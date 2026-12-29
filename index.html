@@ -7318,7 +7318,7 @@ WGL.set=function(on){
   on=!!on&&!this.lost; if(on&&!this.ok&&!this.init()) on=false;
   this.on=on; const a=document.getElementById('glc'), b=document.getElementById('c2');
   if(a) a.classList.toggle('off',!on); if(b) b.classList.toggle('off',!on);
-  const tag=()=>{ const bt=document.getElementById('buildtag'); if(bt) bt.textContent=bt.textContent.replace(/ · WebGL$/,'')+(this.on?' · WebGL':''); }; tag(); setTimeout(tag,0);   /* the build tag shows which renderer this device uses */
+  const tag=()=>{ const bt=document.getElementById('buildtag'); if(bt) bt.textContent=bt.textContent.replace(/ · WebGL$/,'')+(this.on?' · WebGL':''); }; tag(); setTimeout(tag,0); if(document.readyState!=='complete') window.addEventListener('load',tag);   /* the build tag shows which renderer this device uses */
   if(this.ok){ const gl=this.gl; gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); this.tctx.setTransform(1,0,0,1,0,0); this.tctx.clearRect(0,0,this.top.width,this.top.height); if(on) this.resize(canvas.width,canvas.height); }
   return on;
 };
