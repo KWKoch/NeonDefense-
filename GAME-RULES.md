@@ -95,6 +95,20 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 356: the battle draws through WebGL (Dec 29 2026)
+Keith: "Which is why we are moving to wdbgl. Then make the move to web gl." (He picked WebGL in the current HTML5 game, not the Godot port.)
+Drawing only: no damage, health, economy, progression or design changes, and every rule above still holds (no sliding along the bottom, ships glide, turret slides).
+- Three layers in the play field: the field canvas (sky, ground and everything under the mobs), a WebGL canvas (mob bodies, sparks, debris, rings and
+  flash blobs), and a top 2D canvas (everything over the mobs: health bars, burns, bullets, shells, beams, turret, defenses, numbers, boss bar).
+  The motion trails (each frame keeps 58% of the last) and the glow pass cover all three layers.
+- Mob pictures: each common mob picture is drawn once with its real glow (classic and vector looks) or taken from the cartoon art, and stamped with the
+  mob's own rotation, bob, tilt, recoil, squash and fade. Rock shapes come in 8 variants, engine flames in 4 frames, the shield drone's ring in 12.
+  Types not in SPR_TY (bosses, Brood, orbs, healers, eggs, cells) still draw the 2D way on the top canvas. A new mob type draws the 2D way until it is
+  added to SPR_TY.
+- Fallback: a phone without WebGL 2, or one that loses its GPU context, draws the old way with the same stamped pictures. ?gl=0 (or localStorage
+  nd-gl=0) turns the GPU layer off for comparisons; nd-spr=0 also turns the stamps off (build 355 drawing).
+- The Perf check workflow (tests/perf) measures frame cost by swarm size and renderer and prints pictures of one staged scene in each look.
+
 ## Build 355: combat polish (Dec 28 2026)
 Keith: "How can we polish I HTML5 now", then "Actually I'd like you to do all of them now." Drawing, effect timing and sound only; no damage, health, economy or
 progression number changes. Keeps the retro arcade / vector look (Galaxy Defense is a model for in-run power, not the look).
