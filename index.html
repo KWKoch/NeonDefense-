@@ -4357,7 +4357,7 @@ function drawShadowBand(){ if(!w2Has('shadow')||G.shY===undefined) return; ctx.s
    brighter flashes and labels but drops recoil, squash, idle motion and hit-stop. */
 const POLISH={on:true,flash:0.14,stop:0};
 const REDUCED_MOTION=(()=>{ try{ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } })();
-function hitStop(sec){ if(!POLISH.on||REDUCED_MOTION||G.state!=='playing') return; if((G.hsCd||0)>0) return; POLISH.stop=Math.max(POLISH.stop,sec); G.hsCd=0.3; }
+/* build 359 (Keith, Dec 29 2026: "Remove the freeze"): no hit-stop. Boss hits and big kills no longer hold the fight; the flashes, recoil and debris stay. */
 /* damage numbers on big hits: a hit that takes a good bite of the mob (or a boss hit), at most one per mob every 0.3 s */
 function dmgNum(e,dealt){
   if(!POLISH.on||!(dealt>0)||G.floats.length>=22) return;
@@ -4507,7 +4507,6 @@ function killEnemy(e,reward,src){
     if(e.brk&&src!=='shield') splitMid(e);
   }
   Music.boom(e.type==='boss'||e.type==='chunk'||e.type==='brute');
-  if(reward&&(e.type==='boss'||e.type==='brute'||e.type==='chunk'||e.r>=30)) hitStop(e.type==='boss'?0.08:0.045);   /* build 355: a few frames of hit-stop on big kills */
   if(e.carry&&reward&&src!=='shield') releaseCarry(e,false);
   if(e.type==='boss'){ G.boss=null; G.pbeam=null; G.flakT=0; for(const o of G.enemies) if(!o.dead&&o!==e) killEnemy(o,false); }
 }
@@ -4607,7 +4606,7 @@ function hurt(e,amt,kind,dot,floor,src){
   if(!dot){ const dl=hp0-Math.max(0,e.hp); dmgNum(e,dl); Music.hit(e.type==='boss',dl>=e.maxhp*0.2); }
   if(!dot){
     e.flash=POLISH.on?POLISH.flash:0.08; burst(e.x,e.y,KIND[kind].color,POLISH.on?4:3,120);
-    if(POLISH.on){ if(!REDUCED_MOTION){ e.hk=1; e.hka=Math.random()*6.2832; } if(e.type==='boss') hitStop(0.028); }
+    if(POLISH.on){ if(!REDUCED_MOTION){ e.hk=1; e.hka=Math.random()*6.2832; } }
     if((m*mtk>=1.5||m*mtk<=0.6)&&e.ft<=0){ e.ft=0.7; float(e.x,e.y-e.r-10,m*mtk>=1.5?'WEAK':'RESIST',m*mtk>=1.5?KIND[kind].color:'#8a9aa3'); }
   } else if(Math.random()<0.12) burst(e.x,e.y,KIND[kind].color,1,70);
   if(e.hp<=0){ if(src==='rail'&&tnHas('rail_pt')) G.railRef=1;   /* build 306 Capacitor Surge */
@@ -11027,9 +11026,7 @@ function frame(now){
   const raw=(now-last)/1000, dt=Math.min(0.033,raw); last=now;
   if(G.state==='playing'&&holdSt!=='playing'){ inHold=performance.now()+250; input.active=false; } holdSt=G.state;
   if(!appEl.hidden&&!Ads.busy){
-    if(G.hsCd>0) G.hsCd-=raw;
-    if(POLISH.stop>0&&G.state==='playing'){ POLISH.stop-=raw; }   /* build 355: hit-stop, the simulation holds for a few frames */
-    else { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
+    { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
     render(dt); renderHud(); renderTools();
     /* build 356: after 3 s of play on the GPU layer, go back to the 2D path for this session if frames average slower than ~45 fps */
     if(WGL.on&&!WGL.checked&&G.state==='playing'&&raw<0.25){ WGL.cn=(WGL.cn||0)+1; WGL.cs=(WGL.cs||0)+raw; if(WGL.cn>=180){ WGL.checked=true; if(WGL.cs/WGL.cn>0.022&&!WGL.force){ WGL.slow=Math.round(1/(WGL.cs/WGL.cn)); WGL.set(false); } } }
@@ -11138,14 +11135,14 @@ Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPac
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 358</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 359</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=358; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=359; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

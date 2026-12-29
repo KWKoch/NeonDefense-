@@ -95,6 +95,10 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## No hit-stop (Dec 29 2026, build 359)
+Keith: "Remove the freeze". Boss hits and big kills never freeze the fight (build 355's hit-stop is gone). The hit flashes, recoil, squash, debris and
+power moments stay.
+
 ## Build 356: the battle draws through WebGL (Dec 29 2026)
 Keith: "Which is why we are moving to wdbgl. Then make the move to web gl." (He picked WebGL in the current HTML5 game, not the Godot port.)
 Drawing only: no damage, health, economy, progression or design changes, and every rule above still holds (no sliding along the bottom, ships glide, turret slides).
