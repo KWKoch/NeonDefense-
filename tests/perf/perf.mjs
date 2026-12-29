@@ -10,7 +10,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(HERE, '..', '..');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
 const SIZES = arg('sizes', '40,120,250').split(',').map(Number);
-const SECS = +arg('secs', '5');
+const SECS = +arg('secs', '3');
 const ALL_MODES = {
   'polish-off': { polish: false, gl: false },
   'polish-on': { polish: true, gl: false },
@@ -76,11 +76,16 @@ async function run(mode, n) {
     const s0 = R.SHC ? { h: R.SHC.hit, m: R.SHC.miss } : null, k0 = G.kills;
     const ft = []; let last = performance.now(), live = 0, lc = 0;
     await new Promise(res => { const t0 = performance.now(); const f = t => { ft.push(t - last); last = t; live += G.enemies.filter(e => !e.dead).length; lc++; if (t - t0 < secs * 1000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+    /* direct timing: the game's own simulation step and battle draw, called back to back, with a 1-pixel readback after each draw so the
+       canvas really finishes drawing inside the timed span (without it the browser can defer the drawing and the timer sees almost nothing) */
+    const cv = document.getElementById('c'), g2 = cv.getContext('2d'), N = 90, du = [], dr = [];
+    for (let i = 0; i < N; i++) { top(); const a = performance.now(); R.update(1 / 60); const b = performance.now(); R.render(1 / 60); if (R.WGL && R.WGL.on) R.WGL.finish(); g2.getImageData(0, 0, 1, 1); const c = performance.now(); du.push(b - a); dr.push(c - b); }
+    const avg = a => +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2), pct = (a, q) => +a.slice().sort((x, y) => x - y)[Math.floor(a.length * q)].toFixed(2);
     clearInterval(iv);
     const fr = ft.length, ms = x => +(x / fr).toFixed(2);
     const d = ft.slice(1).sort((a, b) => a - b), p = q => +d[Math.min(d.length - 1, Math.floor(d.length * q))].toFixed(1);
     return { n, avgLive: Math.round(live / lc), fps: +(fr / secs).toFixed(1), p50: p(0.5), p95: p(0.95), worst: +d.at(-1).toFixed(1), long33: d.filter(x => x > 33.4).length,
-      updMs: ms(T.upd), renderMs: ms(T.ren), hudMs: ms(T.hud), glowCopyMs: ms(T.blm), workMs: ms(T.upd + T.ren + T.hud + T.blm), osc_per_s: Math.round(T.osc / secs),
+      state: G.state, simMs: avg(du), drawMs: avg(dr), drawP95: pct(dr, 0.95), frameMs: +(avg(du) + avg(dr)).toFixed(2), glowCopyMs: ms(T.blm), osc_per_s: Math.round(T.osc / secs),
       shcHitRate: s0 ? +(((R.SHC.hit - s0.h) / Math.max(1, R.SHC.hit - s0.h + R.SHC.miss - s0.m)) * 100).toFixed(1) : null, shcMiss_per_s: s0 ? Math.round((R.SHC.miss - s0.m) / secs) : null,
       kills_per_s: Math.round((G.kills - k0) / secs), parts: G.parts.length };
   }, { m, n, secs: SECS });
@@ -88,10 +93,10 @@ async function run(mode, n) {
 
 const rows = [];
 for (const n of SIZES) for (const mode of MODES) { const r = await run(mode, n); rows.push({ mode, ...r }); console.log(JSON.stringify({ mode, ...r })); }
-console.log('\nmode        mobs   fps   p50  p95  worst >33ms   work ms = sim + draw + hud + glow    osc/s  sprite-hit%  misses/s  kills/s');
+console.log('\nmode        mobs  rAF-fps  frame ms = sim + draw (draw p95)   osc/s  sprite-hit%  misses/s  kills/s  state');
 for (const r of rows) {
   if (r.skip) { console.log(`${r.mode.padEnd(11)} ${String(r.n).padStart(4)}  skipped: ${r.skip}`); continue; }
-  console.log(`${r.mode.padEnd(11)} ${String(r.avgLive).padStart(4)} ${String(r.fps).padStart(5)} ${String(r.p50).padStart(5)} ${String(r.p95).padStart(4)} ${String(r.worst).padStart(6)} ${String(r.long33).padStart(5)}   ${(r.workMs + ' = ' + r.updMs + ' + ' + r.renderMs + ' + ' + r.hudMs + ' + ' + r.glowCopyMs).padEnd(34)} ${String(r.osc_per_s).padStart(5)}  ${String(r.shcHitRate).padStart(10)}  ${String(r.shcMiss_per_s).padStart(8)}  ${String(r.kills_per_s).padStart(7)}`);
+  console.log(`${r.mode.padEnd(11)} ${String(r.avgLive).padStart(4)} ${String(r.fps).padStart(8)}  ${(r.frameMs + ' = ' + r.simMs + ' + ' + r.drawMs + ' (' + r.drawP95 + ')').padEnd(32)} ${String(r.osc_per_s).padStart(5)}  ${String(r.shcHitRate).padStart(10)}  ${String(r.shcMiss_per_s).padStart(8)}  ${String(r.kills_per_s).padStart(7)}  ${r.state}`);
 }
 if (errors.length) console.log('page errors:\n' + errors.slice(0, 10).join('\n'));
 fs.mkdirSync(path.join(HERE, 'out'), { recursive: true }); fs.writeFileSync(path.join(HERE, 'out', 'perf.json'), JSON.stringify({ build, glInfo, rows, errors }, null, 1));
