@@ -1085,3 +1085,5 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   mechanics by level, the Infested Dreadnought, the gates at 25, 31, 40 and 61, weapons by account level, elite by chapter). The Rules check plays levels
   4, 7, 11, 15, 21, 25, 35, 40, 45, 55 and 65 against the 80-level aims. Balance tools: `tests/sim/power-curve.mjs`, `tests/sim/threat-price.mjs`,
   `tests/sim/brood-price.mjs`, `tests/sim/level-budget.mjs` (normal and `--elite`).
+
+- Dec 29 2026 (Keith: "Check all screens for art mismatch and fix"): with the cartoon look on, every small menu icon is cartoon too (ink outline, flat fill, shine): gems, crystals, energy, hearts, stars, crates, cards, shields, locks and planets have their own; other line icons get the ink outline. Weapon icons on level-up cards, Codex awards and the Record show the weapon's own picture. Drawing only; classic and vector icons unchanged when the cartoon look is off.

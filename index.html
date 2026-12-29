@@ -364,6 +364,7 @@ button.gem.fuse:hover{background:color-mix(in srgb,var(--g) 18%,#000)}
 .pk:hover,.pk:focus-visible{background:color-mix(in srgb,var(--c) 12%,#000); outline:none}
 .pk:active{transform:scale(.99)}
 .pk .ci{position:relative; flex:none; width:50px; height:50px; border-radius:50%; border:1.5px solid var(--c); display:flex; align-items:center; justify-content:center; color:var(--c); background:color-mix(in srgb,var(--c) 14%,#000)}
+.pk .ci .wart{max-width:40px; height:auto!important}
 .pk .ci2{position:absolute; right:-5px; bottom:-5px; width:22px; height:22px; border-radius:50%; background:#000; border:1px solid var(--tc); color:var(--tc); display:flex; align-items:center; justify-content:center}
 .pk .tx{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
 .pk .pn{font-size:15px; font-weight:700; color:var(--c); line-height:1.15}
@@ -9100,7 +9101,39 @@ const IC={
 };
 const rarPips=r=>'<i class="pips" aria-hidden="true">'+'<u></u>'.repeat(r+1)+'</i>';
 vecSet(VEC.on);
-const ico=(n,sz)=>'<svg class="ic" viewBox="0 0 16 16" width="'+(sz||14)+'" height="'+(sz||14)+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
+const ico0=(n,sz)=>'<svg class="ic" viewBox="0 0 16 16" width="'+(sz||14)+'" height="'+(sz||14)+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
+/* build 372 (Keith, Dec 29 2026: "Check all screens for art mismatch and fix"): with the cartoon look on (TOON.on), every small menu icon is drawn
+   the way the cartoon aliens, weapons and Shop are: a dark ink outline around a flat bold fill, a shaded side and a white shine. Gems, crystals,
+   energy, hearts, stars, crates, cards, shields, locks and planets get their own filled cartoon icon; every other line icon gets the same ink
+   outline under its coloured line. Weapon icons on level-up cards, Codex awards and the Record show the weapon's own picture, as in the Arsenal.
+   Classic and vector icons stay as they were when the cartoon look is off. Drawing only: sizes, layout and every button work as before. */
+const ICT_K=TOON_INK, ICT_W=1.15;
+const ictO=(tag,a)=>'<'+tag+' '+a+' fill="none" stroke="'+ICT_K+'" stroke-width="'+ICT_W+'" stroke-linejoin="round"/>';
+const ictF=(tag,a,f,o)=>'<'+tag+' '+a+' fill="'+f+'"'+(o!=null?' opacity="'+o+'"':'')+' stroke="none"/>';
+const ictS=(d,o)=>'<path d="'+d+'" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity="'+(o||.85)+'"/>';
+const ICT={
+  gem:()=>{ const P='points="0.8,5.6 4.4,1.4 11.6,1.4 15.2,5.6 8,15.2"'; return ictF('polygon',P,'currentColor')+ictF('polygon','points="0.8,5.6 15.2,5.6 8,15.2"','#000',.28)+ictF('polygon','points="4.4,1.4 11.6,1.4 10,5.6 6,5.6"','#fff',.45)+ictS('M3.2 5 5.1 2.8')+ictO('polygon',P); },
+  crystal:()=>{ const P='points="3.6,15 3.6,5.6 8,0.8 12.4,5.6 12.4,15"'; return ictF('polygon',P,'currentColor')+ictF('path','d="M8 0.8 12.4 5.6V15H8Z"','#000',.3)+ictF('path','d="M3.6 5.6 8 0.8 6.9 6.6Z"','#fff',.45)+ictS('M5.4 7.4V13.2')+ictO('polygon',P); },
+  bolt:()=>{ const D='d="M9.8 1 3.4 9.3h4.3L6.3 15.2 13 6.6H8.7z"'; return ictF('path',D,'currentColor')+ictF('path','d="M9.8 1 3.4 9.3h2.3z"','#fff',.45)+ictF('path','d="M13 6.6 6.3 15.2 8.9 8.6z"','#000',.22)+ictO('path',D); },
+  heart:()=>{ const D='d="M8 14.2 2.2 8.6a3.3 3.3 0 0 1 5.8-3.4 3.3 3.3 0 0 1 5.8 3.4z"'; return ictF('path',D,'currentColor')+ictF('path','d="M8 14.2 13.8 8.6a3.3 3.3 0 0 0 0-2.6C13 9 10.8 11.3 8 12.6z"','#000',.25)+ictS('M3.6 7.2Q3.8 5.4 5.4 5.1')+ictO('path',D); },
+  pow:()=>{ const D='d="M8 1.2l1.9 4.4 4.7.3-3.6 3 1.2 4.6L8 11 3.8 13.5 5 8.9 1.4 5.9l4.7-.3z"'; return ictF('path',D,'currentColor')+ictF('path','d="M8 1.2 9.9 5.6l4.7.3-3.6 3 1.2 4.6L8 11z"','#000',.2)+ictF('path','d="M8 1.2 6.1 5.6 1.4 5.9 4.2 6.6z"','#fff',.4)+ictO('path',D); },
+  crate:()=>{ const D='d="M2 5 8 2l6 3v6.5l-6 3-6-3z"'; return ictF('path',D,'currentColor')+ictF('path','d="M8 8l6-3v6.5l-6 3z"','#000',.3)+ictF('path','d="M2 5 8 2l6 3-6 3z"','#fff',.35)+ictO('path',D)+ictO('path','d="M2 5l6 3 6-3M8 8v6.5"'); },
+  cards:()=>ictF('rect','x="2" y="3.2" width="8" height="11" rx="1.4"','currentColor',.55)+ictO('rect','x="2" y="3.2" width="8" height="11" rx="1.4"')
+    +ictF('rect','x="5.5" y="1.8" width="8.5" height="12" rx="1.5"','currentColor')+ictF('path','d="M9.75 5 10.6 7.2 13 7.3 11.1 8.8 11.8 11.1 9.75 9.8 7.7 11.1 8.4 8.8 6.5 7.3 8.9 7.2z"','#fff',.75)+ictO('rect','x="5.5" y="1.8" width="8.5" height="12" rx="1.5"'),
+  shield:()=>{ const D='d="M8 1.3l5.8 2.1v4.4c0 3.3-2.5 5.6-5.8 7-3.3-1.4-5.8-3.7-5.8-7V3.4z"'; return ictF('path',D,'currentColor')+ictF('path','d="M8 1.3l5.8 2.1v4.4c0 3.3-2.5 5.6-5.8 7z"','#000',.25)+ictS('M4 4.8V8.4')+ictO('path',D); },
+  frt:()=>ICT.shield(),
+  lock:()=>'<path d="M5.4 7.2V5a2.6 2.6 0 0 1 5.2 0v2.2" fill="none" stroke="'+ICT_K+'" stroke-width="3"/><path d="M5.4 7.2V5a2.6 2.6 0 0 1 5.2 0v2.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+    +ictF('rect','x="3.2" y="7" width="9.6" height="7.6" rx="1.6"','currentColor')+ictF('rect','x="8" y="7" width="4.8" height="7.6" rx="1.6"','#000',.22)+ictO('rect','x="3.2" y="7" width="9.6" height="7.6" rx="1.6"')+ictF('circle','cx="8" cy="10.4" r="1.2"',ICT_K),
+  world:()=>ictF('circle','cx="8" cy="8" r="4.4"','currentColor')+ictF('path','d="M8 3.6a4.4 4.4 0 0 1 0 8.8z"','#000',.25)+ictS('M5.4 6.6Q5.8 5 7.2 4.6')+ictO('circle','cx="8" cy="8" r="4.4"')
+    +'<ellipse cx="8" cy="8" rx="7.2" ry="2.4" transform="rotate(-25 8 8)" fill="none" stroke="'+ICT_K+'" stroke-width="2.6"/><ellipse cx="8" cy="8" rx="7.2" ry="2.4" transform="rotate(-25 8 8)" fill="none" stroke="currentColor" stroke-width="1.1"/>',
+  turret:()=>{ const D='d="M6.6 1.6h2.8V8H6.6z"'; return ictF('path','d="M2.4 13Q2.4 7 8 7t5.6 6z"','currentColor')+ictF('path','d="M8 7q5.6 0 5.6 6H9.8Q10.2 8.6 8 7z"','#000',.25)+ictO('path','d="M2.4 13Q2.4 7 8 7t5.6 6z"')
+    +ictF('path',D,'currentColor')+ictO('path',D)+ictF('rect','x="1.4" y="12.6" width="13.2" height="2.2" rx=".6"','currentColor')+ictF('rect','x="1.4" y="12.6" width="13.2" height="2.2" rx=".6"','#000',.3)+ictO('rect','x="1.4" y="12.6" width="13.2" height="2.2" rx=".6"'); }
+};
+function icoT(n,sz){ const f=ICT[n], body=f?f():IC[n]?'<g fill="none" stroke="'+ICT_K+'" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</g><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</g>':'';
+  return '<svg class="ic ict" viewBox="-.8 -.8 17.6 17.6" width="'+(sz||14)+'" height="'+(sz||14)+'" aria-hidden="true">'+body+'</svg>'; }
+const ico=(n,sz)=>TOON.on?icoT(n,sz):ico0(n,sz);
+/* a weapon's own picture where the cartoon look is on, else its icon */
+const wIco=(w,sz,cls)=>TOON.on&&wArtOk(w)?wArt(w,sz,cls):ico(w,sz);
 [['toolMine','mine'],['toolMortar','mortar'],['toolField','field'],['toolChain','chain'],['toolLaser','laser'],['toolCryo','cryo'],['toolSaw','saw'],['toolRail','rail']].forEach(a=>$(a[0]).insertAdjacentHTML('afterbegin',ico(a[1])));
 const toolMine=$('toolMine'), toolField=$('toolField'), toolMortar=$('toolMortar'), toolChain=$('toolChain'), toolSaw=$('toolSaw'), toolLaser=$('toolLaser'), toolCryo=$('toolCryo'), toolRail=$('toolRail');
 let hudKey='', toolKey='', thumbKey='', lastCred=0;
@@ -10483,7 +10516,7 @@ function battleHtml(){
 function s2Card(ctx){
   const b=bestAny(), d=Math.min(b,SLOT2_BUY_LV), pre=ctx==='pre', w0=loadout()[0];
   const at=(ars,pr)=>pre?'data-p="'+pr+'"':ars;
-  let h='<div class="s2c"><div class="s2hero"><span class="sl">'+(w0?ico(w0,26):ico('turret',26))+'</span><span class="sl nx">'+'<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>'+'</span></div><h3>Second slot</h3><div class="s2opts">'
+  let h='<div class="s2c"><div class="s2hero"><span class="sl">'+(w0?wIco(w0,26):wIco('turret',26))+'</span><span class="sl nx">'+'<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>'+'</span></div><h3>Second slot</h3><div class="s2opts">'
     +'<div class="s2o earn"><span class="k">Earn</span><span class="t">Elite clear or level '+SLOT2_EARN_LV+'</span>'
     +(pre?'':'<button class="btn" type="button" data-s2play="1">Play</button>')+'</div>';
   if(storeOn()&&!slot2BuyOk()) h+='<div class="s2o buy"><span class="k">Buy</span><span class="t">Opens at level '+SLOT2_BUY_LV+'</span><div class="s2bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+SLOT2_BUY_LV+'" aria-valuenow="'+d+'"><i style="width:'+Math.round(100*d/SLOT2_BUY_LV)+'%"></i></div><span class="n">'+d+'/'+SLOT2_BUY_LV+'</span></div>';
@@ -10666,7 +10699,7 @@ function awTiles(list,st,a){
 }
 /* a row of buttons: items are {id,label,ico,color,n,wrap}; attr is the data attribute that carries the choice */
 function awRow(items,sel,attr,pre){
-  return '<div class="wpns six" style="grid-template-columns:repeat('+items.length+',minmax(0,1fr))" role="tablist">'+items.map(i=>'<button class="wpn" role="tab" '+attr+'="'+(pre||'')+i.id+'" style="--c:'+i.color+'" aria-selected="'+(sel===i.id)+'" type="button"><span class="wl">'+ico(i.ico,16)+'</span><span class="wl nm'+(i.wrap?' wrap':'')+'">'+i.label+'</span>'+(i.n?'<small>'+i.n+'</small>':'')+'</button>').join('')+'</div>';
+  return '<div class="wpns six" style="grid-template-columns:repeat('+items.length+',minmax(0,1fr))" role="tablist">'+items.map(i=>'<button class="wpn" role="tab" '+attr+'="'+(pre||'')+i.id+'" style="--c:'+i.color+'" aria-selected="'+(sel===i.id)+'" type="button"><span class="wl">'+wIco(i.ico,16)+'</span><span class="wl nm'+(i.wrap?' wrap':'')+'">'+i.label+'</span>'+(i.n?'<small>'+i.n+'</small>':'')+'</button>').join('')+'</div>';
 }
 function levelsGrid(wd){
   const q=((P.prog||{})[wd.id]||{}).stars||{}; let h='<div class="lgrid cmp">';
@@ -10701,7 +10734,7 @@ function recordHtml(){
   h+='<div class="cn rh">Weapon success</div><div class="wtab"><div class="wr w5 hd"><span></span>'+Object.keys(CLS).map(c=>'<span style="color:'+CLS[c].color+'">'+CLS[c].name+'</span>').join('')+'<span title="Mobs that resist this weapon">Resisted</span></div>'
     +WLIST.filter(w=>!shelved(w)).map(w=>{
       const cell=r=>r[0]?Math.round(r[1]/r[0]*100)+'%<small>'+fmtN(r[0])+'</small>':'<small>--</small>';
-      return '<div class="wr w5"><span class="wn">'+ico(w,14)+WNAME[w]+'</span>'+Object.keys(CLS).map(c=>'<span>'+cell(a.wc[w][c])+'</span>').join('')+'<span>'+(a.wt[w][3]?Math.round(a.wt[w][4]/a.wt[w][3]*100)+'%<small>'+fmtN(a.wt[w][3])+'</small>':'<small>--</small>')+'</span></div>';
+      return '<div class="wr w5"><span class="wn">'+wIco(w,14)+WNAME[w]+'</span>'+Object.keys(CLS).map(c=>'<span>'+cell(a.wc[w][c])+'</span>').join('')+'<span>'+(a.wt[w][3]?Math.round(a.wt[w][4]/a.wt[w][3]*100)+'%<small>'+fmtN(a.wt[w][3])+'</small>':'<small>--</small>')+'</span></div>';
     }).join('')+'</div>';
   return h;
 }
@@ -10712,7 +10745,7 @@ function recMobs(a,s,R){
   let h='<div class="ggrid g4">', sheet='';
   met.forEach(k=>{
     const m=MOB[k], x=a.mob[k], r=x.rz, p=r?x.hold/r:0, col=p>=0.9?'#6dffb0':p>=0.75?'#ffc400':'#ff3860';
-    const ws=WLIST.filter(w=>!shelved(w)).map(w=>{ const q=(s.w[w]||{})[k]; return q&&q[0]?'<span title="'+WNAME[w]+': hit '+q[0]+', destroyed '+q[1]+'">'+ico(w,12)+Math.round(q[1]/q[0]*100)+'%</span>':''; }).join('');
+    const ws=WLIST.filter(w=>!shelved(w)).map(w=>{ const q=(s.w[w]||{})[k]; return q&&q[0]?'<span title="'+WNAME[w]+': hit '+q[0]+', destroyed '+q[1]+'">'+wIco(w,12)+Math.round(q[1]/q[0]*100)+'%</span>':''; }).join('');
     const sel=UI.gs==='r:'+k;
     h+='<button type="button" class="gtile'+(sel?' sel':'')+'" data-gs="r:'+k+'" style="--c:'+m.color+'"><canvas width="120" height="120" data-t="'+k+'"></canvas><span class="gn">'+m.name+'</span><span class="gs" style="color:'+col+'">'+(r?Math.round(p*100)+'% held':'--')+'</span></button>';
     if(sel) sheet=gSheet('<div class="card" style="--c:'+m.color+'"><div class="mob"><canvas width="120" height="120" data-t="'+k+'"></canvas><div><div class="cn">'+m.name+'</div>'
@@ -11169,7 +11202,7 @@ function renderCards(){
     let d=''; if(lvCard(c)) for(let k=1;k<=c.max;k++) d+='<i'+(k>l+1?' class="o"':'')+'></i>'; else for(let k=1;k<=3;k++) d+='<i'+(k>c.t?' class="o"':'')+'></i>';
     const ic2=c.unlock?'':'<span class="ci2" style="--tc:'+tcol+'">'+ico(CIC[c.id]||'pow',12)+'</span>';
     h+='<button type="button" class="pk t'+c.t+'" data-pick="'+i+'" style="--c:'+wc.color+';--g:'+tcol+'" title="'+c.name+': '+body.replace(/"/g,'')+'" aria-label="'+c.name+', '+wc.name+': '+body.replace(/"/g,'')+'">'
-      +'<span class="ci">'+ico(c.unlock?WIC[c.w]:WIC[c.w],26)+ic2+'</span>'
+      +'<span class="ci">'+(TOON.on&&wArtOk(c.w)?wArt(c.w,22,'pkw'):ico(WIC[c.w],26))+ic2+'</span>'
       +'<span class="tx"><span class="pn">'+c.name+'</span><span class="pd">'+body+'</span></span>'
       +'<span class="side">'+(c.unlock?'<span class="nw">NEW</span>':c.evo?'<span class="nw">EVOLVE</span>':c.ult?'<span class="nw">ULTIMATE</span>':c.tag?'<span class="nw">'+c.tag+'</span>':'<span class="dots">'+d+'</span>')+'<span class="key">'+(i+1)+'</span></span></button>';
   });
