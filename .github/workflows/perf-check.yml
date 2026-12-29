@@ -28,4 +28,4 @@ jobs:
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Run perf bench
         working-directory: tests/perf
-        run: node perf.mjs --shots --sizes=${{ inputs.sizes || '40,250' }}
+        run: node perf.mjs --idle --shots --sizes=${{ inputs.sizes || '40,250' }}

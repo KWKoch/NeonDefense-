@@ -55,6 +55,19 @@ if (await deploy.isVisible().catch(() => false)) await deploy.click();
 const inBattle = await page.waitForFunction(() => ['playing', 'teach', 'cards'].includes(__rr.G.state) && !document.getElementById('app').hidden, null, { timeout: 8000 }).then(() => true, () => false);
 console.log('battle screen up: ' + inBattle + ', play field ' + await page.evaluate(() => { const c = document.getElementById('c'); return c.width + 'x' + c.height; }));
 
+// level 1 as a new player sees it: rAF frame rate with each renderer setting (the phone check's frame-rate line measures the same moment)
+if (process.argv.includes('--idle')) {
+  const idle = async (label, fn) => { const r = await page.evaluate(async fn => { const R = __rr; (new Function('R', fn))(R); await new Promise(r => setTimeout(r, 800));
+    return await new Promise(res => { const ts = []; const t0 = performance.now(); const f = t => { ts.push(t); if (t - t0 < 3000) requestAnimationFrame(f); else { const d = ts.slice(1).map((t, i) => t - ts[i]); res({ fps: Math.round(d.length / ((ts.at(-1) - ts[0]) / 1000)), over50: d.filter(x => x > 50).length, gl: R.WGL.on, spr: R.SPR.on, tag: document.getElementById('buildtag').textContent, mobs: R.G.enemies.length, state: R.G.state }); } }; requestAnimationFrame(f); }); }, fn);
+    console.log('IDLE ' + label.padEnd(26) + JSON.stringify(r)); };
+  await idle('as loaded', '');
+  await idle('2D, no stamps (355 way)', 'R.WGL.set(false); R.SPR.on=false;');
+  await idle('2D with stamps', 'R.WGL.set(false); R.SPR.on=true;');
+  await idle('WebGL (software here)', 'R.SPR.on=true; R.WGL.set(true);');
+  await idle('WebGL, glow pass off', 'R.glowSet(false);');
+  await idle('2D, glow pass off', 'R.WGL.set(false);');
+  await page.evaluate(() => __rr.glowSet(true));
+}
 // timers wrap the game's own frame steps; the glow copy is timed on the bloom canvas's context
 await page.evaluate(() => {
   const T = window.__perfT = { upd: 0, ren: 0, hud: 0, blm: 0, osc: 0 };
