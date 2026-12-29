@@ -117,6 +117,9 @@ else (async()=>{
       { const sa=a.sub, sb=b.sub; if(sa||sb) o.sub=(+((sa||{}).u)||0)>=(+((sb||{}).u)||0)?sa:sb; }   /* build 281: the later-ending pass subscription */   /* build 280: best endless waves per world */
       o.slot2=(a.slot2||b.slot2)?1:0; if(isFinite(+a.xpl)||isFinite(+b.xpl)) o.xpl=Math.max(+a.xpl||0,+b.xpl||0);
       { const fa=String(a.ftd||''), fb=String(b.ftd||''), dd=x=>{ const q=x.split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }; if(fa||fb) o.ftd=dd(fa)>=dd(fb)?fa:fb; }
+      /* build 360: the daily bonus (lgn {d: day of the last claim, n: day of the week}) from the newer claim day; the same day keeps the further week day */
+      { const la=a.lgn, lb=b.lgn, dd=x=>{ const q=String((x&&x.d)||'').split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; };
+        if(la||lb) o.lgn=(la&&lb&&dd(la)===dd(lb))?{d:la.d,n:Math.max(+la.n||0,+lb.n||0)}:(dd(la)>=dd(lb)?la:lb); }
       o.ledger=[].concat(a.ledger||[],(b.ledger||[]).filter(x=>!(a.ledger||[]).some(y=>y.t===x.t&&y.k===x.k))).sort((x,y)=>x.t-y.t).slice(-100);
       /* build 251 run log: runs from both sides by id (the later-ended copy of a run wins), oldest first, newest 50 kept */
       if(Array.isArray(a.rl)||Array.isArray(b.rl)){ const m={}; for(const x of [].concat(Array.isArray(b.rl)?b.rl:[],Array.isArray(a.rl)?a.rl:[])) if(x&&x.id&&(!m[x.id]||(+x.end||0)>=(+m[x.id].end||0))) m[x.id]=x;

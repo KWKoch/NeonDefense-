@@ -90,3 +90,6 @@ jobs:
       - run: node tests/cryo336.test.mjs
       - run: node tests/types337.test.mjs
         if: success() || failure()
+      # build 360: 7-day daily bonus (replaced the daily chest)
+      - run: node tests/login360.test.mjs
+        if: success() || failure()

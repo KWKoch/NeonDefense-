@@ -219,6 +219,21 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 #ctlov{position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.78); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box}
 #ctlov .cbox{width:min(340px,100%); background:#05070c; border:1px solid var(--cyan); box-shadow:0 0 26px rgba(0,240,255,.4); border-radius:18px; padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; box-sizing:border-box}
 #ctlov .ch2{margin-top:2px}
+/* build 360: the daily bonus claim screen */
+#dlyov{position:fixed; inset:0; z-index:72; background:rgba(0,0,0,.8); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box}
+#dlyov .dbox{width:min(380px,100%); background:#05070c; border:1px solid #ffc400; box-shadow:0 0 26px rgba(255,196,0,.35); border-radius:18px; padding:14px 14px 16px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; text-align:center}
+#dlyov h2{margin:0; font-size:20px; letter-spacing:.14em; text-transform:uppercase; color:#ffc400; text-shadow:0 0 10px rgba(255,196,0,.6)}
+#dlyov .dsub{margin:0; font-size:13px; color:var(--dim)}
+#dlyov .dgot{margin:0; font-size:16px; font-weight:700; color:var(--fg)}
+#dlyov .dgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+#dlyov .dt{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; border-radius:12px; border:1px solid color-mix(in srgb,var(--c) 45%,#000); background:rgba(255,255,255,.03); color:var(--c); min-width:0}
+#dlyov .dt.d7{grid-column:span 2}
+#dlyov .dt .dd{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim)}
+#dlyov .dt .dv{font-size:11px; line-height:1.25; color:var(--fg)}
+#dlyov .dt.now{border-color:var(--c); box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent), inset 0 0 12px color-mix(in srgb,var(--c) 18%,transparent); animation:dlyp 1.4s ease-in-out infinite}
+#dlyov .dt.done{opacity:.45}
+#dlyov .dt .dk{position:absolute; top:3px; right:6px; font-style:normal; font-size:13px; color:#6dffb0}
+@keyframes dlyp{50%{transform:scale(1.04)}}
 .tool[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 26%,#000); box-shadow:0 0 14px var(--c)}
 
 #row1{display:flex; align-items:center; gap:6px}
@@ -2208,7 +2223,7 @@ const WELCOME={lvl:5,gems:100,pack:'m'};   /* tester welcome package: once per a
 /* Seasons run back to back from Season 1 (starts Nov 4 2026, midnight Pacific), 30 days each. 30 tiers of 100 season points.
    free = seasons whose premium track a tester gets with the welcome package. */
 const SEASON={start:Date.UTC(2026,10,4,8),days:30,tiers:30,per:100,free:[1]};
-const SP={first:10,replay:3,star:5,chest:10};   /* season points: first clear of a level (normal or elite), replay win, each new star, daily chest */
+const SP={first:10,replay:3,star:5,chest:10};   /* season points: first clear of a level (normal or elite), replay win, each new star, daily bonus claim (build 360; was the daily chest) */
 const seasonNo=(t=Date.now())=>Math.max(1,Math.floor((t-SEASON.start)/(SEASON.days*864e5))+1);
 const seasonEnd=n=>SEASON.start+n*SEASON.days*864e5;
 let lastBak=0;
@@ -5547,7 +5562,7 @@ const COACH={
   nav_codex:[{t:'Codex',x:'Mobs and achievements.'}],
   gift:[{sel:'.nav [data-nav="shop"]',t:'Your tester gift is waiting',x:'Open the Shop to claim it.'}],
   gift2:[{sel:'[data-gift="1"]',t:'Claim your gift',x:'Tap to claim.'}],
-  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'Free chest, crystals and more.'}],
+  nav_shop:[{sel:'.topbar .pill[title="Gems"]',t:'Shop',x:'Daily bonus, crystals and more.'}],
   nav_worlds:[{t:'Worlds',x:WORLDS_HIDDEN?'Your levels and stars.':'Earn stars to open worlds.'}],
   command:[
     {nav:'arsenal',tab:'command',sel:'.wpn[data-tab="command"]',t:'Commanders',x:'Bring one into each battle.'},
@@ -9820,7 +9835,7 @@ function seasonHtml(){
     h+='<div class="spcol'+(t<=tier?' on':'')+(t===tier+1?' next':'')+'" role="listitem"><div class="spn">'+t+'</div>'+tile(false)+(pv?tile(true):'')+'</div>';
   }
   h+='</div></div>';
-  h+='<div class="sptrack-end"></div>'+'<div class="cv spx">Play to earn XP.'+(pv?' <b>Premium:</b> no ads, double chest crystals.':'')+'</div>';   /* build 271: short copy so the pass fits one screen */
+  h+='<div class="sptrack-end"></div>'+'<div class="cv spx">Play to earn XP.'+(pv?' <b>Premium:</b> no ads, double daily bonus crystals.':'')+'</div>';   /* build 271: short copy so the pass fits one screen */
   /* build 277 (Keith, Dec 24 2026: "drop the 15 a day"): the pass no longer pays 15 gems a day, so it can't pay for the next season by itself */
   if(pv){ const live=moneyLive(), sub=P.sub&&+P.sub.u>Date.now()?P.sub:null;   /* Monthly and Yearly renew by themselves through the store */   /* build 281: money only, three ways to buy */
     if(sub) h+='<div class="note">'+(sub.p==='y'?'Yearly':'Monthly')+' pass active until '+new Date(+sub.u).toLocaleDateString()+'</div>';
@@ -9891,9 +9906,54 @@ function crateHtml(){
       +'<span class="pkts">'+(free?'Free':ico('gem',12)+' '+sel.cost)+'</span></div>')+'</div>'; }   /* centred, clear of the nav bar */
   return h;
 }
-function claim(k){
-  if(k==='chest'){ if(P.chestDay===today()) return; rewardFlow('daily_chest',()=>{ if(P.chestDay===today()) return; P.chestDay=today(); logEv('chest',''); const m=passActive()?2:1, g=8; P.gems+=g; spAdd(SP.chest); let txt='';
-      const got={}; for(let i=0;i<3*m;i++){ const t=rollType(); got[t]=(got[t]||0)+(Math.random()<0.7?1:4); } cryAddMap(got); save(); Music.up(); toast('Daily chest: +'+g+' gems, +'+Object.values(got).reduce((a,b)=>a+b,0)+' crystals, +'+SP.chest+' Season XP'); renderArmory(); }); }
+function claim(k){ /* build 360: the daily chest is gone; the 7-day daily bonus below replaced it */ }
+/* build 360 (Keith, Dec 29 2026: "Also let's add a daily login bonus", then "Build it" on the 7-day plan): a 7-day daily bonus replaces the daily chest.
+   The first menu visit of each day opens a claim screen with the week's calendar; each day pays more and day 7 pays 50 gems plus a free Shop card.
+   Missing a day starts the week over at day 1; after day 7 the next day is day 1 again. Free, no ad. The pass doubles its crystals (it doubled the chest's),
+   and each claim pays the chest's Season XP (SP.chest). Saved as P.lgn={d: day of the last claim, n: the day of the week it paid}; cloud.js keeps the newer day.
+   VIP's own daily reward is a separate plan and is not part of this. */
+const DLY=[{g:10},{g:15},{c:10},{g:20},{c:15},{g:25,c:15},{g:50,card:1}], DLY_CARD_G=90;   /* DLY_CARD_G: gems paid instead of the card once every Shop card is owned */
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const yday=()=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-1); return dayKey(d); };
+function dlyNext(){ const l=P.lgn; if(!l||!l.d) return 1; if(l.d===today()) return 0; return l.d===yday()?(((Math.floor(+l.n)||0)%7)+1):1; }   /* 0 = already claimed today */
+const dlyReady=()=>dlyNext()>0;
+const dlyEligible=()=>Object.keys(P.prog||{}).some(k=>((P.prog[k]||{}).best||0)>=1);   /* after a first clear, so a new player's tour stays clear */
+function dlyCards(){ const cu=P.cu||{}; return Object.keys(CU_PRICE).filter(k=>k.indexOf('evo:')!==0&&!CU_LOCK[k]&&!cu[k]&&CARDBY[k]&&!shelved(CARDBY[k].w)&&CARD_HIDE.indexOf(k)<0); }
+function dlyTxt(r){ const m=passActive()?2:1, p=[]; if(r.g) p.push(r.g+' gems'); if(r.c) p.push(r.c*m+' crystals'); if(r.card) p.push('a Shop card'); return p.join(' + '); }
+function dlyClaim(){
+  const n=dlyNext(); if(!n) return null; const r=DLY[n-1], m=passActive()?2:1, out={n:n,g:0,cry:{},card:''};
+  P.lgn={d:today(),n:n};
+  if(r.g) out.g+=r.g;
+  if(r.c){ for(let i=0;i<r.c*m;i++){ const t=rollType(); out.cry[t]=(out.cry[t]||0)+1; } cryAddMap(out.cry); }
+  if(r.card){ const ks=dlyCards(); if(ks.length){ const k=ks[Math.floor(Math.random()*ks.length)]; P.cu=P.cu||{}; P.cu[k]=1; out.card=k; logEv('card',k+':daily'); } else out.g+=DLY_CARD_G; }
+  P.gems=(P.gems||0)+out.g; spAdd(SP.chest); logEv('login',''+n); save(); Music.up();
+  return out;
+}
+let dlyShown='';
+function dlyHtml(got){
+  const n=got?got.n:dlyNext(), done=got?n:(n?n-1:Math.floor(+(P.lgn||{}).n)||0), cur=got?0:n;
+  const tile=(r,i)=>{ const d=i+1, st=d<=done?'done':d===cur?'now':'later', ic=r.card?'cards':r.g?'gem':'crystal', col=r.card?'#ffc400':r.g?'var(--gemc)':'var(--cyan)';
+    return '<div class="dt '+st+(d===7?' d7':'')+'" style="--c:'+col+'"><span class="dd">Day '+d+'</span>'+ico(ic,d===7?26:20)+'<span class="dv">'+dlyTxt(r)+'</span>'+(st==='done'?'<i class="dk">\u2713</i>':'')+'</div>'; };
+  let msg;
+  if(got){ const c=Object.values(got.cry).reduce((a,b)=>a+b,0), p=[]; if(got.g) p.push('+'+got.g+' gems'); if(c) p.push('+'+c+' crystals'); if(got.card) p.push(cuName(got.card)+' unlocked'); msg='<p class="dgot">'+p.join(', ')+'</p><p class="dsub">'+(n<7?'Come back tomorrow for day '+(n+1)+'.':'Week done. Tomorrow starts a new week.')+'</p>'; }
+  else msg='<p class="dsub">'+(cur?'Day '+cur+' of 7. Miss a day and the week starts over.':'Come back tomorrow.')+'</p>';
+  return '<div class="dbox" role="dialog" aria-modal="true" aria-label="Daily bonus"><h2>Daily bonus</h2>'+msg+'<div class="dgrid">'+DLY.map(tile).join('')+'</div>'
+    +(cur?'<button type="button" class="btn big" data-dly="claim" style="--c:#ffc400">Claim day '+cur+'</button>':'<button type="button" class="btn big" data-dly="close">Continue</button>')+'</div>';
+}
+function dlyClose(){ const o=document.getElementById('dlyov'); if(o) o.remove(); if(G.state==='armory'&&!armoryEl.hidden) renderArmory(); }
+function dlyOpen(){
+  dlyShown=today(); let o=document.getElementById('dlyov');
+  if(!o){ o=document.createElement('div'); o.id='dlyov'; document.body.appendChild(o);
+    o.addEventListener('click',e=>{ const b=e.target.closest('[data-dly]'); if(!b){ if(e.target===o) dlyClose(); return; }
+      if(b.dataset.dly==='claim'){ const got=dlyClaim(); o.innerHTML=dlyHtml(got||null); } else dlyClose(); }); }
+  o.innerHTML=dlyHtml(null);
+}
+/* the claim screen opens by itself once a day, on the menu, after any tip or tour has had its turn */
+function dlyMaybe(){
+  if(dlyShown===today()||!dlyReady()||!dlyEligible()||G.state!=='armory') return;
+  setTimeout(()=>{ const gate=document.getElementById('gate');
+    if(dlyShown===today()||!dlyReady()||G.state!=='armory'||armoryEl.hidden||coachSt||document.getElementById('coach')||document.getElementById('introov')||document.getElementById('dlyov')||(gate&&!gate.hidden)) return;
+    dlyOpen(); },900);
 }
 /* build 309 (Keith, Dec 26 2026: "Make the shop cards have some locked to endless or elite level clears in addition to gems"): the four Ultimates need
    CU_ELITE elite levels cleared (any world) and the four Evolutions need wave CU_WAVE reached in endless (any world), as well as their gems. */
@@ -9932,11 +9992,11 @@ function cuAct(a){
 const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','pass'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['skins','Skins','turret'],['gems','Gems','gem']];
 const shopTabs=()=>SHOP_TABS.filter(x=>x[0]!=='gems'||storeOn());   /* build 287: the Gems tab holds only money items, so a portal with no store has none */
 function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
-  return {daily:P.chestDay!==today()||!!adLeft()||giftReady()||welcomeReady()||skinPackReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
+  return {daily:(dlyReady()&&dlyEligible())||!!adLeft()||giftReady()||welcomeReady()||skinPackReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
 /* value tag for a bundle: how much more it gives per gem (or per dollar) than the smallest one; the best one reads Best value */
 const valTags=list=>{ const r=list.map(x=>x[0]/x[1]), b=r[0], m=Math.max.apply(null,r); return r.map((v,i)=>i===0||v<=b*1.02?'':v>=m?'Best value':'+'+Math.round(100*(v/b-1))+'%'); };
 function shopHtml(){
-  const g=P.gems||0, can=P.chestDay!==today(), pa=passActive();
+  const g=P.gems||0, pa=passActive();
   /* build 241 (Keith: "Let's make the season pass a tab on the market, same with cards, and all other categories"): one tab per category.
      build 267: the tabs and the crystal balances stay pinned at the top while the section scrolls; the big title is gone (the menu already says Shop,
      and the gem count is in the top bar). With no tab picked yet, the Shop opens on Daily when something there is free, else on Crystals. */
@@ -9951,8 +10011,9 @@ function shopHtml(){
   if(st==='skins') return h+skinsHtml()+'</div>';   /* build 271 (Keith: "Move skins to the shop"): prices and owned skins unchanged */
   if(st==='daily'){
   h+=skinPackHtml()+welcomeHtml();
-  h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily chest</span><span class="chip" style="--c:#ffc400">Free</span></div><div class="cv">8 gems and '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled by premium)':'')+', plus '+SP.chest+' Season XP</div>'
-    +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open chest'+(pa?'':' <small>(watch ad)</small>'):'Come back tomorrow')+'</button></div>';
+  { const dn=dlyNext(), dd=dn||Math.floor(+(P.lgn||{}).n)||0;   /* build 360: the daily bonus takes the chest's place */
+    h+='<div class="card" style="--c:#ffc400"><div class="ct"><span class="cn">Daily bonus</span><span class="chip" style="--c:#ffc400">Day '+dd+' of 7</span></div><div class="cv">'+(dn?'Today: '+dlyTxt(DLY[dn-1])+'.':'Claimed today. Tomorrow: '+dlyTxt(DLY[dd%7])+'.')+'</div>'
+    +'<button class="btn" data-dly="1" type="button" style="--c:#ffc400">'+(dn?'Claim day '+dn:'See the week')+'</button></div>'; }
   h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(passActive()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
@@ -10406,6 +10467,7 @@ function renderArmory(){
   armoryEl.querySelectorAll('canvas[data-t]').forEach(drawIcon);
   if(UI.nav==='battle') pvInit();
   coachArmory();
+  dlyMaybe();   /* build 360 */
   if(UI.nav==='shop'){ cdRun(); spScroll(); }
 }
 function drawIcon(cv){
@@ -10514,7 +10576,7 @@ armoryEl.addEventListener('click',e=>{
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-skpack],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
+  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-skpack],[data-dly],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
@@ -10548,6 +10610,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.claim){ claim(t.dataset.claim); return; }
   if(t.dataset.welcome){ claimWelcome(); return; }
   if(t.dataset.skpack){ claimSkinPack(); return; }   /* build 328 */
+  if(t.dataset.dly){ dlyOpen(); return; }   /* build 360: Shop > Daily opens the daily bonus */
   if(t.dataset.gift){ claimGift(); return; }
   if(t.dataset.tier){ const q=t.dataset.tier.split(':'); spClaim(+q[0],q[1]==='p'); return; }
   if(t.dataset.buy){ if(buyUp(t.dataset.buy)){ Music.up(); renderArmory(); } return; }
@@ -11130,19 +11193,19 @@ requestAnimationFrame(frame);
 /* test hook for headless checks */
 regTester();
 window.__rr={WGL:WGL,SPR:SPR,POLISH:POLISH,SHC:SHC,GLOW:GLOW,glowSet:glowSet,get tab(){ return tab; },set tab(v){ tab=v; },wNew:wNew,anyWNew:anyWNew,WNEW_TXT:WNEW_TXT,TOON:TOON,drawShell:drawShell,toonCtx:toonCtx,toonRound:toonRound,tcFlat:tcFlat,tcParse:tcParse,WART_DRAW:WART_DRAW,WCOL:WCOL,DEF_FILL:DEF_FILL,onCtx:onCtx,neon:neon,hexRgb:hexRgb,bossBarBox:bossBarBox,BOSS_BAR:BOSS_BAR,LCH:LCH,bossShoot:bossShoot,bossLaunch:bossLaunch,lchTick:lchTick,HAUL_MASS_R:HAUL_MASS_R,HAUL_VK:HAUL_VK,HAUL_MASS_HP:HAUL_MASS_HP,HAUL_ROCKS:HAUL_ROCKS,HAUL_TOP:HAUL_TOP,haulTick:haulTick,TOON:TOON,toonKey:toonKey,CH_NAME:CH_NAME,CH_THEME:CH_THEME,ELITE_BOSS_XK:ELITE_BOSS_XK,ELITE_BOSS_X:ELITE_BOSS_X,LVT_W:LVT_W,lvtW:lvtW,alignRoster:alignRoster,blast:blast,isArmored:isArmored,loneK:loneK,LONE_X:LONE_X,MT_ARM:MT_ARM,CRW_W:CRW_W,lvType:lvType,VER:VER,verOf:verOf,verNext:verNext,verHtml:verHtml,alignRoster:alignRoster,rosterType:rosterType,mtOf:mtOf,mtMul:mtMul,MT_X:MT_X,CRW:CRW,broShare:broShare,LVCNT:LVCNT,coachNext:coachNext,coachEnd:coachEnd,CF:CF,STORY:STORY,CINE:CINE,coachStep:coachStep,coachNow:()=>coachSt,preOpen:preOpen,preClose:preClose,perchY:perchY,perchedN:perchedN,updateEnemies:updateEnemies,GROUND:GROUND,TY:TY,BM:BM,centOn:centOn,centSlideK:centSlideK,centRateK:centRateK,bdK:bdK,inSpore:inSpore,sporeAt:sporeAt,jellyGroup:jellyGroup,bmTick:bmTick,updateTurret:updateTurret,updateBullets:updateBullets,drawBurn:drawBurn,BURN_LOOK:BURN_LOOK,ignBurning:ignBurning,skpOf:skpOf,skPrem:skPrem,wArtPaint:wArtPaint,wArt:wArt,tractorPairs:tractorPairs,drawTractors:drawTractors,teachExt:teachExt,teachK:teachK,TEACH_FIT:TEACH_FIT,openTeach:openTeach,onPortal:onPortal,storeOn:storeOn,moneyLive:moneyLive,subsOn:subsOn,shopTabs:shopTabs,seasonEA:seasonEA,eaGoal:eaGoal,swThru:swThru,skSeen:skSeen,SEASON:SEASON,SUB_DAYS:SUB_DAYS,Billing:Billing,isTestAcct:isTestAcct,endlessOpen:endlessOpen,tryEndless:tryEndless,endlessOver:endlessOver,endlessHtml:endlessHtml,LB:LB,ENDLESS_LV:ENDLESS_LV,lbName:lbName,featN:featN,slotMax:slotMax,xpl:xpl,slot2Earned:slot2Earned,loadoutHtml:loadoutHtml,COST:COST,PRICES:PRICES,grantSku:grantSku,achCheck:achCheck,buyEnergy:buyEnergy,battleHtml:battleHtml,skinsHtml:skinsHtml,grantRw:grantRw,SKT:SKT,SKR:SKR,SKV:SKV,RV:RV,SEASON_SK:SEASON_SK,BREATHER:BREATHER,AIM:AIM,aimTip:aimTip,get inHold(){ return inHold; },tapWord:tapWord,openCards:openCards,today:today,bonusRewards:bonusRewards,bonusAmt:bonusAmt,bonusMap:bonusMap,BONUS_X:BONUS_X,adReroll:adReroll,openPack:openPack,cuAct:cuAct,eligible:eligible,CARDBY:CARDBY,CU_PRICE:CU_PRICE,shopHtml:shopHtml,seasonHtml:seasonHtml,claim:claim,UI:UI,drawRound:drawRound,SKV:SKV,RV:RV,skinPrev:skinPrev,upHidden:upHidden,xrBoom:xrBoom,linkMul:linkMul,ammoHit:ammoHit,ignLinger:ignLinger,cyFrz:cyFrz,sprK:sprK,cryoShatter:cryoShatter,VEC:VEC,vecSet:vecSet,BONUS:BONUS,bonusReset:bonusReset,bonusSpawn:bonusSpawn,updateBonus:updateBonus,drawBonus:drawBonus,spawnFormation:spawnFormation,FORM:FORM,MID_HP:MID_HP,explode:explode,openOrb:openOrb,CY_HEAVY:CY_HEAVY,CY_HEAVY_SLOW:CY_HEAVY_SLOW,CY_DMG_X:CY_DMG_X,CY_SHAT:CY_SHAT,cryoChill:cryoChill,RAIL_AIM_HEAVY:RAIL_AIM_HEAVY,lasTough:lasTough,lasPrio:lasPrio,ignBurning:ignBurning,hydrate:hydrate,applyCaps:applyCaps,HEAL_PLAN:HEAL_PLAN,HEAL_BOSS_LIVE:HEAL_BOSS_LIVE,LRES_K:LRES_K,lasNew:lasNew,get lasLastT(){return lasLastT;},set lasLastT(v){lasLastT=v;},ignX:ignX,ignTick:ignTick,IGN_TICK:IGN_TICK,IGN_LINGER_TICKS:IGN_LINGER_TICKS,lasRet:lasRet,lasBurn:lasBurn,updateLaser:updateLaser,RSTUN_P:RSTUN_P,RSTUN_T:RSTUN_T,RAIL_W0:RAIL_W0,railHeavyX:railHeavyX,railW:railW,tagShown:tagShown,rlEnd:rlEnd,RL_MAX:RL_MAX,doRevive:doRevive,leak:leak,togglePause:togglePause,LVBAL:LVBAL,LVMOB:LVMOB,typeFocus:typeFocus,fitK:fitK,MORT_SEP:MORT_SEP,renderHud:renderHud,MUTX:MUTX,MUTRES:MUTRES,winDrops:winDrops,EARLY_X:EARLY_X,EARLY_N:EARLY_N,tierRw:tierRw,spClaim:spClaim,rwText:rwText,BOOSTS:BOOSTS,bActivate:bActivate,boostMul:boostMul,boostHtml:boostHtml,bmRefresh:bmRefresh,reviveTok:reviveTok,abilTick:abilTick,ELITE_C:ELITE_C,OVD_X:OVD_X,OVD_T:OVD_T,ECH_X:ECH_X,SW_HP:SW_HP,OL_X:OL_X,premActive:premActive,CDEMO:CDEMO,cdRun:cdRun,cuTxt:cuTxt,coachArmory:coachArmory,get coachSt(){return coachSt;},COACH:COACH,sugList:sugList,sugHtml:sugHtml,sugAct:sugAct,guideNeed:guideNeed,guideHtml:guideHtml,cyR:cyR,cuAct:cuAct,cuHas:cuHas,cbLv:cbLv,cuHtml:cuHtml,CU_PRICE:CU_PRICE,offerCards:offerCards,upCostOld:upCostOld,UPP:UPP,upStage:upStage,focusMob:focusMob,autoMortar:autoMortar,RICO_X:RICO_X,ricochet:ricochet,updateBullets:updateBullets,PROX_Y:PROX_Y,PROX_W:PROX_W,lasArc:lasArc,cyFrz:cyFrz,RECHO_P:RECHO_P,LARC_S:LARC_S,CYP_X:CYP_X,MBURN_X:MBURN_X,lasDps:lasDps,GSL_X:GSL_X,EXE_X:EXE_X,EXE_HP:EXE_HP,GSL_T:GSL_T,tmodOk:tmodOk,OZS_MAX:OZS_MAX,hurtFn:hurt,nearBase:nearBase,shipGap:shipGap,shipY:shipY,SHIP_PARK:SHIP_PARK,LCH_DRAIN:LCH_DRAIN,OZS_FROM:OZS_FROM,OZS_LV:OZS_LV,eligible:eligible,applyCard:applyCard,CARDBY:CARDBY,lasTough:lasTough,cryoAim:cryoAim,railAim:railAim,ST:ST,lasTip:lasTip,LAS_PIV:LAS_PIV,LAS_LEN:LAS_LEN,RAIL_HEAVY:RAIL_HEAVY,RAIL_DOME:RAIL_DOME,railDmg:railDmg,BRUTE_LIVE:BRUTE_LIVE,CARRIER_LIVE:CARRIER_LIVE,CAR_GAP:CAR_GAP,CAR_FIRST:CAR_FIRST,FIRST_T:FIRST_T,paceD:paceD,bruteCap:bruteCap,defPos:defPos,railFire:railFire,RAIL_SP:RAIL_SP,ozY:ozY,LCH_UP:LCH_UP,LCH_HP:LCH_HP,buyTn:buyTn,tnState:tnState,TREE:TREE,TN_LV:TN_LV,cyPath:cyPath,mobnG:mobnG,mobn:mobn,isBoss:isBoss,openRamp:openRamp,ELITE_CNT:ELITE_CNT,N_CNT:N_CNT,CY_A0:CY_A0,CY_VT:CY_VT,CY_HV:CY_HV,CY_PAD:CY_PAD,CY_FLY:CY_FLY,CY_TO:CY_TO,CY_GAP:CY_GAP,CY_JET:CY_JET,aoeClaimed:aoeClaimed,cryoAim:cryoAim,autoMortar:autoMortar,skinAct:skinAct,skinP:skinP,skinsHtml:skinsHtml,SKT:SKT,SKR:SKR,droneBrain:droneBrain,DRONE_SEP:DRONE_SEP,ORB_GRACE:ORB_GRACE,sawToRail:sawToRail,railAim:railAim,railFire:railFire,updateRail:updateRail,railChg:railChg,droneCap:droneCap,DRONE_LIVE:DRONE_LIVE,render:render,renderTools:renderTools,chainToLaser:chainToLaser,lasTough:lasTough,cryoHit:cryoHit,cryoFire:cryoFire,BUB_R:BUB_R,SHELVED_:SHELVED,hurt:hurt,SQ:SQ,isRush:isRush,guardOf:guardOf,get TOPX(){return TOPX;},set TOPX(v){TOPX=v;},OZ_Y:OZ_Y,warpMaxY:warpMaxY,warpIn:warpIn,paintStock:paintStock,buyWeapon:buyWeapon,wOwned:wOwned,playCinematic:playCinematic,CTREE:CTREE,MAN:MAN,claimGift:claimGift,handsOn:handsOn,TUNE:TUNE,toggleEquip:toggleEquip,loadout:loadout,wcount:wcount,profileFor:profileFor,buildWave:buildWave,DOCS:DOCS,startWave:startWave,pickWave:pickWave,SHELVED:SHELVED,TABS:TABS,WCTL:WCTL,eligible:eligible,pickTarget:pickTarget,fire:fire,spawn:spawn,killEnemy:killEnemy,openPack:openPack,renderArmory:renderArmory,UI:UI,queueTeach:queueTeach,DEMO:DEMO,coach:coach,save:save,paintTurret:paintTurret,coachGrab:coachGrab,GR:GR,CTL:CTL,wReady:wReady,isManual:isManual,chainSnap:chainSnap,T:T,MOB:MOB,SKIN:SKIN,applySkin:applySkin,PKEYS:PKEYS,cry:cry,cryAdd:cryAdd,crySpend:crySpend,cryLegacy:cryLegacy,loadCry:loadCry,cmdPrice:cmdPrice,cmdMix:cmdMix,CRANK:CRANK,PACKS:PACKS,useCmd:useCmd,cmdBuy:cmdBuy,cmdNodeBuy:cmdNodeBuy,cmdP:cmdP,cmdLeft:cmdLeft,cmdEarned:cmdEarned,CMDS:CMDS,kName:kName,fireball:fireball,chip:chip,openTeach:openTeach,fireMortar:fireMortar,shape:shape,spawn:spawn,G:G,get P(){return P;},set P(v){P=v;},newP:newP,startLevel:startLevel,update:update,UPS:UPS,waveCount:waveCount,levelPool:levelPool,hpScale:hpScale,tune:(a,b,c,d,m,k,bk,wh,pm,lk,c0,cg)=>{if(lk!==undefined)LATEK=lk;if(pm!==undefined)PICKM=pm;if(wh!==undefined)WAVEHP=wh;if(k!==undefined)HPK=k;if(m!==undefined)MOBN=m;if(c0!==undefined)CDROP0=c0;if(cg!==undefined)CDROPG=cg;HPG=a;POOL0=b;POOLG=c;if(d!==undefined)HPA=d;},bst:bst,pickCard:pickCard,CARDS:CARDS,offerCards:offerCards,applyCard:applyCard,hasTool:hasTool,fireMortar:fireMortar,canMortar:canMortar,T:T,wcount:wcount,canBuy:canBuy,buyUp:buyUp,upCost:upCost,upStage:upStage,bandOf:bandOf,awardCards:awardCards,dropCount:dropCount,dropVal:dropVal,useEnergy:useEnergy,enTick:enTick,tryStart:tryStart,GEMX:GEMX,WHEEL:WHEEL,WHEELBY:WHEELBY,SPIN_COST:SPIN_COST,wheelOpen:wheelOpen,wheelClose:wheelClose,wheelSpin:wheelSpin,wheelPick:wheelPick,spinsBuy:spinsBuy,wbX:wbX,turretHaste:turretHaste,BASE_HASTE:BASE_HASTE,s2Card:s2Card,preOpen:preOpen,preClose:preClose,preRender:preRender,get PRE(){return PRE;},win:win,gameOver:gameOver,closerPick:closerPick,closerHtml:closerHtml,lossProgHtml:lossProgHtml,ffClaim:ffClaim,profileFor:profileFor,MOB:MOB,WORLDS:WORLDS,briefFor:briefFor,welcomeReady:welcomeReady,claimWelcome:claimWelcome,premActive:premActive,passActive:passActive,spAdd:spAdd,spClaim:spClaim,ssCur:ssCur,seasonNo:seasonNo,tierRw:tierRw,buyGems:buyGems,claim:claim,showGain:showGain,shopHtml:shopHtml,toArmory:toArmory};
-Object.assign(window.__rr,{bossInit:bossInit,claimSkinPack:claimSkinPack,skinPackReady:skinPackReady,skinPackHtml:skinPackHtml,allSkins:allSkins,skinOwned:skinOwned,BOSS_NAME:BOSS_NAME,haulDrop:haulDrop,giantSplit:giantSplit,HAUL_GIANT_HP:HAUL_GIANT_HP,bossEnter:bossEnter,W:W,BOSS_HOME:BOSS_HOME,PRISM_BEAM:PRISM_BEAM,CMD_DIVE:CMD_DIVE,BOSS_FP:BOSS_FP,flakK:flakK,PRISM_ROT:PRISM_ROT,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,CMD_Y:CMD_Y,CMD_SPAN:CMD_SPAN,cmdY:cmdY,CY_BOSS:CY_BOSS,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
+Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyReady:dlyReady,dlyClaim:dlyClaim,dlyOpen:dlyOpen,dlyMaybe:dlyMaybe,dlyCards:dlyCards,dlyHtml:dlyHtml,yday:yday,bossInit:bossInit,claimSkinPack:claimSkinPack,skinPackReady:skinPackReady,skinPackHtml:skinPackHtml,allSkins:allSkins,skinOwned:skinOwned,BOSS_NAME:BOSS_NAME,haulDrop:haulDrop,giantSplit:giantSplit,HAUL_GIANT_HP:HAUL_GIANT_HP,bossEnter:bossEnter,W:W,BOSS_HOME:BOSS_HOME,PRISM_BEAM:PRISM_BEAM,CMD_DIVE:CMD_DIVE,BOSS_FP:BOSS_FP,flakK:flakK,PRISM_ROT:PRISM_ROT,tnLvOk:tnLvOk,tn3Ok:tn3Ok,infestShape:infestShape,DL:DL,DS:DS,DX:DX,OX:OX,CH:CH,capFor:capFor,applyCaps:applyCaps,BMECH:BMECH,BRD:BRD,BRD_INFO:BRD_INFO,eliteOk:eliteOk,eliteChapOk:eliteChapOk,chapPay:chapPay,BELT_PLAN:BELT_PLAN,BOSS_OF:BOSS_OF,CMD_Y:CMD_Y,CMD_SPAN:CMD_SPAN,cmdY:cmdY,CY_BOSS:CY_BOSS,BOSS_HPX:BOSS_HPX,IDR_REGROW:IDR_REGROW,TN2_LV:TN2_LV,TN3_LV:TN3_LV,slot2Earned:slot2Earned,factionOf:factionOf,broodShape:broodShape,ENDLESS_OPEN:ENDLESS_OPEN,LEVELS:LEVELS,isBoss:isBoss,haulBreak:haulBreak,bossRail:bossRail,SOV_M:SOV_M,bossStance:bossStance,BOSS_PRESS:BOSS_PRESS,tnThr:tnThr,turretMs:turretMs,ELITE_TRIM:ELITE_TRIM,earlyX:earlyX,ELITE_HP:ELITE_HP,SKIN:SKIN,w2On:w2On,w2Has:w2Has,w2Tick:w2Tick,w2Res:w2Res,w2Wave:w2Wave,w2Kill:w2Kill,w2Bloom:w2Bloom,w2Shadowed:w2Shadowed,W2_POD_X:W2_POD_X,W2_MOLT_T:W2_MOLT_T,PRISM_K:PRISM_K,prismSet:prismSet,ALL_WORLDS:ALL_WORLDS,SHIP_WORLDS:SHIP_WORLDS,LG_TIERS:LG_TIERS,LG_SIZE:LG_SIZE,LG_TOP_PCT:LG_TOP_PCT,LG_GEMS:LG_GEMS,LG_FULL:LG_FULL,lgWeek:lgWeek,lgState:lgState,lgBots:lgBots,lgReward:lgReward,lgResult:lgResult,lgSettle:lgSettle,leagueRun:leagueRun,lgClaim:lgClaim,leagueHtml:leagueHtml,bossKind:bossKind,BOSS_HPX:BOSS_HPX,BOSS_ROT:BOSS_ROT,BOSS_ST:BOSS_ST,BOSS_OF:BOSS_OF,bossDR:bossDR,bossAI:bossAI,bossParts:bossParts,bossEsc:bossEsc,armorBreak:armorBreak,drawDebris:drawDebris,armorHit:armorHit,DEBRIS_MAX:DEBRIS_MAX,DREAD_PLATE_K:DREAD_PLATE_K,STEP2:STEP2,INCOME_K:INCOME_K,ELITE_PAY:ELITE_PAY,RPD_FULL:RPD_FULL,RPD_FLOOR:RPD_FLOOR,rpdK:rpdK,rpdAdd:rpdAdd,rpdKey:rpdKey,ENDLESS_OPEN:ENDLESS_OPEN,acctLv:acctLv,ACCT_XP:ACCT_XP,WACCT:WACCT,wAcctOk:wAcctOk,cuLock:cuLock,CU_LOCK:CU_LOCK,CU_ELITE:CU_ELITE,CU_WAVE:CU_WAVE,packCry:packCry,frontier:frontier,replayCry:replayCry,CRATE_R:CRATE_R,tnW2Ok:tnW2Ok,RATE_STEP:RATE_STEP,CARD_TRATE:CARD_TRATE,SLOT2_BUY_LV:SLOT2_BUY_LV,slot2BuyOk:slot2BuyOk,BG_DIM:BG_DIM,bgDim:bgDim,TREE:TREE,lasBurn:lasBurn,lasNew:lasNew,cryoHit:cryoHit,cryoShatter:cryoShatter,cyR:cyR,railAim:railAim,updateRail:updateRail,mortCharge:mortCharge,mCh:mCh,mChOwned:mChOwned,updateMortar:updateMortar,updateCryo:updateCryo,updateLaser:updateLaser,tnPanelHtml:tnPanelHtml,lasFrom:lasFrom});   /* build 306 talent tests */
 })();
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 359</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 360</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=359; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=360; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

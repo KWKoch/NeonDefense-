@@ -23,7 +23,7 @@ const play=(w,lvl)=>{ const R=w.__rr; R.startLevel(lvl,'belt',false); const G=R.
 let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({}); const R=w.__rr, d=w.document; const g=d.getElementById('gate'); if(g) g.hidden=true;
 const show=tab=>{ R.toArmory(); R.UI.nav='shop'; R.UI.stab=tab; R.renderArmory(); return d.getElementById('content').innerHTML; };
-await t('every category has its own tab',()=>{ const h=show('daily'); for(const k of ['daily','season','cards','boosts','crates','gems']) assert(h.includes('data-stab="'+k+'"'),k); assert(/Daily chest/.test(h)); assert(!/sptrack|data-pack=|data-cu=/.test(h),'daily shows only daily'); });
+await t('every category has its own tab',()=>{ const h=show('daily'); for(const k of ['daily','season','cards','boosts','crates','gems']) assert(h.includes('data-stab="'+k+'"'),k); assert(/Daily bonus/.test(h))   /* build 360: the daily bonus replaced the chest */; assert(!/sptrack|data-pack=|data-cu=/.test(h),'daily shows only daily'); });
 await t('each tab shows its own section',()=>{
   assert(/id="sptrack"/.test(show('season')));
   assert(/data-gs="c:/.test(show('cards'))&&!/sptrack/.test(show('cards')));   /* build 271: card tiles; the Unlock button sits in the tile's sheet */

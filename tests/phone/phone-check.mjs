@@ -100,6 +100,8 @@ async function runDevice(d, url, expectBuild) {
   chk('build number', expectBuild ? build === expectBuild : build > 0, `site shows build ${build}${expectBuild ? ', expected ' + expectBuild : ''}`);
   await page.waitForFunction(() => document.getElementById('gate').hidden, null, { timeout: 15000 }).catch(() => {});
   chk('reaches the game without a sign-in wall (offline path)', await page.evaluate(() => document.getElementById('gate').hidden));
+  // build 360: hold back the daily bonus screen during the walkthrough (step 06a opens it on purpose)
+  await page.evaluate(() => { const d = new Date(); __rr.P.lgn = { d: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), n: 0 }; });
   chk('no sideways scrolling', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), await page.evaluate(() => document.documentElement.scrollWidth + ' vs ' + innerWidth));
 
   // --- intro ---
@@ -359,6 +361,14 @@ async function runDevice(d, url, expectBuild) {
   const scr = async (name, fn) => { await page.evaluate(fn); await page.waitForTimeout(350);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1); chk(name + ': no sideways scrolling', sw); await shot(page, name); };
   if (!cur.err) {
+    // build 360 (Keith: "Also let's add a daily login bonus"): the 7-day claim screen fits the phone, and tapping Claim pays day 1
+    await scr('06a-daily-bonus', () => { for (const id of ['gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); } delete __rr.P.lgn; __rr.UI.nav = 'battle'; __rr.renderArmory(); __rr.dlyOpen(); });
+    const dlyFit = await page.evaluate(() => { const b = document.querySelector('#dlyov .dbox'); if (!b) return 'no claim screen'; const r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight + 1 || r.left < 0 || r.right > innerWidth + 1) return 'box off screen ' + Math.round(r.top) + '-' + Math.round(r.bottom);
+      const n = document.querySelectorAll('#dlyov .dt').length; return n === 7 ? '' : n + ' day tiles'; });
+    chk('Daily bonus: the 7-day screen fits on screen', !dlyFit, dlyFit);
+    const g0 = await page.evaluate(() => __rr.P.gems || 0); await page.locator('#dlyov [data-dly="claim"]').tap(); await page.waitForTimeout(300); await shot(page, '06a2-daily-bonus-claimed');
+    const dlyPaid = await page.evaluate(g => (__rr.P.gems || 0) - g, g0); chk('Daily bonus: tapping Claim pays day 1 (10 gems)', dlyPaid === 10, 'paid ' + dlyPaid);
+    await page.locator('#dlyov [data-dly="close"]').tap(); chk('Daily bonus: Continue closes it', await page.evaluate(() => !document.getElementById('dlyov')));
     await scr('06-shop', () => { __rr.UI.nav = 'shop'; __rr.renderArmory(); });
     // build 238: in-run card previews play on the Shop's card list
     await scr('06b-shop-cards', () => { for (const id of ['gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); } __rr.UI.nav = 'shop'; __rr.UI.stab = 'cards'; const t0 = Object.keys(__rr.CU_PRICE).find(k => __rr.CDEMO[k]); __rr.UI.gs = 'c:' + t0; __rr.renderArmory(); const c = document.querySelector('canvas[data-cd]'); if (c) c.scrollIntoView({ block: 'start' }); });

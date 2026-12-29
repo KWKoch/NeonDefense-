@@ -684,7 +684,7 @@ Save rules: free gem rises are unchanged, so the 300-per-save and 1-per-second c
 Keith asked to "Evaluate weakness, especially in game loop and monetization", then answered the design review with
 "1 drop the 15 a day, 2 agreed, 3 agree ld, 4 agree, 5agree, 6 tell me more, 7 tell me more". Test: tests/model277.test.mjs.
 - **The pass pays no daily gems.** The season pass's 15 gems a day are gone, so a pass can't pay for the next one by itself. Premium is still
-  no ads, free rewarded extras, double chest crystals and the premium track.
+  no ads, free rewarded extras, double chest crystals (double daily bonus crystals from build 360) and the premium track.
 - **One ad reroll per card pick.** After the run's free reroll is used, each card pick allows one more reroll by ad (pass holders get it free,
   but still one). A new pick gets its own.
 - **Bonus crystals after every win (Dec 24 2026, build 291; replaces Double).** "We are still getting the double reward ad option after every level.
@@ -996,6 +996,15 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   a player who buys the laser and keeps the mortar: level 10 boss 4 -> 10 wins, 12: 6 -> 10, 13: 6 -> 8, 14: 7 -> 10, 15: 3 -> 9, 17: 0 -> 8, 18: 0 -> 7;
   the cryo buyer at 19: 3-4 -> 10. A player who keeps only the mortar is unchanged. Levels were not retuned (the sim model in tests/sim/lib.mjs still
   equips one weapon until 41, so the Rules check bands are as before); a retune for two slots waits on Keith.
+
+- **7-day daily bonus replaces the daily chest (Dec 29 2026, build 360).** Keith: "Also let's add a daily login bonus", then "Build it" on the 7-day plan.
+  The first menu visit of each day opens a claim screen with the week's calendar (not over the intro, a tip or the sign-in gate, and only after a first clear);
+  Shop > Daily shows the same bonus where the chest was. Rewards: day 1 10 gems, day 2 15 gems, day 3 10 crystals, day 4 20 gems, day 5 15 crystals,
+  day 6 25 gems + 15 crystals, day 7 50 gems + one Shop card the player doesn't own yet (a base card; no Evolutions or Ultimates; 90 gems instead once every
+  base card is owned). Missing a day starts the week over at day 1; after day 7 the next day is day 1 again. Free, no ad. Crystals are a random mix (as the
+  chest's were), the pass doubles them (it doubled the chest's), and each claim pays the chest's Season XP. The daily chest (8 gems + 3 crystal drops behind
+  an ad) is gone. Saved as lgn {d, n}; the cloud merge keeps the newer claim day. No Firestore rule change: every claim fits the gem and crystal rate caps,
+  and one that lands right after a big win is held and retried like any other reward. VIP's own daily is a separate plan. Test: tests/login360.test.mjs.
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
