@@ -149,11 +149,10 @@ if (process.argv.includes('--idle')) {
       return await new Promise(res => { const ts = []; const t0 = performance.now(); const f = t => { ts.push(t); if (t - t0 < 3000) requestAnimationFrame(f); else { const d = ts.slice(1).map((t, i) => t - ts[i]); res({ fps: Math.round(d.length / ((ts.at(-1) - ts[0]) / 1000)), over50: d.filter(x => x > 50).length, gl: R.WGL.on, spr: R.SPR.on, glow: R.GLOW.on, tag: document.getElementById('buildtag').textContent, mobs: G.enemies.length, state: G.state }); } }; requestAnimationFrame(f); }); }, fn);
     console.log('IDLE ' + label.padEnd(26) + JSON.stringify(r)); };
   await idle('as loaded', '');
-  await idle('2D, no stamps (355 way)', 'R.WGL.set(false); R.SPR.on=false;');
-  await idle('2D with stamps', 'R.WGL.set(false); R.SPR.on=true;');
+  await idle('2D, no stamps (355 way)', 'R.WGL.set(false); R.SPR.on=false; R.glowSet(true); R.GLOW.checked=true;');
+  await idle('2D with stamps', 'R.WGL.set(false); R.SPR.on=true; R.glowSet(true); R.GLOW.checked=true;');
   await idle('2D, no stamps again', 'R.SPR.on=false;');
-  await idle('2D, stamps, glow off', 'R.SPR.on=true; R.glowSet(false);');
-  await idle('2D, no stamps, glow off', 'R.SPR.on=false;');
+  await idle('2D with stamps again', 'R.SPR.on=true;');
   await b2.close();
 }
 if (errors.length) console.log('page errors:\n' + errors.slice(0, 10).join('\n'));

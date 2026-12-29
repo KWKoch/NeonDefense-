@@ -7187,6 +7187,8 @@ WGL.init=function(){
   const cv=document.getElementById('glc'), top=document.getElementById('c2'); if(!cv||!top) return false;
   let gl=null; try{ gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!this.force});   /* no GPU (software WebGL): keep the 2D path, which is faster there */ }catch(e){}
   if(!gl) return false;
+  /* a WebGL that runs on the processor (no graphics chip, or a blocked one) is slower than the 2D canvas: keep the 2D path there */
+  if(!this.force){ try{ const di=gl.getExtension('WEBGL_debug_renderer_info'), rn=String(di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)); if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn)){ this.soft=rn; return false; } }catch(e){} }
   const sh=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const prog=(vs,fs)=>{ const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
   try{
@@ -11026,10 +11028,12 @@ function frame(now){
     if(POLISH.stop>0&&G.state==='playing'){ POLISH.stop-=raw; }   /* build 355: hit-stop, the simulation holds for a few frames */
     else { const fo=bst('focus')&&G.focus>0&&GR.live&&GR.w&&G.state==='playing'; if(fo) G.focus=Math.max(0,G.focus-dt); for(let i=0;i<G.speed;i++) update(fo?dt*0.4:dt); }
     render(dt); renderHud(); renderTools();
+    /* build 356: after 3 s of play on the GPU layer, go back to the 2D path for this session if frames average slower than ~45 fps */
+    if(WGL.on&&!WGL.checked&&G.state==='playing'&&raw<0.25){ WGL.cn=(WGL.cn||0)+1; WGL.cs=(WGL.cs||0)+raw; if(WGL.cn>=180){ WGL.checked=true; if(WGL.cs/WGL.cn>0.022&&!WGL.force){ WGL.slow=Math.round(1/(WGL.cs/WGL.cn)); WGL.set(false); } } }
     if(GLOW.on){ bctx.globalCompositeOperation='copy'; bctx.drawImage(canvas,0,0,bloomCv.width,bloomCv.height);
       if(WGL.on){ bctx.globalCompositeOperation='source-over'; bctx.drawImage(WGL.cv,0,0,bloomCv.width,bloomCv.height); bctx.drawImage(WGL.top,0,0,bloomCv.width,bloomCv.height); }   /* build 356: the glow covers all three layers */
-      /* after 4 s of play, drop the glow if frames average slower than ~45 fps */
-      if(!GLOW.checked&&G.state==='playing'&&raw<0.25){ GLOW.n++; GLOW.sum+=raw; if(GLOW.n>=240){ GLOW.checked=true; if(GLOW.sum/GLOW.n>0.022) glowSet(false); } } }
+      /* after 4 s of play, drop the glow if frames average slower than ~45 fps (judged after the GPU layer check below has settled) */
+      if(!GLOW.checked&&(WGL.checked||!WGL.on)&&G.state==='playing'&&raw<0.25){ GLOW.n++; GLOW.sum+=raw; if(GLOW.n>=240){ GLOW.checked=true; if(GLOW.sum/GLOW.n>0.022) glowSet(false); } } }
   }
   requestAnimationFrame(frame);
 }
