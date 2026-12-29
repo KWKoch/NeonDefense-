@@ -364,7 +364,7 @@ button.gem.fuse:hover{background:color-mix(in srgb,var(--g) 18%,#000)}
 .pk:hover,.pk:focus-visible{background:color-mix(in srgb,var(--c) 12%,#000); outline:none}
 .pk:active{transform:scale(.99)}
 .pk .ci{position:relative; flex:none; width:50px; height:50px; border-radius:50%; border:1.5px solid var(--c); display:flex; align-items:center; justify-content:center; color:var(--c); background:color-mix(in srgb,var(--c) 14%,#000)}
-.pk .ci .wart{max-width:40px; height:auto!important}
+.pk .ci .wart{max-width:46px; height:auto!important}
 .pk .ci2{position:absolute; right:-5px; bottom:-5px; width:22px; height:22px; border-radius:50%; background:#000; border:1px solid var(--tc); color:var(--tc); display:flex; align-items:center; justify-content:center}
 .pk .tx{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
 .pk .pn{font-size:15px; font-weight:700; color:var(--c); line-height:1.15}
@@ -9114,7 +9114,7 @@ const ictS=(d,o)=>'<path d="'+d+'" fill="none" stroke="#fff" stroke-width=".9" s
 const ICT={
   gem:()=>{ const P='points="0.8,5.6 4.4,1.4 11.6,1.4 15.2,5.6 8,15.2"'; return ictF('polygon',P,'currentColor')+ictF('polygon','points="0.8,5.6 15.2,5.6 8,15.2"','#000',.28)+ictF('polygon','points="4.4,1.4 11.6,1.4 10,5.6 6,5.6"','#fff',.45)+ictS('M3.2 5 5.1 2.8')+ictO('polygon',P); },
   crystal:()=>{ const P='points="3.6,15 3.6,5.6 8,0.8 12.4,5.6 12.4,15"'; return ictF('polygon',P,'currentColor')+ictF('path','d="M8 0.8 12.4 5.6V15H8Z"','#000',.3)+ictF('path','d="M3.6 5.6 8 0.8 6.9 6.6Z"','#fff',.45)+ictS('M5.4 7.4V13.2')+ictO('polygon',P); },
-  bolt:()=>{ const D='d="M9.8 1 3.4 9.3h4.3L6.3 15.2 13 6.6H8.7z"'; return ictF('path',D,'currentColor')+ictF('path','d="M9.8 1 3.4 9.3h2.3z"','#fff',.45)+ictF('path','d="M13 6.6 6.3 15.2 8.9 8.6z"','#000',.22)+ictO('path',D); },
+  bolt:()=>{ const D='d="M10.6 .6 2.2 9.7h5L5.4 15.4 14 5.9H9z"'; return ictF('path',D,'currentColor')+ictF('path','d="M10.6 .6 2.2 9.7h2.6z"','#fff',.45)+ictF('path','d="M14 5.9 5.4 15.4 9.2 8z"','#000',.22)+ictO('path',D); },
   heart:()=>{ const D='d="M8 14.2 2.2 8.6a3.3 3.3 0 0 1 5.8-3.4 3.3 3.3 0 0 1 5.8 3.4z"'; return ictF('path',D,'currentColor')+ictF('path','d="M8 14.2 13.8 8.6a3.3 3.3 0 0 0 0-2.6C13 9 10.8 11.3 8 12.6z"','#000',.25)+ictS('M3.6 7.2Q3.8 5.4 5.4 5.1')+ictO('path',D); },
   pow:()=>{ const D='d="M8 1.2l1.9 4.4 4.7.3-3.6 3 1.2 4.6L8 11 3.8 13.5 5 8.9 1.4 5.9l4.7-.3z"'; return ictF('path',D,'currentColor')+ictF('path','d="M8 1.2 9.9 5.6l4.7.3-3.6 3 1.2 4.6L8 11z"','#000',.2)+ictF('path','d="M8 1.2 6.1 5.6 1.4 5.9 4.2 6.6z"','#fff',.4)+ictO('path',D); },
   crate:()=>{ const D='d="M2 5 8 2l6 3v6.5l-6 3-6-3z"'; return ictF('path',D,'currentColor')+ictF('path','d="M8 8l6-3v6.5l-6 3z"','#000',.3)+ictF('path','d="M2 5 8 2l6 3-6 3z"','#fff',.35)+ictO('path',D)+ictO('path','d="M2 5l6 3 6-3M8 8v6.5"'); },
@@ -9130,7 +9130,7 @@ const ICT={
     +ictF('path',D,'currentColor')+ictO('path',D)+ictF('rect','x="1.4" y="12.6" width="13.2" height="2.2" rx=".6"','currentColor')+ictF('rect','x="1.4" y="12.6" width="13.2" height="2.2" rx=".6"','#000',.3)+ictO('rect','x="1.4" y="12.6" width="13.2" height="2.2" rx=".6"'); }
 };
 function icoT(n,sz){ const f=ICT[n], body=f?f():IC[n]?'<g fill="none" stroke="'+ICT_K+'" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</g><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</g>':'';
-  return '<svg class="ic ict" viewBox="-.8 -.8 17.6 17.6" width="'+(sz||14)+'" height="'+(sz||14)+'" aria-hidden="true">'+body+'</svg>'; }
+  return '<svg class="ic ict" viewBox="'+(f?'0 0 16 16':'-.8 -.8 17.6 17.6')+'" width="'+(sz||14)+'" height="'+(sz||14)+'" aria-hidden="true">'+body+'</svg>'; }
 const ico=(n,sz)=>TOON.on?icoT(n,sz):ico0(n,sz);
 /* a weapon's own picture where the cartoon look is on, else its icon */
 const wIco=(w,sz,cls)=>TOON.on&&wArtOk(w)?wArt(w,sz,cls):ico(w,sz);
@@ -11202,7 +11202,7 @@ function renderCards(){
     let d=''; if(lvCard(c)) for(let k=1;k<=c.max;k++) d+='<i'+(k>l+1?' class="o"':'')+'></i>'; else for(let k=1;k<=3;k++) d+='<i'+(k>c.t?' class="o"':'')+'></i>';
     const ic2=c.unlock?'':'<span class="ci2" style="--tc:'+tcol+'">'+ico(CIC[c.id]||'pow',12)+'</span>';
     h+='<button type="button" class="pk t'+c.t+'" data-pick="'+i+'" style="--c:'+wc.color+';--g:'+tcol+'" title="'+c.name+': '+body.replace(/"/g,'')+'" aria-label="'+c.name+', '+wc.name+': '+body.replace(/"/g,'')+'">'
-      +'<span class="ci">'+(TOON.on&&wArtOk(c.w)?wArt(c.w,22,'pkw'):ico(WIC[c.w],26))+ic2+'</span>'
+      +'<span class="ci">'+(TOON.on&&wArtOk(c.w)?wArt(c.w,28,'pkw'):ico(WIC[c.w],26))+ic2+'</span>'
       +'<span class="tx"><span class="pn">'+c.name+'</span><span class="pd">'+body+'</span></span>'
       +'<span class="side">'+(c.unlock?'<span class="nw">NEW</span>':c.evo?'<span class="nw">EVOLVE</span>':c.ult?'<span class="nw">ULTIMATE</span>':c.tag?'<span class="nw">'+c.tag+'</span>':'<span class="dots">'+d+'</span>')+'<span class="key">'+(i+1)+'</span></span></button>';
   });
@@ -11522,14 +11522,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 373</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 374</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=373; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=374; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
