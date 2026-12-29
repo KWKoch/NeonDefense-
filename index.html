@@ -298,6 +298,14 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .lslot{display:inline-flex; align-items:center; gap:6px; padding:5px 10px; font:inherit; font-size:12px; font-weight:700; border-radius:99px; border:1px dashed rgba(255,255,255,.22); color:var(--dim); background:transparent}
 .lslot.on{border:1px solid var(--cyan); border-style:solid; color:var(--fg); background:rgba(0,240,255,.1); cursor:pointer}
 .lslot i{font-style:normal; opacity:.7}
+/* build 367: the Shop's cartoon pictures */
+svg.tka{overflow:visible; filter:none}
+.shop .stab svg.stk{width:24px; height:24px; flex:none; margin:-4px 0 -2px}
+.card.drow svg.dart{width:40px; height:40px; flex:none; margin:-6px 0 -6px -2px}
+.card .ct svg.cta{width:30px; height:30px; flex:none; margin:-8px 6px -8px -2px}
+.ct svg.cta+.cn{margin-right:auto}
+.pbtn svg.pbart{width:34px; height:34px; margin:-4px 0 -2px}
+.ctile canvas.ctw{margin-bottom:1px}
 canvas.wart{display:inline-block; vertical-align:middle; flex:none}
 .wpn canvas.wart{display:block; margin:0 auto}
 .loadout .leq{align-self:flex-start}
@@ -9832,6 +9840,7 @@ function raVec(k,v){
 }
 function raOne(k,v){
   const sv=(body,c)=>'<svg class="ra" viewBox="0 0 56 56" aria-hidden="true" style="--rc:'+c+'"><defs><radialGradient id="rg'+k+'" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="'+c+'" stop-opacity=".45"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs><circle cx="28" cy="28" r="27" fill="url(#rg'+k+')"/>'+body+'</svg>';
+  if(TOON.on){ const ta=raToon(k,v); if(ta) return ta; }   /* build 367: the cartoon look */
   if(VEC.on){ const va=raVec(k,v); if(va) return va; }
   if(k==='cry') return sv('<polygon points="16,40 20,22 25,40" fill="#ff3860" stroke="#fff" stroke-width=".8"/><polygon points="23,42 28,12 34,42" fill="#00f0ff" stroke="#fff" stroke-width=".8"/><polygon points="32,40 37,24 41,40" fill="#b6ff00" stroke="#fff" stroke-width=".8"/><polygon points="26,30 28,16 30,30" fill="#fff" opacity=".55"/>','#00f0ff');
   if(k==='pack'){ const c={s:'#00f0ff',m:'#b07bff',l:'#ffc400'}[v]||'#00f0ff', w={s:0,m:2,l:4}[v]||0;
@@ -9847,6 +9856,72 @@ function raOne(k,v){
   if(k==='gems') return sv('<polygon points="28,10 42,22 28,46 14,22" fill="#b07bff" stroke="#fff" stroke-width="1"/><polygon points="28,10 33,22 28,46 23,22" fill="#fff" opacity=".3"/>','#b07bff');
   return '';
 }
+/* build 367 (Keith, Dec 29 2026: "Also let's improve the market visuals to match the art of the rest of the game"): with the cartoon look on (TOON.on), the
+   Shop and its rewards are drawn the way the cartoon aliens and weapons are: thick dark ink outlines, flat bold colours, a light face and a shaded face,
+   a white shine and a soft glow behind. Crystals, crates, gems, chests, boosts, revives, cards, skins and the tab icons all have one. Classic and vector
+   art stay as they were when the cartoon look is off. Drawing only: prices, contents, layout and every button work as before. */
+const TK_INK=TOON_INK, TKW=2.6;
+const tkMix=(hex,k,to)=>{ const n=parseInt(hex.slice(1),16), a=[(n>>16)&255,(n>>8)&255,n&255], b=to==='w'?[255,255,255]:[10,8,24]; return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')'; };
+const tkP=(pts,fill,extra)=>'<polygon points="'+pts+'" fill="'+fill+'" stroke="'+TK_INK+'" stroke-width="'+TKW+'" stroke-linejoin="round"'+(extra||'')+'/>';
+const tkD=(d,fill,extra)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+TK_INK+'" stroke-width="'+TKW+'" stroke-linejoin="round" stroke-linecap="round"'+(extra||'')+'/>';
+const tkF=(d,fill,o)=>'<path d="'+d+'" fill="'+fill+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';
+const tkShine=(d,o)=>'<path d="'+d+'" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="'+(o||.85)+'"/>';
+let tkN=0;
+function tkSv(body,c,cls){ const id='tkg'+(tkN++);
+  return '<svg class="'+(cls||'ra')+' tka" viewBox="0 0 56 56" aria-hidden="true" style="--rc:'+c+'"><defs><radialGradient id="'+id+'" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="'+c+'" stop-opacity=".5"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs>'
+    +'<circle cx="28" cy="27" r="25" fill="url(#'+id+')"/><ellipse cx="28" cy="49.5" rx="16" ry="3.2" fill="#000" opacity=".35"/>'+body+'</svg>'; }
+/* one chunky crystal: a pointed hexagonal prism with a light left face, a shaded right face and a shine */
+function tkCry(x,b,w,h,c,rot){ const l=x-w/2, r=x+w/2, sh=b-h*.62, t=b-h;
+  return '<g'+(rot?' transform="rotate('+rot+' '+x+' '+b+')"':'')+'>'+tkP(l+','+b+' '+l+','+sh+' '+x+','+t+' '+r+','+sh+' '+r+','+b,c)
+    +tkF('M'+x+' '+t+' L'+r+' '+sh+' L'+r+' '+b+' L'+x+' '+b+' Z',tkMix(c,.38,'k'),.55)+tkF('M'+l+' '+sh+' L'+x+' '+t+' L'+(x-w*.08)+' '+(sh+3)+' Z',tkMix(c,.45,'w'),.8)
+    +tkShine('M'+(l+w*.22)+' '+(sh+2)+' L'+(l+w*.22)+' '+(b-3),.75)+'<polygon points="'+l+','+b+' '+l+','+sh+' '+x+','+t+' '+r+','+sh+' '+r+','+b+'" fill="none" stroke="'+TK_INK+'" stroke-width="'+TKW+'" stroke-linejoin="round"/></g>'; }
+const tkStar=(x,y,r)=>'<path d="M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+'Z" fill="#fff"/>';
+function tkGem(x,y,s,c){ c=c||'#b07bff'; const P=(a)=>a.map((v,i)=>i%2?y+v*s:x+v*s).join(',');
+  return tkP(P([-12,-4,-6,-11,6,-11,12,-4,0,13]),c)
+    +'<polygon points="'+P([-12,-4,12,-4,0,13])+'" fill="'+tkMix(c,.3,'k')+'" opacity=".55"/><polygon points="'+P([-6,-11,6,-11,3,-4,-3,-4])+'" fill="'+tkMix(c,.5,'w')+'"/>'
+    +'<polygon points="'+P([-12,-4,-6,-11,6,-11,12,-4,0,13])+'" fill="none" stroke="'+TK_INK+'" stroke-width="'+TKW+'" stroke-linejoin="round"/>'+tkShine('M'+(x-8*s)+' '+(y-4.5*s)+' L'+(x-4.5*s)+' '+(y-8.5*s),.9); }
+function tkCrate(c,n){ const cs=CRYC(), cr=(n>=5?[[17,31,8,15,cs[0],-14],[39,31,8,15,cs[2],14],[23,30,9,19,cs[1],-6],[33,30,9,19,cs[0],7],[28,30,10,22,cs[2],0]]:n>=3?[[20,31,9,16,cs[0],-12],[36,31,9,16,cs[2],12],[28,30,10,21,cs[1],0]]:[[28,30,10,19,cs[1],0]]);
+  return cr.map(q=>tkCry(q[0],q[1],q[2],q[3],q[4],q[5])).join('')
+    +tkD('M10 30 H46 V47 Q46 49 44 49 H12 Q10 49 10 47 Z',tkMix(c,.15,'k'))+tkF('M10 30 H46 V35 H10 Z',tkMix(c,.35,'w'),.9)
+    +'<path d="M10 30 H46 V35 H10 Z" fill="none" stroke="'+TK_INK+'" stroke-width="2"/>'+tkD('M24 35 H32 V40 Q28 43 24 40 Z','#ffd23a')
+    +'<path d="M14 39 V46 M42 39 V46" stroke="'+TK_INK+'" stroke-width="1.6" opacity=".55"/>'+tkStar(47,16,4); }
+function raToon(k,v){
+  if(k==='cry'){ const cs=CRYC(), n=v>=5?5:3; return tkSv((n>=5?tkCry(14,46,9,16,cs[2],-14)+tkCry(42,46,9,16,cs[0],14):'')+tkCry(20,46,11,20,cs[0],-8)+tkCry(36,46,11,22,cs[2],9)+tkCry(28,47,13,30,cs[1],0)+tkStar(45,12,4.5),cs[1]); }
+  if(k==='cry1'){ const cs=CRYC(); return tkSv(tkCry(28,47,15,32,cs[1],0)+tkStar(42,14,4),cs[1]); }
+  if(k==='pack'){ const c={s:'#00f0ff',m:'#b07bff',l:'#ffc400'}[v]||'#00f0ff'; return tkSv(tkCrate(c,{s:1,m:3,l:5}[v]||3),c); }
+  if(k==='boost'){ const b=BOOSTS[v]||{}, c=b.c?RA_BC[b.c]:'#ffc400';
+    return tkSv(tkD('M32 6 L15 30 L26 30 L21 50 L41 23 L30 23 Z',c)+tkF('M32 6 L15 30 L22 30 Z',tkMix(c,.45,'w'),.8)+tkShine('M29 12 L21 25',.8)
+      +tkD('M44 34 a8 8 0 1 0 .01 0 Z','#fff')+'<path d="M44 37 V42 L47 44" stroke="'+TK_INK+'" stroke-width="2" fill="none" stroke-linecap="round"/>',c); }
+  if(k==='bolt') return raToon('boost','');
+  if(k==='rev') return tkSv(tkD('M28 46 C13 36 8 28 8 20 C8 13 14 8 20 8 C24 8 27 11 28 13 C29 11 32 8 36 8 C42 8 48 13 48 20 C48 28 43 36 28 46 Z','#ff3860')
+      +tkF('M28 46 C40 37 47 29 47 20 C47 26 40 35 28 41 Z','#000',.22)+'<path d="M28 18 V32 M21 25 H35" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'+tkShine('M14 18 Q15 13 19 12',.9)
+      +(v>1?'<text x="47" y="51" font-size="12" font-weight="800" fill="#fff" stroke="'+TK_INK+'" stroke-width="3" paint-order="stroke" text-anchor="middle">x'+v+'</text>':''),'#ff3860');
+  if(k==='card') return tkSv(tkD('M18 7 H40 Q43 7 43 10 V44 Q43 47 40 47 H18 Q15 47 15 44 V10 Q15 7 18 7 Z','#ff5cf0')+tkD('M20 12 H38 V42 H20 Z','#3b1250')
+      +tkD('M29 16 L31.6 23 L39 23 L33 27.5 L35.3 35 L29 30.5 L22.7 35 L25 27.5 L19 23 L26.4 23 Z','#ffd84a')+tkShine('M18 11 V20',.8),'#ff5cf0');
+  if(k==='skin'){ const c=(SKT.find(x=>x.id===v)||{}).color||'#38ffd2';
+    return tkSv(tkD('M25 6 H31 V27 H25 Z',tkMix(c,.2,'w'))+tkD('M11 41 Q11 23 28 23 Q45 23 45 41 Z',c)+tkF('M28 23 Q45 23 45 41 H33 Q34 29 28 23 Z',tkMix(c,.35,'k'),.5)
+      +tkD('M8 41 H48 V47 H8 Z',tkMix(c,.3,'k'))+'<circle cx="28" cy="33" r="4" fill="#fff" stroke="'+TK_INK+'" stroke-width="2"/>'+tkShine('M16 37 Q17 29 24 26.5',.8),c); }
+  if(k==='rskin'){ const c=(SKR.find(x=>x.id===v)||{}).color||'#bff4ff';
+    return tkSv(tkD('M28 9 L32 24 L47 28 L32 32 L28 47 L24 32 L9 28 L24 24 Z',c)+tkF('M28 9 L32 24 L47 28 L32 32 Z',tkMix(c,.4,'w'),.6)+'<circle cx="28" cy="28" r="3.4" fill="#fff" stroke="'+TK_INK+'" stroke-width="1.6"/>',c); }
+  if(k==='gems'){ const n=v>=3?3:v>=2?2:1;
+    return tkSv(n===3?tkGem(17,33,.8)+tkGem(39,33,.8)+tkGem(28,27,1.05):n===2?tkGem(20,31,.85)+tkGem(35,27,1):tkGem(28,28,1.2),'#b07bff'); }
+  if(k==='chest') return tkSv(tkD('M9 27 H47 V46 Q47 48 45 48 H11 Q9 48 9 46 Z','#b86a2a')+tkF('M9 33 H47 V38 H9 Z','#000',.18)
+      +tkD('M9 27 Q9 13 28 13 Q47 13 47 27 Z','#d9853a')+tkF('M28 13 Q47 13 47 27 H38 Q38 15 28 13 Z','#000',.18)+tkD('M23 13.5 H33 V48 H23 Z','#ffd23a')
+      +tkD('M24 26 H32 V34 Q28 37 24 34 Z','#fff5c2')+tkShine('M14 24 Q15 18 21 16',.75)+tkStar(46,10,4.5)+tkStar(10,14,3),'#ffc400');
+  if(k==='gift') return tkSv(tkD('M10 24 H46 V30 H10 Z','#ff5cf0')+tkD('M13 30 H43 V48 H13 Z','#ff2bb0')+tkD('M25 24 H31 V48 H25 Z','#ffd23a')
+      +tkD('M28 24 C22 14 12 16 16 22 C18 25 24 24 28 24 Z','#ffd23a')+tkD('M28 24 C34 14 44 16 40 22 C38 25 32 24 28 24 Z','#ffd23a')+tkF('M13 30 H43 V34 H13 Z','#000',.2)+tkShine('M16 34 V44',.7),'#ffc400');
+  if(k==='skinpack') return tkSv(tkD('M8 22 L28 14 L48 22 L28 30 Z','#ff8bf0')+tkD('M8 22 L28 30 V49 L8 41 Z','#ff2bd6')+tkD('M48 22 L28 30 V49 L48 41 Z','#b81a98')
+      +tkD('M18 18 L38 26 V33 L34 31.5 V25 L14 17 Z','#ffd23a')+tkStar(28,8,5)+tkStar(48,12,3),'#ff2bd6');
+  if(k==='ticket') return tkSv(tkD('M8 16 H48 V24 Q44 28 48 32 V40 H8 V32 Q12 28 8 24 Z','#ffc400')+tkF('M8 33 H48 V40 H8 Z','#000',.18)
+      +'<path d="M20 17 V39" stroke="'+TK_INK+'" stroke-width="1.8" stroke-dasharray="2.4 2.2"/>'+tkD('M33 21 L35 26 L40 26 L36 29.5 L37.5 34.5 L33 31.5 L28.5 34.5 L30 29.5 L26 26 L31 26 Z','#fff'),'#ffc400');
+  if(k==='crown') return tkSv(tkD('M9 40 L7 16 L18 27 L28 11 L38 27 L49 16 L47 40 Z','#ffc400')+tkD('M9 40 H47 V47 H9 Z','#e09a00')+tkF('M28 11 L38 27 L49 16 L47 40 H28 Z','#000',.15)
+      +['12,16','28,11','44,16'].map(p=>'<circle cx="'+p.split(',')[0]+'" cy="'+(+p.split(',')[1]-2)+'" r="3.2" fill="#ff3860" stroke="'+TK_INK+'" stroke-width="2"/>').join('')+tkShine('M13 37 L12 24',.8),'#ffc400');
+  return '';
+}
+/* the Shop's own pictures in every look: the cartoon art when TOON.on, else the vector or classic reward art that already existed */
+function shopArt(k,v,cls){ if(TOON.on){ const t=raToon(k,v); if(t) return cls?t.replace('class="ra tka"','class="'+cls+' tka"'):t; }
+  const m={chest:['pack','l'],gift:['pack','m'],skinpack:['skin','s1nova'],ticket:['card',''],crown:['gems',''],cry1:['cry',1],bolt:['boost','']}[k]||[k,v];
+  const s=raOne(m[0],m[1]); return cls?s.replace('class="ra','class="'+cls+' ra'):s; }
 function rwArt(r){ const parts=[]; if(r.skin) parts.push(['skin',r.skin]); if(r.rskin) parts.push(['rskin',r.rskin]); if(r.card) parts.push(['card',r.card]); if(r.pack) parts.push(['pack',r.pack]); if(r.boost) parts.push(['boost',r.boost]);
   if(r.rev) parts.push(['rev',r.rev]); if(r.cry) parts.push(['cry',r.cry]); if(r.gems) parts.push(['gems',r.gems]);
   return '<span class="rart'+(parts.length>1?' multi':'')+'">'+parts.map(p=>raOne(p[0],p[1])).join('')+'</span>'; }
@@ -9975,7 +10050,7 @@ function claimSkinPack(){
 function skinPackHtml(){
   if(!skinPackReady()) return '';
   const all=allSkins(), t=all.filter(([k])=>k==='t').length, r=all.length-t;
-  return '<div class="card" style="--c:#ff2bd6;margin-bottom:12px"><div class="ct"><span class="cn">Skin pack</span><span class="chip" style="--c:#ff2bd6">Free, one time</span></div>'
+  return '<div class="card" style="--c:#ff2bd6;margin-bottom:12px"><div class="ct">'+shopArt('skinpack','','cta')+'<span class="cn">Skin pack</span><span class="chip" style="--c:#ff2bd6">Free, one time</span></div>'
     +'<div class="cv">Every skin in the game: '+t+' turret skins and '+r+' round skins, season and event ones included.</div>'
     +'<button class="btn big" data-skpack="1" type="button" style="--c:#ff2bd6">Claim</button></div>';
 }
@@ -10061,7 +10136,7 @@ function crateHtml(){
   PACKS.forEach((pk,i)=>{ const free=pk.id==='s'&&!(P.pk||{}).f, cost=free?0:pk.cost, short=Math.max(0,cost-g), tg=free?'Free':tags[i];
     h+='<button class="crate'+(free?' free':'')+(tg==='Best value'?' best':'')+(short?' short':' can')+'" type="button" data-pack="'+pk.id+'" style="--c:var(--cyan)"'+(short?' aria-disabled="true"':'')+' aria-label="'+pk.name+': '+packCry(pk)+' crystals for '+(free?'free':cost+' gems')+(short?', need '+short+' more gems':'')+(tg&&!free?', '+tg:'')+'">'
       +(tg?'<i class="vtag'+(free?' free':tg==='Best value'?' best':'')+'">'+tg+'</i>':'')
-      +'<span class="crart">'+(VEC.on?cryArt([1,3,5][i]||3):Array.from({length:i+1},()=>ico('crystal',22+i*4)).join(''))+'</span>'
+      +'<span class="crart">'+(TOON.on?shopArt('pack',pk.id,'cart'):VEC.on?cryArt([1,3,5][i]||3):Array.from({length:i+1},()=>ico('crystal',22+i*4)).join(''))+'</span>'
       +'<span class="crv"><b>'+packCry(pk)+'</b> crystals</span><span class="crn">'+pk.name+'</span>'
       +'<span class="crp">'+(free?'Claim':ico('gem',13)+cost)+'</span>'+(short?'<span class="crneed">'+short+' more gems</span>':'')+'</button>'; });   /* build 294: the price, and plainly what is missing */
   h+='</div></div>';
@@ -10138,7 +10213,8 @@ function cuHtml(){
   let h='<div class="ggrid g3">', sheet='';
   for(const k of keys){ const on=!!(P.cu&&P.cu[k]), pr=CU_PRICE[k], b=(P.cb&&+P.cb[k])||0, bc=CB_COST[b], sel=UI.gs==='c:'+k;
     const lk=!on&&cuLock(k), out=on&&!!(P.cx&&P.cx[k]), st=lk?lk.got+'/'+lk.need:!on?pr+' gems':out?'Out of runs':b>=CB_COST.length?'Odds doubled':b?'Odds +50%':'Unlocked';
-    h+='<button type="button" class="gtile ctile'+(on?' own':'')+(sel?' sel':'')+'" data-gs="c:'+k+'" style="--c:var(--gemc)"><span class="gn">'+cuName(k)+'</span><span class="gs">'+(on?'\u2713 ':lk?ico('lock',11):ico('gem',11))+st+'</span></button>';
+    const cw=k.indexOf('evo:')===0?k.slice(4):(CARDBY[k]||{}).w;   /* build 367: the card's weapon, drawn as in battle */
+    h+='<button type="button" class="gtile ctile'+(on?' own':'')+(sel?' sel':'')+'" data-gs="c:'+k+'" style="--c:var(--gemc)">'+(cw&&wArtOk(cw)?wArt(cw,15,'ctw'):'')+'<span class="gn">'+cuName(k)+'</span><span class="gs">'+(on?'\u2713 ':lk?ico('lock',11):ico('gem',11))+st+'</span></button>';
     if(!sel) continue;
     const btn=lk?'<div class="note">'+ico('lock',12)+' '+lk.txt+' ('+lk.got+'/'+lk.need+'), then '+pr+' gems</div>':!on?'<button class="btn" type="button" data-cu="buy:'+k+'" style="--c:var(--gemc)" '+(g>=pr?'':'disabled')+'>Unlock <small>'+pr+' gems</small></button>'
       :(bc!==undefined&&!out?'<button class="btn" type="button" data-cu="boost:'+k+'" style="--c:var(--gemc)" '+(g>=bc?'':'disabled')+'>'+(b?'Double odds':'Odds +50%')+' <small>'+bc+' gems</small></button>':'')
@@ -10158,6 +10234,7 @@ function cuAct(a){
 /* build 267 (Keith, Dec 24 2026: "The crystals purchase is off the screen and needs scrolled to"): every tab fits on one row with an icon, nothing scrolls
    sideways, and Crystals sits second, right after the free daily items. The crates tab keeps its id 'crates'. */
 const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','pass'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['skins','Skins','turret'],['gems','Gems','gem']];
+const SHOP_TART={daily:['gift',''],crates:['cry',3],season:['ticket',''],cards:['card',''],boosts:['bolt',''],skins:['skin','std'],gems:['gems',3]};   /* build 367: cartoon tab pictures */
 const shopTabs=()=>SHOP_TABS.filter(x=>x[0]!=='gems'||storeOn());   /* build 287: the Gems tab holds only money items, so a portal with no store has none */
 function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
   return {daily:P.chestDay!==today()||(dlyReady()&&dlyEligible())||!!adLeft()||giftReady()||welcomeReady()||skinPackReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
@@ -10170,21 +10247,21 @@ function shopHtml(){
      and the gem count is in the top bar). With no tab picked yet, the Shop opens on Daily when something there is free, else on Crystals. */
   const dot=shopDots(), st=shopTabs().some(x=>x[0]===UI.stab)?UI.stab:(dot.daily?'daily':'crates');
   let h='<div class="wrap shop"><h1 class="vh">Shop</h1><div class="shead">'
-    +'<div class="stabs" role="tablist" aria-label="Shop sections">'+shopTabs().map(x=>'<button class="stab" type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===st)+'">'+ico(x[2],18)+'<span class="sl">'+x[1]+'</span>'+(dot[x[0]]?'<i class="dot" aria-label="new"></i>':'')+'</button>').join('')+'</div>'
+    +'<div class="stabs" role="tablist" aria-label="Shop sections">'+shopTabs().map(x=>'<button class="stab" type="button" role="tab" data-stab="'+x[0]+'" aria-selected="'+(x[0]===st)+'">'+(TOON.on?shopArt(...(SHOP_TART[x[0]]||['gems',1]),'stk'):ico(x[2],18))+'<span class="sl">'+x[1]+'</span>'+(dot[x[0]]?'<i class="dot" aria-label="new"></i>':'')+'</button>').join('')+'</div>'
     +cryStrip()+'</div>';
   if(st==='season') return h+seasonHtml()+'</div>';
   if(st==='cards') return h+cuHtml()+'</div>';
-  if(st==='boosts') return h+(boostHtml()||'<div class="card" style="--c:#ff5cf0"><div class="ct"><span class="cn">Boosts and rewards</span></div><div class="cv">Timed damage boosts, revive tokens and elite cards come from the season pass. Ones you earn wait here until you turn them on.</div></div>')+'</div>';
+  if(st==='boosts') return h+(boostHtml()||'<div class="card" style="--c:#ff5cf0"><div class="ct">'+shopArt('bolt','','cta')+'<span class="cn">Boosts and rewards</span></div><div class="cv">Timed damage boosts, revive tokens and elite cards come from the season pass. Ones you earn wait here until you turn them on.</div></div>')+'</div>';
   if(st==='crates') return h+crateHtml()+'</div>';
   if(st==='skins') return h+skinsHtml()+'</div>';   /* build 271 (Keith: "Move skins to the shop"): prices and owned skins unchanged */
   if(st==='daily'){
   h+=skinPackHtml()+welcomeHtml();
   { const dn=dlyNext(), dd=dn||Math.floor(+(P.lgn||{}).n)||0;   /* build 360 daily bonus; build 363: one compact row so the Daily tab still fits one screen next to the chest */
-    h+='<div class="card drow" style="--c:#ffc400"><div class="dri"><span class="cn">Daily bonus</span><span class="drs">Day '+dd+' of 7 \u00b7 '+(dn?dlyTxt(DLY[dn-1]):'claimed')+'</span></div>'
+    h+='<div class="card drow" style="--c:#ffc400">'+shopArt('gift','','dart')+'<div class="dri"><span class="cn">Daily bonus</span><span class="drs">Day '+dd+' of 7 \u00b7 '+(dn?dlyTxt(DLY[dn-1]):'claimed')+'</span></div>'
     +'<button class="btn" data-dly="1" type="button" style="--c:#ffc400">'+(dn?'Claim':'Week')+'</button></div>'; }
-  h+='<div class="card drow" style="--c:#ffc400"><div class="dri"><span class="cn">Daily chest</span><span class="drs">8 gems, '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled)':'')+', '+SP.chest+' Season XP</span></div>'   /* build 363: one row, like the bonus */
+  h+='<div class="card drow" style="--c:#ffc400">'+shopArt('chest','','dart')+'<div class="dri"><span class="cn">Daily chest</span><span class="drs">8 gems, '+(pa?'six':'three')+' crystal drops'+(pa?' (doubled)':'')+', '+SP.chest+' Season XP</span></div>'   /* build 363: one row, like the bonus */
     +'<button class="btn" data-claim="chest" type="button" style="--c:#ffc400" '+(can?'':'disabled')+'>'+(can?'Open'+(adFree()?'':' <small>(watch ad)</small>'):'Tomorrow')+'</button></div>';
-  h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
+  h+='<div class="card" style="--c:var(--gemc)"><div class="ct">'+shopArt('gems',1,'cta')+'<span class="cn">Free gems</span><span class="chip" style="--c:var(--gemc)">'+adLeft()+' left today</span></div><div class="cv">'+(ADS_LIVE?'Watch an ad for '+AD_GEMS+' gems.':'Claim '+AD_GEMS+' free gems every day.')+'</div>'
     +'<button class="btn" data-adgems="1" type="button" style="--c:var(--gemc)" '+(adLeft()?'':'disabled')+'>'+(adLeft()?'+'+AD_GEMS+' gems <small>'+(adFree()||!ADS_LIVE?'':'(watch ad)')+'</small>':'Come back tomorrow')+'</button></div>';
   if(vipActive()) h+=vipCardHtml(true);
   if(giftReady()) h+='<div class="card" style="--c:var(--gemc)"><div class="ct"><span class="cn">Test group gift</span><span class="chip" style="--c:var(--gemc)">One per account</span></div><div class="cv">Joined the test group on squatchsquad.games with this Google email? Claim your bonus gems.</div><button class="btn" data-gift="1" type="button" style="--c:var(--gemc)">Claim gift</button></div>';
@@ -10196,7 +10273,7 @@ function shopHtml(){
   const gb=[['g100',100*GEMX],['g550',550*GEMX],['g1200',1200*GEMX]], gt=valTags(gb.map(b=>[b[1],parseFloat(PRICES[b[0]].replace(/[^0-9.]/g,''))]));
   h+='<div class="note" style="margin:10px 0 4px"><b>Gem bundles.</b>'+(payLive?(PAID_SOON?' Test account: nothing is charged.':''):' Coming soon.')+'</div><div class="card'+(payLive?'':' soon')+'"><div class="pbs">'
     +gb.map((b,i)=>{ const tg=gt[i]?'<i class="vtag'+(gt[i]==='Best value'?' best':'')+'">'+gt[i]+'</i>':'';
-      return !payLive?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)">'+tg+'<span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)">'+tg+'<span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>'; }).join('')+'</div></div>';
+      return !payLive?'<button class="pbtn" type="button" disabled style="--g:var(--gemc)">'+tg+shopArt('gems',i+1,'pbart')+'<span>'+b[1]+' gems</span><b>Soon</b></button>':'<button class="pbtn" type="button" data-sku="'+b[0]+'" style="--g:var(--gemc)">'+tg+shopArt('gems',i+1,'pbart')+'<span>'+b[1]+' gems</span><b>'+PRICES[b[0]]+'</b></button>'; }).join('')+'</div></div>';
   return h+'</div>';
 }
 /* level drops: each drop rolls a crystal type and a luck tier, and pays CVAL crystals of that type. Returns {type: crystals}. */
@@ -11371,14 +11448,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 366</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 367</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=366; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=367; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

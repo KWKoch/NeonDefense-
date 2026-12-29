@@ -855,6 +855,11 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Classic art: shaded solid parts. Vector art: the same shapes as a dark body with one clean neon edge. Same footprint, barrels and hits; the old painters
   stay in code. Test: tests/skins304.test.mjs.
 
+- **The Shop is drawn in the game's own art (Dec 29 2026, build 367).** "Also let's improve the market visuals to match the art of the rest of the game".
+  With the cartoon look on, the Shop tabs, crystals, crates, gems, chests, daily rows, boosts, revives, cards and skins are inked cartoon pictures (thick dark
+  outline, flat bold colours, shine, soft glow), like the aliens and weapons; card tiles show the weapon each card belongs to. Classic and vector art stay
+  when the cartoon look is off. Prices, contents, layout and buttons unchanged; every Shop tab fits one screen (phone check).
+
 - **Turret skins from Keith's concept picks (Dec 25 2026, build 308).** "Ember C, Glacier none redo, Volt V, Phantom A, Bastion C, Reaper B, Nova B, Aurora A,
   kill pulsar, Dracula C, Frankenstein C, Mummy A, kill Krampus, Snowman B", then "Volt C". Ember is a Phoenix, Volt a Plasma Globe, Bastion a Tower Shield,
   Reaper a Skull, Nova a Supernova, Dracula has Bat Wings, Frankenstein is Patchwork, the Snowman wears a Top Hat; Phantom, Aurora, Mummy and Solar keep
