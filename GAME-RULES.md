@@ -105,7 +105,9 @@ Drawing only: no damage, health, economy, progression or design changes, and eve
   mob's own rotation, bob, tilt, recoil, squash and fade. Rock shapes come in 8 variants, engine flames in 4 frames, the shield drone's ring in 12.
   Types not in SPR_TY (bosses, Brood, orbs, healers, eggs, cells) still draw the 2D way on the top canvas. A new mob type draws the 2D way until it is
   added to SPR_TY.
-- Fallback: a phone without WebGL 2, or one that loses its GPU context, draws the old way with the same stamped pictures. ?gl=0 (or localStorage
+- Fallback: a phone without WebGL 2, one whose WebGL runs on the processor (no usable graphics chip), one that loses its GPU context, or one that
+  averages slower than about 45 fps over its first 3 s on the GPU layer (build 357) draws the old way with the same stamped pictures. The build tag reads
+  "build N · WebGL" when the GPU layer is on. ?gl=0 (or localStorage
   nd-gl=0) turns the GPU layer off for comparisons; nd-spr=0 also turns the stamps off (build 355 drawing).
 - The Perf check workflow (tests/perf) measures frame cost by swarm size and renderer and prints pictures of one staged scene in each look.
 
