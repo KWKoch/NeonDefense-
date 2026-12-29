@@ -42,6 +42,9 @@ jobs:
       # build 365: VIP (ad removal, energy, daily reward, name colour, gold skin) and the pop-up offers
       - run: node tests/vip365.test.mjs
         if: success() || failure()
+      # build 369: laser overheat and cooling, one hot rounds card (Hot Shells)
+      - run: node tests/overheat369.test.mjs
+        if: success() || failure()
       # build 284: seasonal skins from the shop, the pass and endless (the winter set)
       - run: node tests/winter284.test.mjs
         if: success() || failure()

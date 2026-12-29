@@ -45,7 +45,7 @@ await t('Ricochet, Bunker Buster and Hot Barrel are out; the turret stat cards a
 });
 await t('ammo and linked cards need their partner weapon', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,10); G.tools={};
-  const need={amcy:'cryo',amig:'laser',amsh:'rail',amsp:'mortar',mshat:'cryo',mhot:'laser',mrub:'rail',rcold:'cryo',rovl:'laser',lthm:'cryo'};
+  const need={amcy:'cryo',amsh:'rail',amsp:'mortar',mshat:'cryo',mhot:'laser',mrub:'rail',rcold:'cryo',rovl:'laser',lthm:'cryo'};
   for(const k in need){ const own=R.CARDBY[k].w; G.tools={}; if(own!=='turret') G.tools[own]=true; assert(!R.eligible(R.CARDBY[k]),k+' hidden without '+need[k]); G.tools[need[k]]=true; assert(R.eligible(R.CARDBY[k]),k+' offered with '+need[k]); }
 });
 await t('Blast Rounds hurts mobs near the hit; Chain Blast sets off a second blast', async()=>{
