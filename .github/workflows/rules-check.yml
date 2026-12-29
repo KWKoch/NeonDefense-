@@ -45,6 +45,9 @@ jobs:
       # build 369: laser overheat and cooling; build 371: both burning-ammo cards offered
       - run: node tests/overheat369.test.mjs
         if: success() || failure()
+      # build 375: shield domes grow with level; the mortar shells groups
+      - run: node tests/mortar375.test.mjs
+        if: success() || failure()
       # build 284: seasonal skins from the shop, the pass and endless (the winter set)
       - run: node tests/winter284.test.mjs
         if: success() || failure()

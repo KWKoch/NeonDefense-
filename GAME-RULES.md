@@ -1068,6 +1068,19 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   same except level 15 (19/20 -> 18/20, red before and after: band 30-80%); turret-only 15 4-6/20 -> 5/20 and 18 5/20 -> 6/20 (red before and after, noise).
 - **Both burning-ammo cards stay (Dec 29 2026, build 371).** Build 369 hid Ignite Rounds (turret) because Keith asked for "only one" hot round card;
   then he said "No that was my mistake put the turret burn back in". Ignite Rounds (turret) and Hot Shells (mortar) are both offered with the laser.
+- **Shield domes grow with level (Dec 29 2026, build 375).** Keith: "Let's give shield mobs shield a it more health (progressed with level etc) they are a
+  bit weak rn." Found while doing it: the build 179 ease-in compared the level with the arrival level in LV/LVN's 20-steps-a-level units (shield 8 -> 141),
+  so since build 313 every dome on every level held a quarter of its full strength (BUB_HP 4 x the drone's health x 0.25). Now (bubUp): 0.30 of full on the
+  level drones arrive (8; +20% on before), +0.01 a level after (level 20 0.42, +68%; level 40 0.62, +148%), full strength from level 78. The level planner
+  still prices domes at BUB_HP, so waves are unchanged apart from the domes. Sims (average player, 20 runs, before -> after, both changes in): within sim
+  noise; level 17 laser+mortar 1 -> 0, mortar 6 -> 11; level 22 mortar 11 -> 10.
+- **Mortar shells groups (Dec 29 2026, build 375).** Keith: "make sure that mortar only hits single targets at or below ozone unless no groups are avail".
+  A group is 3 or more mobs inside one shell's blast (MORT_GRP = LONE_N + 1, the same line where a shell stops being cut down as a lone-target hit). While
+  any group is in reach the AI mortar shells a group, or a lone mob only if it is at or below the ozone line (touching it or past it). With no group
+  anywhere it may shell a lone mob as before. Hand-aimed shells are the player's call. Sims (mortar-only change, 20 runs): the mortar player wins more,
+  level 8 10 -> 14, level 9 16 -> 19, level 15 13 -> 16.
+  Rules check with both changes (build 372 -> 375): level 15 band 18-19/20 -> 16/20 (80%, the top of its band, so it passes), level 18 turret-only 5-6/20 -> 1/20
+  (now passes), level 15 turret-only still red (6/20); every other band still passes.
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
@@ -1080,6 +1093,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Build 309 tests (need jsdom): `tests/econ309.test.mjs` (steps, income, elite pay, replay drop-off, endless at 20, account level, talents in world 2, card
   locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
   `tests/world2_309.test.mjs` (world 2 rules and mechanics; replaced in build 313).
+- Build 375 (needs jsdom): `tests/mortar375.test.mjs` (dome strength by level, the mortar shells groups). The Rules check runs it.
 - Build 369 (needs jsdom): `tests/overheat369.test.mjs` (laser overheat and cooling, the meter, both burning-ammo cards offered). The Rules check runs it.
 - Build 313 (needs jsdom): `tests/brood313.test.mjs` (80 levels and chapters, the stretched scale and chapter pay, Brood creatures and infested Reavers, their
   mechanics by level, the Infested Dreadnought, the gates at 25, 31, 40 and 61, weapons by account level, elite by chapter). The Rules check plays levels
