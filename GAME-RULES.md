@@ -1007,6 +1007,15 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
   Saved as lgn {d, n}; the cloud merge keeps the newer claim day. No Firestore rule change: every claim fits the gem and crystal rate caps, and one that
   lands right after a big win is held and retried like any other reward. VIP's own daily is a separate plan. Test: tests/login360.test.mjs.
 
+- **The laser opens with the mortar (Dec 29 2026, build 362).** Build 358 opened the second slot, but the laser waited for account level 8, so a new
+  player had nothing to put in it ("Update didn't fix the second weapon slot"). Keith picked "Laser with mortar": the laser opens at account level 1
+  (WACCT laser 1; still 50 crystals; cryo 15 and railgun 24 unchanged). Its new-weapon dot waits until the mortar is owned, so the level 1 guide stays on the
+  mortar. The sim model (tests/sim/lib.mjs) now equips both owned weapons on every level (was only from 41) and the power curve was rewritten. Measured on
+  the Rules check's levels, all in band: 4 18/20, 7 18/20, 11 20/20, 15 13/20, 21 29/30, 25 13/30, 35 18/30, 40 12/40, 45 19/40, 55 15/40, 65 16/40.
+  Known red: the level 15 turret-only check (weapons owned at upgrade 0) now wins 7/20 (needs at most 2 in 10), because a turret-first player can hold the
+  mortar and the laser unupgraded; level 18 stays at 3/20. A plain turret with no base defense at all also wins level 15 8 of 10 (this was true before; the
+  check never tried it). Levels were not retuned ("Not yet", Dec 29 2026); the fix waits on Keith.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

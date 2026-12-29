@@ -46,7 +46,7 @@ await t('the Infested Dreadnought fights as the Dreadnought, and a lost plate re
   b.plates=2; b.wind=0; for(let i=0;i<22*30;i++){ R.bossAI(b,1/30); } assert.equal(b.plates,3,'regrown'); assert.equal(b.rgN,1);
 });
 await t('gates: endless at 25, the slot buy at 25, the slot earned at 40, talents at 31 and 61, weapons by account level 1/8/15/24', async()=>{
-  assert.equal(R.ENDLESS_OPEN,25); assert.equal(R.SLOT2_BUY_LV,25); assert.deepEqual(Object.assign({},R.WACCT),{mortar:1,laser:8,cryo:15,rail:24}); assert.equal(R.TN2_LV,31); assert.equal(R.TN3_LV,61);
+  assert.equal(R.ENDLESS_OPEN,25); assert.equal(R.SLOT2_BUY_LV,25); assert.deepEqual(Object.assign({},R.WACCT),{mortar:1,laser:1,cryo:15,rail:24}); assert.equal(R.TN2_LV,31); assert.equal(R.TN3_LV,61);
   R.P.prog={belt:{best:39,sel:1,perf:{},eclr:{},stars:{}}}; assert(!R.slot2Earned()); R.P.prog.belt.best=40; assert(R.slot2Earned());
 });
 await t('elite opens a chapter at a time from 30', async()=>{

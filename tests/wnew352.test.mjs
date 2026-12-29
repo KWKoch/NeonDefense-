@@ -7,9 +7,9 @@ let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const B0=await boot(); if(!B0){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); }
 const {w,R}=B0, d=w.document, P=R.P;
 const home=()=>{ R.G.state='armory'; w.document.getElementById('armory').hidden=false; };
-await t('a weapon the account level has not opened shows no dot', async()=>{ P.xpl=0; P.wav={}; P.wown={}; assert(!R.wNew('laser')&&!R.anyWNew()); });
+await t('a weapon the account level has not opened shows no dot; the laser (open from level 1, build 362) waits for the mortar', async()=>{ P.xpl=0; P.wav={}; P.wown={}; assert(!R.wNew('cryo')&&!R.wNew('rail')&&!R.wNew('laser')&&!R.anyWNew()); P.wown={mortar:1}; assert(R.wNew('laser')&&!R.wNew('cryo')); });
 await t('once the level opens the laser, the Arsenal button and the Laser tab show a dot', async()=>{
-  P.xpl=1e9; P.wav={}; P.wown={}; home(); R.UI.nav='battle'; R.renderArmory();
+  P.xpl=1e9; P.wav={}; P.wown={mortar:1}; home(); R.UI.nav='battle'; R.renderArmory();
   assert(R.wNew('laser')&&R.wNew('cryo')&&R.wNew('rail'),'all three open at a high level');
   assert(d.querySelector('.nav [data-nav="arsenal"] .nbd'),'dot on the Arsenal button');
   R.UI.nav='arsenal'; R.tab='turret'; R.renderArmory();

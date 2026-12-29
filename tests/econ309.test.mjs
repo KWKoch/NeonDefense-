@@ -60,11 +60,11 @@ await t('endless opens once level 25 is beaten (build 313) and pays no crystals 
   assert.equal(R.ENDLESS_OPEN,25); R.P.prog.belt.best=24; assert(!R.endlessOpen()); R.P.prog.belt.best=25; assert(R.endlessOpen());
 });
 await t('account level from lifetime XP; each weapon needs its account level and its crystals', async()=>{
-  assert.deepEqual(JSON.parse(JSON.stringify(R.WACCT)),{mortar:1,laser:8,cryo:15,rail:24});   /* build 313 */
+  assert.deepEqual(JSON.parse(JSON.stringify(R.WACCT)),{mortar:1,laser:1,cryo:15,rail:24});   /* build 313; build 362: the laser opens with the mortar (Keith) */
   R.P.xpl=0; assert.equal(R.acctLv(),1); R.P.xpl=R.ACCT_XP(6)-1; assert.equal(R.acctLv(),5); R.P.xpl=R.ACCT_XP(6); assert.equal(R.acctLv(),6);
-  R.P.wown={}; R.cryAdd('pow',500); R.P.xpl=R.ACCT_XP(7); assert(!R.buyWeapon('laser'),'account level 7 cannot buy the laser'); assert(R.buyWeapon('mortar'));
-  R.UI.nav='arsenal'; R.renderArmory(); const tb=w.document.querySelector('[data-tab="laser"]'); assert(tb,'laser tab'); tb.click(); assert(/Account level 8/.test(w.document.getElementById('content').innerHTML),'the lock shows');
-  R.P.xpl=R.ACCT_XP(8); assert(R.buyWeapon('laser')); R.P.xpl=R.ACCT_XP(23); assert(!R.buyWeapon('rail')); R.P.xpl=R.ACCT_XP(24); assert(R.buyWeapon('rail'));
+  R.P.wown={}; R.cryAdd('pow',500); R.P.xpl=R.ACCT_XP(14); assert(!R.buyWeapon('cryo'),'account level 14 cannot buy the cryo'); assert(R.buyWeapon('mortar'));
+  R.UI.nav='arsenal'; R.renderArmory(); const tb=w.document.querySelector('[data-tab="cryo"]'); assert(tb,'cryo tab'); tb.click(); assert(/Account level 15/.test(w.document.getElementById('content').innerHTML),'the lock shows');
+  R.P.xpl=0; assert(R.buyWeapon('laser'),'build 362: the laser at account level 1'); R.P.xpl=R.ACCT_XP(15); assert(R.buyWeapon('cryo')); R.P.xpl=R.ACCT_XP(23); assert(!R.buyWeapon('rail')); R.P.xpl=R.ACCT_XP(24); assert(R.buyWeapon('rail'));
   assert(R.ACCT_XP(13)>R.ACCT_XP(12)&&R.ACCT_XP(12)-R.ACCT_XP(11)>R.ACCT_XP(3)-R.ACCT_XP(2),'levels get longer');
 });
 await t('talent tier 2 opens at level 31 and the tier 3 capstone at 61 (build 313)', async()=>{

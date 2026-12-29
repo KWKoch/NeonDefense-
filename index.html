@@ -2163,7 +2163,9 @@ function crySpendAny(n){ let left=n; for(const t of CTYPES.slice().sort((a,b)=>c
 /* build 309 (Keith, Dec 26 2026: "align somewhat with the account level for weapon access along with crystals"): the account level grows from lifetime
    Rampart XP (xpl: first clears, elite clears, stars, replays, daily chest; it never resets) and each weapon needs an account level as well as its crystals.
    Thresholds: level L needs ACCT_XP(L) XP. Rail opens before the brute levels. */
-const WACCT={mortar:1,laser:8,cryo:15,rail:24}, ACCT_MAX=60;
+/* build 362 (Keith, Dec 29 2026, picked "Laser with mortar": the second slot opens with the first, so a second weapon should be there to fill it): the laser opens
+   at account level 1 with the mortar (still 50 crystals). Its new-weapon dot waits until the mortar is owned, so the level 1 guide stays on the mortar. */
+const WACCT={mortar:1,laser:1,cryo:15,rail:24}, ACCT_MAX=60;
 const ACCT_XP=L=>L<=1?0:Math.round(18*(L-1)*(1+0.03*(L-1)));
 function acctLv(){ const x=xpl(); let L=1; while(L<ACCT_MAX&&x>=ACCT_XP(L+1)) L++; return L; }
 const wAcctOk=w=>acctLv()>=(WACCT[w]||1);
@@ -10330,7 +10332,7 @@ function treeHtml(w){
 const WNEW_TXT={laser:'Energy, single target. It locks on to one tough mob and burns it down, the more it holds the beam the harder.',
   cryo:'Elemental, area. Its jet freezes a whole crowd and damages it, and frozen mobs take harder hits.',
   rail:'Physical, single target, and an armor breaker. One heavy slug punches through the line and cracks armor.'};
-const wNew=w=>!!WNEW_TXT[w]&&!shelved(w)&&wAcctOk(w)&&!wOwned(w)&&!(P.wav&&P.wav[w]);
+const wNew=w=>!!WNEW_TXT[w]&&!shelved(w)&&wAcctOk(w)&&!wOwned(w)&&!(P.wav&&P.wav[w])&&(w!=='laser'||wOwned('mortar'));   /* build 362: the laser's dot waits for the mortar */
 const anyWNew=()=>Object.keys(WNEW_TXT).some(wNew);
 document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('[data-wtx]'); if(b){ const q=b.closest('.wteach'); if(q) q.remove(); } });
 function arsenalHtml(){
@@ -11203,14 +11205,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 361</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 362</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=361; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=362; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
