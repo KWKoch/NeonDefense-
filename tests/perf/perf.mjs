@@ -46,6 +46,14 @@ await page.waitForFunction(() => window.__rr && window.__rr.G, null, { timeout: 
 const build = await page.evaluate(() => +((document.getElementById('buildtag') || {}).textContent || '').replace(/\D/g, ''));
 const glInfo = await page.evaluate(() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); if (!g) return 'none'; const d = g.getExtension('WEBGL_debug_renderer_info'); return (window.WebGL2RenderingContext && g instanceof WebGL2RenderingContext ? 'webgl2 ' : 'webgl1 ') + (d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''); } catch (e) { return 'error ' + e.message; } });
 console.log(`build ${build}, ${glInfo}, Pixel 7 page (game caps pixel ratio at 2)`);
+// get to the battle screen the way a new player does: skip the opening cinematic, then tap Battle on the home screen
+const skip = page.locator('#introov button', { hasText: 'Skip' });
+if (await skip.isVisible().catch(() => false)) { await skip.click(); await page.waitForFunction(() => !document.getElementById('introov'), null, { timeout: 5000 }).catch(() => {}); }
+await page.waitForTimeout(500);
+const deploy = page.locator('.pvwrap [data-act="deploy"]').first();
+if (await deploy.isVisible().catch(() => false)) await deploy.click();
+const inBattle = await page.waitForFunction(() => ['playing', 'teach', 'cards'].includes(__rr.G.state) && !document.getElementById('app').hidden, null, { timeout: 8000 }).then(() => true, () => false);
+console.log('battle screen up: ' + inBattle + ', play field ' + await page.evaluate(() => { const c = document.getElementById('c'); return c.width + 'x' + c.height; }));
 
 // timers wrap the game's own frame steps; the glow copy is timed on the bloom canvas's context
 await page.evaluate(() => {
