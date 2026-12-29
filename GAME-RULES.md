@@ -1089,6 +1089,15 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   keeps each claim). Awards unlocked before build 377 were already paid on unlock, so they count as claimed and never pay twice. Command Points from
   awards still come with the unlock. Reward sizes are unchanged; one claim stays far under the 300-gem save cap, and a big Claim all that goes over the
   gem rate cap is held back and retried like any big reward.
+- **More mobs on levels 4-14 (Dec 29 2026, build 378).** Keith: "power check the early levels I think we can afford to up the threat and add more mobs",
+  "After level three", "Build it" to the proposal, then "As approved" when told it turns level 4's easy check red. Why: his runs on 7-12 (builds 365-372) all
+  ended at 100% base, and the laser+mortar average player ended 4-12 at 91-100%. LVUP [count, health per mob]: 4 and 5 +30% mobs; crowd levels 7, 9, 11 +50%
+  mobs; heavy levels 8, 12, 14 +25% mobs and +15% health; level 10 +30% mobs and about 30% more Formation Commander escorts per deploy (boss unchanged).
+  Levels 1-3, 6, 13, 15 and 16+ unchanged, elite and endless unchanged. Each mob's crystal value is divided by the count factor so a level pays about what it
+  did. Sims (10 runs, before -> after, wins and base left), mortar+laser: 4 100% -> 94%, 5 100 -> 88, 7 100 -> 9/10 73, 8 100 -> 99, 9 100 -> 80,
+  10 91 -> 8/10 68, 11 99 -> 9/10 74, 12 98 -> 59, 14 67 -> 8/10 18. Mortar only: 4 10/10 -> 6/10, 5 10 -> 7, 7 10 -> 2, 8 8 -> 2, 9 9 -> 0, 10 6 -> 3,
+  11 10 -> 9, 12 10 -> 8, 14 10 -> 10. Known red that Keith accepted: level 4's easy band in the Rules check (16/20, needs 18; the mortar-only player
+  wins 6/10). Don't loosen the check; retune level 4 only if Keith asks.
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
@@ -1101,6 +1110,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Build 309 tests (need jsdom): `tests/econ309.test.mjs` (steps, income, elite pay, replay drop-off, endless at 20, account level, talents in world 2, card
   locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
   `tests/world2_309.test.mjs` (world 2 rules and mechanics; replaced in build 313).
+- Build 378 (needs jsdom): `tests/early378.test.mjs` (the levels 4-14 mob raise). The Rules check runs it.
 - Build 375 (needs jsdom): `tests/mortar375.test.mjs` (dome strength by level, the mortar shells groups). The Rules check runs it.
 - Build 377 (needs jsdom): `tests/claim377.test.mjs` (nothing paid on unlock, dots, Claim and Claim all, claims saved) and `tests/achievements.test.mjs`. The Rules check runs both.
 - Build 369 (needs jsdom): `tests/overheat369.test.mjs` (laser overheat and cooling, the meter, both burning-ammo cards offered). The Rules check runs it.

@@ -53,6 +53,9 @@ jobs:
         if: success() || failure()
       - run: node tests/claim377.test.mjs
         if: success() || failure()
+      # build 378: more mobs on levels 4-14
+      - run: node tests/early378.test.mjs
+        if: success() || failure()
       # build 284: seasonal skins from the shop, the pass and endless (the winter set)
       - run: node tests/winter284.test.mjs
         if: success() || failure()
