@@ -300,7 +300,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .lslot i{font-style:normal; opacity:.7}
 /* build 366: the Shop's cartoon pictures */
 svg.tka{overflow:visible; filter:none}
-.shop .stab svg.stk{width:24px; height:24px; flex:none; margin:-3px 0 -2px}
+.shop .stab svg.stk{width:24px; height:24px; flex:none; margin:-4px 0 -2px}
 .card.drow svg.dart{width:40px; height:40px; flex:none; margin:-6px 0 -6px -2px}
 .card .ct svg.cta{width:30px; height:30px; flex:none; margin:-8px 6px -8px -2px}
 .ct svg.cta+.cn{margin-right:auto}
@@ -10194,7 +10194,7 @@ function cuAct(a){
 /* build 267 (Keith, Dec 24 2026: "The crystals purchase is off the screen and needs scrolled to"): every tab fits on one row with an icon, nothing scrolls
    sideways, and Crystals sits second, right after the free daily items. The crates tab keeps its id 'crates'. */
 const SHOP_TABS=[['daily','Daily','crate'],['crates','Crystals','crystal'],['season','Pass','pass'],['cards','Cards','cards'],['boosts','Boosts','bolt'],['skins','Skins','turret'],['gems','Gems','gem']];
-const SHOP_TART={daily:['gift'],crates:['cry'],season:['ticket'],cards:['card'],boosts:['bolt'],skins:['skin','std'],gems:['gems',3]};   /* build 366: cartoon tab pictures */
+const SHOP_TART={daily:['gift',''],crates:['cry',3],season:['ticket',''],cards:['card',''],boosts:['bolt',''],skins:['skin','std'],gems:['gems',3]};   /* build 366: cartoon tab pictures */
 const shopTabs=()=>SHOP_TABS.filter(x=>x[0]!=='gems'||storeOn());   /* build 287: the Gems tab holds only money items, so a portal with no store has none */
 function shopDots(){ const s=ssCur(), tier=tierOf(s), pa=premActive(); let sp=false; for(let t=1;t<=tier;t++){ const b=1<<(t-1); if(!(s.cf&b)||(pa&&!(s.cp&b))){ sp=true; break; } }
   return {daily:P.chestDay!==today()||(dlyReady()&&dlyEligible())||!!adLeft()||giftReady()||welcomeReady()||skinPackReady(), crates:!(P.pk||{}).f, season:sp, boosts:Object.keys(bInv()).some(k=>bInv()[k]>0)}; }
