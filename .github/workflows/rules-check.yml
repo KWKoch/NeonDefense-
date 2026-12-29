@@ -48,6 +48,11 @@ jobs:
       # build 375: shield domes grow with level; the mortar shells groups
       - run: node tests/mortar375.test.mjs
         if: success() || failure()
+      # build 377: award rewards are claimed by tapping Claim in Codex > Awards (nothing pays on unlock)
+      - run: node tests/achievements.test.mjs
+        if: success() || failure()
+      - run: node tests/claim377.test.mjs
+        if: success() || failure()
       # build 284: seasonal skins from the shop, the pass and endless (the winter set)
       - run: node tests/winter284.test.mjs
         if: success() || failure()

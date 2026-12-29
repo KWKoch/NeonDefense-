@@ -89,6 +89,8 @@ else (async()=>{
         for(const m of new Set([...Object.keys(pa),...Object.keys(qa)])){ const a=pa[m]||[], b=qa[m]||[]; o.w[w][m]=[0,1,2,3,4,5].map(i=>Math.max(+a[i]||0,+b[i]||0)); } }
       r.pw[wd]=o; }
     for(const k of new Set([...Object.keys(x.ach||{}),...Object.keys(y.ach||{})])){ const a=+(x.ach||{})[k]||0, b=+(y.ach||{})[k]||0; r.ach[k]=a&&b?Math.min(a,b):(a||b); }
+    /* build 377: claimed award rewards (acc) are a union too, so a reward claimed on any device is never paid again */
+    if(x.acc||y.acc){ r.acc={}; for(const k of new Set([...Object.keys(x.acc||{}),...Object.keys(y.acc||{})])){ const a=+(x.acc||{})[k]||0, b=+(y.acc||{})[k]||0; r.acc[k]=a&&b?Math.min(a,b):(a||b); } }
     return r; };
   /* Level stars are per-level bitmasks (1 clear, 2 held at the ozone, 4 featured mob held): OR them so neither device loses a star. */
   const mergeStars=(o,a,b)=>{ const pa=(a&&a.prog)||{}, pb=(b&&b.prog)||{}; o.prog=o.prog||{};

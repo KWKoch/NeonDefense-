@@ -14,7 +14,7 @@ const loadApi=(shelf)=>{
 const ctx={console,Date,Math,Set,Object,Array,JSON,saves:0,toasts:[]};
 vm.createContext(ctx);
 vm.runInContext(`
-const LEVELS=25; const OZ_Y=439; const ozY=()=>439; const rollType=()=>'pow'; const CPT=[1,1,2,3];
+globalThis.__achT0=1; const LEVELS=25; const OZ_Y=439; const ozY=()=>439; const rollType=()=>'pow'; const CPT=[1,1,2,3];
 ${tables}
 ${shape}
 let P={seen:{},prog:{},st:newSt(),gems:0,ce:{pow:0,tmp:0,rch:0,cap:0,frt:0}};
@@ -22,7 +22,7 @@ const G={wd:{id:'belt'},run:null};
 const cryAdd=(k,n)=>{ P.ce[k]=(P.ce[k]||0)+n; return n; };
 const ico=()=>'';  const Music={up(){}};  const save=()=>{ globalThis.saves++; };
 ${mod}
-globalThis.api={SHELVED,achRetier,NKT,starBitsFor,starHold,starsOfWorld,ECON,popc,P:()=>P,setP:v=>{P=v},G,MOB,CLS,WORLDS,stSpawn,stHit,stResolve,agg,achList,achCheck,get achQ(){return achQ},stOf,newSt};
+globalThis.api={SHELVED,achRetier,NKT,starBitsFor,starHold,starsOfWorld,ECON,popc,P:()=>P,setP:v=>{P=v},G,MOB,CLS,WORLDS,stSpawn,stHit,stResolve,agg,achList,achCheck,get achQ(){return achQ},stOf,newSt,achClaim,achClaimAct,achWaiting,achClaimed};
 `,ctx);
 if(shelf===false) ctx.api.SHELVED.length=0;
 return ctx; };
@@ -181,16 +181,24 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   reset(); const P=A.P(); P.prog={belt:{stars:{1:7,2:1,3:2}}}; assert.equal(A.starsOfWorld('belt'),3+1+1); assert.equal(A.popc(5),2);
 }
 
-// 9d. achievement rewards: gems and crystals by tier, paid once
+// 9d. achievement rewards: gems and crystals by tier, paid once, and (build 377, Keith) only when the player taps Claim in Codex > Awards
 {
   reset(); const P=A.P(); const frag=()=>Object.values(P.ce).reduce((a,b)=>a+b,0);
   for(let i=0;i<5000;i++) fight('rock',true,{weapons:['turret'],src:'turret'}); A.achCheck(true);
   const ac=A.stOf().ach; assert(ac['sight0@belt']&&ac['wl0_turret@belt'],'5,000 Turret kills: Spotter and Marksman, both Bronze');
-  const n0=Object.keys(ac).length; assert.equal(P.gems,n0*A.ECON.achGems[0]); assert.equal(frag(),n0*A.ECON.achCry[0]);
+  const n0=Object.keys(ac).length; assert.equal(P.gems,0,'unlocking pays nothing'); assert.equal(frag(),0,'no crystals on unlock either');
+  assert.equal(A.achWaiting().length,n0,'every unlock waits to be claimed'); assert.equal(A.achWaiting('nebula').length,0);
+  assert(A.achClaimAct('sight0@belt'),'claim one'); assert.equal(P.gems,A.ECON.achGems[0]); assert.equal(frag(),A.ECON.achCry[0]);
+  assert(!A.achClaimAct('sight0@belt'),'a second claim pays nothing'); assert.equal(P.gems,A.ECON.achGems[0]);
+  assert(!A.achClaimAct('lv25@belt'),'a locked award cannot be claimed');
+  A.achClaimAct('all'); assert.equal(P.gems,n0*A.ECON.achGems[0]); assert.equal(frag(),n0*A.ECON.achCry[0]); assert.equal(A.achWaiting().length,0);
   const before=P.gems; Object.keys(A.MOB).forEach(k=>A.stOf().world.belt[k]=1); A.achCheck(true);   // world survey: Silver
+  assert.equal(P.gems,before,'still nothing until claimed'); A.achClaimAct('all');
   assert.equal(P.gems-before,A.ECON.achGems[1]+4*A.ECON.achGems[0],'survey (Silver) + four class surveys (Bronze; build 337: bio, mech, geo, ethereal)');
-  const g2=P.gems; A.achCheck(true); assert.equal(P.gems,g2,'no double payout');
+  const g2=P.gems; A.achCheck(true); A.achClaimAct('all'); assert.equal(P.gems,g2,'no double payout');
   assert(A.ECON.achGems.every((g,i)=>!i||g>A.ECON.achGems[i-1])&&A.ECON.achGems[3]<=60,'rewards climb by tier and stay small next to the 300-gem save cap');
+  // awards unlocked before build 377 were paid on unlock by the old code: they count as claimed
+  ctx.__achT0=1000; const st=A.stOf(); st.ach['lv10@belt']=1; assert(A.achClaimed(st,'lv10@belt')); assert(!A.achClaimAct('lv10@belt'),'old unlocks are never paid twice'); ctx.__achT0=1;
 }
 
 // 9f. conquest: clearing levels and earning every star
@@ -240,6 +248,7 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   const pa={pw:{belt:{enc:{rock:5},kill:{},leak:{},rz:{},hold:{},w:{turret:{rock:[5,5,5,0,0,0]}}}},pwm:1}, pb={pw:{belt:{enc:{rock:9},kill:{},leak:{},rz:{},hold:{},w:{}},void:{enc:{brute:2},kill:{},leak:{},rz:{},hold:{},w:{}}}};
   const pr=JSON.parse(JSON.stringify(m.mergeSt(pa,pb)));
   assert.equal(JSON.parse(JSON.stringify(m.mergeSt({am2:1,cpb:4},{cpb:2}))).cpb,4,'retune bonus survives a merge'); assert.equal(m.mergeSt({},{am2:1}).am2,1);
+  { const r=JSON.parse(JSON.stringify(m.mergeSt({acc:{'a@belt':5}},{acc:{'a@belt':3,'b@belt':7}}))).acc; assert.deepEqual(r,{'a@belt':3,'b@belt':7},'claimed rewards are a union across devices (build 377)'); }
   assert.equal(pr.pw.belt.enc.rock,9); assert.deepEqual(pr.pw.belt.w.turret.rock,[5,5,5,0,0,0]); assert.equal(pr.pw.void.enc.brute,2); assert.equal(pr.pwm,1);
   // whole-save merge: star bitmasks are OR'd, crystal ledgers take the larger count
   const full=cut(cloud,"  const maxObj=","  const code=");

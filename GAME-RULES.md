@@ -1082,6 +1082,14 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Rules check with both changes (build 372 -> 375): level 15 band 18-19/20 -> 16/20 (80%, the top of its band, so it passes), level 18 turret-only 5-6/20 -> 1/20
   (now passes), level 15 turret-only still red (6/20); every other band still passes.
 
+- **Award rewards are claimed, never paid on unlock (Dec 29 2026, build 377).** Keith: "Make sure that players have to go to the awards and
+  achievements screen to click and get their rewards". Unlocking an award pays nothing (its toast says to claim it in Codex › Awards). Its gems and
+  crystals wait on its tile until the player taps Claim; "Claim all" shows when two or more wait. A pink dot sits on the Codex menu button, the Awards
+  tab, the world, the category and the group that hold a reward to claim. Claims are saved as st.acc (the cloud merge keeps the union, the save vault
+  keeps each claim). Awards unlocked before build 377 were already paid on unlock, so they count as claimed and never pay twice. Command Points from
+  awards still come with the unlock. Reward sizes are unchanged; one claim stays far under the 300-gem save cap, and a big Claim all that goes over the
+  gem rate cap is held back and retried like any big reward.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
@@ -1094,6 +1102,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
   `tests/world2_309.test.mjs` (world 2 rules and mechanics; replaced in build 313).
 - Build 375 (needs jsdom): `tests/mortar375.test.mjs` (dome strength by level, the mortar shells groups). The Rules check runs it.
+- Build 377 (needs jsdom): `tests/claim377.test.mjs` (nothing paid on unlock, dots, Claim and Claim all, claims saved) and `tests/achievements.test.mjs`. The Rules check runs both.
 - Build 369 (needs jsdom): `tests/overheat369.test.mjs` (laser overheat and cooling, the meter, both burning-ammo cards offered). The Rules check runs it.
 - Build 313 (needs jsdom): `tests/brood313.test.mjs` (80 levels and chapters, the stretched scale and chapter pay, Brood creatures and infested Reavers, their
   mechanics by level, the Infested Dreadnought, the gates at 25, 31, 40 and 61, weapons by account level, elite by chapter). The Rules check plays levels

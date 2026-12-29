@@ -1187,6 +1187,12 @@ body.vec #armory .pvwrap .btn.go.pvgo{border-color:#ff8cf0; box-shadow:0 0 22px 
 .atile .ad{font-size:11px; color:var(--dim); line-height:1.2}
 .atile .ap{display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:10px; color:var(--dim)}
 .atile .rw{display:inline-flex; align-items:center; gap:2px; color:var(--gemc); white-space:nowrap}
+.atile .rw.done{color:var(--dim)}
+.atile.wait{box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}
+.atile .aclaim{justify-self:stretch; display:flex; justify-content:center; align-items:center; gap:6px; padding:5px 8px; font-size:12px; --c:#ff2bd6}
+.aclaimall{display:flex; justify-content:center; align-items:center; gap:6px; width:100%; margin:0 0 8px; --c:#ff2bd6}
+.cxseg button,.acat{position:relative}
+.cxseg .nbd,.acat .nbd{top:2px; left:auto; right:4px; width:8px; height:8px}
 .atile.got .an{color:var(--c)}
 .atile .rtag{font-size:8px; padding:1px 5px}
 .mast{margin:0 0 8px; padding:8px 10px; border:1px solid var(--line); border-radius:16px; background:var(--panel)}
@@ -2094,6 +2100,7 @@ function vaultOf(p){
   for(const k in (p.prem||{})) if(p.prem[k]) add('prem:'+k,1);
   for(const k in (p.cu||{})) if(p.cu[k]) add('cu:'+k,1); for(const k in (p.cb||{})) add('cb:'+k,p.cb[k]);
   for(const k in ((p.st||{}).ach||{})) add('ach:'+k,1);
+  for(const k in ((p.st||{}).ach||{})) if(achClaimed(p.st,k)) add('acc:'+k,1);   /* build 377: a claimed award stays claimed */
   for(const k in (p.prog||{})) add('best:'+k,(p.prog[k]||{}).best);
   return v;
 }
@@ -2119,6 +2126,7 @@ function vaultHeal(){
     else if(t==='cu'){ P.cu=P.cu||{}; P.cu[id]=1; }
     else if(t==='cb'){ P.cb=P.cb||{}; P.cb[id]=Math.max(+P.cb[id]||0,Math.min(CB_COST.length,n)); }
     else if(t==='ach'){ P.st.ach=P.st.ach||{}; if(!P.st.ach[id]) P.st.ach[id]=Date.now(); }
+    else if(t==='acc'){ P.st.acc=P.st.acc||{}; if(!P.st.acc[id]) P.st.acc[id]=1; }
     else if(t==='best'){ const q=P.prog[id]||(P.prog[id]=newPW()); q.best=Math.min(LEVELS,Math.max(+q.best||0,n)); }
   }
 }
@@ -3554,6 +3562,24 @@ function achReward(d){
   let t=null; if(f){ t=typeof rollType==='function'?rollType():'pow'; cryAdd(t,f); }
   d.rw={g:g,f:f,t:t};
 }
+/* Build 377 (Keith, Dec 29 2026: "Make sure that players have to go to the awards and achievements screen to click and get their rewards"): unlocking an award
+   pays nothing. Its gems and crystals wait on its tile in Codex > Awards until the player taps Claim. Awards unlocked before ACH_CLAIM_T were paid on unlock
+   by the old code, so they count as claimed (never paid twice). Claims are saved as st.acc {id: time}; the cloud merge keeps the union and the vault keeps them. */
+function achClaimed(st,id){ const a=+((st&&st.ach)||{})[id]||0; return !!(((st&&st.acc)||{})[id])||(a>0&&a<ACH_CLAIM_T()); }   /* a function (hoisted): the save vault calls it while the save loads */
+function ACH_CLAIM_T(){ return globalThis.__achT0||1798585200000; }   /* the build 377 release time; tests may set __achT0 */
+function achWaiting(wid){ const st=stOf(), shipW=new Set(WORLDS.map(w=>w.id)); return achList().filter(d=>shipW.has(d.wid)&&(!wid||d.wid===wid)&&st.ach[d.id]&&!achClaimed(st,d.id)); }
+function achClaim(id){
+  const st=stOf(), d=achList().find(x=>x.id===id); if(!d||!st.ach[id]||achClaimed(st,id)) return null;
+  st.acc=st.acc||{}; st.acc[id]=Date.now(); achReward(d); return d.rw;
+}
+function achClaimAct(id){   /* one id, or 'all' (every waiting award in every world) */
+  const ids=id==='all'?achWaiting().map(d=>d.id):[id]; let g=0, f=0;
+  for(const x of ids){ const r=achClaim(x); if(r){ g+=r.g; f+=r.f; } }
+  if(!g&&!f) return false;
+  try{ save(); }catch(e){} try{ Music.up(); }catch(e){}
+  if(typeof toast==='function') toast('+'+g+' gems'+(f?' and '+f+' crystals':''));
+  return true;
+}
 function achList(){
   if(ACHS) return ACHS;
   const A=[], keys=Object.keys(MOB);
@@ -3621,8 +3647,8 @@ function achCheck(force){
   if(!force){ if(!achDirty) return; if(now-achLast<500){ if(!achPend&&typeof setTimeout!=='undefined'){ achPend=true; setTimeout(()=>{ achPend=false; achCheck(true); },600); } return; } }
   achDirty=false; achLast=now; achRetier();
   const st=stOf(), AG={}, ag=w=>AG[w]||(AG[w]=agg(w)); let got=false;
-  for(const d of achList()){ if(st.ach[d.id]) continue; let r; try{ r=d.fn(ag(d.wid)); }catch(e){ continue; } if(r&&r.done){ st.ach[d.id]=now; achReward(d); achQ.push(d); got=true; } }
-  if(achQ.length>3){ const n=achQ.length, tier=Math.max.apply(null,achQ.map(x=>x.tier)), g=achQ.reduce((q,x)=>q+((x.rw||{}).g||0),0), f=achQ.reduce((q,x)=>q+((x.rw||{}).f||0),0); achQ=[{icon:'eye',tier:tier,name:n+' achievements unlocked',rw:{g:g,f:f}}]; }
+  for(const d of achList()){ if(st.ach[d.id]) continue; let r; try{ r=d.fn(ag(d.wid)); }catch(e){ continue; } if(r&&r.done){ st.ach[d.id]=now; achQ.push(d); got=true; } }   /* build 377: the reward waits for a Claim tap in Codex > Awards */
+  if(achQ.length>3){ const n=achQ.length, tier=Math.max.apply(null,achQ.map(x=>x.tier)); achQ=[{icon:'eye',tier:tier,name:n+' achievements unlocked'}]; }
   if(got){ try{ save(); }catch(e){} achShow(); }
 }
 function achShow(){
@@ -3630,7 +3656,7 @@ function achShow(){
   const d=achQ.shift(), t=TIER[d.tier]; achBusy=true;
   if(!achEl){ achEl=document.createElement('div'); achEl.id='achToast'; achEl.setAttribute('role','status'); document.body.appendChild(achEl); }
   achEl.style.setProperty('--c',t.c);
-  achEl.innerHTML='<span class="ai">'+ico(d.icon,18)+'</span><span><small>'+t.n+' achievement'+(d.rw&&d.rw.g?' · +'+d.rw.g+' gems':'')+(d.rw&&d.rw.f&&CT[d.rw.t]?' · +'+d.rw.f+' '+CT[d.rw.t].name+' crystals':'')+'</small><b>'+d.name+(d.wname?' &middot; '+d.wname:'')+'</b></span>';
+  achEl.innerHTML='<span class="ai">'+ico(d.icon,18)+'</span><span><small>'+t.n+' achievement · claim it in Codex › Awards</small><b>'+d.name+(d.wname?' &middot; '+d.wname:'')+'</b></span>';
   achEl.classList.add('on'); try{ Music.up(); }catch(e){}
   setTimeout(()=>{ achEl.classList.remove('on'); setTimeout(()=>{ achBusy=false; achShow(); },350); },2800);
 }
@@ -10701,7 +10727,7 @@ function arsenalHtml(){
 /* ---- Codex tabs: Bestiary / Awards / Record ---- */
 function codexHtml(){
   const st=stOf(), shipW=new Set(WORLDS.map(w=>w.id)), al=achList().filter(d=>shipW.has(d.wid)), tot=al.length, un=Object.keys(st.ach).filter(id=>al.some(d=>d.id===id)).length;   /* build 192: count the worlds that ship */
-  const tabs=[['mobs','Bestiary'],['awards','Awards <small>'+un+'/'+tot+'</small>']];   /* build 376 (Keith: "Remove the record tab"): the stats stay in the save */
+  const tabs=[['mobs','Bestiary'],['awards','Awards <small>'+un+'/'+tot+'</small>'+(achWaiting().length?'<i class="nbd" aria-label="Reward to claim"></i>':'')]];   /* build 376 (Keith: "Remove the record tab"): the stats stay in the save. Build 377: dot when a reward waits */
   return '<div class="seg cxseg" role="group" aria-label="Codex section" style="--c:#00f0ff">'+tabs.map(t=>'<button type="button" data-cx="'+t[0]+'" aria-pressed="'+(UI.cx===t[0])+'">'+t[1]+'</button>').join('')+'</div>'
     +(UI.cx==='awards'?awardsHtml():bestiaryHtml());
 }
@@ -10711,15 +10737,16 @@ const AGRP={
   odds:[['rate','Win rate'],['blows','Killing blows'],['types','Variety']]};
 function awTiles(list,st,a){
   return '<div class="awgrid">'+list.map(d=>{
-    const t=TIER[d.tier], got=st.ach[d.id], r=d.fn(a), frac=got?1:r.frac, rw=ico('gem',11)+ECON.achGems[d.tier]+(ECON.achCry[d.tier]?' '+ico('crystal',11)+ECON.achCry[d.tier]:'');
-    return '<div class="atile'+(got?' got':'')+'" style="--c:'+t.c+'"><div class="ath"><span class="ai">'+ico(d.icon,16)+'</span><b class="an">'+d.name+'</b><span class="rtag" style="--g:'+t.c+'">'+t.n+'</span></div>'
+    const t=TIER[d.tier], got=st.ach[d.id], cl=got&&achClaimed(st,d.id), wait=got&&!cl, r=d.fn(a), frac=got?1:r.frac, rw=ico('gem',11)+ECON.achGems[d.tier]+(ECON.achCry[d.tier]?' '+ico('crystal',11)+ECON.achCry[d.tier]:'');
+    return '<div class="atile'+(got?' got':'')+(wait?' wait':'')+'" style="--c:'+t.c+'"><div class="ath"><span class="ai">'+ico(d.icon,16)+'</span><b class="an">'+d.name+'</b><span class="rtag" style="--g:'+t.c+'">'+t.n+'</span></div>'
       +'<div class="ad">'+d.desc+'</div><div class="abar"><i style="width:'+Math.round(frac*100)+'%"></i></div>'
-      +'<div class="ap"><span>'+(got?'Unlocked '+new Date(got).toLocaleDateString():r.txt)+'</span><span class="rw">'+rw+'</span></div></div>';
+      +(wait?'<button class="btn sm aclaim" type="button" data-aclaim="'+d.id+'">Claim <span class="rw">'+rw+'</span></button>'   /* build 377: the reward waits for this tap */
+        :'<div class="ap"><span>'+(got?'Unlocked '+new Date(got).toLocaleDateString():r.txt)+'</span><span class="rw'+(cl?' done':'')+'">'+(cl?'Claimed ':'')+rw+'</span></div>')+'</div>';
   }).join('')+'</div>';
 }
 /* a row of buttons: items are {id,label,ico,color,n,wrap}; attr is the data attribute that carries the choice */
 function awRow(items,sel,attr,pre){
-  return '<div class="wpns six" style="grid-template-columns:repeat('+items.length+',minmax(0,1fr))" role="tablist">'+items.map(i=>'<button class="wpn" role="tab" '+attr+'="'+(pre||'')+i.id+'" style="--c:'+i.color+'" aria-selected="'+(sel===i.id)+'" type="button"><span class="wl">'+wIco(i.ico,16)+'</span><span class="wl nm'+(i.wrap?' wrap':'')+'">'+i.label+'</span>'+(i.n?'<small>'+i.n+'</small>':'')+'</button>').join('')+'</div>';
+  return '<div class="wpns six" style="grid-template-columns:repeat('+items.length+',minmax(0,1fr))" role="tablist">'+items.map(i=>'<button class="wpn" role="tab" '+attr+'="'+(pre||'')+i.id+'" style="--c:'+i.color+'" aria-selected="'+(sel===i.id)+'" type="button"><span class="wl">'+wIco(i.ico,16)+'</span><span class="wl nm'+(i.wrap?' wrap':'')+'">'+i.label+'</span>'+(i.n?'<small>'+i.n+'</small>':'')+(i.dot?'<i class="nbd" aria-label="Reward to claim"></i>':'')+'</button>').join('')+'</div>';
 }
 function levelsGrid(wd){
   const q=((P.prog||{})[wd.id]||{}).stars||{}; let h='<div class="lgrid cmp">';
@@ -10734,12 +10761,14 @@ function levelsView(wd){
 function awardsHtml(){
   const st=stOf(), list=achList(), wd=WORLDS.find(w=>w.id===UI.a0)||curWorld(), wid=wd.id, wl=list.filter(d=>d.wid===wid);
   const cnt=l=>l.filter(d=>st.ach[d.id]).length+'/'+l.length;
-  let h=awRow(WORLDS.map(w=>({id:w.id,label:w.name,ico:'world',color:w.color,n:cnt(list.filter(d=>d.wid===w.id)),wrap:1})),wid,'data-a0');
+  const wt=achWaiting(), wn=l=>l.some(d=>wt.indexOf(d)>=0);   /* build 377: dots lead the player to every reward waiting to be claimed */
+  let h=(wt.length>1?'<button class="btn aclaimall" type="button" data-aclaim="all">Claim all '+wt.length+' rewards '+ico('gem',13)+wt.reduce((q,d)=>q+(ECON.achGems[d.tier]||0),0)+'</button>':'')
+    +awRow(WORLDS.map(w=>({id:w.id,label:w.name,ico:'world',color:w.color,n:cnt(list.filter(d=>d.wid===w.id)),wrap:1,dot:wn(list.filter(d=>d.wid===w.id))})),wid,'data-a0');
   const cats=[['wpn','Weapons'],['disc','Discovery'],['odds','Underdog'],['lvl','Levels']], cat=cats.some(c=>c[0]===UI.ac)?UI.ac:'wpn';
-  h+='<div class="acats">'+cats.map(c=>'<button type="button" class="acat" data-ac="'+c[0]+'" style="--c:'+wd.color+'" aria-pressed="'+(cat===c[0])+'">'+c[1]+' <small>'+(c[0]==='lvl'?starsOfWorld(wid)+'&#9733;':cnt(wl.filter(d=>d.cat===c[0])))+'</small></button>').join('')+'</div>';
+  h+='<div class="acats">'+cats.map(c=>'<button type="button" class="acat" data-ac="'+c[0]+'" style="--c:'+wd.color+'" aria-pressed="'+(cat===c[0])+'">'+c[1]+' <small>'+(c[0]==='lvl'?starsOfWorld(wid)+'&#9733;':cnt(wl.filter(d=>d.cat===c[0])))+'</small>'+(c[0]!=='lvl'&&wn(wl.filter(d=>d.cat===c[0]))?'<i class="nbd" aria-label="Reward to claim"></i>':'')+'</button>').join('')+'</div>';
   if(cat==='lvl') return h+levelsView(wd);
   const cl=wl.filter(d=>d.cat===cat), short=Object.fromEntries(TABS.map(t=>[t.id,t.name])), col=Object.fromEntries(TABS.map(t=>[t.id,t.color]));
-  const subs=AGRP[cat].filter(g=>cl.some(d=>d.grp===g[0])).map(g=>({id:g[0],label:g[1]||short[g[0]]||WNAME[g[0]],ico:cat==='wpn'?g[0]:cat==='disc'?'eye':'bolt',color:cat==='wpn'?(col[g[0]]||wd.color):wd.color,n:cnt(cl.filter(d=>d.grp===g[0]))}));
+  const subs=AGRP[cat].filter(g=>cl.some(d=>d.grp===g[0])).map(g=>({id:g[0],label:g[1]||short[g[0]]||WNAME[g[0]],ico:cat==='wpn'?g[0]:cat==='disc'?'eye':'bolt',color:cat==='wpn'?(col[g[0]]||wd.color):wd.color,n:cnt(cl.filter(d=>d.grp===g[0])),dot:wn(cl.filter(d=>d.grp===g[0]))}));
   const sel=subs.some(x=>x.id===UI.ag[cat])?UI.ag[cat]:subs[0].id;
   return h+awRow(subs,sel,'data-ag',cat+':')+awTiles(cl.filter(d=>d.grp===sel),st,agg(wid));
 }
@@ -10800,7 +10829,7 @@ function renderArmory(){
   const h='<div class="topbar">'+(UI.nav==='arsenal'?'':'<span class="wchip" style="--wc:'+wd.color+'"><span class="dot">'+ico('world',14)+'</span><span class="nm">'+wd.name+'</span></span>')+'<span class="sp"></span>'
     +'<span class="pill" title="Gems" style="color:var(--gemc)">'+ico('gem',16)+(P.gems||0)+'</span><span class="pill" id="enBox" title="Energy"></span><button class="gear" id="gearBtn" type="button" data-orb="1" aria-label="Settings" aria-haspopup="dialog" aria-expanded="'+(orbOpen?'true':'false')+'">'+ico('cog',18)+'</button></div>'
     +'<div class="content'+(UI.nav==='arsenal'||UI.nav==='battle'?' fit':'')+'" id="content">'+body+'</div>'
-    +'<nav class="nav" aria-label="Menu">'+NAVS.map(a=>'<button type="button" '+'data-nav="'+a[0]+'" '+(UI.nav===a[0]?'aria-current="page"':'')+'>'+ico(a[2],22)+'<span class="nl">'+a[1]+'</span>'+(a[0]==='shop'&&giftReady()?'<i class="nbd" aria-label="Gift waiting"></i>':'')+(a[0]==='arsenal'&&UI.nav!=='arsenal'&&anyWNew()?'<i class="nbd" aria-label="New weapon"></i>':'')+'</button>').join('')+'</nav>';
+    +'<nav class="nav" aria-label="Menu">'+NAVS.map(a=>'<button type="button" '+'data-nav="'+a[0]+'" '+(UI.nav===a[0]?'aria-current="page"':'')+'>'+ico(a[2],22)+'<span class="nl">'+a[1]+'</span>'+(a[0]==='shop'&&giftReady()?'<i class="nbd" aria-label="Gift waiting"></i>':'')+(a[0]==='codex'&&achWaiting().length?'<i class="nbd" aria-label="Award reward to claim"></i>':'')+(a[0]==='arsenal'&&UI.nav!=='arsenal'&&anyWNew()?'<i class="nbd" aria-label="New weapon"></i>':'')+'</button>').join('')+'</nav>';
   armoryEl.innerHTML=h;
   const c=$('content'); if(c){ c.scrollTop=keep; if(lastNav&&lastNav!==UI.nav) c.classList.add('cin'); } lastNav=UI.nav;
   bannerPlace();
@@ -10917,7 +10946,7 @@ armoryEl.addEventListener('click',e=>{
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
-  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-skpack],[data-dly],[data-vipd],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab]'); if(!t) return;
+  const t=e.target.closest('[data-lg],[data-wbuy],[data-act],[data-cmd],[data-buy],[data-pack],[data-sku],[data-ctype],[data-slot2],[data-claim],[data-tab],[data-uc],[data-a0],[data-ag],[data-pt],[data-nav],[data-mode],[data-world],[data-cx],[data-ac],[data-gem],[data-adgems],[data-pack],[data-welcome],[data-skpack],[data-dly],[data-vipd],[data-gift],[data-tn],[data-tnbuy],[data-tnx],[data-tier],[data-eq],[data-skin],[data-cu],[data-sug],[data-boost],[data-stab],[data-aclaim]'); if(!t) return;
   if(t.dataset.skin){ skinAct(t.dataset.skin); renderArmory(); return; }
   if(t.dataset.cu){ cuAct(t.dataset.cu); renderArmory(); return; }
   if(t.dataset.boost){ bActivate(t.dataset.boost); renderArmory(); return; }
@@ -10934,6 +10963,7 @@ armoryEl.addEventListener('click',e=>{
   if(t.dataset.wbuy){ if(buyWeapon(t.dataset.wbuy)) toast(WNAME[t.dataset.wbuy]+' unlocked'); renderArmory(); return; }
   if(t.dataset.eq){ toggleEquip(t.dataset.eq); renderArmory(); return; }
   if(t.dataset.tab){ tab=t.dataset.tab; UI.uc=''; renderArmory(); return; }
+  if(t.dataset.aclaim){ if(achClaimAct(t.dataset.aclaim)) renderArmory(); return; }   /* build 377 */
   if(t.dataset.a0){ UI.a0=t.dataset.a0; renderArmory(); return; }
   if(t.dataset.ag){ const q=t.dataset.ag.split(':'); UI.ag[q[0]]=q[1]; renderArmory(); return; }
   if(t.dataset.uc){ UI.uc=UI.uc===t.dataset.uc?'':t.dataset.uc; UI.tn=''; renderArmory(); return; }
