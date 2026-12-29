@@ -3566,7 +3566,7 @@ function achReward(d){
    pays nothing. Its gems and crystals wait on its tile in Codex > Awards until the player taps Claim. Awards unlocked before ACH_CLAIM_T were paid on unlock
    by the old code, so they count as claimed (never paid twice). Claims are saved as st.acc {id: time}; the cloud merge keeps the union and the vault keeps them. */
 function achClaimed(st,id){ const a=+((st&&st.ach)||{})[id]||0; return !!(((st&&st.acc)||{})[id])||(a>0&&a<ACH_CLAIM_T()); }   /* a function (hoisted): the save vault calls it while the save loads */
-function ACH_CLAIM_T(){ return globalThis.__achT0||1798585200000; }   /* the build 377 release time; tests may set __achT0 */
+function ACH_CLAIM_T(){ return globalThis.__achT0||1798582620000; }   /* the build 377 release time; tests may set __achT0 */
 function achWaiting(wid){ const st=stOf(), shipW=new Set(WORLDS.map(w=>w.id)); return achList().filter(d=>shipW.has(d.wid)&&(!wid||d.wid===wid)&&st.ach[d.id]&&!achClaimed(st,d.id)); }
 function achClaim(id){
   const st=stOf(), d=achList().find(x=>x.id===id); if(!d||!st.ach[id]||achClaimed(st,id)) return null;
@@ -11572,14 +11572,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 376</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 377</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=376; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=377; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
