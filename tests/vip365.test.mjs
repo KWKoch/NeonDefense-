@@ -88,4 +88,11 @@ await t('every 6 levels played brings an offer back on the menu', async()=>{
   reset(); for(let i=0;i<5;i++) R.ofrLevelDone(); R.ofrAfterLevel(); assert(R.ofrEl.hidden,'not yet');
   R.ofrLevelDone(); R.ofrAfterLevel(); assert(!R.ofrEl.hidden,'6th level'); assert.equal(P().ofr.lv,0); reset();
 });
+await t('build 366 (Keith: "The sales offering flyovers need to show visuals of what you can get from it"): offers show the rewards as art', async()=>{
+  reset(); P().prem={}; vipOff(); const a=R.passGets(); assert(a.skin.length&&a.cry>0&&a.nc>0,'the premium track has skins, crystals and cards');
+  assert(R.ofrShow('open')); const h=R.ofrEl.innerHTML; for(const id of a.skin) assert(h.includes('data-sk="'+id+'"'),'live preview of '+id);
+  assert((h.match(/class="otile"/g)||[]).length>=5,'reward tiles'); assert(/<svg/.test(h),'reward art'); assert(h.includes(a.cry+' crystals'),'crystal total'); R.ofrClose();
+  P().ofr.t=0; P().prem[R.seasonNo()]=1; assert(R.ofrShow('lv')); const g=R.ofrEl.innerHTML; assert(g.includes('<b>'+(550*R.GEMX)+'</b>'),'gem amount'); assert(/Crystal crates/.test(g)&&/<svg/.test(g),'what gems buy'); R.ofrClose(); P().prem={};
+  const v=R.vipCardHtml(true); assert(v.includes('data-sk="vipgold"'),'Gold Commander drawn live'); assert(/No ads/.test(v)&&/lbp vg/.test(v)&&/\+20 energy/.test(v),'perks shown'); reset();
+});
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

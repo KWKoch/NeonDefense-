@@ -799,6 +799,10 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - **Pop-up offers:** one when the app opens each day; a small gem pack beside Revive on every 3rd loss; one on the menu every 6 levels played (wins and losses).
   The Season pass is offered first; once it is owned, gems. At least 10 minutes apart, 3 a day at most, never while an ad is due or playing (the banner hides
   while an offer is up), never mid-battle, and only where purchases work. Payments stay simulated: only the test account can buy, and nothing is charged.
+- **Offers show what you get (Dec 29 2026, build 366).** "The sales offering flyovers need to show visuals of what you can get from it". The pass offer shows its
+  premium-track skins as live turret previews and the track's crates, crystals, elite cards, boosts, revives, round skin and double daily crystals as reward art
+  with totals. The gem offer shows the gem amount and what gems buy (crates, skins, energy, wheel spins). The VIP card shows its perks as art, with the Gold
+  Commander drawn live. All of it uses the game's own reward art in both looks and fits one phone screen (phone check).
 - **Leaderboard rule:** the `vip` field ('s' or 'g') needs the build 365 Firestore leaderboard rule published; until then the game posts without it.
 
 ## How to work with Keith
