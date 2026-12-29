@@ -44,20 +44,21 @@ await t('each weapon has a job: a wrong matchup is near-useless but never immune
   lvl(3); const r3=R.spawn('rock',100,100,{cr:0}); assert.equal(R.mtMul(r3,'laser'),1,'levels 1-5 have no matchups yet');
 });
 await t('versions lift their own type and mixes add the other weapon\'s effect', async()=>{
-  const G=lvl(40); R.P.ver={};
+  const G=lvl(40); R.P.ver={}; R.VER_ON=true;   /* build 372: versions are off in play; the mechanics stay tested for the earn-or-buy plan */
   const rock=R.spawn('rock',100,100,{cr:0}), inv=R.spawn('invader',100,100,{cr:0});
   R.P.ver={laser:'lg'}; assert.equal(R.mtMul(rock,'laser'),1,'Drill Beam cancels the penalty, no bonus'); assert.equal(R.mtMul(inv,'laser'),1,'no cost off type');
   R.P.ver={laser:'lx'}; inv.chl=0; R.hurt(inv,0.5,'e',true,0,'laser'); assert(inv.chl>0,'Frost Beam chills');
   R.P.ver={mortar:'mx'}; const sw=R.spawn('swarm',100,100,{cr:0}); R.hurt(sw,0.1,'b',false,0,'mortar'); assert(sw.chl>=1.5,'Frost Shells chill');
   R.P.ver={rail:'rx'}; const br=R.spawn('brute',100,100,{cr:0}); R.hurt(br,5,'k',false,0,'rail'); assert(br.ign&&br.ign.dps>0,'Burning Slug burns');
+  R.VER_ON=false; R.P.ver={laser:'lg'}; const r2=R.spawn('rock',100,100,{cr:0}); assert(R.mtMul(r2,'laser')<1,'build 372: a saved version does nothing while versions are off');
   R.P.ver={};
 });
-await t('the loadout screen shows the level\'s kind and types and a tap changes a version', async()=>{
+await t('the loadout screen shows the level\'s kind and types, and no versions row (build 372, Keith: "Get rid of them")', async()=>{
   const P=R.P; P.wown=Object.assign({},P.wown,{laser:1}); P.en=99; P.prog={belt:{best:20,sel:21,perf:{},eclr:{},stars:{}}};
   for(const x of R.loadout().slice()) R.toggleEquip(x); R.toggleEquip('laser');
   R.preOpen(21,false,false); const el=w.document.getElementById('pre'); assert(el&&!el.hidden,'loadout open');
   assert(/The Seeding/.test(el.textContent)&&/Crowd level/.test(el.textContent)&&/Bio/.test(el.textContent)&&/Mech/.test(el.textContent),el.textContent.slice(0,200));
-  const b=el.querySelector('[data-p="ver"][data-w="laser"]'); assert(b&&/Standard/.test(b.textContent)); b.click(); assert.equal(R.P.ver.laser,'lg'); assert(/Drill Beam/.test(el.textContent));
+  assert(!el.querySelector('[data-p="ver"]')&&!/Versions|Standard/.test(el.textContent),'no versions row on the loadout screen');
   R.preClose(); R.P.ver={}; assert.deepStrictEqual(errs,[]);
 });
 await t('build 342: every level 6-80 rosters only its chapter\'s types, with at least two lead mobs', async()=>{
@@ -70,7 +71,7 @@ await t('build 340: five lanes, nothing above 1.0, mortar weak on armor and lone
   assert.deepStrictEqual(Object.keys(R.CRW_W),[],'no crowd or heavy damage factors');
   const br=R.spawn('brute',100,100,{cr:0}); assert(R.isArmored(br)); assert(Math.abs(R.mtMul(br,'mortar')-R.MT_ARM/Math.max(1,br.res.b))<1e-9,'a quarter on armor'); assert.equal(R.mtMul(br,'rail'),1);
   br.ncT=G.time+5; assert.equal(R.mtMul(br,'mortar'),1,'Nutcracker cancels it');
-  const ph=R.spawn('phantom',100,100,{cr:0}); R.P.ver={mortar:'me'}; assert.equal(R.mtMul(ph,'mortar'),1,'Ion Shells cancel it'); R.P.ver={};
+  const ph=R.spawn('phantom',100,100,{cr:0}); R.VER_ON=true; R.P.ver={mortar:'me'}; assert.equal(R.mtMul(ph,'mortar'),1,'Ion Shells cancel it'); R.P.ver={}; R.VER_ON=false;
   G.enemies.length=0; const a=R.spawn('rock',300,300,{cr:0}); a.vy=0; a.hp=a.maxhp=1e6; R.blast(300,300,60,100,0,'mortar'); const lone=1e6-a.hp;
   const b2=R.spawn('rock',305,300,{cr:0}), c2=R.spawn('rock',295,300,{cr:0}); for(const e of [b2,c2]){ e.vy=0; e.hp=e.maxhp=1e6; } a.hp=1e6; R.blast(300,300,60,100,0,'mortar'); const crowd=1e6-a.hp;
   assert(Math.abs(lone/crowd-R.LONE_X)<0.02,'lone shell '+(lone/crowd).toFixed(2));

@@ -249,6 +249,10 @@ are near-useless. Then "Build it". Every number below is a first guess. This rep
   second-type mob where they're out, five mobs at most. Odd levels are crowd levels (CRW: 1.4x the mobs at 0.72x health, 0.8x damage each), even levels
   heavy levels (0.65x the mobs at 1.5x health, 1.3x damage); boss levels and levels 1-5 are neither. The loadout screen shows it, for example "Crowd level
   · Bio + Ethereal".
+- **Versions are off (Dec 29 2026, build 372).** Keith, Dec 28: "Those need to be earned or purchased and needs an explainer"; Dec 29: "I'm still seeing
+  the weapon round types on the level select screen. Get rid of them". The Versions row is gone from the loadout screen and versions do nothing in play
+  (VER_ON false), so a pick saved earlier has no hidden effect. The code, the mixes and P.ver stay for the earn-or-buy plan, which waits on Keith's OK.
+  Don't show versions on the loadout screen or any other screen until that plan is approved. The mortar charge row (owned mortar talents) is unchanged.
 - **Versions and mixes (VER, P.ver):** one per weapon, picked on the loadout screen (tap to cycle), free once the weapon is owned (a first guess until
   Keith sets prices). A type version hits its own type 1.35x (never less than 0.8 before that) and other types 0.85x. Mixes hit everything at 0.85x and add
   the other weapon's effect: Frost Beam (laser + cryo) chills what the beam holds, Frost Shells (mortar + cryo) chill everything in the blast for 2 s,
