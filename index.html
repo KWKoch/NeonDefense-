@@ -540,7 +540,8 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 .ogem b{font-family:var(--display); font-size:34px; color:#fff; text-shadow:0 0 12px rgba(176,123,255,.8)}
 .ogem span{font-size:14px; letter-spacing:.1em; text-transform:uppercase}
 .oname{display:flex; flex-direction:column; justify-content:center; height:34px; font-size:12px; font-weight:700}
-.vipc .ohero{margin-top:6px}
+.vipc .ohero{margin-top:4px}
+.vipc .ohero.one canvas.tprev{max-width:110px}
 .vipc .ogrid{margin-top:6px; grid-template-columns:repeat(5,minmax(0,1fr))}
 .ofrl{margin-top:6px}
 .lbr b{font-variant-numeric:tabular-nums; color:#ffd84a}
@@ -9651,7 +9652,7 @@ function vipCardHtml(live){   /* Shop > Gems: what VIP gives and the two ways to
     return h+'</div>';
   }
   return '<div class="card vipc" style="--c:#ffd84a"><div class="ct"><span class="cn">VIP</span><span class="chip" style="--c:#ffd84a">No ads</span></div>'
-    +'<div class="cv">Rewarded ads pay without playing. Silver name for 30 days; gold name and the Gold Commander turret for lifetime.</div>'+vipVis()
+    +vipVis()
     +'<div class="paythree">'+[['vip','30 days'],['vipL','Lifetime']].map(([k,n])=>'<button class="btn'+(k==='vipL'?' best':'')+'" type="button" '+(live?'data-sku="'+k+'"':'disabled title="Store purchases open with the app release"')+'><span>'+n+'</span><b>'+PRICES[k]+'</b></button>').join('')+'</div></div>';
 }
 /* build 365 pop-up offers (Keith, Dec 29 2026, "Both"): one when the app opens each day, a small gem pack beside Revive on every OFR_LOSS-th loss,
@@ -9687,7 +9688,7 @@ function gemVis(n){ return '<div class="ogem">'+raOne('gems',n)+'<b>'+n+'</b><sp
 function vipVis(){ const t=[oTile(oNoAd,'No ads'),oTile(oBolt,'+'+VIP_EN+' energy'),oTile(raOne('gems',VIP_DAY.g),VIP_DAY.g+' gems a day'),oTile(raOne('cry',VIP_DAY.c>=5?5:3),VIP_DAY.c+' crystals a day'),
     oTile('<span class="oname"><span class="lbp vs">Silver</span><span class="lbp vg">Gold</span></span>','Endless name')];
   return '<div class="ohero one"><div>'+oSkin('vipgold')+'<span>Gold Commander \u00b7 lifetime</span></div></div><div class="ogrid">'+t.join('')+'</div>'; }
-function ofrPick(){ return passActive()?{sku:'g550',name:(550*GEMX)+' gems',txt:'',vis:()=>gemVis(550*GEMX)}:{sku:'pass',name:'Season pass',txt:'Unlock the premium track: '+SEASON.tiers+' tiers of rewards.',vis:passVis}; }
+function ofrPick(){ return passActive()?{sku:'g550',name:'Gem pack',txt:'',vis:()=>gemVis(550*GEMX)}:{sku:'pass',name:'Season pass',txt:'Unlock the premium track: '+SEASON.tiers+' tiers of rewards.',vis:passVis}; }
 function ofrMark(){ const o=ofrS(); o.n++; o.t=Date.now(); save(); }
 function ofrShow(why){
   if(ofrOpen()||!ofrOk()||G.state!=='armory'||$('pre')&&!$('pre').hidden||!wheelEl.hidden||$('dlyov')&&!$('dlyov').hidden||document.getElementById('introov')||guideNeed()) return false;
@@ -11448,14 +11449,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 367</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 368</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=367; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=368; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
