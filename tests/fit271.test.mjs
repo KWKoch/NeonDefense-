@@ -30,7 +30,7 @@ await t('Shop has a Skins tab with a tile per skin; a tile opens Buy/Equip; buyi
   d.querySelector('.gsx').click(); assert(!d.querySelector('.gsheet')); });
 await t('Bestiary is a tile grid; a tile opens the mob card',()=>{ R.toArmory(); R.UI.nav='codex'; R.UI.cx='mobs'; R.UI.gs=''; R.renderArmory(); assert(d.querySelectorAll('.ggrid [data-gs^="m:"]').length>=15);
   d.querySelector('[data-gs="m:rock"]').click(); assert(d.querySelector('.gsheet .card')); d.querySelector('[data-gs="m:rock"]').click(); assert(!d.querySelector('.gsheet'),'tap again closes'); });
-await t('Record has Overview and By mob',()=>{ R.UI.cx='record'; R.UI.rv='sum'; R.renderArmory(); assert(d.querySelector('[data-rv="mob"]')&&d.querySelector('.rgrid')); d.querySelector('[data-rv="mob"]').click(); assert(!d.querySelector('.rgrid')); R.UI.rv='sum'; });
+await t('no Record tab (build 376, Keith: "Remove the record tab")',()=>{ R.UI.cx='record'; R.renderArmory(); assert(!d.querySelector('[data-cx="record"]')); assert(d.querySelector('.ggrid [data-gs^="m:"]'),'falls back to the Bestiary'); R.UI.cx='mobs'; });
 await t('Shop cards are tiles; a tile opens Unlock',()=>{ R.P.gems=500; show('cards'); const tl=d.querySelector('[data-gs^="c:"]'); tl.click(); assert(d.querySelector('.gsheet [data-cu]')); R.UI.gs=''; });
 await t('Battle screen is fitted',()=>{ R.toArmory(); R.UI.nav='battle'; R.renderArmory(); assert(d.getElementById('content').classList.contains('fit')); });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

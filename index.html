@@ -10538,6 +10538,12 @@ function s2Card(ctx){
     +(moneyLive()?'<button class="btn s2usd" type="button" '+at('data-sku="slot2"','sku')+'>'+PRICES.slot2+(PAID_SOON?' <small>test</small>':'')+'</button>':'<button class="btn s2usd" type="button" disabled>'+PRICES.slot2+' soon</button>')+'</div>';
   return h+'</div></div>';
 }
+/* the Arsenal keeps only the weapon's unlock (or its account-level lock); equipping is on the loadout screen before each level */
+function arsBuyHtml(){
+  const isW=EQW.indexOf(tab)>=0&&!shelved(tab); if(!isW||wOwned(tab)) return '';
+  if(!wAcctOk(tab)) return '<div class="loadout abuy"><div class="lrow"><button class="btn sm leq" type="button" style="--c:var(--dim)" disabled aria-label="'+WNAME[tab]+' opens at account level '+WACCT[tab]+'">'+ico('lock',11)+' Account level '+WACCT[tab]+' <small>('+acctLv()+' now)</small></button></div></div>';
+  const pr=WPRICE[tab], ok=cryAll()>=pr; return '<div class="loadout abuy"><div class="lrow"><button class="btn sm leq" type="button" data-wbuy="'+tab+'" style="--c:var(--red)" '+(ok?'':'disabled')+' aria-label="Unlock '+WNAME[tab]+' for '+pr+' crystals of any type">Unlock <small>'+ico('crystal',11)+pr+'</small></button></div></div>';
+}
 function loadoutHtml(){
   /* build 271: one line. Slots, then Equip / Unequip / Unlock on the right; no explainer text. */
   const eq=loadout(), isW=EQW.indexOf(tab)>=0&&!shelved(tab), on=eq.indexOf(tab)>=0, full=eq.length>=LOADMAX;
@@ -10673,7 +10679,7 @@ function arsenalHtml(){
   if(wn){ P.wav=Object.assign({},P.wav||{}); P.wav[wn]=1; try{ save(); }catch(e){}
     h+='<div class="wteach" role="note" style="--c:'+(WCOL[wn]||'#00f0ff')+'"><b>'+WNAME[wn]+' is ready to buy</b><span>'+WNEW_TXT[wn]+'</span><button type="button" data-wtx="1">Got it</button></div>'; }
   if(tab==='command') return h+commandHtml()+'</div>';
-  h+=sugSlim()+loadoutHtml()+cryStrip();
+  h+=sugSlim()+arsBuyHtml()+cryStrip();   /* build 376 (Keith: "remove the load out bar from the arsenal we have aloadout screen"): slots and Equip live on the loadout screen only */
   if(TREE[tab]) h+=treeHtml(tab);
   h+='<div class="ucats">';
   if(!TREE[tab]) UPS.filter(u=>u.tab===tab&&!upHidden(u)).forEach(u=>{
@@ -10695,9 +10701,9 @@ function arsenalHtml(){
 /* ---- Codex tabs: Bestiary / Awards / Record ---- */
 function codexHtml(){
   const st=stOf(), shipW=new Set(WORLDS.map(w=>w.id)), al=achList().filter(d=>shipW.has(d.wid)), tot=al.length, un=Object.keys(st.ach).filter(id=>al.some(d=>d.id===id)).length;   /* build 192: count the worlds that ship */
-  const tabs=[['mobs','Bestiary'],['awards','Awards <small>'+un+'/'+tot+'</small>'],['record','Record']];
+  const tabs=[['mobs','Bestiary'],['awards','Awards <small>'+un+'/'+tot+'</small>']];   /* build 376 (Keith: "Remove the record tab"): the stats stay in the save */
   return '<div class="seg cxseg" role="group" aria-label="Codex section" style="--c:#00f0ff">'+tabs.map(t=>'<button type="button" data-cx="'+t[0]+'" aria-pressed="'+(UI.cx===t[0])+'">'+t[1]+'</button>').join('')+'</div>'
-    +(UI.cx==='awards'?awardsHtml():UI.cx==='record'?recordHtml():bestiaryHtml());
+    +(UI.cx==='awards'?awardsHtml():bestiaryHtml());
 }
 const AGRP={
   wpn:WLIST.filter(w=>!shelved(w)).map(w=>[w,null]),
@@ -10791,7 +10797,7 @@ function renderArmory(){
   const wd=curWorld(), keepEl=armoryEl.querySelector('.content'), keep=keepEl?keepEl.scrollTop:0;
   P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS));
   let body=UI.nav==='arsenal'?arsenalHtml():UI.nav==='codex'?codexHtml():UI.nav==='shop'?shopHtml():battleHtml();
-  const h='<div class="topbar"><span class="wchip" style="--wc:'+wd.color+'"><span class="dot">'+ico('world',14)+'</span><span class="nm">'+wd.name+'</span></span><span class="sp"></span>'
+  const h='<div class="topbar">'+(UI.nav==='arsenal'?'':'<span class="wchip" style="--wc:'+wd.color+'"><span class="dot">'+ico('world',14)+'</span><span class="nm">'+wd.name+'</span></span>')+'<span class="sp"></span>'
     +'<span class="pill" title="Gems" style="color:var(--gemc)">'+ico('gem',16)+(P.gems||0)+'</span><span class="pill" id="enBox" title="Energy"></span><button class="gear" id="gearBtn" type="button" data-orb="1" aria-label="Settings" aria-haspopup="dialog" aria-expanded="'+(orbOpen?'true':'false')+'">'+ico('cog',18)+'</button></div>'
     +'<div class="content'+(UI.nav==='arsenal'||UI.nav==='battle'?' fit':'')+'" id="content">'+body+'</div>'
     +'<nav class="nav" aria-label="Menu">'+NAVS.map(a=>'<button type="button" '+'data-nav="'+a[0]+'" '+(UI.nav===a[0]?'aria-current="page"':'')+'>'+ico(a[2],22)+'<span class="nl">'+a[1]+'</span>'+(a[0]==='shop'&&giftReady()?'<i class="nbd" aria-label="Gift waiting"></i>':'')+(a[0]==='arsenal'&&UI.nav!=='arsenal'&&anyWNew()?'<i class="nbd" aria-label="New weapon"></i>':'')+'</button>').join('')+'</nav>';
@@ -11536,14 +11542,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 375</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 376</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=375; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=376; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
