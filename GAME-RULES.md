@@ -95,6 +95,25 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 386: screen polish, Shop card rarity and weapon tabs, projectile wording (Dec 30 2026)
+Test: tests/ui386.test.mjs (in the Rules check).
+- **Battle screen.** "On the battle screen we are still showing the loadout with a change button, let's get rid of that." No loadout row on the Battle screen;
+  the loadout screen before each level is where weapons are equipped.
+- **Boost wheel.** "Boost wheel outline doesn't catch attention make it rainbow neon that travels (rotates with a glint)". While a spin waits, the button wears
+  a rainbow neon ring that turns around it with a white glint and a color-shifting glow (class rb). Once a boost is won it goes back to its lime look.
+- **Codex.** "Don't show mob pictures in codex until" / "Until first seen". A mob the player hasn't met in a fight is a "?" tile with no picture, on the grid and
+  on its card (seen = P.seen, set when the mob first spawns in a fight).
+- **Crystal counts.** "Nan is innappropriate it should be just x/x". Upgrade and bonus-skill costs read have/need (e.g. 12/40) with the crystal icon in its color.
+  The NaN came from bonus skills priced in Olivine (line type rch): the price table had no rch, so those skills cost NaN and could never be bought. Fixed in
+  typeClear (cryT).
+- **Shop > Cards.** "color the cards to categorize by rarity and then separate them in columns or rows or even tabs by weapon". A tab per weapon (Base for the
+  city cards); every card wears its rarity color: Common (base cards), Rare (weapon mods), Epic (evolution pairs), Legendary (ultimates). New cards must pick a
+  price tier, which sets the rarity.
+- **Card previews.** "Improve the cards animation to make sure it matches gameplay and the weapon". Every weapon card's preview fires from that weapon, drawn as
+  in battle (cdW), and shows what the card really does. Turret and base cards keep the turret.
+- **Projectile.** "'Round' becomes projectile in round skins and all other refs." Player-facing text says projectile(s), never round(s): skins, card names and
+  card text. Code ids (kind 'round', rskin, SKR) are unchanged.
+
 ## WebGL is the only drawing path; quality levels for slow phones (Dec 29 2026, build 364)
 Keith: make sure slow phones don't get reverted back to the old drawing, "so that all phones are drawn the same way"; then "Both" (approving the plan).
 - Every device draws the battle through WebGL. There is no switch back to the old 2D drawing for slow phones (build 357's fallback is gone).

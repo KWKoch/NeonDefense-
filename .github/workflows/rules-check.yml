@@ -62,6 +62,9 @@ jobs:
       # build 379: cards name the weapons they need
       - run: node tests/cards380.test.mjs
         if: success() || failure()
+      # build 386: battle screen, rainbow boost wheel, bestiary pictures, talent x/x, Shop card rarity and weapon tabs, projectile wording
+      - run: node tests/ui386.test.mjs
+        if: success() || failure()
       # build 284: seasonal skins from the shop, the pass and endless (the winter set)
       - run: node tests/winter284.test.mjs
         if: success() || failure()

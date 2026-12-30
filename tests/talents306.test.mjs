@@ -28,7 +28,7 @@ const dummy=(R,x,y,type,hp)=>{ const e=R.spawn(type||'rock',x,y,{}); e.vx=0; e.v
 await t('no base weapon talent is a stat bump, and every tooltip is short', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr;
   for(const wp of ['laser','cryo','rail','mortar']) for(const nd of R.TREE[wp].nodes){ assert.equal(Object.keys(nd.eff).length,0,wp+' '+nd.id+' has no stat bump'); assert(nd.d&&nd.d.length<=52,wp+' '+nd.id+' tooltip is short: '+nd.d); }
-  assert.deepEqual(R.TREE.mortar.nodes.filter(x=>x.ch).map(x=>x.name),['EM Rounds','Nutcracker','Carpet Bomb']);
+  assert.deepEqual(R.TREE.mortar.nodes.filter(x=>x.ch).map(x=>x.name),['EM Projectiles','Nutcracker','Carpet Bomb']);
 });
 await t('laser: Refraction splits to nearby mobs, Conflagration ignites mobs near the beam', async()=>{
   const w=await boot({'rave-rampart-v5':save({tn:tn('laser_px','laser_pt'),lv:{lret:3}})}), R=w.__rr; const G=play(w,24); G.tools={laser:true};
@@ -74,7 +74,7 @@ await t('mortar: charges are owned talents, the loadout picks one, and each chan
 });
 await t('the loadout screen offers the owned charges when the mortar is equipped', async()=>{
   const w=await boot({'rave-rampart-v5':save({tn:tn('mortar_pt','mortar_px'),en:99,enT:Date.now()}),nd_loadout_v1:JSON.stringify(['mortar'])}), R=w.__rr; R.preOpen(5,false);
-  const pre=w.document.getElementById('pre'); const ch=[...pre.querySelectorAll('[data-p="ch"]')].map(b=>b.textContent); assert.deepEqual(ch,['EM Rounds','Nutcracker']);
+  const pre=w.document.getElementById('pre'); const ch=[...pre.querySelectorAll('[data-p="ch"]')].map(b=>b.textContent); assert.deepEqual(ch,['EM Projectiles','Nutcracker']);
   pre.querySelector('[data-c="px"]').click(); assert.equal(R.P.mch,'px'); R.preClose();
 });
 await t('rail aims at heavy mobs over fast movers, even when the darts are closer to the city', async()=>{
