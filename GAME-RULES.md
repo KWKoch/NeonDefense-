@@ -1162,6 +1162,9 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   and settle (it was instant). Nothing burns, heats or fills the overheat meter while it swings, and it doesn't switch again until it has locked.
   Sims (laser path, 20 runs, build 378 -> 379): level 10 wins 15 -> 14, laser damage per run -11%; level 15 13 -> 8, -19%; level 18 13 -> 4, -26%.
   Levels 15-18 are very sensitive to any delay on those switches (even 0.1 s cut level 18 to 3-5 wins); first guesses for Keith to judge in play.
+  Dec 30 2026, build 391: Keith: "Laser is still retargetting too quick"; asked how long the wait should be: "0.5 s". LAS_SETTLE is 0.5 s, on every new
+  target (he said to keep the wait on every target, not only after kills). Nothing else was retuned. Test: tests/overheat369.test.mjs.
+  Sims (laser path, 20 runs, 0.15 s -> 0.5 s): level 10 wins 14 -> 11, laser damage per run -23%; level 15 8 -> 3, -27%; level 18 4 -> 3, -23%.
 
 - **No award is a percentage (Dec 30 2026, build 381).** Keith: "Change the win rate achievements percents aren't a good metric for any achievement.
   Let's make them win totals". The four Underdog win-rate awards are now win totals: win 1,000 (Bronze), 8,000 (Silver), 30,000 (Gold) and 75,000
