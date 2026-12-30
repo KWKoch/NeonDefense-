@@ -248,12 +248,12 @@ async function runDevice(d, url, expectBuild) {
     const lzT = await page.evaluate(() => new Promise(res => { try { const R = __rr, G = R.G; G.speed = 1; if (G.state !== 'playing') G.state = 'playing'; G.paused = false; G.tools.laser = true; G.las = null; G.las2 = null; G.lasOH = false; G.lasH = 0;
       const keep = () => { G.enemies = G.enemies.filter(e => e === A || e === B); G.pickQ = 0; if (G.state !== 'playing') G.state = 'playing'; };
       const A = R.spawn('rock', 150, 300, { cr: 0 }), B = R.spawn('rock', 470, 330, { cr: 0 }); for (const e of [A, B]) { e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e7; e.res = { k: 1, b: 1, e: 1 }; }
-      A.hp = A.maxhp = 2e7; keep(); G.las = R.lasNew(A); G.lasT = 0; const t0 = performance.now(); let kill = 0, a0 = 0, turn = 0, on = 0, out = {}, gk = 0, fr = 0;
+      A.hp = A.maxhp = 2e7; keep(); G.las = R.lasNew(A); G.lasT = 0; const t0 = performance.now(); let kill = 0, a0 = 0, turn = 0, on = 0, out = {}, gk = 0, fr = 0, X = null, onAt = 0;
       const tick = () => { keep(); const now = performance.now(), b = G.las;
-        if (!kill && b && b.on && b.e === A && now - t0 > 300) { A.hp = 1; }
-        fr++; if (!kill && A.dead) { kill = now; a0 = G.lasA; gk = G.waveT; }
+        if (!X && b && b.on) { X = b.e; onAt = now; } if (X && !kill && now - onAt > 300) X.hp = 1;
+        fr++; if (X && !kill && X.dead) { kill = now; a0 = G.lasA; gk = G.waveT; }
         if (kill && !turn && Math.abs(G.lasA - a0) > 0.01) turn = now;
-        if (kill && b && b.on && b.e !== A) { on = now; out = { turn: Math.round(turn - kill), beam: Math.round(on - kill), gameBeam: +(G.waveT - gk).toFixed(3), fps: Math.round(fr / ((now - t0) / 1000)), tgt: b.e === B ? 'B' : b.e.type }; }
+        if (kill && b && b.on && b.e !== X) { on = now; out = { turn: Math.round(turn - kill), beam: Math.round(on - kill), gameBeam: +(G.waveT - gk).toFixed(3), fps: Math.round(fr / ((now - t0) / 1000)), tgt: b.e === B ? 'B' : b.e === A ? 'A' : b.e.type }; }
         if (on) { A.dead = true; B.hp = 0; B.dead = true; G.las = null; delete G.tools.laser; return res(out); }
         if (now - t0 > 30000) { delete G.tools.laser; return res({ err: kill ? 'no new beam' : 'no kill', state: G.state, las: b ? (b.e === A ? 'A' : b.e === B ? 'B' : b.e.type) + (b.on ? ' on' : ' wait') + ' h' + (b.hold || 0).toFixed(2) : 'none', fps: Math.round(fr / 30) }); }
         requestAnimationFrame(tick); };
