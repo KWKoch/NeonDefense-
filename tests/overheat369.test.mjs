@@ -51,10 +51,11 @@ await t('both burning-ammo cards are offered with the laser (build 371, Keith: "
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,10); G.tools={laser:true,mortar:true};
   assert(R.eligible(R.CARDBY.amig),'Ignite Rounds offered'); assert(R.eligible(R.CARDBY.mhot),'Hot Shells offered');
 });
-await t('build 379/391: the laser swings to a new target and locks before it fires (time to target)', async()=>{
+await t('build 379/391/396: the laser holds still, swings to a new target and locks before it fires (time to target)', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,12); G.tools={laser:true}; G.lasT=0;
   const a=dummy(R,40,300); G.lasA=1.3; run(R,1/30); assert(G.las&&!G.las.on,'no beam on the first frame'); const h0=a.hp;   /* emitter pointing far right, target far left */
-  run(R,0.15); assert(!G.las.on&&a.hp===h0,'still swinging, no damage'); for(let k=0;k<90&&!G.las.on;k++) run(R,1/30); assert(G.las.on,'locked');
+  run(R,0.4); assert(!G.las.on&&a.hp===h0,'no damage while it waits'); assert.equal(G.lasA,1.3,'build 398: the emitter holds still for the wait');
+  run(R,0.2); assert(G.lasA<1.3,'then it turns'); assert(!G.las.on&&a.hp===h0,'still turning, no damage'); for(let k=0;k<90&&!G.las.on;k++) run(R,1/30); assert(G.las.on,'locked');
   G.las=R.lasNew(a); run(R,0.4); assert(!G.las.on,'already aimed, still locking at 0.4 s (build 391: 0.5 s wait)'); for(let k=0;k<30&&!G.las.on;k++) run(R,1/30); assert(G.las.on,'locks once the 0.5 s wait is over');
   const t1=G.las; const b=dummy(R,440,300); G.las=R.lasNew(b); run(R,1/30); assert(!G.las.on,'a new target needs a new swing');
   assert(R.LAS_TURN>=1.5&&R.LAS_TURN<=8&&R.LAS_SETTLE===0.5,'a 0.5 s lock (build 391, Keith)');

@@ -6205,7 +6205,7 @@ const LAS_RAMPT=3;   /* seconds on one target to reach full heat */
    Ring mites slow the drain like every other recharge. The beam's own damage heat (LAS_RAMPT, Heat Build, Hotter Beam) is separate and starts over after
    an overheat (Residual Heat keeps its share, as on any target switch). Ignite keeps ticking its linger after the beam drops. First guesses. */
 const LAS_OH_RUN=10, LAS_OH_COOL=2.5;
-function lasOverheat(){ if(G.las) lasLastT=G.las.t; G.las=null; G.las2=null; G.lasOH=true; G.lasH=1; G.lasOHn=(G.lasOHn||0)+1;
+function lasOverheat(){ if(G.las) lasLastT=G.las.t; G.lasCarry=null; G.las=null; G.las2=null; G.lasOH=true; G.lasH=1; G.lasOHn=(G.lasOHn||0)+1;
   const tp=lasTip(); float(tp.x,tp.y-16,'OVERHEAT',C.orange); burst(tp.x,tp.y,'#ff8a3c',10,140); }
 const lasCoolLeft=()=>G.lasOH?Math.max(0,(G.lasH||0)*LAS_OH_COOL/Math.max(0.05,bdK())):0;
 function lasDps(){ return ST.ldps(L('ldps'))*Math.pow(CP,bq('lpow')); }
@@ -6222,11 +6222,15 @@ function lasNew(e,man){ const k=LRES_K[bst('lres')]||0; return {e:e,t:Math.min(L
    toward the overheat while it swings; a lock ring closes on the target meanwhile. First guesses. */
 const LAS_TURN=3, LAS_SETTLE=0.5, LAS_AIM_TOL=0.05;   /* build 391 (Keith, Dec 30 2026: "Laser is still retargetting too quick", lock wait "0.5 s"): was 0.15 s; on every new target */
 const lasWant=e=>{ const p=defPos('laser'); return clamp(Math.atan2(e.x-p.x,(p.y-LAS_PIV)-e.y),-1.4,1.4); };
+/* build 398 (Keith, Dec 30 2026, picked "Emitter holds still"): on every new target the emitter first holds still for LAS_SETTLE s (game time), with no
+   lock ring, then swings to the target and fires as soon as it lines up. Before, it swung at once and held the wait on the target, so the turn looked like
+   an instant retarget. The total wait is the same. */
 function lasSlew(dt){ const b=G.las; if(G.lasA==null) G.lasA=0;
+  if(b&&!b.on&&(b.hold||0)<LAS_SETTLE){ b.hold=(b.hold||0)+dt; b.age=(b.age||0)+dt; return; }   /* holding still */
   const ta=b?lasWant(b.e):Math.sin(G.time*0.8)*0.4, d=ta-G.lasA, st=LAS_TURN*dt;
   if(b&&b.on){ G.lasA=ta; return; }
   G.lasA+=Math.abs(d)<=st?d:Math.sign(d)*st;
-  if(b){ b.age=(b.age||0)+dt; if(Math.abs(ta-G.lasA)<=LAS_AIM_TOL){ b.aim+=dt; if(b.aim>=LAS_SETTLE&&b.age>=(b.kill?lasRet():0)) b.on=true; } else b.aim=0; } }   /* after a kill a lock takes at least lasRet() (about 0.5 s, the old pause); a switch to a closer mob only the swing */
+  if(b){ b.age=(b.age||0)+dt; if(Math.abs(ta-G.lasA)<=LAS_AIM_TOL){ b.aim+=dt; if(b.age>=(b.kill?lasRet():0)) b.on=true; } else b.aim=0; } }   /* after a kill a lock takes at least lasRet() (about 0.5 s, the old pause); a switch to a closer mob only the swing */
 /* build 257 Ignite (Keith, Dec 23 2026: "an additional burn dot called ignite", "Not after, during, but it can stay for the duration of a few damage tics if the laser moves"):
    while a beam is on a mob it burns for Ignite's share of the base beam damage, in ticks of IGN_TICK s. When the beam leaves, the burn keeps ticking IGN_LINGER_TICKS more times. */
 const IGN_TICK=0.5, IGN_LINGER_TICKS=3;
@@ -6272,10 +6276,10 @@ function updateLaser(dt){
   if(!hasTool('laser')){ G.las=null; G.las2=null; return; }
   ignTick(dt); if(G.dray){ for(const r of G.dray) r.t+=dt; G.dray=G.dray.filter(r=>r.t<r.dur); }
   if(G.lasOH){ G.las=null; G.las2=null; G.lasH=Math.max(0,(G.lasH||0)-dt*bdK()/LAS_OH_COOL); if(G.lasH<=0){ G.lasOH=false; G.lasH=0; } return; }   /* build 369: cooling down */
-  if(G.las&&lasGone(G.las)){ lasLastT=G.las.t; G.las=null; G.lasT=0; G.lasKill=1; }   /* build 379: the lock on the next target (lasSlew) is the wait now; it was a fixed lasRet() pause after each kill */
+  if(G.las&&lasGone(G.las)){ const ob=G.las; G.lasCarry=ob.on?null:{hold:ob.hold||0,age:ob.age||0,kill:ob.kill}; lasLastT=ob.t; G.las=null; G.lasT=0; G.lasKill=ob.on?1:(ob.kill||0); }   /* build 398: a target lost before the beam fired doesn't restart the emitter's hold (it hasn't moved yet) */   /* build 379: the lock on the next target (lasSlew) is the wait now; it was a fixed lasRet() pause after each kill */
   if(G.las&&!G.las.man&&aiOff('laser')) G.las=null;
   if(G.las&&G.las.on&&!G.las.man&&!aiOff('laser')){ const f=typeFocus('e'), c=G.las.e;   /* build 379: no switching mid-swing, or it never locks */ if(f&&f!==c&&((f.park&&!c.park)||(!c.park&&f.y-ozY(f.x)>c.y-ozY(c.x)+LAS_SW))){ lasLastT=G.las.t; G.las=lasNew(f); } }   /* build 231: switch to the focus mob */   /* the player is aiming it, or it is set to Manual */
-  if(!G.las){ G.lasT=Math.max(0,G.lasT-dt*bdK()); if(G.lasT<=0&&!aiOff('laser')){ const e=lasTough(); if(e){ G.las=lasNew(e); G.las.kill=G.lasKill; G.lasKill=0; Music.place(true); } } }
+  if(!G.las){ G.lasT=Math.max(0,G.lasT-dt*bdK()); if(G.lasT<=0&&!aiOff('laser')){ const e=lasTough(); if(e){ G.las=lasNew(e); G.las.kill=G.lasKill; G.lasKill=0; const c=G.lasCarry; if(c){ G.las.hold=c.hold; G.las.age=c.age; } G.lasCarry=null; Music.place(true); } } }
   lasSlew(dt);   /* build 379: swing to the target and lock first */
   if(G.las&&G.las.on) lasBurn(G.las,dt,1);
   if(G.las&&G.las.on){ G.lasH=(G.lasH||0)+dt/LAS_OH_RUN; if(G.lasH>=1){ lasOverheat(); return; } } else if(!G.las&&G.lasT<=0) G.lasH=Math.max(0,(G.lasH||0)-dt*bdK()/LAS_OH_COOL);   /* build 369: overheat; the short lock between targets doesn't cool it, only real idle time */
@@ -6304,7 +6308,7 @@ function drawBeam(b,k){
   ctx.restore();
 }
 function drawLaser(){ if(!hasTool('laser')) return; if(G.las&&G.las.on) drawBeam(G.las,1); if(G.las2&&G.las&&G.las.on&&!(G.las2.w<LAS_SETTLE)) drawBeam(G.las2,0.6);
-  if(G.las&&!G.las.on&&G.las.e&&!G.las.e.dead){ const e=G.las.e, u=clamp(G.las.aim/LAS_SETTLE,0,1); ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=C.magenta; ctx.lineWidth=1.6; ctx.globalAlpha=0.5+0.4*u;
+  if(G.las&&!G.las.on&&G.las.e&&!G.las.e.dead&&(G.las.hold||0)>=LAS_SETTLE){ const e=G.las.e, u=clamp(1-Math.abs(lasWant(e)-(G.lasA||0))/0.8,0,1);   /* build 398: ring only while it turns */ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=C.magenta; ctx.lineWidth=1.6; ctx.globalAlpha=0.5+0.4*u;
     ctx.beginPath(); ctx.arc(e.x,e.y,e.r+22-12*u,0,6.2832); ctx.stroke(); for(let i=0;i<4;i++){ const a=i*1.5708+G.time*2, r0=e.r+26-12*u; ctx.beginPath(); ctx.moveTo(e.x+Math.cos(a)*r0,e.y+Math.sin(a)*r0); ctx.lineTo(e.x+Math.cos(a)*(r0+7),e.y+Math.sin(a)*(r0+7)); ctx.stroke(); } ctx.restore(); }   /* build 379: lock ring while it swings */
   const b=G.las; if(b&&b.ref&&b.e&&!b.e.dead){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=C.magenta; ctx.lineCap='round';
     for(const m of b.ref){ if(m.dead) continue; ctx.globalAlpha=0.55; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(b.e.x,b.e.y); ctx.lineTo(m.x,m.y); ctx.stroke(); } ctx.restore(); }   /* Refraction */
@@ -9599,7 +9603,7 @@ function startLevel(n,world,elite){
   G.wb=WHEELBY[P.wb]&&P.wb!=='rev'?P.wb:''; P.wb='';   /* build 293: the boost won on the wheel is used on this run */
   G.wd=WORLDS.find(w=>w.id===(world||P.world))||WORLDS[0]; applySkin(G.wd.id); G.elite=!!elite; UI.elite=G.elite;
   G.n=n; G.band=(G.wd.bal&&G.wd.bal[n])||LVBAL[n]||1; G.hpS=hpScale(n)*(G.elite?ELITE_HP(n):G.band)*upHp(n)*(G.wd.hp||1)*TUNE.field*TUNE.hp*LATE_HP(n)*(1+TOPX/OZ_Y); G.spS=(1+DX(n)*0.01)*TUNE.speed*LATE_SP(n); G.NW=waveCount(n); G.wave=0; G.endless=!!G.endlessNext; G.endlessNext=false; G.eaGot=[]; if(G.endless){ G.elite=false; UI.elite=false; G.NW=ENDLESS_NW; }   /* build 280 */
-  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0)*wbX('hull'); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.lasH=0; G.lasOH=false; G.lasOHn=0; G.lasA=null; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
+  G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0)*wbX('hull'); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.lasH=0; G.lasOH=false; G.lasOHn=0; G.lasA=null; G.lasCarry=null; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart(); rlStart(); if(G.wb) G.rl.wb=G.wb;   /* run log: the wheel boost this run had (wb) */
   lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.pbeam=null; G.flakT=0; G.vic=0; G.vcont=null; G.debris=[]; G.sovM=null; G.sunT=0; G.sunW=undefined; G.spores=[]; G.mites=[]; G.miteHeatT=0; G.pods=0; G.bio=[]; G.bioN=0; G.bioK=0; G.w2hp=undefined; G.shY=undefined; G.carA=0; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
   { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?MUTX.armHp:pf.mut==='dense'?MUTX.denseHp:pf.mut==='swift'?MUTX.swiftHp:1)*(pf.mut2==='swift'?MUTX.swiftHp:1)*(!G.elite&&pf.mut?(MUTX.lvHp[n]||1):1); G.mutSp=(pf.mut==='swift'?MUTX.swiftSp:1)*(pf.mut2==='swift'?MUTX.swiftSp:1); }
@@ -11966,14 +11970,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 397</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 398</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=397; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=398; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

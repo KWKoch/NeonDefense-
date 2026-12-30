@@ -243,6 +243,23 @@ async function runDevice(d, url, expectBuild) {
     await page.evaluate(() => { const G = __rr.G; G.las = null; G.lasT = 0.6; }); await page.waitForTimeout(120); await shot(page, '04h-laser-charging');
     await page.evaluate(() => { const G = __rr.G; G.las = null; G.las2 = null; delete G.tools.laser; });
     chk('laser beam leaves the mouth of its focusing bell', !lzOk, lzOk);
+    // build 398 (Keith, Dec 30 2026: "Laser is still retargetting inside .5sec", picked "Emitter holds still"): at 1x speed, in real time, the laser kills a
+    // mob and moves to the next one. The emitter must hold still for the wait and the beam must not reach the next mob before 0.5 s after the kill.
+    const lzT = await page.evaluate(() => new Promise(res => { try { const R = __rr, G = R.G; G.speed = 1; G.tools.laser = true; G.las = null; G.las2 = null; G.lasOH = false; G.lasH = 0;
+      for (const e of G.enemies) if (!e.dead) { e.hp = Math.min(e.hp, 50); }
+      const A = R.spawn('rock', 150, 300, { cr: 0 }), B = R.spawn('rock', 470, 330, { cr: 0 }); for (const e of [A, B]) { e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e7; e.res = { k: 1, b: 1, e: 1 }; }
+      A.hp = A.maxhp = 2e7; G.las = R.lasNew(A); G.lasT = 0; const t0 = performance.now(); let kill = 0, a0 = 0, turn = 0, on = 0, out = {};
+      const tick = () => { const now = performance.now(), b = G.las;
+        if (!kill && b && b.on && b.e === A && now - t0 > 300) { A.hp = 1; }
+        if (!kill && A.dead) { kill = now; a0 = G.lasA; }
+        if (kill && !turn && Math.abs(G.lasA - a0) > 0.01) turn = now;
+        if (kill && b && b.on && b.e !== A) { on = now; out = { turn: Math.round(turn - kill), beam: Math.round(on - kill), tgt: b.e === B ? 'B' : b.e.type }; }
+        if (on) { A.dead = true; B.hp = 0; B.dead = true; G.las = null; delete G.tools.laser; return res(out); }
+        if (now - t0 > 8000) { delete G.tools.laser; return res({ err: kill ? 'no new beam' : 'no kill' }); }
+        requestAnimationFrame(tick); };
+      requestAnimationFrame(tick); } catch (e) { res({ err: e.message }); } }));
+    console.log('LASER-RETARGET ' + JSON.stringify(lzT));
+    if (await page.evaluate(() => (__rr.G.las, true) && __rr.LAS_SETTLE >= 0.5)) chk('after a kill the laser holds still, then reaches the next mob no sooner than 0.5 s (real time, 1x)', !lzT.err && lzT.beam >= 500 && (!lzT.turn || lzT.turn >= 480), JSON.stringify(lzT));
     // build 230: spaceships stop just above the ozone and fire at the city (screenshot for review)
     const shOk = await page.evaluate(() => { try { const R = __rr, G = R.G; G.teachQ = []; const ms = [];
       for (const [ty, x] of [['dart', 140], ['brute', 300], ['shield', 460]]) { const e = R.spawn(ty, x, R.ozY(x) - 30, { cr: 0 }); e.hp = e.maxhp = 1e7; ms.push(e); }

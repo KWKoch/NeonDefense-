@@ -1181,6 +1181,11 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Dec 30 2026, build 394: Keith: "Laser is still retargetting inside .5sec". Every main-beam retarget already waited at least 0.5 s of game time
   (a level 20 sim: 164 retargets, none under 0.5 s). The Split Beam card's second beam jumped to each new target instantly; it now waits LAS_SETTLE too.
   The wait counts game time, so at the 2x and 3x speed button it lasts 0.25 s and about 0.17 s on screen.
+  Dec 30 2026, build 398: asked whether the wait should count real time, the emitter should hold still first, or both, Keith picked "Emitter holds
+  still". On every new target the emitter now holds still for LAS_SETTLE (0.5 s, game time) with no lock ring, then swings and fires as soon as it lines
+  up. If that mob dies or leaves before the beam fires, the next pick keeps the hold already served, so the emitter never stands still longer than the
+  wait. Keith plays at 1x. Sims (laser path, build 395 -> 396): level 10 wins 23 -> 14 of 40, laser damage per run -24%; level 15 3 -> 5 of 20; level 18
+  3 -> 0 of 20. Not retuned (Keith's call).
 
 - **No award is a percentage (Dec 30 2026, build 381).** Keith: "Change the win rate achievements percents aren't a good metric for any achievement.
   Let's make them win totals". The four Underdog win-rate awards are now win totals: win 1,000 (Bronze), 8,000 (Silver), 30,000 (Gold) and 75,000
