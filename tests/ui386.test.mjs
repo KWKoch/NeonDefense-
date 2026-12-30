@@ -31,4 +31,7 @@ t('Card previews: every weapon card draws without an error and the four evolutio
 t('No "round" left in card names, card text or skin names',()=>{
   for(const c of R.CARDS){ assert(!/\bRounds?\b/i.test(c.name),c.name); if(c.txt) assert(!/\brounds?\b/i.test(c.txt(1)),c.id+': '+c.txt(1)); }
   R.UI.nav='shop'; R.UI.stab='skins'; R.renderArmory(); assert(!/\bRounds?\b/i.test(d.getElementById('content').textContent),'skins tab'); R.UI.stab=''; });
+t('Build 392: the talent upgrade popup shows only what the upgrade does, its cost and Upgrade; before and after never read the same',()=>{
+  for(const u of R.UPS){ const h=html(R.lineBuyHtml(u)).textContent; assert(!/notch|more level|ultimate/i.test(h),u.id+': '+h);
+    for(let l=0;l<u.max;l++){ const [a,b]=R.upTxt(u,l).split(' <em>\u2192</em> '); assert.notEqual(a,b,u.id+' level '+l+' reads '+a+' both sides'); } } });
 console.log('PASS ui386 ('+n+' checks)'); process.exit(0);

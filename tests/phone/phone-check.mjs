@@ -429,6 +429,11 @@ async function runDevice(d, url, expectBuild) {
     // build 388 (Keith: "Oversized crystal in the upgrade don't need the crystal image"): a talent line's upgrade panel is the explainer, have/need and Upgrade
     await scr('388-upgrade-panel', () => { const R = __rr; R.UI.tn = ''; R.UI.uc = R.TREE.turret.lines[0]; R.renderArmory(); });
     { const v = await page.evaluate(() => { const p = document.querySelector('.tpanel'); if (!p) return 'no upgrade panel'; const big = [...p.querySelectorAll('svg,img,canvas')].find(e => e.getBoundingClientRect().height > 40); return big ? 'a picture ' + Math.round(big.getBoundingClientRect().height) + ' px tall' : ''; }); chk('Upgrade panel has no oversized picture', !v, v); }
+    // build 392 (Keith: "Just what the upgrade does. And make the flyover as small as possible while maintaining readability")
+    await scr('392-upgrade-panel', () => {});
+    { const v = await page.evaluate(() => { const p = document.querySelector('.tpanel'); if (!p) return 'no upgrade panel'; const r = p.getBoundingClientRect(), t = p.textContent, b = p.querySelector('.ubuy').getBoundingClientRect(), fs = parseFloat(getComputedStyle(p.querySelector('.uv')).fontSize);
+      const bad = []; if (/notch|more level|ultimate/i.test(t)) bad.push('notch text'); if (r.height > 150) bad.push(Math.round(r.height) + ' px tall'); if (b.height < 36) bad.push('button ' + Math.round(b.height) + ' px'); if (fs < 13) bad.push('text ' + fs + ' px'); return bad.join('; '); });
+      chk('Upgrade popup is small, readable and has no notch text', !v, v); }
     await page.evaluate(() => { __rr.UI.tn = ''; __rr.UI.nav = 'shop'; __rr.UI.stab = ''; __rr.renderArmory(); });
     // build 239: season pass boosts wait in the Shop with a Turn on button; an active one counts down in real time
     await scr('06c-shop-boosts', () => { const P = __rr.P; P.binv = { dmg25: 1, vmech4: 2 }; P.bact = { dmg15: Date.now() + 47 * 60000 }; P.rev = 2; P.cu = Object.assign(P.cu || {}, { elance: 1 }); __rr.UI.nav = 'shop'; __rr.UI.stab = 'boosts'; __rr.renderArmory(); const c = [...document.querySelectorAll('.card .cn')].find(x => /Boosts and rewards/.test(x.textContent)); if (c) c.closest('.card').scrollIntoView({ block: 'start' }); });

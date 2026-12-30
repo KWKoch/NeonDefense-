@@ -95,6 +95,12 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 392: the talent upgrade popup is small and says only what the upgrade does (Dec 30 2026)
+Keith: "On talent upgrades, don't give the text that says notch how how many levels until ultimate or anything. Just what the upgrade does. And make the
+flyover as small as possible while maintaining readability". The popup holds the line's name, what it does now and after the upgrade, the crystal cost
+(have/need) and the Upgrade button on one row. No notch or "levels until" text. When the before and after would read the same at one decimal, the popup adds
+a digit so the change shows. Test: ui386, phone check step 392-upgrade-panel.
+
 ## Build 388: the upgrade panel has no crystal picture (Dec 30 2026)
 Keith: "Oversized crystal in the upgrade don't need the crystal image just need to upgrade explainer and cost and commit button". A talent line's upgrade
 panel shows the explainer, have/need and the Upgrade button, nothing else (the cartoon crystal icon had no size there and filled the panel). Test: ui386,
