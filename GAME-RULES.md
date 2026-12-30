@@ -1224,3 +1224,11 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Dec 30 2026, build 389 (Keith: "Still have level text that explains the mobs instead of the plot. Review all levels and fix."): every level's line under
   Battle tells the Camp Armstrong story (STORY.belt, one line for each of the 80 levels, elite included). No level line explains mobs, twists or bosses;
   players learn those by playing. A new level gets a story line, never a mob brief. tests/story318.test.mjs checks all 80, normal and elite.
+- Dec 30 2026, build 393 (Keith: "Lv 20 boss needs to drop rocks from top of screen if players are to have a chance to break them up. Also, breaking them up
+  should count towards the boss encounter health"): the Rock Hauler tows, hooks and drops every massive rock from the top of the screen the player sees
+  (HAUL_TOP is measured from the screen top, -TOPX), on any phone height, and the tow time only runs once it is up there. On a tall phone it used to drop
+  them from below the extra sky, about halfway to the ozone. It glides up and down with capped speed and acceleration (HAUL_GLIDE), never jumping, and never
+  slides along the bottom. Its boss bar is the whole encounter: the ship plus every massive rock and all the pieces each breaks into, so every hit on a rock
+  or piece drains the bar; a mark shows where each rock ends (elite: also the 40% hook and the fourth rock). A piece that reaches the city leaves the bar.
+  While an elite Hauler hauls its fourth rock it only flings gravel (no rams or flung rocks), as in its other rock phases. Ship and rock health are
+  unchanged. tests/haul393.test.mjs and the phone check's 18-hauler-rock-top step check it.

@@ -125,3 +125,6 @@ jobs:
       # build 360: 7-day daily bonus (replaced the daily chest)
       - run: node tests/login360.test.mjs
         if: success() || failure()
+      # build 393: the Rock Hauler drops its rocks from the top of the screen; its boss bar counts the rocks
+      - run: node tests/haul393.test.mjs
+        if: success() || failure()

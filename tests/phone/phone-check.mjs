@@ -484,6 +484,18 @@ async function runDevice(d, url, expectBuild) {
       const r = b.getBoundingClientRect(); return r.bottom > innerHeight + 1 ? 'award list below the screen' : ''; });
     chk('build 390: no award pop-up in a match; the win screen lists it and fits', !res389, res389);
     await page.evaluate(() => __rr.toArmory());
+    // build 393 (Keith: "Lv 20 boss needs to drop rocks from top of screen if players are to have a chance to break them up. Also, breaking them up should count
+    // towards the boss encounter health"): the Rock Hauler drops its massive rock from the top of this phone's screen, and the boss bar drains as the rock breaks
+    await scr('18-hauler-rock-top', () => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(20, 'belt', false); const G = R.G; G.teachQ = [];
+      const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.enemies.length = 0; R.startWave(G.NW); for (const ev of G.events) ev.fn(); G.events = []; G.nextT = 1e9; G.hp = G.maxHp;
+      const b = G.boss; let i = 0; while (b && !(b.hq >= 1) && i < 30 * 30) { if (G.state !== 'playing') { G.teachQ = []; G.state = 'playing'; } R.update(1 / 30); i++; }
+      const gi = G.enemies.find(e => !e.dead && e.gr === 3 && e.hr === 1); window.__h392 = !b ? 'no boss' : b.bk !== 'haul' ? 'boss is ' + b.bk : !gi ? 'no rock dropped' : '';
+      if (gi) { window.__h392top = { top: Math.round(gi.y - gi.r), screenTop: -R.TOPX, f0: R.bossBarF(b) }; R.killEnemy(gi, true); for (const p of G.enemies.filter(e => !e.dead && e.hr === 1 && e.gr === 2).slice(0, 1)) R.killEnemy(p, true);
+        window.__h392top.f1 = R.bossBarF(b); for (let k = 0; k < 6; k++) R.update(1 / 30); } G.speed = 1; });
+    const h392 = await page.evaluate(() => { if (window.__h392) return window.__h392; const h = window.__h392top; if (!(h.top < h.screenTop + 110)) return 'rock top ' + h.top + ' vs screen top ' + h.screenTop;
+      if (!(h.f1 < h.f0)) return 'bar did not drop as the rock broke: ' + h.f0 + ' -> ' + h.f1; return ''; });
+    chk('build 393: the Hauler drops its rock from the top of the screen and breaking it drains the boss bar', !h392, h392 || JSON.stringify(await page.evaluate(() => window.__h392top)));
+    await page.evaluate(() => __rr.toArmory());
     // build 270 (Keith: "Move account controls to the settings button"): Reset progress and the account live in Settings; the Arsenal keeps only the test Demo ad
     chk('test build: Arsenal shows no account, reset or demo controls (they live in Settings)', await page.evaluate(() => !document.querySelector('#content [data-act="reset"], #content [data-acct], #content .foot [data-act="ad"]')));
     await scr('13-settings', () => { const g = document.getElementById('gearBtn'); g.click(); if (!document.getElementById('orb')) g.click(); });
