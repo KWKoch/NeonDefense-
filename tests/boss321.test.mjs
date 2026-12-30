@@ -16,7 +16,7 @@ await t('every chapter boss has three phases, in order, at two thirds and one th
   for(const lv of [10,20,30,40,50,60,70,80].filter(l=>R.BOSS_OF.belt[l]!=='haul')){ const G=bossFight(lv,'belt'); const b=G.boss; tick(6); assert(b.armed,'armed '+lv); assert.equal(R.BOSS_ST[b.bk].length,3,b.bk);
     assert.equal(b.st,0); b.hp=b.maxhp*0.65; tick(0.1); assert.equal(b.st,1,b.bk+' phase 2'); assert(b.wind>0,'it pauses as the phase starts');
     b.hp=b.maxhp*0.32; tick(0.1); assert.equal(b.st,2,b.bk+' phase 3'); }
-  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(6); assert.equal(R.BOSS_ST.haul.length,4); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.st,0,'build 344: the Hauler\'s phases follow its rocks, not its health');
+  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(6); assert.equal(R.BOSS_ST.haul.length,R.HAUL_ROCKS+1); b.hp=b.maxhp*0.45; tick(0.1); assert.equal(b.st,0,'build 344: the Hauler\'s phases follow its rocks, not its health');
 });
 await t('each phase attacks faster, and the final push below 10% faster again', async()=>{
   const G=bossFight(10,'belt'); const b=G.boss; tick(6); b.wind=0; b.t1=100; R.bossAI(b,1); const r0=100-b.t1;
@@ -60,10 +60,10 @@ await t('every boss runs its whole fight, through all phases and the final push,
   assert.deepEqual(errs,[]);
 });
 await t('an elite Hauler, once exposed, hooks a fourth massive rock at 40% and shields itself until that rock is gone (build 344)', async()=>{
-  const G=bossFight(LB().haul,'belt',true); const b=G.boss; tick(6); b.hph='ship'; b.hq=3; b.rk=0; b.ph=3; b.st=3; b.hp=b.maxhp*0.35; tick(0.2); assert.equal(b.hph,'hook'); assert(b.ab.hook);
-  let s=0; while(b.hph!=='wait'&&s<10){ tick(0.5); s+=0.5; } assert.equal(b.hq,4); assert(G.enemies.some(e=>!e.dead&&e.type==='chunk'&&e.gr===3&&e.hr===4),'fourth drop');
+  const G=bossFight(LB().haul,'belt',true); const b=G.boss; tick(6); b.hph='ship'; b.hq=R.HAUL_ROCKS; b.rk=0; b.ph=R.HAUL_ROCKS; b.st=R.HAUL_ROCKS; b.hp=b.maxhp*0.35; tick(0.2); assert.equal(b.hph,'hook'); assert(b.ab.hook);
+  let s=0; while(b.hph!=='wait'&&s<10){ tick(0.5); s+=0.5; } assert.equal(b.hq,R.HAUL_ROCKS+1); assert(G.enemies.some(e=>!e.dead&&e.type==='chunk'&&e.gr===3&&e.hr===R.HAUL_ROCKS+1),'spare rock drop');
   const h0=b.hp; R.hurt(b,100,'k',false,false,'turret'); assert.equal(b.hp,h0,'shielded again');
-  for(const e of G.enemies.filter(e=>e.hr===4)) e.dead=true; tick(0.5); assert.equal(b.hph,'ship','exposed again, and only one spare rock');
+  for(const e of G.enemies.filter(e=>e.hr)) e.dead=true;   /* every piece, the first rock's too (it dropped before the test forced the ship phase) */ tick(0.5); assert.equal(b.hph,'ship','exposed again, and only one spare rock');
 });
 await t('build 323: bosses show no tips: no narration, no callouts, no stance name on the health bar, no new-enemy card', async()=>{
   for(const lv of ['haul','cmd','prism','dread','lev','sov'].map(k=>LB()[k])){ const G=bossFight(lv,'belt'); const b=G.boss; const ban=w.document.getElementById('banner'); if(ban) ban.innerHTML='';

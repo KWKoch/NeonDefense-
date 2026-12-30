@@ -1242,3 +1242,12 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   or piece drains the bar; a mark shows where each rock ends (elite: also the 40% hook and the fourth rock). A piece that reaches the city leaves the bar.
   While an elite Hauler hauls its fourth rock it only flings gravel (no rams or flung rocks), as in its other rock phases. Ship and rock health are
   unchanged. tests/haul393.test.mjs and the phone check's 18-hauler-rock-top step check it.
+- Dec 30 2026, build 397 (Keith: "Look at the recent boss run. It was tedious. Make it two massive rocks and push the pace a bit"; on the plan: "Add more
+  debris during rock fight to make it harder but keep the shortened time. Also the last phase make him hover higher but push the debris volume so that it's
+  a fight to balance burning down the boss with protecting against debris"). His build 393 level 20 run took 22.8 minutes; a sim replay of his setup put
+  the boss at 16-18 of them. The Rock Hauler now brings two massive rocks, then the ship (elite: one spare rock at 40%). The next rock is hooked once the
+  current rock's big pieces are broken (HAUL_NEXT_GR), so its last fragments overlap the new rock; the ship is exposed only when every piece is gone.
+  Tow and hook 1.5 s each. Health: ship BOSS_HPX.haul 6.5 -> 1.9, rock HAUL_MASS_HP 0.09 -> 0.14 of the ship's (each rock about 45% of its old health).
+  Debris (HAUL_DEB): rock phases throw 3 gravel every 3 s (was 2 every 6 s); exposed, the ship hovers HAUL_SHIP_Y (150) below the screen top on any
+  phone and throws 2 slower gravel every 3 s plus a rock every 4.5 s, and still rams. Sims: his setup (aim 1.2) boss fight 5.0-9.1 min, median 6.7, 7/7
+  wins; the average player's level 20 17/30 (was 12/30). Elite 20 was not retuned. tests/haul393.test.mjs checks it.

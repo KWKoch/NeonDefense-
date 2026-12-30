@@ -42,7 +42,7 @@ await t('the Prism Warden resists one damage kind at a time and turns it on a ti
   tick(R.PRISM_ROT[0]+3); assert(b.pc>0,'turned'); const kk=R.PRISM_K[['pk','pb','pe'][b.pc]]; for(const q of ['k','b','e']) assert(q===kk?b.res[q]<0.5:b.res[q]>1,'resists '+kk+' now: '+JSON.stringify(b.res));
 });
 await t('build 344: the Rock Hauler tows in three massive rocks from near the top, each 5x the Splitter, slower by its size, then is exposed', async()=>{
-  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(6); assert.equal(b.bk,'haul'); assert.equal(b.rk,3); assert.equal(R.BOSS_ST.haul.length,4);
+  const G=bossFight(LB().haul,'belt'); const b=G.boss; tick(1.5); assert.equal(b.bk,'haul'); assert.equal(b.rk,3); assert.equal(R.BOSS_ST.haul.length,R.HAUL_ROCKS+1); assert.equal(R.HAUL_ROCKS,2,'build 397: two massive rocks');
   for(let q=1;q<=R.HAUL_ROCKS;q++){
     let s=0; while(b.hph!=='wait'&&s<30){ tick(0.5); s+=0.5; } assert.equal(b.hph,'wait','rock '+q+' dropped'); assert.equal(b.hq,q); assert(b.y<=R.HAUL_TOP+4,'it sits near the top');
     const gi=G.enemies.find(e=>!e.dead&&e.type==='chunk'&&e.gr===3&&e.hr===q); assert(gi,'massive rock falls'); assert.equal(gi.r,5*R.MOB.chunk.r,'five times the Splitter');
@@ -51,9 +51,10 @@ await t('build 344: the Rock Hauler tows in three massive rocks from near the to
     R.killEnemy(gi,true); const big=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===2&&e.hr===q); assert.equal(big.length,3,'3 big rocks'); assert(big[0].vy>gi.vy*1.5,'halves fall faster');
     R.killEnemy(big[0],true); const mid=G.enemies.filter(e=>!e.dead&&e.type==='chunk'&&e.gr===1&&e.hr===q); assert.equal(mid.length,2,'2 medium'); assert(mid[0].vy>big[1].vy,'smaller still faster');
     const n0=G.enemies.filter(e=>!e.dead&&e.type==='small'&&e.hr===q).length; R.killEnemy(mid[0],true); assert.equal(G.enemies.filter(e=>!e.dead&&e.type==='small'&&e.hr===q).length,n0+2,'2 small fragments');
-    tick(1); assert.equal(b.hph,'wait','next rock waits until every piece is gone');
+    tick(1); if(q<R.HAUL_ROCKS){ assert.equal(b.hph,'wait','next rock waits while a big piece is still up'); for(const e of G.enemies.filter(e=>!e.dead&&e.hr===q&&(e.gr|0)>=2)) e.dead=true; tick(0.1); assert.notEqual(b.hph,'wait','build 397: the next rock is hooked once the big pieces are gone, fragments still falling'); }
+    else { assert.equal(b.hph,'wait','the ship stays shielded until every piece is gone'); }
     for(const e of G.enemies.filter(e=>e.hr===q)) e.dead=true; tick(0.2); }
-  let s=0; while(b.hph!=='ship'&&s<10){ tick(0.5); s+=0.5; } assert.equal(b.hph,'ship','exposed after the third rock'); assert.equal(b.st,3);
+  let s=0; while(b.hph!=='ship'&&s<10){ tick(0.5); s+=0.5; } assert.equal(b.hph,'ship','exposed after the last rock'); assert.equal(b.st,R.HAUL_ROCKS);
   const h0=b.hp; R.hurt(b,50,'k',false,false,'turret'); assert(b.hp<h0,'the exposed ship takes damage');
 });
 await t('rail hits crack the Leviathan\'s armored head and the Dreadnought\'s plates', async()=>{
