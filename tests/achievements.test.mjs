@@ -149,10 +149,10 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   vm.runInContext('stBackfill()',ctx); // idempotent
 }
 
-// 9. one big unlock burst collapses to a single toast
+// 9. one big unlock burst in a match: nothing pops up, every unlock waits (build 389)
 {
-  reset(); Object.keys(A.MOB).forEach(k=>fight(k,true)); A.achCheck(true);   /* build 382: surveys need kills */
-  assert(A.achQ.length<=1,'burst collapsed, queue='+A.achQ.length);
+  reset(); A.G.state='playing'; Object.keys(A.MOB).forEach(k=>fight(k,true)); A.achCheck(true);   /* build 382: surveys need kills */
+  assert(A.achQ.length>=4,'build 389: in a match every unlock waits for the results screen, queue='+A.achQ.length); A.achQ.length=0; delete A.G.state;
   assert(Object.keys(A.stOf().ach).length>=4,'burst still records every unlock');
 }
 

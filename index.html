@@ -1229,6 +1229,10 @@ body.vec #armory .pvwrap .btn.go.pvgo{border-color:#ff8cf0; box-shadow:0 0 22px 
 .atile .ap{display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:10px; color:var(--dim)}
 .atile .rw{display:inline-flex; align-items:center; gap:2px; color:var(--gemc); white-space:nowrap}
 .atile .rw.done{color:var(--dim)}
+.achres{margin:8px auto 2px; padding:8px 10px; max-width:320px; border:1px solid color-mix(in srgb,#ffc400 55%,transparent); border-radius:12px; background:rgba(255,196,0,.06)}
+.achres .ach{display:flex; align-items:center; justify-content:center; gap:6px; font-weight:700; color:#ffc400; font-size:13px; margin-bottom:4px}
+.achres .acr{display:flex; align-items:center; gap:8px; font-size:13px; padding:2px 0} .achres .acr.more{color:var(--dim); justify-content:center}
+.achres .note{text-align:center; margin-top:4px}
 .atile.wait{box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}
 .atile .aclaim{justify-self:stretch; display:flex; justify-content:center; align-items:center; gap:6px; padding:5px 8px; font-size:12px; --c:#ff2bd6}
 .aclaimall{display:flex; justify-content:center; align-items:center; gap:6px; width:100%; margin:0 0 8px; --c:#ff2bd6}
@@ -3751,11 +3755,21 @@ function achCheck(force){
   achDirty=false; achLast=now; achRetier();
   const st=stOf(), AG={}, ag=w=>AG[w]||(AG[w]=agg(w)); let got=false;
   for(const d of achList()){ if(st.ach[d.id]) continue; let r; try{ r=d.fn(ag(d.wid)); }catch(e){ continue; } if(r&&r.done){ st.ach[d.id]=now; achQ.push(d); got=true; } }   /* build 377: the reward waits for a Claim tap in Codex > Awards */
-  if(achQ.length>3){ const n=achQ.length, tier=Math.max.apply(null,achQ.map(x=>x.tier)); achQ=[{icon:'eye',tier:tier,name:n+' achievements unlocked'}]; }
   if(got){ try{ save(); }catch(e){} achShow(); }
 }
+/* Build 389 (Keith, Dec 30 2026: "Achievements should not be shown during a match show them in post match screen"): an award unlocked in a match waits
+   in achQ, with no pop-up, and the results screen (win, loss or endless) lists it (achResHtml). Pop-ups only ever show on the menus. */
+const achHold=()=>typeof G!=='undefined'&&G.state!=='armory';
+function achResHtml(){
+  const L=achQ.splice(0).filter(d=>d&&TIER[d.tier]); if(!L.length) return '';
+  const top=L.slice().sort((a,b)=>b.tier-a.tier).slice(0,4), more=L.length-top.length;
+  return '<div class="achres"><div class="ach">'+ico('pow',14)+' Award'+(L.length>1?'s':'')+' unlocked</div>'
+    +top.map(d=>'<div class="acr"><span class="rtag" style="--g:'+TIER[d.tier].c+'">'+TIER[d.tier].n+'</span><b>'+d.name+'</b></div>').join('')
+    +(more>0?'<div class="acr more">and '+more+' more</div>':'')+'<div class="note">Claim the rewards in Codex › Awards.</div></div>';
+}
 function achShow(){
-  if(achBusy||!achQ.length||typeof document==='undefined') return;
+  if(achBusy||!achQ.length||typeof document==='undefined'||achHold()) return;
+  if(achQ.length>3){ const n=achQ.length, tier=Math.max.apply(null,achQ.map(x=>x.tier)); achQ=[{icon:'eye',tier:tier,name:n+' achievements unlocked'}]; }
   const d=achQ.shift(), t=TIER[d.tier]; achBusy=true;
   if(!achEl){ achEl=document.createElement('div'); achEl.id='achToast'; achEl.setAttribute('role','status'); document.body.appendChild(achEl); }
   achEl.style.setProperty('--c',t.c);
@@ -9563,6 +9577,7 @@ function win(){
     +'<div class="stat1"><span style="color:var(--red)" title="Base health left">'+ico('heart',16)+Math.round(frac*100)+'%</span>'
     +(!el&&perfect?'<span style="color:var(--fg)" title="Perfect">'+ico('pow',16)+(hadPerf?' Perfect':' Elite unlocked')+'</span>':'')+'</div>'
     +(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')
+    +achResHtml()   /* build 389 */
     +enLine()
     +(welcomeReady()?'<div class="note" style="color:#ffc400;text-align:center;margin-top:6px"><b>Tester welcome package unlocked.</b> '+WELCOME.gems+' gems, '+welcomeCry()+' crystals, full energy'+(SEASON.free.indexOf(seasonNo())>=0?' and Season '+seasonNo()+' premium':'')+'.</div>':'')
     +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(bonusAmt(G.lastGot)?'<button class="btn dbl" data-o="bonus" type="button">'+ico('crystal',16)+' Bonus crystals '+(adFree()?'':'<small>(watch ad)</small>')+'</button>':'')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
@@ -9656,6 +9671,7 @@ function gameOver(){
   rlEnd('loss'); save();
   overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 fell on wave '+G.wave+' of '+G.NW+'</p>'
     +lossProgHtml(done,G.NW,prevB,newB,ffs,(pr.ff||{})[bk]|0,G.elite)+dropsHtml(got)+closerHtml(got,gem+ffg)
+    +achResHtml()   /* build 389 */
     +enLine()
     +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow">'+((+P.rev||0)>0?'<button class="btn dbl" data-o="revtok" type="button">'+ico('heart',16)+' Use revive token <small>('+P.rev+' left)</small></button>':'')+'<button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(adFree()?'':'<small>(watch ad)</small>')+'</button>'+ofrLossHtml()+'</div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
   overlay.hidden=false; focusFirst();
@@ -9692,7 +9708,7 @@ function ovAct(b,o){
   else if(o==='welcome'){ toArmory(); claimWelcome(); }
 }
 function toArmory(){ setTimeout(wantReward,0); achCheck(true);
-  UI.nav='battle'; G.state='armory'; overlay.hidden=true; $('shop').hidden=true; Music.setIntensity(0); Music.menu();
+  UI.nav='battle'; G.state='armory'; setTimeout(achShow,400);   /* build 389: an award from a quit match pops up on the menu */ overlay.hidden=true; $('shop').hidden=true; Music.setIntensity(0); Music.menu();
   P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS)); renderArmory(); showView('armory'); setTimeout(ofrAfterLevel,600);
 }
 
@@ -10784,7 +10800,7 @@ function endlessOver(){
   if(G.rl) G.rl.ex=1; rlEnd('loss'); logEv('endless',done+' '+wid); save();
   if(nb&&done>0&&window.RRcloud&&RRcloud.lbPost){ const sk=(skinP().t)||'std'; RRcloud.lbPost(wid,Object.assign({name:lbName(),score:done,wave:done,ts:Date.now(),sk:sk},vipName()?{vip:vipName()}:{})).then(()=>lbFetch(true)).catch(()=>{}); }
   overlay.innerHTML='<div class="ovb"><h1>Endless run over</h1><p class="sub">'+done+' wave'+(done===1?'':'s')+' cleared</p>'
-    +'<div class="stat1"><span>'+(nb?'<em>New best</em>':'Best: '+prev)+'</span></div>'+dropsHtml(got)+gemLine(gem)+(eaGot.length?'<div class="stat1" style="color:#e6f4ff">'+eaGot.join(' and ')+' unlocked</div>':'')+(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')+enLine()+'</div>'
+    +'<div class="stat1"><span>'+(nb?'<em>New best</em>':'Best: '+prev)+'</span></div>'+dropsHtml(got)+gemLine(gem)+(eaGot.length?'<div class="stat1" style="color:#e6f4ff">'+eaGot.join(' and ')+' unlocked</div>':'')+(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')+achResHtml()+enLine()+'</div>'
     +'<div class="ovf"><div class="obtns"><button class="btn" data-o="armory" type="button">Home</button><button class="btn big" data-o="endless" type="button">Again</button></div></div>';
   overlay.hidden=false; hudKey='';
 }

@@ -53,6 +53,9 @@ jobs:
         if: success() || failure()
       - run: node tests/claim377.test.mjs
         if: success() || failure()
+      # build 389: no award pop-up during a match; the results screen lists the match's awards
+      - run: node tests/achres389.test.mjs
+        if: success() || failure()
       # build 384: quick patrol on 3-star levels (replay pay, no bonus offer)
       - run: node tests/patrol384.test.mjs
         if: success() || failure()

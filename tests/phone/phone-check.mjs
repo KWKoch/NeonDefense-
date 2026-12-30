@@ -471,6 +471,14 @@ async function runDevice(d, url, expectBuild) {
     const ars376 = await page.evaluate(() => { __rr.UI.nav = 'arsenal'; __rr.renderArmory(); const a = { chip: !!document.querySelector('.topbar .wchip'), slots: document.querySelectorAll('#armory .lslot').length };
       __rr.UI.nav = 'codex'; __rr.renderArmory(); a.record = !!document.querySelector('[data-cx="record"]'); __rr.UI.nav = 'battle'; __rr.renderArmory(); a.chipBattle = !!document.querySelector('.topbar .wchip'); __rr.UI.nav = 'arsenal'; __rr.renderArmory(); return a; });
     chk('No menu has a world label (build 383); Arsenal has no loadout bar; Codex has no Record tab', !ars376.chip && !ars376.slots && !ars376.record && !ars376.chipBattle, JSON.stringify(ars376));
+    // build 389 (Keith: "Achievements should not be shown during a match show them in post match screen"): an award won in a match shows no pop-up,
+    // and the win screen lists it and fits the phone
+    await scr('17-results-award', () => { const R = __rr; R.startLevel(3, 'belt', false); R.G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); R.G.state = 'playing';
+      const st = R.P.st; delete st.ach['lv10@belt']; if (st.acc) delete st.acc['lv10@belt']; R.P.prog.belt.best = Math.max(R.P.prog.belt.best || 0, 10); R.achCheck(true); window.__popMid = !!(document.getElementById('achToast') || {}).classList?.contains('on'); R.win(); });
+    const res389 = await page.evaluate(() => { const b = document.querySelector('#overlay .achres'); if (!b) return 'no award list on the results'; if (window.__popMid) return 'pop-up during the match';
+      const r = b.getBoundingClientRect(); return r.bottom > innerHeight + 1 ? 'award list below the screen' : ''; });
+    chk('build 389: no award pop-up in a match; the win screen lists it and fits', !res389, res389);
+    await page.evaluate(() => __rr.toArmory());
     // build 270 (Keith: "Move account controls to the settings button"): Reset progress and the account live in Settings; the Arsenal keeps only the test Demo ad
     chk('test build: Arsenal shows no account, reset or demo controls (they live in Settings)', await page.evaluate(() => !document.querySelector('#content [data-act="reset"], #content [data-acct], #content .foot [data-act="ad"]')));
     await scr('13-settings', () => { const g = document.getElementById('gearBtn'); g.click(); if (!document.getElementById('orb')) g.click(); });
