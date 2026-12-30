@@ -29,11 +29,11 @@ await t('the laser overheats after its run time and cools before it can fire aga
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,12); G.tools={laser:true}; G.lasT=0;
   dummy(R,240,300); const RUN=R.LAS_OH_RUN, COOL=R.LAS_OH_COOL;
   assert(RUN>=6&&RUN<=12&&COOL>=1.5&&COOL<=4,'a light nerf: '+RUN+' s on, '+COOL+' s off');
-  run(R,0.1); assert(G.las,'locks on'); run(R,RUN-0.4); assert(G.las&&!G.lasOH,'still firing just before the run time'); assert(G.lasH>0.9,'meter nearly full');
+  run(R,0.1); assert(G.las,'picks a target'); for(let k=0;k<90&&!G.las.on;k++) run(R,1/30); assert(G.las.on,'locks on (build 379: after its swing)'); run(R,RUN-0.4); assert(G.las&&!G.lasOH,'still firing just before the run time'); assert(G.lasH>0.9,'meter nearly full');
   run(R,0.5); assert(G.lasOH&&!G.las,'overheated, beam off'); assert(!R.wReady('laser'),'not ready while overheated');
   assert(!R.fireWeaponAt('laser',240,300),'cannot be fired by hand while overheated');
   run(R,COOL-0.3); assert(G.lasOH&&!G.las,'still cooling');
-  run(R,0.5); assert(!G.lasOH,'cooled'); run(R,1.2); assert(G.las,'fires again');
+  run(R,0.5); assert(!G.lasOH,'cooled'); run(R,1.5); assert(G.las&&G.las.on,'fires again');
 });
 await t('the short lock between targets does not cool it; idle time does', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,12); G.tools={laser:true}; G.lasT=0;
@@ -42,7 +42,7 @@ await t('the short lock between targets does not cool it; idle time does', async
 });
 await t('the heat meter shows on the button and draws in both looks', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,12); G.tools={laser:true}; G.lasT=0; dummy(R,240,300);
-  run(R,R.LAS_OH_RUN+0.2); assert(G.lasOH); R.renderTools(); const b=w.document.getElementById('toolLaser');
+  run(R,R.LAS_OH_RUN+1.2); assert(G.lasOH); R.renderTools(); const b=w.document.getElementById('toolLaser');
   assert(b.classList.contains('oh'),'button turns red'); assert(/^HOT /.test(w.document.getElementById('lasT').textContent),'button says HOT and the cooling time');
   for(const v of [false,true]){ R.vecSet(v); assert.equal(R.VEC.on,v); R.drawDefenses(); R.lasMeter(1); }
   assert.deepEqual(errs,[]);
@@ -50,5 +50,12 @@ await t('the heat meter shows on the button and draws in both looks', async()=>{
 await t('both burning-ammo cards are offered with the laser (build 371, Keith: "put the turret burn back in")', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,10); G.tools={laser:true,mortar:true};
   assert(R.eligible(R.CARDBY.amig),'Ignite Rounds offered'); assert(R.eligible(R.CARDBY.mhot),'Hot Shells offered');
+});
+await t('build 379: the laser swings to a new target and locks before it fires (time to target)', async()=>{
+  const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,12); G.tools={laser:true}; G.lasT=0;
+  const a=dummy(R,40,300); G.lasA=1.3; run(R,1/30); assert(G.las&&!G.las.on,'no beam on the first frame'); const h0=a.hp;   /* emitter pointing far right, target far left */
+  run(R,0.15); assert(!G.las.on&&a.hp===h0,'still swinging, no damage'); for(let k=0;k<90&&!G.las.on;k++) run(R,1/30); assert(G.las.on,'locked');
+  const t1=G.las; const b=dummy(R,440,300); G.las=R.lasNew(b); run(R,1/30); assert(!G.las.on,'a new target needs a new swing');
+  assert(R.LAS_TURN>=1.5&&R.LAS_TURN<=8&&R.LAS_SETTLE>=0.05&&R.LAS_SETTLE<=0.5,'a short lag');
 });
 console.log(n+' passed'); process.exit(0);

@@ -1098,6 +1098,19 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   10 91 -> 8/10 68, 11 99 -> 9/10 74, 12 98 -> 59, 14 67 -> 8/10 18. Mortar only: 4 10/10 -> 6/10, 5 10 -> 7, 7 10 -> 2, 8 8 -> 2, 9 9 -> 0, 10 6 -> 3,
   11 10 -> 9, 12 10 -> 8, 14 10 -> 10. Known red that Keith accepted: level 4's easy band in the Rules check (16/20, needs 18; the mortar-only player
   wins 6/10). Don't loosen the check; retune level 4 only if Keith asks.
+- **Cards name the weapons they need (Dec 29 2026, build 379).** Keith: "the in run cards don't explain if there's a required weapon to have the card present".
+  Every in-run card that needs a base defense shows a line under its name, "Needs Laser" or "Needs Mortar + Laser": the card's own weapon (every card that
+  isn't the turret's or a base card) and the partner an ammo or combo card asks for. The old "Needs the Laser." opening moves to that line. Turret and base
+  cards show none. Any new weapon card gets the line too (cardNeeds reads its weapon and a "Needs the X." opening).
+- **Bonus ship teaching card (Dec 29 2026, build 379).** Keith: "The first time the bonus ship shows up it needs a teacher card to explain what it is".
+  The first bonus courier a player sees pauses the battle with a card like the new-enemy card: BONUS SHIP, Supply courier, the ship drawn as in battle, and
+  "Hit it with your turret for a free card. It never attacks, and it flies off if you miss." Once per device (P.seen.bonusShip).
+- **Laser time to target (Dec 29 2026, build 379).** Keith: "Let's also add a time to target lag for the laser". On every new target the emitter swings at
+  3 radians a second (LAS_TURN) and holds 0.15 s (LAS_SETTLE) before the beam fires; a lock ring closes on the target meanwhile. After a kill the lock takes
+  at least the old pause after a kill (lasRet, about 0.5 s), and the swing now happens inside it; a switch to a mob closing on the ozone takes only the swing
+  and settle (it was instant). Nothing burns, heats or fills the overheat meter while it swings, and it doesn't switch again until it has locked.
+  Sims (laser path, 20 runs, build 378 -> 379): level 10 wins 15 -> 14, laser damage per run -11%; level 15 13 -> 8, -19%; level 18 13 -> 4, -26%.
+  Levels 15-18 are very sensitive to any delay on those switches (even 0.1 s cut level 18 to 3-5 wins); first guesses for Keith to judge in play.
 
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
@@ -1110,6 +1123,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Build 309 tests (need jsdom): `tests/econ309.test.mjs` (steps, income, elite pay, replay drop-off, endless at 20, account level, talents in world 2, card
   locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
   `tests/world2_309.test.mjs` (world 2 rules and mechanics; replaced in build 313).
+- Build 379 (needs jsdom): `tests/cards379.test.mjs` (cards name the weapons they need). The Rules check runs it; the phone check pictures a fixed offer.
 - Build 378 (needs jsdom): `tests/early378.test.mjs` (the levels 4-14 mob raise). The Rules check runs it.
 - Build 375 (needs jsdom): `tests/mortar375.test.mjs` (dome strength by level, the mortar shells groups). The Rules check runs it.
 - Build 377 (needs jsdom): `tests/claim377.test.mjs` (nothing paid on unlock, dots, Claim and Claim all, claims saved) and `tests/achievements.test.mjs`. The Rules check runs both.
