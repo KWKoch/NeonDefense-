@@ -1751,7 +1751,7 @@ const TOOLS={
 /* Worlds: each one specialises mobs (uw = global wave a mob first appears), favoured weapons (bias on card odds) and look.
    World 1 is free. The other four are scaffolded and pay-gated (demo unlock for now). Each has its own 25 levels and progress. */
 const WORLDS=[
-  {id:'belt',  name:'Meteor Belt',  sub:'They took our envoy. Now they are coming for Camp Armstrong.',                      color:C.cyan,   price:0,gate:0,      uw:null, sig:[],                    bias:{},                       hp:1},
+  {id:'belt',  name:'Camp Armstrong',  sub:'They took our envoy. Now they are coming for Camp Armstrong.',                      color:C.cyan,   price:0,gate:0,      uw:null, sig:[],                    bias:{},                       hp:1},
   {id:'nebula',name:'Swarm Nebula', sub:'The Brood has built its nest here and attacks anything that comes close to its young.',           color:C.mint,   price:1,uw:LV({rock:1,swarm:2,dart:4,leech:6,regen:9,tender:12,phantom:15,egg:18,chunk:24,shield:30,invader:36,brute:42}),        sig:['swarm','dart'],      bias:{mine:2.2,laser:2,mortar:1.5}, hp:1.7},
   {id:'armada',name:'Iron Armada',  sub:'The Ironclad fleets gather here and build new hulls out of stolen steel.',color:C.steel,price:1,uw:LV({rock:1,shield:3,invader:5,brute:10,phantom:14,chunk:18,dart:22,tender:30,egg:36,leech:40}),      sig:['shield','invader','brute'], bias:{mortar:2.2,cryo:2,mine:1.5}, hp:2.5},
   {id:'rift',  name:'Plasma Rift',  sub:'The Wraiths live in a tear in space, where they feed on raw light.',color:C.violet, price:1,uw:LV({rock:1,dart:2,phantom:4,shield:7,swarm:10,invader:14,leech:20,regen:26,chunk:30,egg:36,tender:42}),     sig:['dart','shield'],     bias:{rail:2.2,turret:1.4,laser:1.5}, hp:3.5},
@@ -1862,7 +1862,7 @@ const DOCS={
 const CARGO=['swarm','dart','phantom','leech'], CARRIER=['brute','shield','chunk'];
 const CARGON={swarm:5,dart:3,phantom:2,leech:2};
 const THEME={rock:'Rock Field',dart:'Dart Run',swarm:'Swarm Tide',invader:'Fleet Advance',shield:'Shield Wall',phantom:'Phantom Raid',chunk:'Splitter Storm',brute:'Heavy Siege',leech:'Latcher Hunt',tender:'Hive Rising',egg:'Egg Nest',regen:'Hydra Pit'};
-const BRIEF={rock:'Meteors are falling through the Belt.',dart:'These contacts are fast and weave from side to side, which makes them hard to hit.',swarm:'Packs of tiny ships will arrive in numbers too large to count.',invader:'A fleet is marching toward the city in tight formation.',shield:'Shield drones lead squads and cover the mobs behind them with a dome.',phantom:'These ships warp in and blink from place to place, so they rarely appear where you expect.',chunk:'This level has dense rock that splits into smaller pieces when it breaks.',brute:'Heavily plated ships are coming. They are slow, and they keep advancing.',leech:'Latchers latch on at the ozone layer and drain the base, healing as they feed.',tender:'Tenders heal everything near them.',egg:'Egg sacs hover over the field and hatch swarmlings.',regen:'Hydra cells regrow quickly.'};
+const BRIEF={rock:'Meteors are falling toward the city.',dart:'These contacts are fast and weave from side to side, which makes them hard to hit.',swarm:'Packs of tiny ships will arrive in numbers too large to count.',invader:'A fleet is marching toward the city in tight formation.',shield:'Shield drones lead squads and cover the mobs behind them with a dome.',phantom:'These ships warp in and blink from place to place, so they rarely appear where you expect.',chunk:'This level has dense rock that splits into smaller pieces when it breaks.',brute:'Heavily plated ships are coming. They are slow, and they keep advancing.',leech:'Latchers latch on at the ozone layer and drain the base, healing as they feed.',tender:'Tenders heal everything near them.',egg:'Egg sacs hover over the field and hatch swarmlings.',regen:'Hydra cells regrow quickly.'};
 const WORLD_INTRO={nebula:'Welcome to the Swarm Nebula. The Brood has built its nest here, around the Hive Bloom, and it will attack anything that comes near its young.',armada:'Welcome to the Iron Armada. The Ironclad fleets gather here and build their hulls from stolen steel. They are preparing for a larger attack.',rift:'Welcome to the Plasma Rift. The Wraiths live in a tear in space and feed on raw light, and they attack anything that crosses it.',void:'Welcome to the Void Gate. The Hollow guard the way through, and they were here long before anyone else. They do not want visitors.'};
 /* build 318 (Keith, Dec 26 2026): "This is earth year 2099, our recent moon base and subsequent inter galaxy exploration has seemingly caught the attention of
    alien civilizations. We soon realize that after they capture our envoy ship, that their intentions are not peaceful. Defend the moonbase." Kept from before:
@@ -3598,7 +3598,11 @@ function achList(){
     rail:{m:["Line Up","Skewer","Rail Lord"],l:["Bullseye","Through and Through","Gauss Master"],mn:'the Railgun'},
     mortar:{m:["Lobber","Artillery Ace","Rain of Fire"],l:["Crater Maker","Siege Breaker","Hive Hammer"],mn:'the Mortar'}
   };
-  const WMK={turret:[1200,2000,2800],mine:[300,700,1200],field:[300,700,1200],chain:[300,700,1200],laser:[300,700,1200],cryo:[300,700,1200],saw:[300,700,1200],rail:[300,700,1200],mortar:[300,700,1200]},
+  /* Build 383 (Keith, Dec 30 2026: "reevaluate the weapons kill totals in a match", then "Build the kill targets"): measured in sims of the average player
+     on build 381 (levels 5 to 80): the biggest levels spawn 2,500 to 3,800 mobs, most 400 to 1,500; the most one weapon killed in a match was turret 1,267,
+     mortar 1,694, cryo 1,598, laser 936, railgun 712. Bronze is a normal level carried by that weapon, Silver a big one, Gold only the biggest levels.
+     Single-target weapons (laser, railgun) kill fewer mobs than the crowd weapons (mortar, cryo), so their goals are lower (Keith's weapon roles). */
+  const WMK={turret:[500,1000,1500],mine:[300,700,1200],field:[300,700,1200],chain:[300,700,1200],laser:[200,500,900],cryo:[300,800,1500],saw:[300,700,1200],rail:[200,450,800],mortar:[300,800,1500]},
         WLK={turret:[2000,8000,20000],mine:[500,2500,7500],field:[500,2500,7500],chain:[500,2500,7500],laser:[500,2500,7500],cryo:[500,2500,7500],saw:[500,2500,7500],rail:[500,2500,7500],mortar:[500,2500,7500]};
   const WSH={turret:'Turret',mine:'Mine',field:'Field',chain:'Chain',laser:'Laser',cryo:'Cryo',saw:'Saw',rail:'Railgun',mortar:'Mortar'};
   /* Every award exists once per world: id 'base@world', counted from that world's own record only. Hidden worlds keep theirs (build 192). */
@@ -9372,7 +9376,7 @@ function startLevel(n,world,elite){
   /* build 245 (Keith: "make sure that the level info doesn't cover up the lvl number when introducing the level"): one intro banner. The level number stays on top
      the whole time; the level's name, twist and note sit under it (they used to replace the number 1.4 s in). */
   { const pf=G.prof||{};   /* build 325 (Keith, Dec 26 2026: "Just give the title"): the level number and name only, no story line, wave count or twist note */
-    if(G.endless) say('Endless',''); else say((G.elite?'Elite ':'')+(n===LEVELS?'World boss level '+n:isBoss(n)?'Boss level '+n:'Level '+n),pf.mut||n>1?'<span class="bnm">'+(pf.name||'')+'</span>':'');
+    if(G.endless) say('Endless',''); else say((G.elite?'Elite ':'')+(n===LEVELS?'Final boss level '+n:isBoss(n)?'Boss level '+n:'Level '+n),pf.mut||n>1?'<span class="bnm">'+(pf.name||'')+'</span>':'');
     G.introOn=true; bannerEl.classList.add('intro'); }   /* build 255: every level start, level 1 too, gets the intro panel */
   for(const w of loadout()){ P.seenW=P.seenW||{}; if(!P.seenW[w]){ P.seenW[w]=1; persistSeen(); try{ save(); }catch(e){} queueTeach({kind:'weapon',w:w}); } }
   if(G.wb==='card') G.pickQ=(G.pickQ|0)+1;   /* build 293: Head start, a card pick at the start */
@@ -10530,14 +10534,14 @@ function endlessOver(){
   const sp=spAdd(Math.min(30,SP.replay*Math.floor(done/5)));
   if(G.rl) G.rl.ex=1; rlEnd('loss'); logEv('endless',done+' '+wid); save();
   if(nb&&done>0&&window.RRcloud&&RRcloud.lbPost){ const sk=(skinP().t)||'std'; RRcloud.lbPost(wid,Object.assign({name:lbName(),score:done,wave:done,ts:Date.now(),sk:sk},vipName()?{vip:vipName()}:{})).then(()=>lbFetch(true)).catch(()=>{}); }
-  overlay.innerHTML='<div class="ovb"><h1>Endless run over</h1><p class="sub">'+G.wd.name+' \u00b7 '+done+' wave'+(done===1?'':'s')+' cleared</p>'
+  overlay.innerHTML='<div class="ovb"><h1>Endless run over</h1><p class="sub">'+done+' wave'+(done===1?'':'s')+' cleared</p>'
     +'<div class="stat1"><span>'+(nb?'<em>New best</em>':'Best: '+prev)+'</span></div>'+dropsHtml(got)+gemLine(gem)+(eaGot.length?'<div class="stat1" style="color:#e6f4ff">'+eaGot.join(' and ')+' unlocked</div>':'')+(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')+enLine()+'</div>'
     +'<div class="ovf"><div class="obtns"><button class="btn" data-o="armory" type="button">Home</button><button class="btn big" data-o="endless" type="button">Again</button></div></div>';
   overlay.hidden=false; hudKey='';
 }
 function endlessHtml(){
   const wd=curWorld(), b=ebest(), rows=LB.w===P.world?LB.rows:null;
-  let h=skinPackHtml()+welcomeHtml()+'<div class="bt" style="--wc:'+wd.color+'"><div class="ttl"><h1>Endless</h1><span class="wsub">'+wd.name+'</span></div>'+modeSeg(false,true)
+  let h=skinPackHtml()+welcomeHtml()+'<div class="bt" style="--wc:'+wd.color+'"><div class="ttl"><h1>Endless</h1></div>'+modeSeg(false,true)
     +'<div class="ebox"><div class="ebest">'+ico('wave',20)+'<b>'+b+'</b><span>best waves</span></div><button class="btn big go" data-act="deploy" type="button" data-lock="0">Battle '+ico('bolt',16)+EN_COST+'</button></div>'
     +(()=>{ const g=eaGoal(); return g?'<div class="egoal">Winter goal: reach wave '+g.w+' for the '+g.txt+', through '+g.thru+'.</div>':''; })()
     +leagueHtml()   /* build 309: the weekly league */
@@ -10845,7 +10849,7 @@ function renderArmory(){
   const wd=curWorld(), keepEl=armoryEl.querySelector('.content'), keep=keepEl?keepEl.scrollTop:0;
   P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS));
   let body=UI.nav==='arsenal'?arsenalHtml():UI.nav==='codex'?codexHtml():UI.nav==='shop'?shopHtml():battleHtml();
-  const h='<div class="topbar">'+(UI.nav==='arsenal'?'':'<span class="wchip" style="--wc:'+wd.color+'"><span class="dot">'+ico('world',14)+'</span><span class="nm">'+wd.name+'</span></span>')+'<span class="sp"></span>'
+  const h='<div class="topbar">'+'<span class="sp"></span>'
     +'<span class="pill" title="Gems" style="color:var(--gemc)">'+ico('gem',16)+(P.gems||0)+'</span><span class="pill" id="enBox" title="Energy"></span><button class="gear" id="gearBtn" type="button" data-orb="1" aria-label="Settings" aria-haspopup="dialog" aria-expanded="'+(orbOpen?'true':'false')+'">'+ico('cog',18)+'</button></div>'
     +'<div class="content'+(UI.nav==='arsenal'||UI.nav==='battle'?' fit':'')+'" id="content">'+body+'</div>'
     +'<nav class="nav" aria-label="Menu">'+NAVS.map(a=>'<button type="button" '+'data-nav="'+a[0]+'" '+(UI.nav===a[0]?'aria-current="page"':'')+'>'+ico(a[2],22)+'<span class="nl">'+a[1]+'</span>'+(a[0]==='shop'&&giftReady()?'<i class="nbd" aria-label="Gift waiting"></i>':'')+(a[0]==='codex'&&achWaiting().length?'<i class="nbd" aria-label="Award reward to claim"></i>':'')+(a[0]==='arsenal'&&UI.nav!=='arsenal'&&anyWNew()?'<i class="nbd" aria-label="New weapon"></i>':'')+'</button>').join('')+'</nav>';

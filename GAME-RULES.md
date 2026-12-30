@@ -1123,6 +1123,16 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   campaign ships. Meteor Belt Survey is now Full Survey and Meteor Belt Perfected is Perfectionist. The Full Survey and the four class surveys count a mob
   type once the player has killed one (meeting it is not enough). Award ids are unchanged, so unlocks stay. tests/claim377.test.mjs checks no world name shows.
 
+- **No Meteor Belt anywhere (Dec 30 2026, build 383).** Keith: "All meteor belt refs gone". No menu has the world label and planet chip at the top
+  (Codex, Battle, Shop), the Endless screen and its end card name no world, level 80's banner says "Final boss level 80", and the rock's brief says
+  meteors fall toward the city. The internal world id stays 'belt' so saves and award ids keep working; its display name is now Camp Armstrong, so any
+  label that still reads it shows the city, never a world.
+- **Weapon match kill goals (Dec 30 2026, build 383).** Keith: "reevaluate the weapons kill totals in a match", then "Build the kill targets". Kills
+  with one weapon in a single match, Bronze / Silver / Gold: turret 500 / 1,000 / 1,500; mortar and cryo 300 / 800 / 1,500; laser 200 / 500 / 900;
+  railgun 200 / 450 / 800. Set from sims of the average player on build 381 (biggest levels spawn 2,500 to 3,800 mobs; best one-weapon match seen:
+  turret 1,267, mortar 1,694, cryo 1,598, laser 936, railgun 712). Single-target weapons get lower goals than crowd weapons. Lifetime one-type kill
+  goals unchanged.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

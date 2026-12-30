@@ -28,10 +28,11 @@ t('only the Meteor Belt is in the world list; the placeholder worlds stay in the
   assert.strictEqual(R.WORLDS.map(x=>x.id).join(','),'belt');
   assert.strictEqual(T.ALL.map(x=>x.id).join(','),'belt,nebula,armada,rift,void');
 });
-t('no Worlds tab (build 316, Keith: "Remove the world\'s tab"); the Belt\'s name stays at the top as a plain label and no hidden world is named',()=>{
+t('no Worlds tab (build 316, Keith: "Remove the world\'s tab"); no world label at the top (build 383) and no world is named',()=>{
   R.UI.nav='battle'; R.renderArmory(); const d=w.document;
   assert(!d.querySelector('[data-nav="worlds"]'),'no Worlds tab or link'); assert.strictEqual(d.querySelectorAll('.nav button').length,4);
-  const chip=d.querySelector('.topbar .wchip'); assert(chip&&chip.tagName==='SPAN'&&/Meteor Belt/.test(chip.textContent),'world name label');
+  assert(!d.querySelector('.topbar .wchip'),'build 383 (Keith: "All meteor belt refs gone"): no world label on any menu');
+  for(const nv of ['battle','codex','shop']){ R.UI.nav=nv; R.renderArmory(); assert(!/Meteor Belt/.test(d.getElementById('armory').textContent),nv+' names the Meteor Belt'); }
   assert(!/Swarm Nebula|Iron Armada|Plasma Rift|Void Gate/.test(d.getElementById('armory').textContent));
 });
 t('a save made in a hidden world loads into the Belt and keeps that world\'s progress',()=>{
@@ -46,8 +47,8 @@ t('awards for hidden worlds still exist (earned ones keep their Command Points) 
   R.UI.cx='awards'; const h=T.codexHtml(); const m=/Awards <small>(\d+)\/(\d+)<\/small>/.exec(h); assert(m,'awards tab count shown');
   assert.strictEqual(+m[2],belt,'total counts shipped worlds\' awards only');
 });
-t('the Belt\'s star screen and the worlds tip say more worlds are coming instead of "last world"',()=>{
-  assert(/WORLDS_HIDDEN\?'More worlds are on the way\.'/.test(src)); assert(/nav_worlds:\[\{t:'Worlds',x:WORLDS_HIDDEN\?/.test(src));
+t('build 382 (Keith: "remove any world related references"): the star tile names no world and promises no new ones',()=>{
+  assert(!/More worlds are on the way|This is the last world/.test(src)); assert(/<b class="an">Level stars<\/b>/.test(src));
 });
 console.log(n+' passed');
 process.exit(0);

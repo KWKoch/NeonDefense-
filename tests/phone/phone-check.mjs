@@ -438,7 +438,7 @@ async function runDevice(d, url, expectBuild) {
     // build 376 (Keith: "Remove the world indicator from the arsenal screen", "remove the load out bar from the arsenal we have aloadout screen", "Remove the record tab")
     const ars376 = await page.evaluate(() => { __rr.UI.nav = 'arsenal'; __rr.renderArmory(); const a = { chip: !!document.querySelector('.topbar .wchip'), slots: document.querySelectorAll('#armory .lslot').length };
       __rr.UI.nav = 'codex'; __rr.renderArmory(); a.record = !!document.querySelector('[data-cx="record"]'); __rr.UI.nav = 'battle'; __rr.renderArmory(); a.chipBattle = !!document.querySelector('.topbar .wchip'); __rr.UI.nav = 'arsenal'; __rr.renderArmory(); return a; });
-    chk('Arsenal has no world label and no loadout bar; Codex has no Record tab', !ars376.chip && !ars376.slots && !ars376.record && ars376.chipBattle, JSON.stringify(ars376));
+    chk('No menu has a world label (build 383); Arsenal has no loadout bar; Codex has no Record tab', !ars376.chip && !ars376.slots && !ars376.record && !ars376.chipBattle, JSON.stringify(ars376));
     // build 270 (Keith: "Move account controls to the settings button"): Reset progress and the account live in Settings; the Arsenal keeps only the test Demo ad
     chk('test build: Arsenal shows no account, reset or demo controls (they live in Settings)', await page.evaluate(() => !document.querySelector('#content [data-act="reset"], #content [data-acct], #content .foot [data-act="ad"]')));
     await scr('13-settings', () => { const g = document.getElementById('gearBtn'); g.click(); if (!document.getElementById('orb')) g.click(); });
