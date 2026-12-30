@@ -332,16 +332,17 @@ async function runDevice(d, url, expectBuild) {
     await page.evaluate(() => __rr.vecSet(false, false)); const br2 = await brStage(); await page.waitForTimeout(300); await shot(page, '04x-burning-classic');
     await page.evaluate(() => { __rr.vecSet(true, false); __rr.G.enemies.length = 0; });
     chk('burning mobs draw flames in both looks (5 burning, 1 not)', br1 === 5 && br2 === 5 && errors.length === brE0, br1 + ' and ' + br2 + ' burning' + (errors.length > brE0 ? ', ' + errors.slice(brE0).join(' | ') : ''));
-    // build 394 (Keith, Dec 30 2026: "The burn graphics on larger targets looks wonky. Need to make it more realistic without changing the feel"): big mobs, before and after
+    // build 395 (Keith, Dec 30 2026: "The burn graphics on larger targets looks wonky. Need to make it more realistic without changing the feel"): big mobs, before and after
     const bgStage = (old) => page.evaluate((old) => { const R = __rr, G = R.G; R.BURN_LOOK.old = old ? 1 : 0; G.state = 'playing'; G.enemies.length = 0; G.bonus = null; G.parts.length = 0; G.floats.length = 0; G.eshots = [];
       const set = [['boss', 270, 190, { cr: 0, r: 56 }], ['brute', 110, 400, { cr: 0 }], ['drop', 300, 420, { cr: 0 }], ['chunk', 450, 400, { cr: 0 }], ['rock', 200, 540, { cr: 0 }], ['dart', 380, 560, { cr: 0 }]];
       for (const [ty, x, y, o] of set) { const e = R.spawn(ty, x, y, o, true); e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e6; e.ign = { dps: 0.001, until: G.time + 999, acc: 0 }; }
       G.teachQ = []; const ov = document.getElementById('teachov'); if (ov) ov.remove(); return G.enemies.filter(R.ignBurning).length; }, old);
     const bgE0 = errors.length;
-    const bg1 = await bgStage(true); await page.waitForTimeout(300); await page.evaluate(() => { for (const e of __rr.G.enemies) { e.vx = 0; e.vy = 0; } }); await shot(page, '394-burn-big-before');
-    const bg2 = await bgStage(false); await page.waitForTimeout(300); await shot(page, '394-burn-big-after');
-    await page.evaluate(() => __rr.vecSet(false, false)); const bg3 = await bgStage(false); await page.waitForTimeout(300); await shot(page, '394-burn-big-after-classic');
+    const bg1 = await bgStage(true); await page.waitForTimeout(300); await page.evaluate(() => { for (const e of __rr.G.enemies) { e.vx = 0; e.vy = 0; } }); await shot(page, '395-burn-big-before');
+    const bg2 = await bgStage(false); await page.waitForTimeout(300); await shot(page, '395-burn-big-after');
+    await page.evaluate(() => __rr.vecSet(false, false)); const bg3 = await bgStage(false); await page.waitForTimeout(300); await shot(page, '395-burn-big-after-classic');
     await page.evaluate(() => { __rr.vecSet(true, false); __rr.BURN_LOOK.old = 0; });
+    { const src = await page.evaluate(() => { const b = __rr.G.enemies.find(e => e.type === 'boss'); return b ? __rr.burnShape(b, b.r).src : 'no boss'; }); console.log('  INFO the boss burn follows its ' + src + ' outline'); }
     chk('big burning mobs draw their flames, before and after, with no script error', bg1 >= 5 && bg2 >= 5 && bg3 >= 5 && errors.length === bgE0, bg1 + '/' + bg2 + '/' + bg3 + ' burning' + (errors.length > bgE0 ? ', ' + errors.slice(bgE0).join(' | ') : ''));
     // build 255 (Keith, Dec 23 2026: "Still covering up the level name"): the intro sits on its own dark panel above shots and beams, with no WAVE line under it
     await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(18, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; });

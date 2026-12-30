@@ -95,11 +95,12 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
-## Build 394: burning looks right on big mobs and bosses (Dec 30 2026)
+## Build 395: burning looks right on big mobs and bosses (Dec 30 2026)
 Keith: "The burn graphics on larger targets looks wonky. Need to make it more realistic without changing the feel". Mobs up to r 20 keep the build 305
-flames exactly. On bigger mobs the flames grow much more slowly than the body (a boss's were nearly twice its height), more flames line the rim, small
-flames light up and die out across the body, the hot ring fades (classic gets a soft glow instead) and embers rise a bit higher. Same colors and flicker,
-both looks, drawing only. Test: tests/burn394.test.mjs (Rules check), phone check step 394-burn-big.
+flames exactly. On bigger mobs the flames stand on the body's real top edge (read from the cartoon picture; an ellipse per type otherwise), so the
+Mothership's fire sits on the saucer instead of floating in a dome above it. They grow much more slowly than the body (a boss's were nearly twice its
+height), more of them line the top, small flames light up and die out across the body, the round hot ring becomes a ring (vector) or glow (classic)
+that follows the outline, and embers lift off the top. Same colors and flicker, both looks, drawing only. Test: tests/burn395.test.mjs (Rules check), phone check step 395-burn-big.
 
 ## Build 392: the talent upgrade popup is small and says only what the upgrade does (Dec 30 2026)
 Keith: "On talent upgrades, don't give the text that says notch how how many levels until ultimate or anything. Just what the upgrade does. And make the

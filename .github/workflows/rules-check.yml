@@ -68,8 +68,8 @@ jobs:
       # build 386: battle screen, rainbow boost wheel, bestiary pictures, talent x/x, Shop card rarity and weapon tabs, projectile wording
       - run: node tests/ui386.test.mjs
         if: success() || failure()
-      # build 394: burning big mobs and bosses
-      - run: node tests/burn394.test.mjs
+      # build 395: burning big mobs and bosses
+      - run: node tests/burn395.test.mjs
         if: success() || failure()
       # build 387: new card names, Google's review card on login days, friend invites and the Wingmate skin
       - run: node tests/invite387.test.mjs

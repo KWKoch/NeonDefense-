@@ -1,6 +1,6 @@
-/* Build 394 (Keith, Dec 30 2026: "The burn graphics on larger targets looks wonky. Need to make it more realistic without changing the feel").
+/* Build 395 (Keith, Dec 30 2026: "The burn graphics on larger targets looks wonky. Need to make it more realistic without changing the feel").
    Small mobs (r 20 or less) draw exactly the build 305 flames. Big mobs keep their flames close to their own size, wear small flames across the body,
-   and still draw without errors in both looks. Loads the real game page in jsdom (no cloud). Run: node tests/burn394.test.mjs */
+   and still draw without errors in both looks. Loads the real game page in jsdom (no cloud). Run: node tests/burn395.test.mjs */
 const {boot}=await import(new URL('./sim/lib.mjs',import.meta.url).href); import assert from 'assert';
 const B=await boot(); if(!B){ console.log('SKIP: jsdom is not installed (npm i jsdom)'); process.exit(0); } const {R}=B;
 let n=0; const t=(name,fn)=>{ fn(); n++; console.log('ok',name); };
@@ -17,5 +17,8 @@ t('a boss (r 56) keeps its flames near its own size, the old ones stood far tall
   assert(-nw<=56*1.75,'new flame top '+(-nw)); assert(-od>56*2.2,'old flame top '+(-od)); } });
 t('big mobs show flames across the body, not only on the rim',()=>{ for(const r of [28,30,56]){ const ys=rec(mob(r,2.1),false,false).filter(c=>c[0]==='moveTo').map(c=>c[1][1]);
   assert(ys.some(y=>y>-r*0.2),'r '+r+' has a flame low on the body'); } });
+t('the Mothership burns on its flat saucer: every flame starts on the hull, none floats above it',()=>{ for(const vec of [true,false]){
+  const e=Object.assign(mob(56,1.1),{type:'boss'}), sh=R.burnShape(e,56); let top=1e9; for(const v of sh.P.top) if(v===v) top=Math.min(top,v*sh.S);
+  const lg=rec(e,false,vec), ys=lg.filter((c,i)=>c[0]==='moveTo'&&lg[i+1]&&lg[i+1][0]==='quadraticCurveTo').map(c=>c[1][1]); assert(ys.length>8); for(const y of ys) assert(y>=top-1,'flame base '+y+' above hull top '+top); } });
 t('flames never read NaN',()=>{ for(const r of [10,24,30,56,80]) for(const vec of [true,false]) assert(!/NaN|Infinity/.test(JSON.stringify(rec(mob(r,0.3),false,vec))),'r '+r); });
-R.vecSet(true,false); console.log('PASS burn394 ('+n+' checks)'); process.exit(0);
+R.vecSet(true,false); console.log('PASS burn395 ('+n+' checks)'); process.exit(0);
