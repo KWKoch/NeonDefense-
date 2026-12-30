@@ -2,12 +2,14 @@
   "name": "neon-defense-android",
   "private": true,
   "version": "1.0.0",
-  "description": "Thin native Android shell for Neon Defense. It opens neon.squatchsquad.games, so the game itself always updates from the website.",
+  "description": "Thin native Android shell for Neon Defense. It opens neon.squatchsquad.games, so the game itself always updates from the website. Build 387 adds Google Play in-app review (InAppReview) and the native share sheet (Share), both called from the site through Capacitor.Plugins.",
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/browser": "^7.0.0",
     "@capgo/capacitor-social-login": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
-    "@capacitor/core": "^7.0.0"
+    "@capacitor/core": "^7.0.0",
+    "@capacitor-community/in-app-review": "^7.1.0",
+    "@capacitor/share": "^7.0.0"
   }
 }

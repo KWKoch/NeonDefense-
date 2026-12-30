@@ -91,6 +91,17 @@ service cloud.firestore {
       allow delete: if me(uid);
     }
 
+    // Build 387: friend invites. A friend who joined from an invite link writes one doc under the inviter when they first clear level 5:
+    // only that friend creates it (doc id = their uid, never the inviter's own), once, with no other fields; only the inviter reads the list.
+    match /wings/{inviter}/f/{friend} {
+      allow read: if me(inviter);
+      allow create: if me(friend) && friend != inviter
+        && request.resource.data.keys().hasOnly(['at', 'lv'])
+        && request.resource.data.at == request.time && request.resource.data.lv == 5
+        && exists(/databases/$(database)/documents/users/$(inviter));
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

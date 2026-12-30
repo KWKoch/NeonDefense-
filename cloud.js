@@ -118,6 +118,10 @@ else (async()=>{
       if(a.eb||b.eb) o.eb=maxObj(a.eb,b.eb);
       { const sa=a.sub, sb=b.sub; if(sa||sb) o.sub=(+((sa||{}).u)||0)>=(+((sb||{}).u)||0)?sa:sb; }   /* build 281: the later-ending pass subscription */   /* build 280: best endless waves per world */
       if(a.vip||b.vip) o.vip=Math.max(+a.vip||0,+b.vip||0); o.vipL=(a.vipL||b.vipL)?1:0; { const dd=x=>{ const q=String(x||'').split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }; if(a.vipDay||b.vipDay) o.vipDay=dd(a.vipDay)>=dd(b.vipDay)?a.vipDay:b.vipDay; }   /* build 365: VIP from either side */
+      /* build 387: login days (ld), the last review day asked (rva), friend invites paid (wgp) and the invite flags only ever rise */
+      { const la=a.ld||{}, lb=b.ld||{}; if(a.ld||b.ld) o.ld={d:String(la.d||'')>=String(lb.d||'')?la.d:lb.d,n:Math.max(+la.n||0,+lb.n||0)}; }
+      if(a.rva||b.rva) o.rva=Math.max(+a.rva||0,+b.rva||0); if(a.wgp||b.wgp) o.wgp=Math.max(+a.wgp||0,+b.wgp||0);
+      for(const f of ['wdone','wpost','wfly']) if(a[f]||b[f]) o[f]=1; if(!o.wby&&(a.wby||b.wby)) o.wby=a.wby||b.wby;
       o.slot2=(a.slot2||b.slot2)?1:0; if(isFinite(+a.xpl)||isFinite(+b.xpl)) o.xpl=Math.max(+a.xpl||0,+b.xpl||0);
       { const fa=String(a.ftd||''), fb=String(b.ftd||''), dd=x=>{ const q=x.split('-').map(Number); return q.length===3?q[0]*1e4+q[1]*100+q[2]:0; }; if(fa||fb) o.ftd=dd(fa)>=dd(fb)?fa:fb; }
       /* build 360: the daily bonus (lgn {d: day of the last claim, n: day of the week}) from the newer claim day; the same day keeps the further week day */
@@ -199,6 +203,10 @@ else (async()=>{
     try{ const cur=await F.getDoc(ref); if(cur.exists()&&(+cur.data().score||0)>=rec.score) return false; }catch(e){}
     const d={name:String(rec.name||'Pilot').slice(0,24),score:Math.floor(+rec.score||0),wave:Math.floor(+rec.wave||0),ts:Math.floor(+rec.ts||Date.now())}; if(rec.sk) d.sk=String(rec.sk).slice(0,16); if(rec.vip==='s'||rec.vip==='g') d.vip=rec.vip;   /* build 365: VIP name colour (s silver, g gold) */
     try{ await F.setDoc(ref,d); return true; }catch(e){ if(code(e)!=='permission-denied'||!(d.sk||d.vip)) return false; delete d.sk; delete d.vip; try{ await F.setDoc(ref,d); return true; }catch(e2){ return false; } } };
+  /* build 387: friend invites. The friend writes wings/{inviter}/f/{own uid} once, on their first level 5 clear; the inviter reads how many came in.
+     Needs the wings rule in firestore.rules published (Keith publishes rules in the Firebase console); until then both calls just fail quietly. */
+  R.wingPost=async(inviter)=>{ const u=auth.currentUser; if(!u||!inviter||inviter===u.uid) return false; try{ await F.setDoc(F.doc(db,'wings',String(inviter),'f',u.uid),{at:F.serverTimestamp(),lv:5}); return true; }catch(e){ return code(e)==='already-exists'; } };
+  R.wingList=async()=>{ const u=auth.currentUser; if(!u) return -1; try{ const r=await F.getDocs(F.collection(db,'wings',u.uid,'f')); return r.size; }catch(e){ return -1; } };
   R.lbTop=async(world,n)=>{ try{ const q=F.query(F.collection(db,'leaderboards',world,'scores'),F.orderBy('score','desc'),F.limit(n||10)); const r=await F.getDocs(q); return r.docs.map(x=>Object.assign({uid:x.id},x.data())); }catch(e){ return null; } };
   /* test accounts only (the game checks the email): delete this account's cloud save and clear the device copy, so the next load starts as a brand-new player on the same sign-in */
   R.reset=async()=>{ const u=auth.currentUser; if(!u) return false; freeze(); for(let i=0;busy&&i<100;i++) await new Promise(r=>setTimeout(r,50)); if(busy){ R.hold=false; return false; } try{ await F.deleteDoc(mine(u)); wipeLocal(); try{ localStorage.removeItem(SKEY); Object.keys(localStorage).filter(k=>/^nd[_-]/.test(k)&&k!==HINT).forEach(k=>localStorage.removeItem(k)); sessionStorage.removeItem('nd-synced'); }catch(e){} reload(); return true; }catch(e){ R.hold=false; return false; } };

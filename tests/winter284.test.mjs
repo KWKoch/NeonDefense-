@@ -38,10 +38,10 @@ await t('Coal can be bought with gems in its season; the endless skins cannot be
 });
 
 await t('the endless screen shows the winter goal; a run that reaches wave 40 unlocks the Snowman pair, mid-run and on the run-over screen', async()=>{
-  R.UI.endless=true; assert(/Winter goal: reach wave 40 for the Snowman turret and Snowball rounds, through Jan 2/.test(R.battleHtml()));
+  R.UI.endless=true; assert(/Winter goal: reach wave 40 for the Snowman turret and Snowball projectiles, through Jan 2/.test(R.battleHtml()));
   assert(R.tryEndless()); const G=R.G; G.teachQ=[]; R.startWave(39); assert(!R.skinP().own.t.w2snowman,'not at 38 waves cleared');
   R.startWave(41); assert(R.skinP().own.t.w2snowman&&R.skinP().own.r.w2snow,'unlocked when wave 40 is cleared');
-  G.state='playing'; G.wave=43; G.hp=0; R.gameOver(); assert(/Snowman turret and Snowball rounds unlocked/.test(d.getElementById('overlay').innerHTML));
+  G.state='playing'; G.wave=43; G.hp=0; R.gameOver(); assert(/Snowman turret and Snowball projectiles unlocked/.test(d.getElementById('overlay').innerHTML));
   R.UI.endless=true; assert(!/Winter goal/.test(R.battleHtml()),'goal gone once earned');
   R.skinAct('eq:t:w2snowman'); assert.equal(R.skinP().t,'w2snowman');
 });

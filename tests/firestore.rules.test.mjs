@@ -1,5 +1,5 @@
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,setDoc,getDoc,updateDoc,serverTimestamp,Timestamp} from 'firebase/firestore';
+import {doc,setDoc,getDoc,getDocs,collection,updateDoc,serverTimestamp,Timestamp} from 'firebase/firestore';
 import fs from 'fs';
 const env=await initializeTestEnvironment({projectId:'demo-nd',firestore:{rules:fs.readFileSync(new URL('../firestore.rules',import.meta.url),'utf8'),host:'127.0.0.1',port:8080}});
 const a=env.authenticatedContext('alice').firestore(), b=env.authenticatedContext('bob').firestore(), anon=env.unauthenticatedContext().firestore();
@@ -72,4 +72,14 @@ const L=[['lb create',()=>assertSucceeds(setDoc(lb,{name:'A',score:100,wave:3,ts
 ['lb other uid denied',()=>assertFails(setDoc(doc(b,'leaderboards/w1/scores/alice'),{name:'B',score:999,wave:1,ts:1}))],
 ['lb public read',()=>assertSucceeds(getDoc(doc(anon,'leaderboards/w1/scores/alice')))]];
 for(const [n,f] of L){ try{await f();console.log('PASS',n)}catch(e){console.log('FAIL',n,e.message)} }
+/* build 387: friend invites. alice (users/alice exists above) invites bob; bob writes one note under alice on his first level 5 clear */
+const W=[['invite note by the friend',()=>assertSucceeds(setDoc(doc(b,'wings/alice/f/bob'),{at:serverTimestamp(),lv:5}))],
+['invite note again denied',()=>assertFails(setDoc(doc(b,'wings/alice/f/bob'),{at:serverTimestamp(),lv:5}))],
+['invite note for someone else denied',()=>assertFails(setDoc(doc(a,'wings/alice/f/bob2'),{at:serverTimestamp(),lv:5}))],
+['invite note to yourself denied',()=>assertFails(setDoc(doc(a,'wings/alice/f/alice'),{at:serverTimestamp(),lv:5}))],
+['invite note extra field denied',()=>assertFails(setDoc(doc(env.authenticatedContext('dave').firestore(),'wings/alice/f/dave'),{at:serverTimestamp(),lv:5,gems:9}))],
+['invite note to a missing account denied',()=>assertFails(setDoc(doc(env.authenticatedContext('erin').firestore(),'wings/nobody/f/erin'),{at:serverTimestamp(),lv:5}))],
+['inviter reads the list',()=>assertSucceeds(getDocs(collection(a,'wings/alice/f')))],
+['others cannot read the list',()=>assertFails(getDocs(collection(b,'wings/alice/f')))]];
+for(const [n,f] of W){ try{await f();console.log('PASS',n)}catch(e){console.log('FAIL',n,e.message)} }
 await env.cleanup(); process.exit(0);

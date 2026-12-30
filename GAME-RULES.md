@@ -95,6 +95,23 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 387: card names, the review card, friend invites (Dec 30 2026)
+Keith approved the proposals with "Build all three". Test: tests/invite387.test.mjs (in the Rules check).
+- **Card names.** '"x + x" names suck. Find names that are intriguing and less Informatical.' Shop evolution pairs: Twin Suns (laser), Shatterpoint (cryo),
+  Tin Opener (rail), Doomsday Payload (mortar). In-run cards: Bullet Storm, Hydra Beam, Thunder Twins, Tungsten Core, Needle Shot, Static Kiss, Boomers,
+  Popcorn Shot, Kaboom, Domino Effect, Frostbite, Tracer Fire, Paint Stripper, Painted Target, Afterimage, Cold Front (cryo), Blast Radius (mortar),
+  Focus Crystal, Heavy Metal, Big Bertha, Deep Freeze. No two live cards share a name and no name ends in "+".
+- **Review card.** Google Play bans rewards for reviews ("Don't offer rewards or incentives for ratings or reviews"), so it pays nothing. Keith: "the review
+  being tied to 3 star wins is a gate, we want it to happen. go with logins without a review". Only in the Android app (InAppReview plugin in the shell):
+  Google's own card opens on the menu on login days 3, 7, 15 and 30, then every 30th (P.ld counts days opened, P.rva the last day asked). Google's rules:
+  no question or overlay of ours before or around it, no button that opens it; Google limits how often it shows. It waits for the daily bonus screen and
+  no pop-up offer opens within 6 s of it.
+- **Friend invites.** "a flyover for a share with a friend (with reward players will really want)". Share link ?wing=<uid> (native share sheet in the app,
+  the browser's share or a copied link on the web). A player who opens it and signs in before clearing level 5 is linked; on their first level 5 clear they
+  get 100 gems and write wings/{inviter}/f/{uid}. The inviter's first friend pays the Wingmate turret skin (invite-only, never sold, not in the skin pack)
+  and 150 gems; each later friend 50 gems, up to 6 friends. The flyover opens once, after the player's own first level 5 clear; Shop > Daily keeps a
+  Recruit a wingmate card and the Wingmate skin tile has an Invite button. Never on game portals. Needs the wings rule in firestore.rules published.
+
 ## Build 386: screen polish, Shop card rarity and weapon tabs, projectile wording (Dec 30 2026)
 Test: tests/ui386.test.mjs (in the Rules check).
 - **Battle screen.** "On the battle screen we are still showing the loadout with a change button, let's get rid of that." No loadout row on the Battle screen;
