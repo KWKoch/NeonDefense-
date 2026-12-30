@@ -603,7 +603,7 @@ canvas.tprev.dim{filter:saturate(.35) brightness(.7)}
 @keyframes patfly{from{transform:translateX(-190px)} to{transform:translateX(190px)}}
 #patov .wbtns{display:flex; gap:8px; justify-content:center; width:100%}
 #patov .wnote{color:var(--dim); font-size:12px; text-align:center}
-.pvpat{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:3; margin:0; min-width:120px; padding:6px 14px; font-size:13px; background:rgba(0,0,0,.35); border:1.5px solid rgba(0,240,255,.7); color:#e6fbff}
+#armory .pvwrap .btn.pvpat{position:absolute; left:50%; right:auto; top:auto; bottom:12px; transform:translateX(-50%); z-index:3; margin:0; width:auto!important; min-width:120px; padding:6px 14px; font-size:13px; background:rgba(0,0,0,.35); background-image:none; border:1.5px solid rgba(0,240,255,.7); box-shadow:0 0 12px rgba(0,240,255,.35); color:#e6fbff}
 #wheelov .wcard{position:relative; width:min(100%,380px); max-height:100%; overflow:auto; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px 14px 12px; border-radius:16px; border:1px solid rgba(0,240,255,.55); background:#0b0816; box-shadow:0 0 28px rgba(0,240,255,.25); animation:wfly .28s ease-out}
 @keyframes wfly{from{transform:translateY(40px) scale(.96); opacity:0}}
 #wheelov h3{margin:0; font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan); text-shadow:0 0 10px rgba(0,240,255,.5)}
@@ -9772,7 +9772,7 @@ function bannerPlace(){
   adNav=UI.nav;
   armoryEl.insertBefore(adBan,armoryEl.firstChild);
 }
-const gemLine=g=>'<div class="stat1" style="color:var(--gemc)" title="Gems">'+ico('gem',16)+' +'+g+' gems</div>';
+const gemLine=g=>'<div class="stat1" style="color:var(--gemc)" title="Gems">'+ico('gem',16)+' +'+g+(g===1?' gem':' gems')+'</div>';
 let toastEl=null, toastT=0;
 function toast(t){ if(!toastEl){ toastEl=document.createElement('div'); toastEl.className='toast'; toastEl.setAttribute('role','status'); document.body.appendChild(toastEl); } toastEl.textContent=t; toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('on'),2600); }
 /* Real-money purchases need the store's billing (Google Play / App Store). On the web build nothing is charged; the Android/iOS builds replace Billing.buy and call grantSku on success. */
@@ -11656,14 +11656,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 384</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 385</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=384; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=385; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
