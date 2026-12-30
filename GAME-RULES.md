@@ -1117,6 +1117,12 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   (Platinum) fights where your weapon is resisted by the mob, in that world. Losses don't count. Group renamed Wins. New ids (nw0-nw3), so an old rate
   unlock does not carry over. Every award goal is a count; tests/achievements.test.mjs fails if any award description has a percent.
 
+- **Awards name no world; surveys need a kill (Dec 30 2026, build 382).** Keith: "remove any world related references, as we've removed alternate
+  worlds" and, on the survey, "We'll still do the survey, but just make it an achievement" with "the survey requirement to kill each of them to have
+  acquired them for the achievement". No award name, description, toast or star tile names a world, and the Awards screen has no world row while one
+  campaign ships. Meteor Belt Survey is now Full Survey and Meteor Belt Perfected is Perfectionist. The Full Survey and the four class surveys count a mob
+  type once the player has killed one (meeting it is not enough). Award ids are unchanged, so unlocks stay. tests/claim377.test.mjs checks no world name shows.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

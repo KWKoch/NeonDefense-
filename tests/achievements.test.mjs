@@ -77,7 +77,10 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   assert.equal(A.stOf().enc.dart,5000,'global record still counts everything');
   const roster=A.achList().find(d=>d.id==='world_belt'); assert(roster);
   Object.keys(A.MOB).forEach(k=>A.stOf().world.belt[k]=1); A.achCheck(true);
-  assert(A.stOf().ach['cls_mineral@belt'],'meeting every mineral mob in the world'); assert(A.stOf().ach.world_belt);
+  assert(!A.stOf().ach['cls_mineral@belt']&&!A.stOf().ach.world_belt,'build 382 (Keith): meeting a mob is not enough, the survey needs a kill of each');
+  Object.keys(A.MOB).forEach(k=>fight(k,false)); A.achCheck(true); assert(!A.stOf().ach.world_belt,'fights lost do not count');
+  Object.keys(A.MOB).forEach(k=>fight(k,true)); A.achCheck(true);
+  assert(A.stOf().ach['cls_mineral@belt'],'killing every mineral mob'); assert(A.stOf().ach.world_belt);
   assert(!A.stOf().ach['cls_mineral@void']);
 }
 
@@ -148,7 +151,7 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
 
 // 9. one big unlock burst collapses to a single toast
 {
-  reset(); Object.keys(A.MOB).forEach(k=>{ for(const w of A.WORLDS) (A.stOf().world[w.id]||(A.stOf().world[w.id]={}))[k]=1; }); A.achCheck(true);
+  reset(); Object.keys(A.MOB).forEach(k=>fight(k,true)); A.achCheck(true);   /* build 382: surveys need kills */
   assert(A.achQ.length<=1,'burst collapsed, queue='+A.achQ.length);
   assert(Object.keys(A.stOf().ach).length>=4,'burst still records every unlock');
 }
@@ -194,7 +197,7 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   assert(!A.achClaimAct('sight0@belt'),'a second claim pays nothing'); assert.equal(P.gems,A.ECON.achGems[0]);
   assert(!A.achClaimAct('lv25@belt'),'a locked award cannot be claimed');
   A.achClaimAct('all'); assert.equal(P.gems,n0*A.ECON.achGems[0]); assert.equal(frag(),n0*A.ECON.achCry[0]); assert.equal(A.achWaiting().length,0);
-  const before=P.gems; Object.keys(A.MOB).forEach(k=>A.stOf().world.belt[k]=1); A.achCheck(true);   // world survey: Silver
+  A.achCheck(true); A.achClaimAct('all'); const before=P.gems; Object.keys(A.MOB).forEach(k=>fight(k,true)); A.achCheck(true);   // survey (build 382: a kill of each): Silver
   assert.equal(P.gems,before,'still nothing until claimed'); A.achClaimAct('all');
   assert.equal(P.gems-before,A.ECON.achGems[1]+4*A.ECON.achGems[0],'survey (Silver) + four class surveys (Bronze; build 337: bio, mech, geo, ethereal)');
   const g2=P.gems; A.achCheck(true); A.achClaimAct('all'); assert.equal(P.gems,g2,'no double payout');

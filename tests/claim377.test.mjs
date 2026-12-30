@@ -31,11 +31,11 @@ await t('an unlocked award pays nothing until its Claim is tapped in Codex > Awa
   P().gems=0; P().prog.belt=P().prog.belt||{}; P().prog.belt.best=10; R.achCheck(true);
   assert(st().ach['lv10@belt'],'Beachhead unlocked'); assert.equal(P().gems,0,'no gems on unlock');
 });
-await t('the Codex menu button, the Awards tab, the world and the category all carry a dot', async()=>{
+await t('the Codex menu button, the Awards tab and the category all carry a dot', async()=>{
   R.UI.nav='battle'; R.UI.cx='mobs'; tap('.nav [data-nav="codex"]');
   R.UI.nav='battle'; tap('.nav [data-nav="shop"]'); assert(d.querySelector('.nav [data-nav="codex"] .nbd'),'dot on the Codex menu button');
   tap('.nav [data-nav="codex"]'); assert(d.querySelector('[data-cx="awards"] .nbd'),'dot on the Awards tab');
-  tap('[data-cx="awards"]'); assert(d.querySelector('[data-a0="belt"] .nbd'),'dot on the world');
+  tap('[data-cx="awards"]'); assert(!d.querySelector('[data-a0]'),'build 382: no world row');
   assert(d.querySelector('[data-ac="disc"] .nbd'),'dot on Discovery'); assert(!d.querySelector('[data-ac="wpn"] .nbd'),'no dot where nothing waits');
   tap('[data-ac="disc"]'); assert(d.querySelector('[data-ag="disc:conquest"] .nbd'),'dot on Conquest');
   tap('[data-ag="disc:conquest"]'); assert(d.querySelector('[data-aclaim="lv10@belt"]'),'Claim button on the Beachhead tile');
@@ -56,6 +56,11 @@ await t('Claim all pays every waiting award at once', async()=>{
 await t('claims survive a reload and are kept in the save vault', async()=>{
   R.save(); const it=(P().vault||{}).items||{}; assert(it['acc:lv10@belt'],'vault keeps the claim');
   const o=JSON.parse(w.localStorage.getItem('rave-rampart-v5')); assert(o.st.acc&&o.st.acc['lv80@belt'],'saved');
+});
+await t('build 382: no award, toast or star tile names a world', async()=>{
+  const names=R.WORLDS.map(x=>x.name).concat(['world']);
+  tap('.nav [data-nav="shop"]'); tap('.nav [data-nav="codex"]'); tap('[data-cx="awards"]');
+  for(const c of ['wpn','disc','odds','lvl']){ tap('[data-ac="'+c+'"]'); const txt=d.getElementById('content').textContent; for(const nm of names) assert(txt.toLowerCase().indexOf(nm.toLowerCase())<0,c+' shows "'+nm+'"'); }
 });
 assert.equal(errs.length,0,errs.join(' | '));
 console.log('All '+n+' passed');

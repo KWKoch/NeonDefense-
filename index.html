@@ -3609,17 +3609,18 @@ function achList(){
     const ks=[...set], seen=()=>stOf().world[wid]||{};
     const best=()=>(((P.prog||{})[wid]||{}).best)|0;
 
-    /* Discovery: this world's roster, its mob classes, sightings here, and how far you have pushed */
-    A.push({cat:'disc',id:'world_'+wid,wid:wid,wname:wn,name:wn+' Survey',desc:'Meet all '+ks.length+' mobs that appear in '+wn+'. The last ones only show up deep in the world.',tier:1,fn:()=>pCount(ks.filter(k=>seen()[k]).length,ks.length),icon:'world',grp:'survey'});
+    /* Discovery: the roster, its mob classes, sightings, and how far you have pushed. Build 382 (Keith, Dec 30 2026: "the survey requirement to kill each of them
+       to have acquired them"): a mob type counts for the Full Survey and the class surveys once you have killed one, not just met it. */
+    A.push({cat:'disc',id:'world_'+wid,wid:wid,wname:wn,name:'Full Survey',desc:'Kill every one of the '+ks.length+' mob types at least once. The last ones only show up in the deepest levels.',tier:1,fn:a=>pCount(ks.filter(k=>(a.mob[k]||{}).kill>0).length,ks.length),icon:'world',grp:'survey'});
     for(const c in CLS){
       const kc=ks.filter(k=>MOB[k].cls===c); if(!kc.length) continue;
-      add('disc','cls_'+c,CLSN[c]||CLS[c].name+' Survey','Meet every '+CLS[c].name+' mob in '+wn+': '+kc.map(k=>skinName(wid,k)).join(', ')+'.',0,()=>pCount(kc.filter(k=>seen()[k]).length,kc.length),'eye','class');
+      add('disc','cls_'+c,CLSN[c]||CLS[c].name+' Survey','Kill every '+CLS[c].name+' mob at least once: '+kc.map(k=>skinName(wid,k)).join(', ')+'.',0,a=>pCount(kc.filter(k=>(a.mob[k]||{}).kill>0).length,kc.length),'eye','class');
     }
     [[5000,'Spotter'],[25000,'Lookout'],[100000,'Watchtower'],[250000,'All-Seeing Rampart']].forEach((x,i)=>
-      add('disc','sight'+i,x[1],'Encounter '+fmtN(x[0])+' mobs in '+wn+'.',i,a=>pCount(a.sight,x[0]),'eye','sight'));
-    [[10,'Beachhead','Clear level 10 in '+wn+'.'],[18,'Holdout','Clear level 18 in '+wn+'.'],[LEVELS,'Conqueror','Clear level '+LEVELS+' in '+wn+'.']].forEach((x,i)=>
+      add('disc','sight'+i,x[1],'Encounter '+fmtN(x[0])+' mobs.',i,a=>pCount(a.sight,x[0]),'eye','sight'));
+    [[10,'Beachhead','Clear level 10.'],[18,'Holdout','Clear level 18.'],[LEVELS,'Conqueror','Clear level '+LEVELS+'.']].forEach((x,i)=>
       add('disc','lv'+x[0],x[1],x[2],i,()=>pCount(best(),x[0]),'world','conquest'));
-    add('disc','stars',wn+' Perfected','Earn all '+(LEVELS*3)+' stars in '+wn+'.',3,()=>pCount(starsOfWorld(wid),LEVELS*3),'world','conquest');
+    add('disc','stars','Perfectionist','Earn all '+(LEVELS*3)+' stars.',3,()=>pCount(starsOfWorld(wid),LEVELS*3),'world','conquest');
 
     /* Weapons */
     WLIST.filter(w=>!shelved(w)).forEach(w=>{
@@ -3659,7 +3660,7 @@ function achShow(){
   const d=achQ.shift(), t=TIER[d.tier]; achBusy=true;
   if(!achEl){ achEl=document.createElement('div'); achEl.id='achToast'; achEl.setAttribute('role','status'); document.body.appendChild(achEl); }
   achEl.style.setProperty('--c',t.c);
-  achEl.innerHTML='<span class="ai">'+ico(d.icon,18)+'</span><span><small>'+t.n+' achievement · claim it in Codex › Awards</small><b>'+d.name+(d.wname?' &middot; '+d.wname:'')+'</b></span>';
+  achEl.innerHTML='<span class="ai">'+ico(d.icon,18)+'</span><span><small>'+t.n+' achievement · claim it in Codex › Awards</small><b>'+d.name+'</b></span>';
   achEl.classList.add('on'); try{ Music.up(); }catch(e){}
   setTimeout(()=>{ achEl.classList.remove('on'); setTimeout(()=>{ achBusy=false; achShow(); },350); },2800);
 }
@@ -10772,16 +10773,16 @@ function levelsGrid(wd){
   return h+'</div>';
 }
 function levelsView(wd){
-  const tot=LEVELS*3, n=starsOfWorld(wd.id), i=WORLDS.indexOf(wd), nx=WORLDS[i+1];
-  return '<div class="awgrid"><div class="atile wide" style="--c:'+wd.color+'"><div class="ath"><span class="ai">'+ico('pow',16)+'</span><b class="an">'+wd.name+' stars</b><span class="rtag" style="--g:'+wd.color+'">'+n+'/'+tot+'</span></div>'
-    +'<div class="ad">Each level has three stars. You earn them by clearing the level, holding the ozone line, and holding it against the level\'s featured mob. '+(nx?'Clear level '+LEVELS+' and hold '+ECON.gate+' stars to open '+nx.name+'. Each elite clear counts as '+ECON.eliteStar+' stars (you have '+gateStars(wd.id)+').':WORLDS_HIDDEN?'More worlds are on the way.':'This is the last world.')+'</div><div class="abar"><i style="width:'+Math.round(n/tot*100)+'%"></i></div></div></div>'+levelsGrid(wd);
+  const tot=LEVELS*3, n=starsOfWorld(wd.id);   /* build 382 (Keith: "remove any world related references"): one 80-level campaign */
+  return '<div class="awgrid"><div class="atile wide" style="--c:'+wd.color+'"><div class="ath"><span class="ai">'+ico('pow',16)+'</span><b class="an">Level stars</b><span class="rtag" style="--g:'+wd.color+'">'+n+'/'+tot+'</span></div>'
+    +'<div class="ad">Each level has three stars. You earn them by clearing the level, holding the ozone line, and holding it against the level\'s featured mob.</div><div class="abar"><i style="width:'+Math.round(n/tot*100)+'%"></i></div></div></div>'+levelsGrid(wd);
 }
 function awardsHtml(){
   const st=stOf(), list=achList(), wd=WORLDS.find(w=>w.id===UI.a0)||curWorld(), wid=wd.id, wl=list.filter(d=>d.wid===wid);
   const cnt=l=>l.filter(d=>st.ach[d.id]).length+'/'+l.length;
   const wt=achWaiting(), wn=l=>l.some(d=>wt.indexOf(d)>=0);   /* build 377: dots lead the player to every reward waiting to be claimed */
   let h=(wt.length>1?'<button class="btn aclaimall" type="button" data-aclaim="all">Claim all '+wt.length+' rewards '+ico('gem',13)+wt.reduce((q,d)=>q+(ECON.achGems[d.tier]||0),0)+'</button>':'')
-    +awRow(WORLDS.map(w=>({id:w.id,label:w.name,ico:'world',color:w.color,n:cnt(list.filter(d=>d.wid===w.id)),wrap:1,dot:wn(list.filter(d=>d.wid===w.id))})),wid,'data-a0');
+    +(WORLDS.length>1?awRow(WORLDS.map(w=>({id:w.id,label:w.name,ico:'world',color:w.color,n:cnt(list.filter(d=>d.wid===w.id)),wrap:1,dot:wn(list.filter(d=>d.wid===w.id))})),wid,'data-a0'):'');   /* build 382: no world row with one campaign */
   const cats=[['wpn','Weapons'],['disc','Discovery'],['odds','Underdog'],['lvl','Levels']], cat=cats.some(c=>c[0]===UI.ac)?UI.ac:'wpn';
   h+='<div class="acats">'+cats.map(c=>'<button type="button" class="acat" data-ac="'+c[0]+'" style="--c:'+wd.color+'" aria-pressed="'+(cat===c[0])+'">'+c[1]+' <small>'+(c[0]==='lvl'?starsOfWorld(wid)+'&#9733;':cnt(wl.filter(d=>d.cat===c[0])))+'</small>'+(c[0]!=='lvl'&&wn(wl.filter(d=>d.cat===c[0]))?'<i class="nbd" aria-label="Reward to claim"></i>':'')+'</button>').join('')+'</div>';
   if(cat==='lvl') return h+levelsView(wd);
