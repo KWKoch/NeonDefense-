@@ -131,3 +131,6 @@ jobs:
       # build 393: the Rock Hauler drops its rocks from the top of the screen; its boss bar counts the rocks
       - run: node tests/haul393.test.mjs
         if: success() || failure()
+      # build 399: egg sacs and other upper-field stops measured from the screen top
+      - run: node tests/egg399.test.mjs
+        if: success() || failure()

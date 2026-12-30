@@ -1256,3 +1256,10 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Debris (HAUL_DEB): rock phases throw 3 gravel every 3 s (was 2 every 6 s); exposed, the ship hovers HAUL_SHIP_Y (150) below the screen top on any
   phone and throws 2 slower gravel every 3 s plus a rock every 4.5 s, and still rams. Sims: his setup (aim 1.2) boss fight 5.0-9.1 min, median 6.7, 7/7
   wins; the average player's level 20 17/30 (was 12/30). Elite 20 was not retuned. tests/haul393.test.mjs checks it.
+- Dec 30 2026, build 399 (Keith: "check the egg sac hatch timing or the health. Last partial run none lived to hatch"; "Build it and sweep"): a mob that
+  comes in from the top and stops in the upper field stops at a height measured from the top of the screen the player sees (-TOPX), never from y=0, so a
+  tall phone's extra sky doesn't make it fall hundreds of pixels under fire first. Egg sac: stops EGG_STOP (170) below the screen top, first pair hatches
+  EGG_FIRST (0.3 s) after it stops (was 1.5 s), hatchlings start at the sac; health unchanged. Same fix for the Carrier drop ship's high orbit
+  (DROP_STOP 130) and the classic Mothership's slide-in (150 / 290). Heights tied to the ozone or the city (ships parking, cargo release, spore sac
+  pop, warp-ins) stay as they are. Sims, level 21 waves 1-7 with his setup: 5 of 60 sacs hatched on a tall phone, 54 of 60 after. Average player
+  level 21: standard screen 29/30 -> 27/30. tests/egg399.test.mjs checks it.
