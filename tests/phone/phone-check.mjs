@@ -246,10 +246,10 @@ async function runDevice(d, url, expectBuild) {
     // build 398 (Keith, Dec 30 2026: "Laser is still retargetting inside .5sec", picked "Emitter holds still"): at 1x speed, in real time, the laser kills a
     // mob and moves to the next one. The emitter must hold still for the wait and the beam must not reach the next mob before 0.5 s after the kill.
     const lzT = await page.evaluate(() => new Promise(res => { try { const R = __rr, G = R.G; G.speed = 1; if (G.state !== 'playing') G.state = 'playing'; G.paused = false; G.tools.laser = true; G.las = null; G.las2 = null; G.lasOH = false; G.lasH = 0;
-      for (const e of G.enemies) if (!e.dead) { e.hp = Math.min(e.hp, 50); }
+      const keep = () => { G.enemies = G.enemies.filter(e => e === A || e === B); G.pickQ = 0; if (G.state !== 'playing') G.state = 'playing'; };
       const A = R.spawn('rock', 150, 300, { cr: 0 }), B = R.spawn('rock', 470, 330, { cr: 0 }); for (const e of [A, B]) { e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e7; e.res = { k: 1, b: 1, e: 1 }; }
-      A.hp = A.maxhp = 2e7; G.las = R.lasNew(A); G.lasT = 0; const t0 = performance.now(); let kill = 0, a0 = 0, turn = 0, on = 0, out = {}, gk = 0, fr = 0;
-      const tick = () => { const now = performance.now(), b = G.las;
+      A.hp = A.maxhp = 2e7; keep(); G.las = R.lasNew(A); G.lasT = 0; const t0 = performance.now(); let kill = 0, a0 = 0, turn = 0, on = 0, out = {}, gk = 0, fr = 0;
+      const tick = () => { keep(); const now = performance.now(), b = G.las;
         if (!kill && b && b.on && b.e === A && now - t0 > 300) { A.hp = 1; }
         fr++; if (!kill && A.dead) { kill = now; a0 = G.lasA; gk = G.waveT; }
         if (kill && !turn && Math.abs(G.lasA - a0) > 0.01) turn = now;
