@@ -1184,7 +1184,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   turret 1,267, mortar 1,694, cryo 1,598, laser 936, railgun 712). Single-target weapons get lower goals than crowd weapons. Lifetime one-type kill
   goals unchanged.
 
-- **No award pop-ups during a match (Dec 30 2026, build 389).** Keith: "Achievements should not be shown during a match show them in post match
+- **No award pop-ups during a match (Dec 30 2026, build 390).** Keith: "Achievements should not be shown during a match show them in post match
   screen". An award unlocked while a match runs shows nothing; the win, loss and endless results list it (up to four, highest tier first, then "and N
   more") with "Claim the rewards in Codex › Awards". Pop-ups only show on the menus, for example after a quit match. Rewards are still claimed on the
   Awards screen (build 377). Checks: tests/achres389.test.mjs (Rules check) and the phone check's 17-results-award picture.

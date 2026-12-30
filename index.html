@@ -3757,7 +3757,7 @@ function achCheck(force){
   for(const d of achList()){ if(st.ach[d.id]) continue; let r; try{ r=d.fn(ag(d.wid)); }catch(e){ continue; } if(r&&r.done){ st.ach[d.id]=now; achQ.push(d); got=true; } }   /* build 377: the reward waits for a Claim tap in Codex > Awards */
   if(got){ try{ save(); }catch(e){} achShow(); }
 }
-/* Build 389 (Keith, Dec 30 2026: "Achievements should not be shown during a match show them in post match screen"): an award unlocked in a match waits
+/* Build 390 (Keith, Dec 30 2026: "Achievements should not be shown during a match show them in post match screen"): an award unlocked in a match waits
    in achQ, with no pop-up, and the results screen (win, loss or endless) lists it (achResHtml). Pop-ups only ever show on the menus. */
 const achHold=()=>typeof G!=='undefined'&&G.state!=='armory';
 function achResHtml(){
@@ -9577,7 +9577,7 @@ function win(){
     +'<div class="stat1"><span style="color:var(--red)" title="Base health left">'+ico('heart',16)+Math.round(frac*100)+'%</span>'
     +(!el&&perfect?'<span style="color:var(--fg)" title="Perfect">'+ico('pow',16)+(hadPerf?' Perfect':' Elite unlocked')+'</span>':'')+'</div>'
     +(sp?'<div class="stat1" style="color:var(--dim)">+'+sp+' Season XP</div>':'')
-    +achResHtml()   /* build 389 */
+    +achResHtml()   /* build 390 */
     +enLine()
     +(welcomeReady()?'<div class="note" style="color:#ffc400;text-align:center;margin-top:6px"><b>Tester welcome package unlocked.</b> '+WELCOME.gems+' gems, '+welcomeCry()+' crystals, full energy'+(SEASON.free.indexOf(seasonNo())>=0?' and Season '+seasonNo()+' premium':'')+'.</div>':'')
     +'</div><div class="ovf">'+(welcomeReady()?'<button class="btn big" data-o="welcome" type="button" style="--c:#ffc400;width:100%;margin-bottom:8px">'+ico('gem',16)+' Claim welcome package</button>':'')+'<div id="dblrow">'+(bonusAmt(G.lastGot)?'<button class="btn dbl" data-o="bonus" type="button">'+ico('crystal',16)+' Bonus crystals '+(adFree()?'':'<small>(watch ad)</small>')+'</button>':'')+'</div>'+'<div class="obtns"><button class="btn" data-o="armory" type="button">Home</button>'+(canNext?'<button class="btn big" data-o="next" type="button" aria-label="Next level">Level '+nx+' '+ico('bolt',14)+(el?EN_COST*2:EN_COST)+'</button>':'')+'</div></div>';
@@ -9671,7 +9671,7 @@ function gameOver(){
   rlEnd('loss'); save();
   overlay.innerHTML='<div class="ovb"><h1>Base lost</h1><p class="sub">'+(G.elite?'Elite ':'Level ')+G.n+' \u00b7 fell on wave '+G.wave+' of '+G.NW+'</p>'
     +lossProgHtml(done,G.NW,prevB,newB,ffs,(pr.ff||{})[bk]|0,G.elite)+dropsHtml(got)+closerHtml(got,gem+ffg)
-    +achResHtml()   /* build 389 */
+    +achResHtml()   /* build 390 */
     +enLine()
     +'</div><div class="ovf">'+(G.revived?'':'<div id="dblrow">'+((+P.rev||0)>0?'<button class="btn dbl" data-o="revtok" type="button">'+ico('heart',16)+' Use revive token <small>('+P.rev+' left)</small></button>':'')+'<button class="btn dbl" data-o="revive" type="button">'+ico('heart',16)+' Revive \u00b7 keep fighting '+(adFree()?'':'<small>(watch ad)</small>')+'</button>'+ofrLossHtml()+'</div>')+'<div class="obtns"><button class="btn big" data-o="armory" type="button">Home</button><button class="btn" data-o="retry" type="button" aria-label="Retry">Retry '+ico('bolt',14)+(G.elite?EN_COST*2:EN_COST)+'</button></div></div>';
   overlay.hidden=false; focusFirst();
@@ -9708,7 +9708,7 @@ function ovAct(b,o){
   else if(o==='welcome'){ toArmory(); claimWelcome(); }
 }
 function toArmory(){ setTimeout(wantReward,0); achCheck(true);
-  UI.nav='battle'; G.state='armory'; setTimeout(achShow,400);   /* build 389: an award from a quit match pops up on the menu */ overlay.hidden=true; $('shop').hidden=true; Music.setIntensity(0); Music.menu();
+  UI.nav='battle'; G.state='armory'; setTimeout(achShow,400);   /* build 390: an award from a quit match pops up on the menu */ overlay.hidden=true; $('shop').hidden=true; Music.setIntensity(0); Music.menu();
   P.sel=clamp(P.sel,1,Math.min(P.best+1,LEVELS)); renderArmory(); showView('armory'); setTimeout(ofrAfterLevel,600);
 }
 
@@ -11875,14 +11875,14 @@ Object.assign(window.__rr,{cuName:cuName,CU_NAME:CU_NAME,loginTick:loginTick,rev
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 389</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 390</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=389; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=390; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
