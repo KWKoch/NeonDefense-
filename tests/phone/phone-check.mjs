@@ -371,7 +371,7 @@ async function runDevice(d, url, expectBuild) {
     }
     P.prog.belt.best = Math.max(P.prog.belt.best || 0, 6); R.toArmory(); return o; } catch (e) { return { err: e.message }; } });
   chk('crystals: old saves convert, drops, upgrades, crates and commanders pay the right amounts', cur.legacy && cur.drops && cur.upgrade && cur.crate && cur.cmd, cur.err || JSON.stringify(cur));
-  const scr = async (name, fn) => { await page.evaluate(fn); await page.waitForTimeout(350);
+  const scr = async (name, fn, arg) => { await page.evaluate(fn, arg); await page.waitForTimeout(350);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1); chk(name + ': no sideways scrolling', sw); await shot(page, name); };
   if (!cur.err) {
     // build 360 (Keith: "Also let's add a daily login bonus"): the 7-day claim screen fits the phone, and tapping Claim pays day 1
@@ -391,6 +391,14 @@ async function runDevice(d, url, expectBuild) {
       const pr = await page.evaluate(() => { const b = document.querySelector('#patov .pcard'); if (!b) return 'no results'; const r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight + 1 || r.left < 0 || r.right > innerWidth + 1) return 'results off screen';
         return /Bonus crystals/i.test(b.textContent) ? 'bonus offer shown' : (b.querySelector('[data-pt="done"]') ? '' : 'no Done'); });
       chk('Patrol: results fit on screen with no bonus offer', !pr, pr); await page.locator('#patov [data-pt="done"]').tap().catch(() => {}); }
+    // build 389 (Keith: "Still have level text that explains the mobs instead of the plot. Review all levels and fix."): the line under Battle tells the story, normal and elite, and fits
+    for (const el of [false, true]) {
+      await scr('06s-level19-story' + (el ? '-elite' : ''), el => { const R = __rr, q = R.P.prog[R.P.world]; for (const id of ['patov', 'gainov', 'packov']) { const g = document.getElementById(id); if (g) g.remove(); }
+        q.best = Math.max(q.best || 0, 19); q.eclr = q.eclr || {}; for (let i = 1; i <= 19; i++) q.eclr[i] = 1; R.P.sel = 19; R.UI.elite = el; R.UI.endless = false; R.UI.nav = 'battle'; R.renderArmory(); }, el);
+      const st = await page.evaluate(() => { const b = document.querySelector('#armory .brief'); if (!b) return 'no line'; const r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) return 'line off screen';
+        return b.textContent === __rr.STORY.belt[19] ? '' : 'shows: ' + b.textContent; });
+      chk('Level 19' + (el ? ' elite' : '') + ': the line under Battle is its story line and fits', !st, st);
+    }
     await scr('06-shop', () => { __rr.UI.nav = 'shop'; __rr.renderArmory(); });
     // build 365 (Keith: VIP like Galaxy Defense's ad removal, then "Both"): the VIP card on Gems, the VIP reward on Daily and a pop-up offer fit the phone
     const inView = sel => page.evaluate(q => { const b = document.querySelector(q); if (!b) return 'missing ' + q; const r = b.getBoundingClientRect(); return (r.left < 0 || r.right > innerWidth + 1 || r.width < 40) ? q + ' off screen ' + Math.round(r.left) + '-' + Math.round(r.right) : ''; }, sel);

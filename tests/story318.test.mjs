@@ -14,9 +14,14 @@ await t('level 1 opens with one row of green marching invaders, no meteors', asy
 });
 await t('the story is Keith\'s 2099 moon base: the envoy ship is taken, defend the moon base', async()=>{
   const cine=R.CINE.map(c=>c.x).join(' '); assert(/2099/.test(cine)&&/moon base/i.test(cine)&&/envoy/.test(cine)&&/taking it/.test(cine)&&/Defend the city/.test(cine)&&/Camp Armstrong/.test(cine));   /* build 342: Camp Armstrong is a city (Keith: "This is a civilization level outpost") */
-  assert(/envoy/.test(R.STORY.belt[1])&&/formation/.test(R.STORY.belt[1])); assert(/envoy/.test(R.STORY.belt[40])); assert(/Moon/.test(R.STORY.belt[41]));
+  assert(/envoy/.test(R.STORY.belt[1])&&/Camp Armstrong/.test(R.STORY.belt[1]));   /* build 389: level 1 tells the plot, not the formation */ assert(/envoy/.test(R.STORY.belt[40])); assert(/Moon/.test(R.STORY.belt[41]));
   assert(!/Belt still has power|last city in the Belt/.test(cine+R.STORY.intro.join(' ')),'old Belt city story gone');
   for(const k in R.STORY.belt) assert(R.STORY.belt[k].length>10);
+});
+await t('build 389: all 80 levels, normal and elite, show a story line and none explains mobs, twists or bosses', async()=>{
+  const wd=R.WORLDS[0], bad=/heal|armor|health|damage|shield drone|splits|weave|warp in|hatch swarm|latch|regrow|plating|hulls|final wave|boss level|rail|burn unless|grow back|turn away/i;
+  for(let n=1;n<=80;n++){ const s=R.STORY.belt[n]; assert(s&&s.length>10&&s.length<=90,'level '+n+' story line');
+    for(const el of [false,true]){ const b=R.briefFor(wd,n,el); assert.equal(b,s,'level '+n+(el?' elite':'')+' shows its story line'); assert(!bad.test(b),'level '+n+' explains mechanics: '+b); } }
 });
 await t('the first-run walkthrough: touch or mouse controls, then live prompts that wait for a slide and three kills, then the line to hold', async()=>{
   w.__forceTeach=true; R.P.tut={v2:1,tour:1}; R.P.prog={belt:{best:0,sel:1,perf:{},eclr:{},stars:{}}};

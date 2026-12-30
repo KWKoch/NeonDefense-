@@ -1916,41 +1916,95 @@ const WORLD_INTRO={nebula:'Welcome to the Swarm Nebula. The Brood has built its 
    the envoy is rescued or avenged is still open (Keith's call); the last line leaves it open. */
 const STORY={
   intro:['Earth, 2099. Camp Armstrong started as the first landing camp on the Moon and grew into a city. It never changed its name.','Our envoy ship went out to meet whoever is out there, and they took it. You are RAVE, the defense system of Camp Armstrong. Defend the city.'],
+  /* build 389 (Keith, Dec 30 2026: "Still have level text that explains the mobs instead of the plot. Review all levels and fix."): every level, normal and
+     elite, shows its own story line; no level text describes mobs, twists or bosses (players learn them by playing). */
   belt:{
-    1:'Transmission 01. The envoy ship has gone dark, and the ships that took it are marching on Camp Armstrong in formation. Hold the line, RAVE.',
-    6:'Night shift. The city\'s lights stay on, and the machines keep coming.',
-    10:'Their Formation Commander leads this wave. Take it down and the march breaks.',
-    11:'They have stopped marching. Now they are throwing the sky at us, rocks aimed at the dome.',
+    1:'Earth, 2099. Our envoy ship has gone dark, and something is coming for Camp Armstrong.',
+    2:'New lights over the craters. They are not ours, and they are not stopping.',
+    3:'The curfew sirens sound for the first time since the city was built.',
+    4:'Every eye in Camp Armstrong is on the dome tonight.',
+    5:'The first wreck hits the dust outside the city. There was no one aboard.',
+    6:'The night shift never ends now. The city\'s lights stay on, and they keep coming.',
+    7:'Main Street is sandbags and floodlights now. Nobody is going home tonight.',
+    8:'Volunteers are on the rooftops with flares, spotting targets for RAVE.',
+    9:'They come in rows, like they have done this to other worlds before.',
+    10:'Something up there is giving the orders. Bring it down, and the march breaks.',
+    11:'They have stopped marching. Now they are throwing the sky at us.',
+    12:'A crack runs across the north dome. Crews are sealing it while RAVE holds the sky.',
+    13:'The old landing craters are burning. Someone is steering those stones.',
+    14:'Command wants the sky clear before the next barrage, or the dome won\'t hold.',
+    15:'Huge shapes cross the stars, towing rock toward the Moon.',
+    16:'The barrage kicked up a dust storm that hangs over the whole city.',
     17:'Earth says hold on. Help is coming, but it is a long way from Earth to the Moon.',
-    20:'A Rock Hauler is towing the biggest one yet toward the dome.',
+    18:'The dome is more patches than glass now, and every patch has a name scratched in it.',
+    19:'Long-range tracking found something huge behind the barrage, and it is getting closer.',
+    20:'The Rock Hauler has broken orbit, dragging the biggest rock yet toward the dome.',
     21:'Pods came down with the rocks. Something in the craters is hatching.',
+    22:'Whatever rode down inside those rocks is awake now, and it smells the city.',
+    23:'The south quarter is sealed behind a quarantine line. RAVE keeps it that way.',
+    24:'Maintenance crews found nests in the old water tunnels under the city.',
+    25:'The craters are full of them now, and more come up every night.',
+    26:'Spores reached the Greenhouse District. Half the city\'s food grows there.',
     27:'They are not just attacking the Moon. They are building on it, like it is a nest.',
-    30:'The Hive Mother has woken up under the craters.',
+    28:'Command has found the nest. Clear a path, RAVE, and burn it out.',
+    29:'The ground under the craters is moving. Something big is waking up.',
+    30:'Everything that hatched here answers to her. The Hive Mother has come up to fight.',
     31:'Radio silence. Earth stopped answering three days ago.',
+    32:'The greenhouses are gone, so the city eats from its stores. Every crate is counted.',
+    33:'Our only quarry is out past the ridge, and they have found it.',
+    34:'A mining crew stopped checking in. Their rover lights are still on.',
     35:'A ping on the envoy\'s frequency. It is weak, but it is the envoy\'s beacon.',
+    36:'Night falls on the far side. Two weeks of dark, and they do not sleep.',
+    37:'Something is moving under the streets, following the old supply tunnels.',
+    38:'RAVE has a lock on the beacon. It is moving with their fleet.',
     39:'The beacon is coming from inside their flagship. They kept the envoy close.',
-    40:'This is the Core Dreadnought, the flagship that took our envoy. Its heart is iron, and the beacon is inside it.',
-    41:'Earth\'s supply drop made it through, and with it a second weapon mount. The Moon is not alone after all.',
+    40:'The flagship that took our envoy is here, and the beacon is inside it. Bring it down.',
+    41:'Earth\'s supply drop made it through. The Moon is not alone after all.',
     42:'Something is talking on channel 9, and it is not one of ours.',
     43:'Those are our envoy crew\'s voices in the static, saying things they never said.',
+    44:'The power grid fails street by street, and the voices get louder in the dark.',
+    45:'Tracking shows ships where the sky is empty. Some of them are not there at all.',
     46:'The lights in the sky are alive. Energy beings, and the machines answer to them.',
-    50:'The Prism Warden guards the light. Its colors turn away a different kind of fire each time.',
+    47:'The east side has been dark for a week. People there say the lights talk to them.',
+    48:'The sky over the dome shows the city back to itself, as if they are studying us.',
+    49:'The voices on channel 9 are giving coordinates. Command says follow them.',
+    50:'The voices lead to a guardian made of light. Whatever runs this war is behind it.',
     51:'The gardens are glowing. The hive and the light are growing together.',
+    52:'Roots are breaking through the street tiles, and the light is feeding them.',
+    53:'Glowing spores drift over the rooftops like paper lanterns. Nobody touches them.',
+    54:'Armstrong Park, where the first landing camp stood, is overgrown. We pulled back.',
+    55:'The east side is going under. Every shuttle is moving people west.',
     56:'Something out there is learning from us, one fight at a time.',
-    60:'The Ring Leviathan rises out of the wreckage. Its head is armored, and the rail can crack it.',
+    57:'The hive hums at night now, a low note you can feel through the floor.',
+    58:'One greenhouse is still ours. If it falls, the city goes hungry.',
+    59:'Everything they planted is blooming at once. Something is about to rise.',
+    60:'Something huge rises out of the overgrowth, and the whole city feels it.',
     61:'There is a ring over Camp Armstrong now. They built it while we were fighting.',
+    62:'Their ships drop straight out of the ring now, right above the dome.',
+    63:'Pieces of the ring break loose and fall. Not all of them are rubble.',
+    64:'Every hour the ring\'s shadow crosses the city, and every hour they come with it.',
+    65:'Halfway through the ring\'s defenses. The envoy has to be on the other side.',
+    66:'A breach in the west dome. Crews are sealing it while the city holds its breath.',
+    67:'The ring pulses like it is breathing. It is alive, or something inside it is.',
     68:'The envoy ship, sighted at last, on the far side of the ring.',
-    70:'The flagship is moving again. It is overgrown, and its plates grow back unless they burn.',
+    69:'The flagship we brought down was dragged into the ring. Something rebuilt it.',
+    70:'The flagship is moving again, overgrown and rebuilt, between us and the envoy.',
     71:'Everything they have is coming. This is the last push.',
+    72:'The ring is open, and their whole fleet is pouring through. Hold the line, RAVE.',
+    73:'Fires across the city. Every light still burning is a reason to keep fighting.',
+    74:'One more call to Earth, on every frequency we have left.',
     75:'Earth answers. Ships are on the way, and we only have to hold until they get here.',
+    76:'They saw Earth\'s ships coming too. Their second wave is bigger than the first.',
+    77:'A crown of light forms over the ring. Whatever sent them is coming in person.',
     78:'The envoy\'s beacon is sending a message, the same few words, over and over.',
-    80:'This is the Ring Sovereign, the light behind all of it. End it, and the Moon is ours again.'
+    79:'Earth\'s ships are minutes out. Everything the city has left goes to RAVE.',
+    80:'The Ring Sovereign, the light behind all of it. End it, and the Moon is ours again.'
   },
   win:{10:'The Commander is down, but it was only the vanguard.',20:'The Hauler breaks apart over the craters. Something came down inside its rock.',30:'The Hive Mother is gone, but her spores are already in the air.',39:'The beacon is clear now. It is inside the flagship.',40:'The Dreadnought is down. The beacon is still pinging somewhere past the Moon, and Earth\'s resupply is landing.',50:'The Warden shatters. The voices on channel 9 go quiet for a moment.',60:'The Leviathan sinks into the dust. The hive and the light are still out there, together.',70:'The overgrown flagship is finally burning. The ring is open.',80:'The Sovereign falls. The ring goes dark over Camp Armstrong, and somewhere in the wreck the envoy\'s beacon is still blinking.'}
 };
 function briefFor(wd,n,elite){
   const p=profileFor(wd,n,elite);
-  if(!elite&&wd.id==='belt'&&STORY.belt[n]) return STORY.belt[n];
+  if(wd.id==='belt'&&STORY.belt[n]) return STORY.belt[n];   /* build 389: elite levels tell the same story */
   if(!elite&&n===1&&WORLD_INTRO[wd.id]) return WORLD_INTRO[wd.id];
   if(isBoss(n,wd.id)) return n===LEVELS?'This is a mega boss, and the whole raiding fleet is behind it.':'This is a boss level. The '+(bossKind(wd.id,n)?BOSS_NAME[bossKind(wd.id,n)]:skinName(wd.id,'boss'))+' will arrive on the final wave.';
   return (((skinOf(wd.id,p.feat)||{}).br)||BRIEF[p.feat]||'')+(p.mut?' '+MUTS[p.mut].note:'')+(p.mut2?' '+MUTS[p.mut2].note:'')+(p.doc&&p.doc.length?' '+p.doc.map(k=>DOCS[k].note).join(' '):'');
@@ -11805,14 +11859,14 @@ Object.assign(window.__rr,{cuName:cuName,CU_NAME:CU_NAME,loginTick:loginTick,rev
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 388</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 389</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=388; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=389; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
