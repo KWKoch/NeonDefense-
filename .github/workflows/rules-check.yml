@@ -134,3 +134,6 @@ jobs:
       # build 399: egg sacs and other upper-field stops measured from the screen top
       - run: node tests/egg399.test.mjs
         if: success() || failure()
+      # build 400: bosses hold 40% down the visible screen
+      - run: node tests/bosshome400.test.mjs
+        if: success() || failure()

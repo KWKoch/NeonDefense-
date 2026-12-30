@@ -1263,3 +1263,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   (DROP_STOP 130) and the classic Mothership's slide-in (150 / 290). Heights tied to the ozone or the city (ships parking, cargo release, spore sac
   pop, warp-ins) stay as they are. Sims, level 21 waves 1-7 with his setup: 5 of 60 sacs hatched on a tall phone, 54 of 60 after. Average player
   level 21: standard screen 29/30 -> 27/30. tests/egg399.test.mjs checks it.
+- Dec 30 2026, build 400 (Keith, on bosses sitting about 60% down a tall phone's screen, near the ozone: "Move them up"): a named boss holds BOSS_HOME_K
+  (40%) down the screen the player sees, from its top (-TOPX) to the bottom of the field (bossHomeY), not 40% of the base field. The Leviathan's loops, the
+  Hive Mother's breathing, the Sovereign's drift and the Carrier's creep move with it; the Commander keeps its own screen-span routes and the Hauler its
+  screen-top spots. A standard screen is unchanged. tests/bosshome400.test.mjs checks it.
