@@ -59,4 +59,10 @@ await t('build 379/391: the laser swings to a new target and locks before it fir
   const t1=G.las; const b=dummy(R,440,300); G.las=R.lasNew(b); run(R,1/30); assert(!G.las.on,'a new target needs a new swing');
   assert(R.LAS_TURN>=1.5&&R.LAS_TURN<=8&&R.LAS_SETTLE===0.5,'a 0.5 s lock (build 391, Keith)');
 });
+await t('build 394: the second split beam waits the lock on each new target too', async()=>{
+  const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,12); G.tools={laser:true}; G.lasT=0; G.boost=Object.assign(G.boost||{},{lsplit:1});
+  const a=dummy(R,200,300), c=dummy(R,230,300); for(let k=0;k<120&&!(G.las&&G.las.on);k++) run(R,1/30); assert(G.las&&G.las.on,'main beam locked');
+  run(R,1/30); assert(G.las2,'second beam picks a target'); const o=G.las2.e, h0=o.hp; run(R,0.4); assert.equal(o.hp,h0,'no damage from the second beam before 0.5 s');
+  run(R,0.2); assert(o.hp<h0,'second beam burns after the wait');
+});
 console.log(n+' passed'); process.exit(0);

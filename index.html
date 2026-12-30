@@ -6268,7 +6268,7 @@ function updateLaser(dt){
   lasSlew(dt);   /* build 379: swing to the target and lock first */
   if(G.las&&G.las.on) lasBurn(G.las,dt,1);
   if(G.las&&G.las.on){ G.lasH=(G.lasH||0)+dt/LAS_OH_RUN; if(G.lasH>=1){ lasOverheat(); return; } } else if(!G.las&&G.lasT<=0) G.lasH=Math.max(0,(G.lasH||0)-dt*bdK()/LAS_OH_COOL);   /* build 369: overheat; the short lock between targets doesn't cool it, only real idle time */
-  if(bst('lsplit')&&G.las&&G.las.on){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0}; } if(G.las2) lasBurn(G.las2,dt,bst('lsplit2')?0.99:0.6); }   /* build 273 Split Beam+: the second beam at full power (0.99 keeps Prism Lance on the main beam) */
+  if(bst('lsplit')&&G.las&&G.las.on){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0,w:0}; } if(G.las2){ G.las2.w=(G.las2.w||0)+dt; if(G.las2.w>=LAS_SETTLE) lasBurn(G.las2,dt,bst('lsplit2')?0.99:0.6); } }   /* build 394: the split beam's second beam waits LAS_SETTLE on each new target too (it jumped instantly) */   /* build 273 Split Beam+: the second beam at full power (0.99 keeps Prism Lance on the main beam) */
   else G.las2=null;
 }
 /* where the beam stops: the target, or the edge of the shield covering it */
@@ -6292,7 +6292,7 @@ function drawBeam(b,k){
   for(let i=0;i<3;i++){ const a=Math.random()*6.2832, r=6+Math.random()*10*(0.5+h); ln(p.x,p.y,p.x+Math.cos(a)*r,p.y+Math.sin(a)*r); }
   ctx.restore();
 }
-function drawLaser(){ if(!hasTool('laser')) return; if(G.las&&G.las.on) drawBeam(G.las,1); if(G.las2&&G.las&&G.las.on) drawBeam(G.las2,0.6);
+function drawLaser(){ if(!hasTool('laser')) return; if(G.las&&G.las.on) drawBeam(G.las,1); if(G.las2&&G.las&&G.las.on&&!(G.las2.w<LAS_SETTLE)) drawBeam(G.las2,0.6);
   if(G.las&&!G.las.on&&G.las.e&&!G.las.e.dead){ const e=G.las.e, u=clamp(G.las.aim/LAS_SETTLE,0,1); ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=C.magenta; ctx.lineWidth=1.6; ctx.globalAlpha=0.5+0.4*u;
     ctx.beginPath(); ctx.arc(e.x,e.y,e.r+22-12*u,0,6.2832); ctx.stroke(); for(let i=0;i<4;i++){ const a=i*1.5708+G.time*2, r0=e.r+26-12*u; ctx.beginPath(); ctx.moveTo(e.x+Math.cos(a)*r0,e.y+Math.sin(a)*r0); ctx.lineTo(e.x+Math.cos(a)*(r0+7),e.y+Math.sin(a)*(r0+7)); ctx.stroke(); } ctx.restore(); }   /* build 379: lock ring while it swings */
   const b=G.las; if(b&&b.ref&&b.e&&!b.e.dead){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=C.magenta; ctx.lineCap='round';
@@ -11906,14 +11906,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 393</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 394</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=393; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=394; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

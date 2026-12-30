@@ -1171,6 +1171,9 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Dec 30 2026, build 391: Keith: "Laser is still retargetting too quick"; asked how long the wait should be: "0.5 s". LAS_SETTLE is 0.5 s, on every new
   target (he said to keep the wait on every target, not only after kills). Nothing else was retuned. Test: tests/overheat369.test.mjs.
   Sims (laser path, 20 runs, 0.15 s -> 0.5 s): level 10 wins 14 -> 11, laser damage per run -23%; level 15 8 -> 3, -27%; level 18 4 -> 3, -23%.
+  Dec 30 2026, build 394: Keith: "Laser is still retargetting inside .5sec". Every main-beam retarget already waited at least 0.5 s of game time
+  (a level 20 sim: 164 retargets, none under 0.5 s). The Split Beam card's second beam jumped to each new target instantly; it now waits LAS_SETTLE too.
+  The wait counts game time, so at the 2x and 3x speed button it lasts 0.25 s and about 0.17 s on screen.
 
 - **No award is a percentage (Dec 30 2026, build 381).** Keith: "Change the win rate achievements percents aren't a good metric for any achievement.
   Let's make them win totals". The four Underdog win-rate awards are now win totals: win 1,000 (Bronze), 8,000 (Silver), 30,000 (Gold) and 75,000
