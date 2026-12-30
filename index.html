@@ -10855,7 +10855,7 @@ function lineBuyHtml(u){
     +'<div class="uv">'+u.txt(lv)+(maxed?'':' <em>\u2192</em> '+u.txt(lv+1))+'</div>'
     +tnNotchNote(u,lv)
     +(lockedW?'<div class="note" style="color:var(--red)">Unlock this base defense first (button above the tree).</div>':'')
-    +(maxed?'':'<div class="note ucx" style="color:'+ct.color+'">'+ico('crystal',12)+'<b>'+have+'/'+need+'</b></div>')   /* build 386 (Keith: "just x/x") */
+    +(maxed?'':'<div class="note ucx" style="color:'+ct.color+'"><b>'+have+'/'+need+'</b></div>')   /* build 386 (Keith: "just x/x"); build 388 (Keith: "Oversized crystal in the upgrade don't need the crystal image just need to upgrade explainer and cost and commit button"): no crystal picture here, the cartoon icon had no size and filled the popup */
     +'<button class="btn ubuy" data-buy="'+u.id+'" type="button" style="--c:'+ct.color+'" '+(ok?'':'disabled')+'>'+(maxed?'Max level':'Upgrade <small>'+ico('crystal',13)+need+'</small>')+'</button></div>';
 }
 function tnPanelHtml(n){
@@ -11805,14 +11805,14 @@ Object.assign(window.__rr,{cuName:cuName,CU_NAME:CU_NAME,loginTick:loginTick,rev
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 387</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 388</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=387; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=388; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

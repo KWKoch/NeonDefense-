@@ -17,7 +17,7 @@ t('Bestiary: an unseen mob shows no picture, a seen one does',()=>{
   for(const k in R.P.seen) delete R.P.seen[k]; Object.assign(R.P.seen,keep); });
 t('Talent tree: no NaN anywhere; bonus skills priced in Olivine have a real price and read have/need',()=>{
   for(const tab of Object.keys(R.TREE)){ const T=R.TREE[tab]; assert(!/NaN|undefined/.test(R.treeHtml(tab)),tab);
-    for(const id of T.lines){ const h=R.lineBuyHtml(R.UPS.find(u=>u.id===id)); assert(!/NaN|undefined/.test(h),id); if(!/Max level/.test(h)) assert(/\d+\/\d+/.test(html(h).querySelector('.ucx').textContent),id+' x/x'); }
+    for(const id of T.lines){ const h=R.lineBuyHtml(R.UPS.find(u=>u.id===id)); assert(!/NaN|undefined/.test(h),id); if(!/Max level/.test(h)) assert(!html(h).querySelector('.ucx svg,.ucx img,.ucx canvas'),id+' cost line has no crystal picture (build 388)'); if(!/Max level/.test(h)) assert(/\d+\/\d+/.test(html(h).querySelector('.ucx').textContent),id+' x/x'); }
     for(const nd of T.nodes){ const h=R.tnPanelHtml(nd); assert(!/NaN|undefined/.test(h),nd.key); for(const sp of html(h).querySelectorAll('.tcost span')) assert(/^\s*\d+\/\d+\s*$/.test(sp.textContent),nd.key+' '+sp.textContent); } } });
 t('Shop > Cards: a tab per weapon, every card colored by rarity, and each tab only holds its weapon\'s cards',()=>{
   R.UI.nav='shop'; R.UI.stab='cards'; R.UI.ag.cu=''; R.UI.gs=''; R.renderArmory(); const tabs=[...d.querySelectorAll('#content [data-ag^="cu:"]')].map(b=>b.dataset.ag.slice(3));

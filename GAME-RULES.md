@@ -95,6 +95,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 388: the upgrade panel has no crystal picture (Dec 30 2026)
+Keith: "Oversized crystal in the upgrade don't need the crystal image just need to upgrade explainer and cost and commit button". A talent line's upgrade
+panel shows the explainer, have/need and the Upgrade button, nothing else (the cartoon crystal icon had no size there and filled the panel). Test: ui386,
+phone check step 388-upgrade-panel.
+
 ## Build 387: card names, the review card, friend invites (Dec 30 2026)
 Keith approved the proposals with "Build all three". Test: tests/invite387.test.mjs (in the Rules check).
 - **Card names.** '"x + x" names suck. Find names that are intriguing and less Informatical.' Shop evolution pairs: Twin Suns (laser), Shatterpoint (cryo),

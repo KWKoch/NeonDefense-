@@ -418,6 +418,9 @@ async function runDevice(d, url, expectBuild) {
     await scr('386-battle', () => { const R = __rr; R.UI.gs = ''; R.UI.nav = 'battle'; R.UI.elite = false; R.UI.endless = false; R.renderArmory(); });
     await scr('386-codex', () => { const R = __rr; R.UI.nav = 'codex'; R.UI.cx = 'mobs'; R.UI.gs = ''; R.renderArmory(); });
     await scr('386-tree-hybrid', () => { const R = __rr; R.UI.nav = 'arsenal'; R.renderArmory(); const b = document.querySelector('.wpn[data-tab="turret"]'); if (b) b.click(); R.UI.uc = ''; R.UI.tn = 'turret_px'; R.renderArmory(); });
+    // build 388 (Keith: "Oversized crystal in the upgrade don't need the crystal image"): a talent line's upgrade panel is the explainer, have/need and Upgrade
+    await scr('388-upgrade-panel', () => { const R = __rr; R.UI.tn = ''; R.UI.uc = R.TREE.turret.lines[0]; R.renderArmory(); });
+    { const v = await page.evaluate(() => { const p = document.querySelector('.tpanel'); if (!p) return 'no upgrade panel'; const big = [...p.querySelectorAll('svg,img,canvas')].find(e => e.getBoundingClientRect().height > 40); return big ? 'a picture ' + Math.round(big.getBoundingClientRect().height) + ' px tall' : ''; }); chk('Upgrade panel has no oversized picture', !v, v); }
     await page.evaluate(() => { __rr.UI.tn = ''; __rr.UI.nav = 'shop'; __rr.UI.stab = ''; __rr.renderArmory(); });
     // build 239: season pass boosts wait in the Shop with a Turn on button; an active one counts down in real time
     await scr('06c-shop-boosts', () => { const P = __rr.P; P.binv = { dmg25: 1, vmech4: 2 }; P.bact = { dmg15: Date.now() + 47 * 60000 }; P.rev = 2; P.cu = Object.assign(P.cu || {}, { elance: 1 }); __rr.UI.nav = 'shop'; __rr.UI.stab = 'boosts'; __rr.renderArmory(); const c = [...document.querySelectorAll('.card .cn')].find(x => /Boosts and rewards/.test(x.textContent)); if (c) c.closest('.card').scrollIntoView({ block: 'start' }); });
