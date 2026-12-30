@@ -204,12 +204,12 @@ async function runDevice(d, url, expectBuild) {
       chk('level-up panel leaves the field in view', fly.shown >= 50 && !fly.solid, `${fly.shown}% of the field visible above the panel, panel ${fly.panel}, field ${fly.field}`);
       chk('level-up cards fit on screen, clear of notch and home bar', fly.cards > 0 && fly.bad === 0, `${fly.cards} cards, ${fly.bad} off screen`);
       await shot(page, '04b-levelup');
-      // build 379 (Keith, Dec 29 2026: "the in run cards don't explain if there's a required weapon to have the card present"): a fixed offer of three
-      // weapon cards (a mortar card that needs the laser, a laser card, a turret card that needs the laser) shows what each needs
+      // build 380 (Keith, Dec 30 2026: "I don't want the required weapon shown"): a fixed offer of three weapon cards (a mortar card that needs the laser,
+      // a laser card, a turret card that needs the laser) shows no required weapon
       const needs = await page.evaluate(() => { const R = __rr, G = R.G, old = G.offer.slice(); G.offer = ['mhot', 'lpow', 'amig'].map(k => R.CARDBY[k]); R.renderCards();
-        const out = [...document.querySelectorAll('#shop .pk')].map(b => { const n = b.querySelector('.pneed'); return n ? n.textContent : ''; }); window.__oldOffer = old; return out; });
+        const out = [...document.querySelectorAll('#shop .pk')].map(b => (b.querySelector('.pneed') ? 'line ' : '') + (/\bNeeds\b/.test(b.textContent) ? b.textContent : '')); window.__oldOffer = old; return out; });
       await shot(page, '04c-cards-needs');
-      if (await page.evaluate(() => !!__rr.cardNeeds)) chk('weapon cards say which weapons they need', needs.length === 3 && /Mortar/.test(needs[0]) && /Laser/.test(needs[0]) && /Laser/.test(needs[1]) && /Laser/.test(needs[2]), JSON.stringify(needs));
+      chk('weapon cards show no required weapon', needs.length === 3 && needs.every(t => t === ''), JSON.stringify(needs));
       await page.evaluate(() => { __rr.G.offer = window.__oldOffer; __rr.renderCards(); });
       const lc1 = await page.evaluate(() => __rr.G.waveT);
       chk('battle is paused while picking', lc1 === lc0, `clock ${lc0.toFixed(2)}->${lc1.toFixed(2)}`);

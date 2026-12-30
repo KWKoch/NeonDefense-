@@ -368,7 +368,6 @@ button.gem.fuse:hover{background:color-mix(in srgb,var(--g) 18%,#000)}
 .pk .ci2{position:absolute; right:-5px; bottom:-5px; width:22px; height:22px; border-radius:50%; background:#000; border:1px solid var(--tc); color:var(--tc); display:flex; align-items:center; justify-content:center}
 .pk .tx{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
 .pk .pn{font-size:15px; font-weight:700; color:var(--c); line-height:1.15}
-.pk .pneed{font-size:11px; font-weight:700; letter-spacing:.03em; color:#ffd27a; line-height:1.1}   /* build 379: the weapons a card needs */
 .pk .pd{font-size:12px; color:var(--dim); line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .pk .side{flex:none; display:flex; flex-direction:column; align-items:center; gap:5px}
 .pk .dots{display:flex; gap:3px}
@@ -11266,9 +11265,9 @@ const lvCard=c=>c.t===1&&!c.unlock&&!c.tag&&typeof c.txt==='function';
 const lvStat=c=>{ const t=c.txt(1).replace(/^[+-]?[\d.]+%?s?\s+/,''); return t.charAt(0).toUpperCase()+t.slice(1); };
 const lvTxt=(c,l)=>lvStat(c)+' \u00b7 '+(l?'Lv '+l+' \u2192 ':'')+'Lv '+(l+1);
 const WIC={turret:'turret',base:'frt',mine:'mine',field:'field',chain:'chain',laser:'laser',cryo:'cryo',saw:'saw',rail:'rail',mortar:'mortar'};
-/* build 379 (Keith, Dec 29 2026: "the in run cards don't explain if there's a required weapon to have the card present"): every card that needs a base
-   defense says so on its own line, "Needs Mortar + Laser": the card's own weapon (any card that isn't the turret's or a base card) and the partner a combo
-   or ammo card asks for. The old "Needs the Laser." opening of those texts moves to that line, so the two-line description has room again. */
+/* build 380 (Keith, Dec 30 2026, after build 379 showed "Needs Mortar + Laser" lines: "This is the opposite of what I asked for. I don't want the
+   required weapon shown"): cards show no required weapon. The pool already offers a weapon's cards only when that weapon is in the run (eligible: hasTool),
+   and a combo or ammo card only with its partner too. A "Needs the X." opening is cut when the card is drawn; cardNeeds stays for tests. */
 const NEED_RX=/^Needs (?:the )?([A-Z][A-Za-z ]+?)\.\s*/, NEED_SHORT={'Cryo Gun':'Cryo','Dimensional Field':'Field','Chain Lightning':'Chain'};
 function cardNeeds(c,txt){ const out=[]; if(c.w!=='turret'&&c.w!=='base'&&WSHORT[c.w]) out.push(WSHORT[c.w]); const m=txt&&txt.match(NEED_RX); if(m){ const n=NEED_SHORT[m[1]]||m[1]; if(out.indexOf(n)<0) out.push(n); } return out; }
 function renderCards(){
@@ -11277,12 +11276,12 @@ function renderCards(){
   G.offer.forEach((c,i)=>{
     const wc=WEAPN[c.w], l=bst(c.id), tcol=RAR[c.t-1].color;
     const ef=k=>CONT.has(c.id)?k*cmw(c.id):k, rd=t=>t.replace(/\d+\.\d+(?!\d*s)/g,m=>Math.round(+m)), raw=lvCard(c)?lvTxt(c,l):rd(c.unlock?c.desc.replace(/^NEW WEAPON\.\s*/,''):(l?c.txt(ef(l))+' \u2192 ':'')+c.txt(ef(l+1))).replace(/^(EVOLVE|ULTIMATE): /,'')+(c.ex?' Excludes '+CARDBY[c.ex[0]].name+'.':'');
-    const nd=c.unlock?[]:cardNeeds(c,c.txt?c.txt(1):''), body=nd.length?raw.replace(NEED_RX,''):raw, ndH=nd.length?'<span class="pneed">Needs '+nd.join(' + ')+'</span>':'';   /* build 379 */
+    const body=raw.replace(NEED_RX,'');   /* build 380 (Keith, Dec 30 2026: "I don't want the required weapon shown"): no needs line, no "Needs the X." opening */
     let d=''; if(lvCard(c)) for(let k=1;k<=c.max;k++) d+='<i'+(k>l+1?' class="o"':'')+'></i>'; else for(let k=1;k<=3;k++) d+='<i'+(k>c.t?' class="o"':'')+'></i>';
     const ic2=c.unlock?'':'<span class="ci2" style="--tc:'+tcol+'">'+ico(CIC[c.id]||'pow',12)+'</span>';
-    h+='<button type="button" class="pk t'+c.t+'" data-pick="'+i+'" style="--c:'+wc.color+';--g:'+tcol+'" title="'+c.name+': '+body.replace(/"/g,'')+'" aria-label="'+c.name+', '+wc.name+(nd.length?', needs '+nd.join(' and '):'')+': '+body.replace(/"/g,'')+'">'
+    h+='<button type="button" class="pk t'+c.t+'" data-pick="'+i+'" style="--c:'+wc.color+';--g:'+tcol+'" title="'+c.name+': '+body.replace(/"/g,'')+'" aria-label="'+c.name+', '+wc.name+': '+body.replace(/"/g,'')+'">'
       +'<span class="ci">'+(TOON.on&&wArtOk(c.w)?wArt(c.w,28,'pkw'):ico(WIC[c.w],26))+ic2+'</span>'
-      +'<span class="tx"><span class="pn">'+c.name+'</span>'+ndH+'<span class="pd">'+body+'</span></span>'
+      +'<span class="tx"><span class="pn">'+c.name+'</span><span class="pd">'+body+'</span></span>'
       +'<span class="side">'+(c.unlock?'<span class="nw">NEW</span>':c.evo?'<span class="nw">EVOLVE</span>':c.ult?'<span class="nw">ULTIMATE</span>':c.tag?'<span class="nw">'+c.tag+'</span>':'<span class="dots">'+d+'</span>')+'<span class="key">'+(i+1)+'</span></span></button>';
   });
   h+='</div></div>';
@@ -11606,14 +11605,14 @@ Object.assign(window.__rr,{DLY:DLY,DLY_CARD_G:DLY_CARD_G,dlyNext:dlyNext,dlyRead
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 379</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 380</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=379; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=380; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

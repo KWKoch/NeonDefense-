@@ -1098,10 +1098,10 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   10 91 -> 8/10 68, 11 99 -> 9/10 74, 12 98 -> 59, 14 67 -> 8/10 18. Mortar only: 4 10/10 -> 6/10, 5 10 -> 7, 7 10 -> 2, 8 8 -> 2, 9 9 -> 0, 10 6 -> 3,
   11 10 -> 9, 12 10 -> 8, 14 10 -> 10. Known red that Keith accepted: level 4's easy band in the Rules check (16/20, needs 18; the mortar-only player
   wins 6/10). Don't loosen the check; retune level 4 only if Keith asks.
-- **Cards name the weapons they need (Dec 29 2026, build 379).** Keith: "the in run cards don't explain if there's a required weapon to have the card present".
-  Every in-run card that needs a base defense shows a line under its name, "Needs Laser" or "Needs Mortar + Laser": the card's own weapon (every card that
-  isn't the turret's or a base card) and the partner an ammo or combo card asks for. The old "Needs the Laser." opening moves to that line. Turret and base
-  cards show none. Any new weapon card gets the line too (cardNeeds reads its weapon and a "Needs the X." opening).
+- **Cards show no required weapon (Dec 30 2026, build 380).** Build 379 put a "Needs Mortar + Laser" line on every weapon card. Keith: "This is the
+  opposite of what I asked for. I don't want the required weapon shown". No in-run card names the weapons it needs: no needs line, and the "Needs the X."
+  opening some card texts carry is cut when the card is drawn. The pool already offers a weapon's cards only when that weapon is in the run's loadout
+  (eligible checks hasTool), and an ammo or combo card only when its partner is in too; Keith, Dec 30 2026: "they those cards should only be part of the card pack if the reqs are met". Test: tests/cards380.test.mjs checks both.
 - **Bonus ship teaching card (Dec 29 2026, build 379).** Keith: "The first time the bonus ship shows up it needs a teacher card to explain what it is".
   The first bonus courier a player sees pauses the battle with a card like the new-enemy card: BONUS SHIP, Supply courier, the ship drawn as in battle, and
   "Hit it with your turret for a free card. It never attacks, and it flies off if you miss." Once per device (P.seen.bonusShip).
@@ -1123,7 +1123,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Build 309 tests (need jsdom): `tests/econ309.test.mjs` (steps, income, elite pay, replay drop-off, endless at 20, account level, talents in world 2, card
   locks, crates), `tests/league309.test.mjs` (weekly league), `tests/bosses309.test.mjs` (bosses, tactics, elite abilities, armor debris) and
   `tests/world2_309.test.mjs` (world 2 rules and mechanics; replaced in build 313).
-- Build 379 (needs jsdom): `tests/cards379.test.mjs` (cards name the weapons they need). The Rules check runs it; the phone check pictures a fixed offer.
+- Build 380 (needs jsdom): `tests/cards380.test.mjs` (no card shows a required weapon; weapon cards only with their weapon). The Rules check runs it; the phone check pictures a fixed offer.
 - Build 378 (needs jsdom): `tests/early378.test.mjs` (the levels 4-14 mob raise). The Rules check runs it.
 - Build 375 (needs jsdom): `tests/mortar375.test.mjs` (dome strength by level, the mortar shells groups). The Rules check runs it.
 - Build 377 (needs jsdom): `tests/claim377.test.mjs` (nothing paid on unlock, dots, Claim and Claim all, claims saved) and `tests/achievements.test.mjs`. The Rules check runs both.
