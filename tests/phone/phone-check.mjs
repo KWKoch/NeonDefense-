@@ -382,6 +382,15 @@ async function runDevice(d, url, expectBuild) {
     const g0 = await page.evaluate(() => __rr.P.gems || 0); await page.locator('#dlyov [data-dly="claim"]').tap(); await page.waitForTimeout(300); await shot(page, '06a2-daily-bonus-claimed');
     const dlyPaid = await page.evaluate(g => (__rr.P.gems || 0) - g, g0); chk('Daily bonus: tapping Claim pays day 1 (10 gems)', dlyPaid === 10, 'paid ' + dlyPaid);
     await page.locator('#dlyov [data-dly="close"]').tap(); chk('Daily bonus: Continue closes it', await page.evaluate(() => !document.getElementById('dlyov')));
+    // build 384 (Keith: quick patrol on 3-star levels): Patrol sits beside Battle without covering it, the flyover then the results fit, no bonus offer
+    await scr('06p-patrol-button', () => { const R = __rr, q = R.P.prog[R.P.world]; q.best = Math.max(q.best || 0, 6); q.stars = q.stars || {}; q.stars[3] = 7; R.P.sel = 3; R.UI.elite = false; R.UI.endless = false; R.UI.nav = 'battle'; R.P.en = Math.max(R.P.en | 0, 20); R.renderArmory(); });
+    const patFit = await page.evaluate(() => { const p = document.querySelector('#armory [data-act="patrol"]'), g = document.querySelector('#armory .pvgo'); if (!p) return 'no Patrol button'; if (!g) return 'no Battle button';
+      const a = p.getBoundingClientRect(), b = g.getBoundingClientRect(); if (a.left < 0 || a.right > innerWidth + 1 || a.bottom > innerHeight) return 'Patrol off screen'; return (a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left) ? 'Patrol overlaps Battle' : ''; });
+    chk('Patrol: the button shows beside Battle on a 3-star level and fits', !patFit, patFit);
+    if (!patFit) { await page.locator('#armory [data-act="patrol"]').tap(); await page.waitForTimeout(600); await shot(page, '06p2-patrol-flyover'); await page.waitForTimeout(1400); await shot(page, '06p3-patrol-results');
+      const pr = await page.evaluate(() => { const b = document.querySelector('#patov .pcard'); if (!b) return 'no results'; const r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight + 1 || r.left < 0 || r.right > innerWidth + 1) return 'results off screen';
+        return /Bonus crystals/i.test(b.textContent) ? 'bonus offer shown' : (b.querySelector('[data-pt="done"]') ? '' : 'no Done'); });
+      chk('Patrol: results fit on screen with no bonus offer', !pr, pr); await page.locator('#patov [data-pt="done"]').tap().catch(() => {}); }
     await scr('06-shop', () => { __rr.UI.nav = 'shop'; __rr.renderArmory(); });
     // build 365 (Keith: VIP like Galaxy Defense's ad removal, then "Both"): the VIP card on Gems, the VIP reward on Daily and a pop-up offer fit the phone
     const inView = sel => page.evaluate(q => { const b = document.querySelector(q); if (!b) return 'missing ' + q; const r = b.getBoundingClientRect(); return (r.left < 0 || r.right > innerWidth + 1 || r.width < 40) ? q + ' off screen ' + Math.round(r.left) + '-' + Math.round(r.right) : ''; }, sel);

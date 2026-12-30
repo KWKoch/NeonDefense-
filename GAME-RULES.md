@@ -763,6 +763,16 @@ on (Ads.storeAvailable), the one-season pass, gem bundles and the slot's money p
 portals. CrazyGames purchases are invite-only through Xsolla and signed-in players only: portal/crazygames.js keeps the store off until its Xsolla project
 and item IDs and a buy call are filled in after the invite. The site and APK are unchanged. Test: tests/portal287.test.mjs.
 
+## Quick patrol (Dec 30 2026, build 384)
+"The capability to quick patrol levels that have been beaten at 3 stars. Which means that players can get clear rewards for old levels", then on the plan
+"No bonus opp after a patrol otherwise build it". Test: tests/patrol384.test.mjs.
+- **Where:** a Patrol button beside Battle on any normal level the player has beaten with all three stars. Elite and endless have no patrol.
+- **Cost:** a level's energy (5). No other daily cap; energy and the replay drop-off limit it.
+- **Pay:** what a replay win of that level pays: its crystals with the same daily drop-off as real replays (one shared count: full 3 times a day, then
+  half, then a quarter), 1 gem, a replay's Season XP and account XP. A short flyover plays, then the results with Patrol again and Done.
+- **Never:** no Bonus crystals offer after a patrol (no ad and no free VIP bonus, Keith's word), no new stars, no award progress, no featured-level bonus,
+  no wheel boost used, no run log entry, and no count toward the full-screen ad on every fifth win.
+
 ## Endless mode and leaderboard (Dec 24 2026, build 280)
 "Also probably add in a world endless mode, and that's where the leaderboard can come from." Test: tests/endless280.test.mjs.
 - **Endless per world.** A third mode beside Normal and Elite, open once the world's last level is cleared (the owner's test account can always enter on the testing
