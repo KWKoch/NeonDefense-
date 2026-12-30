@@ -3532,12 +3532,6 @@ function agg(wid){
 /* ---- progress helpers: {done,frac,txt} ---- */
 const clamp01=v=>v<0?0:v>1?1:v;
 function pCount(v,t){ return {done:v>=t,frac:clamp01(v/t),txt:fmtN(Math.min(v,t))+' / '+fmtN(t)}; }
-/* rate goals need a minimum sample so a lucky handful cannot unlock them; the bar fills to half on the sample, then to full on the rate */
-function pRate(num,den,min,goal){
-  if(den<min) return {done:false,frac:den/min*0.5,txt:fmtN(den)+' / '+fmtN(min)+' to qualify'};
-  const r=num/den*100;
-  return {done:r>=goal,frac:0.5+0.5*clamp01(r/goal),txt:r.toFixed(1)+'% of '+goal+'%'};
-}
 
 /* ---- economy knobs (one place) ---- */
 const ECON={achGems:[5,10,20,40],achCry:[1,2,3,5],    /* free reward per achievement tier (awards take real effort, so they pay a little more) */
@@ -3637,9 +3631,11 @@ function achList(){
       });
     });
 
-    /* Underdog: weapons used against mobs that resist them. Rate goals need a big sample first, so a lucky stretch cannot unlock them. */
-    [[50,500,'Against the Odds'],[65,2500,'Stubborn'],[80,10000,'Defying Physics'],[90,25000,'Rule Breaker']].forEach((x,i)=>
-      add('odds','ni'+x[0],x[2],'Win '+x[0]+'% of fights where your weapon is resisted by the mob, over at least '+fmtN(x[1])+' such fights.',i,a=>pRate(a.nd,a.ne,x[1],x[0]),'bolt','rate'));
+    /* Underdog: weapons used against mobs that resist them. Build 381 (Keith, Dec 30 2026: "percents aren't a good metric for any achievement. Let's make them
+       win totals"): the win-rate awards became win totals, fights won against a mob that resists your weapon. A world clear meets about 40,000 to 75,000 mobs,
+       so Gold takes a good part of a world fought with off-type weapons and Platinum more than a whole one. New ids (nw), so a rate unlock is not carried over. */
+    [[1000,'Against the Odds'],[8000,'Stubborn'],[30000,'Defying Physics'],[75000,'Rule Breaker']].forEach((x,i)=>
+      add('odds','nw'+i,x[1],'Win '+fmtN(x[0])+' fights where your weapon is resisted by the mob.',i,a=>pCount(a.nd,x[0]),'bolt','wins'));
     [[250,'Off-Label Use'],[2000,'Square Peg'],[8000,'Duct Tape Engineer']].forEach((x,i)=>   /* ids keep the old numbers so unlocks earned before the retune stay put */
       add('odds','nk'+[10,100,400][i],x[1],'Land '+fmtN(x[0])+' killing blows with a weapon the mob resists.',i,a=>pCount(a.nk,x[0]),'bolt','blows'));
     [[3,'Improviser'],[5,'Wild Card'],[8,'Anything Goes']].forEach((x,i)=>
@@ -10756,7 +10752,7 @@ function codexHtml(){
 const AGRP={
   wpn:WLIST.filter(w=>!shelved(w)).map(w=>[w,null]),
   disc:[['survey','Survey'],['class','Classes'],['sight','Sightings'],['conquest','Conquest']],
-  odds:[['rate','Win rate'],['blows','Killing blows'],['types','Variety']]};
+  odds:[['wins','Wins'],['blows','Killing blows'],['types','Variety']]};   /* build 381: win totals, no rates */
 function awTiles(list,st,a){
   return '<div class="awgrid">'+list.map(d=>{
     const t=TIER[d.tier], got=st.ach[d.id], cl=got&&achClaimed(st,d.id), wait=got&&!cl, r=d.fn(a), frac=got?1:r.frac, rw=ico('gem',11)+ECON.achGems[d.tier]+(ECON.achCry[d.tier]?' '+ico('crystal',11)+ECON.achCry[d.tier]:'');

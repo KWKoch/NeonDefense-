@@ -1112,6 +1112,11 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Sims (laser path, 20 runs, build 378 -> 379): level 10 wins 15 -> 14, laser damage per run -11%; level 15 13 -> 8, -19%; level 18 13 -> 4, -26%.
   Levels 15-18 are very sensitive to any delay on those switches (even 0.1 s cut level 18 to 3-5 wins); first guesses for Keith to judge in play.
 
+- **No award is a percentage (Dec 30 2026, build 381).** Keith: "Change the win rate achievements percents aren't a good metric for any achievement.
+  Let's make them win totals". The four Underdog win-rate awards are now win totals: win 1,000 (Bronze), 8,000 (Silver), 30,000 (Gold) and 75,000
+  (Platinum) fights where your weapon is resisted by the mob, in that world. Losses don't count. Group renamed Wins. New ids (nw0-nw3), so an old rate
+  unlock does not carry over. Every award goal is a count; tests/achievements.test.mjs fails if any award description has a percent.
+
 ## Checks that enforce this
 - `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.

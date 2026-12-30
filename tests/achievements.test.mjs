@@ -117,11 +117,13 @@ const fight=(type,won,{weapons=['turret'],src='turret',resKind=null,m=1}={})=>{
   // arc card: energy damage dealt by the turret is not "kinetic resisted"
   const e=mob('brute'); A.stSpawn(e); A.stHit(e,'turret','e',0.3); A.stResolve(e,true,'turret');
   assert.equal(A.agg('belt').wt.turret[3],300,'turret arc card must not flag a resisted engagement');
-  // the rate award needs its sample first
-  reset(); for(let i=0;i<400;i++) fight('brute',true,{weapons:['turret'],src:'turret',m:0.5});
-  A.achCheck(true); assert(!A.stOf().ach['ni50@belt'],'400 resisted fights is under the 500 sample');
-  for(let i=0;i<100;i++) fight('brute',true,{weapons:['turret'],src:'turret',m:0.5});
-  A.achCheck(true); assert(A.stOf().ach['ni50@belt'],'500 resisted fights at 100%'); assert(!A.stOf().ach['ni65@belt'],'Silver needs 2,500');
+  // build 381 (Keith): win totals, not win rates. Only resisted fights that were won count.
+  reset(); for(let i=0;i<999;i++) fight('brute',true,{weapons:['turret'],src:'turret',m:0.5}); for(let i=0;i<500;i++) fight('brute',false,{weapons:['turret'],src:'turret',m:0.5});
+  A.achCheck(true); assert(!A.stOf().ach['nw0@belt'],'999 wins (losses do not count)');
+  fight('brute',true,{weapons:['turret'],src:'turret',m:0.5});
+  A.achCheck(true); assert(A.stOf().ach['nw0@belt'],'1,000 resisted fights won: Bronze'); assert(!A.stOf().ach['nw1@belt'],'Silver needs 8,000');
+  assert.equal(JSON.stringify(A.achList().filter(d=>d.wid==='belt'&&d.grp==='wins').map(d=>[d.id,d.tier])),JSON.stringify([['nw0@belt',0],['nw1@belt',1],['nw2@belt',2],['nw3@belt',3]]));
+  assert(!A.achList().some(d=>/%/.test(d.desc)),'no award is a percentage');
   // variety: a type only counts once it has NKT resisted killing blows
   reset(); for(const t of ['brute','chunk','shield']) fight(t,true,{weapons:['turret'],src:'turret',m:0.5});
   A.achCheck(true); assert(!A.stOf().ach['nt3@belt'],'one blow per type is not enough');
