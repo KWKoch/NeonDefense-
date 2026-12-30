@@ -95,6 +95,12 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
     shell drops 2 more down the lane toward the city.
 
 
+## Build 394: burning looks right on big mobs and bosses (Dec 30 2026)
+Keith: "The burn graphics on larger targets looks wonky. Need to make it more realistic without changing the feel". Mobs up to r 20 keep the build 305
+flames exactly. On bigger mobs the flames grow much more slowly than the body (a boss's were nearly twice its height), more flames line the rim, small
+flames light up and die out across the body, the hot ring fades (classic gets a soft glow instead) and embers rise a bit higher. Same colors and flicker,
+both looks, drawing only. Test: tests/burn394.test.mjs (Rules check), phone check step 394-burn-big.
+
 ## Build 392: the talent upgrade popup is small and says only what the upgrade does (Dec 30 2026)
 Keith: "On talent upgrades, don't give the text that says notch how how many levels until ultimate or anything. Just what the upgrade does. And make the
 flyover as small as possible while maintaining readability". The popup holds the line's name, what it does now and after the upgrade, the crystal cost
