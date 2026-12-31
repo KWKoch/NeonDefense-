@@ -4225,12 +4225,12 @@ function bossAct(e,d,k,esc,el){
     const from=[{x:e.x-e.r*0.8,y:e.y},{x:e.x+e.r*0.8,y:e.y}], nur=hiveNurses(e);
     if(nur.length&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+e.maxhp*(G.elite?HIVE_NURSE[1]:HIVE_NURSE[0])*Math.min(HIVE_NURSE_N,nur.length)*d);
     const jelly=b=>{ if(hiveNurses(e).length<HIVE_NURSE_N+(G.elite?1:0)) spawn('tender',b.x,b.y+30,{cr:0,bossDrop:1,brood:true,nurse:e}); }, side=()=>{ e.hs=(e.hs|0)+1; return from[e.hs%2]; };
-    /* build 411: one mob at a time, a steady HIVE_PACE[k].gap apart (real seconds, not slowed by BOSS_PRESS); each stance starts its own clock */
-    const HP=HIVE_PACE[k]; if(e.hk!==k){ e.hk=k; e.hi=0; e.hw=0; e.hpT=HP.first; }
-    e.hpT-=d*(e.fp?BOSS_FP_X:1);
-    if(e.hpT<=0){ e.hpT=HP.gap*el; const s=HP.seq[e.hi%HP.seq.length]; e.hi++;
+    /* build 411 (413: own field names; e.hk is the hit recoil): one mob at a time, a steady HIVE_PACE[k].gap apart (real seconds, not slowed by BOSS_PRESS); each stance starts its own clock */
+    const HP=HIVE_PACE[k]; if(e.hvk!==k){ e.hvk=k; e.hvi=0; e.hvw=0; e.hvT=HP.first; }
+    e.hvT-=d*(e.fp?BOSS_FP_X:1);
+    if(e.hvT<=0){ e.hvT=HP.gap*el; const s=HP.seq[e.hvi%HP.seq.length]; e.hvi++;
       if(s==='jelly') jelly(k==='flood'?{x:clamp(e.x+rnd(-80,80),30,W-30),y:e.y}:side());
-      else if(s==='wall'){ const i=e.hw%5; e.hw++; if(!i) bossTip(W/2,e.y+e.r+70,'EGG WALL','#c6ff7a'); spawn('egg',60+i*(W-120)/4,e.y+e.r+40,{cr:0}); }
+      else if(s==='wall'){ const i=e.hvw%5; e.hvw++; if(!i) bossTip(W/2,e.y+e.r+70,'EGG WALL','#c6ff7a'); spawn('egg',60+i*(W-120)/4,e.y+e.r+40,{cr:0}); }
       else { const b=side(); spawn('egg',clamp(b.x,30,W-30),b.y+24,{cr:0}); } }
   }
   if(e.bk==='prism'){
@@ -12041,14 +12041,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 412</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 413</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=412; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=413; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
