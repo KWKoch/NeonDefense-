@@ -39,7 +39,7 @@ await t('once taken, none of them is ever offered again, and no offer repeats a 
 await t('Needle Shot and Deep Pierce are gone; Momentum takes their place (build 408, Keith)',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,12);
   assert(!R.CARDS.find(c=>c.id==='pierce'||c.id==='deep'),'pierce cards removed'); const m=R.CARDS.find(c=>c.id==='mom'); assert(m&&m.name==='Momentum'&&m.w==='turret');
-  assert.deepStrictEqual(R.CARDS.find(c=>c.id==='sharp').req,{mom:1},'Sharpshooter unlocks off Momentum');
+  assert.strictEqual(JSON.stringify(R.CARDS.find(c=>c.id==='sharp').req),'{"mom":1}','Sharpshooter unlocks off Momentum');
   G.enemies.length=0; G.events=[]; G.nextT=1e9; R.spawn('rock',300,200,{});
   const shot=()=>{ G.bullets.length=0; R.fire(); const b=G.bullets.find(x=>x.pierce!==undefined); return b?b.pierce:null; };
   const a=shot(); R.applyCard(m); assert.strictEqual(shot(),a,'Momentum adds no pierce');
