@@ -18,8 +18,13 @@ await t('only the Carrier has side pods; the Hive Mother has none and takes full
   let G=carFight(); tick(0.2); assert.equal(R.bossParts(G.boss,'bay').length,2,'carrier bays');
   G=bossFight(LB().hive,'belt'); tick(0.2); assert.equal(R.bossParts(G.boss,'bay').length,0,'no hive sacs'); assert.equal(R.bossDR(G.boss),1);
 });
-await t('the Hive Mother stays anchored in the middle; the Warden blinks between three spots', async()=>{
-  const h=path(LB().hive,20); assert(Math.max(...h.xs)-Math.min(...h.xs)<30,'anchored: '+Math.round(Math.max(...h.xs)-Math.min(...h.xs)));
+await t('the Hive Mother glides slowly around the middle (build 410); the Warden blinks between three spots', async()=>{
+  /* build 410 (Keith, Dec 31 2026: "It just sits there ... It should move around very slowly"): she moves, slowly and smoothly, and stays in her band */
+  const h=path(LB().hive,20), rx=Math.max(...h.xs)-Math.min(...h.xs), ry=Math.max(...h.ys)-Math.min(...h.ys);
+  const vmax=Math.max(...h.xs.slice(1).map((x,i)=>Math.abs(x-h.xs[i])*30));   /* sideways speed; her drop in from the top is unchanged */
+  assert(rx>60,'she moves around: '+Math.round(rx)+' px in 20 s'); assert(vmax<45,'very slowly, never a jump: '+vmax.toFixed(1)+' px/s');
+  const n=path(LB().hive,8,0.5), nx=n.xs.slice(-90); assert(Math.max(...nx)-Math.min(...nx)<30,'phase 2 glides back and stays anchored'); assert(Math.max(...n.xs.slice(1).map((x,i)=>Math.abs(x-n.xs[i])*30))<300,'the way back is a glide, not a jump'); 
+  assert.equal(R.HIVE_EGG_K,0.5,'egg sacs come twice as fast (build 410)');
   const p=path(LB().prism,20); const jumps=p.xs.slice(1).filter((x,i)=>Math.abs(x-p.xs[i])>80).length; assert(jumps>=2,'blinks: '+jumps);
   const spots=new Set(p.xs.map(x=>Math.round(x/R.W*10))); assert(spots.size<=4,'only a few spots: '+[...spots]);
 });
@@ -38,5 +43,11 @@ await t('the Infested Dreadnought has no flak, no shield core and never opens it
   assert(b.plates>0||b.res.k!==R.DREAD_CORE_K,'core stays shut'); R.MAN.ai=true;
   const D=bossFight(40,'belt'), c=D.boss; tick(6); c.hp=c.maxhp*0.3; tick(0.1); assert.equal(c.plates,0,'the Core Dreadnought still opens its core');
   assert.deepStrictEqual(errs,[]);
+});
+await t('build 410: in phase 2 the Hive Mother sends her jellies and egg sacs one at a time, not in bursts', async()=>{
+  const G=bossFight(LB().hive,'belt'), b=G.boss; R.MAN.ai=false; tick(6); b.hp=b.maxhp*0.5; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'nurse');
+  for(const e of G.enemies) if(e.type==='egg'||e.nurse===b) e.dead=true; const mine=()=>G.enemies.filter(e=>!e.dead&&(e.type==='egg'||e.nurse===b)).length;
+  b.wind=0; b.t1=0; b.t2=0; b.t3=0; b.hqT=0; b.hq=[]; const n0=mine(); tick(0.2); assert.equal(mine()-n0,1,'only one comes out at first');
+  tick(R.HIVE_GAP); assert.equal(mine()-n0,2,'the next one waits its turn'); R.MAN.ai=true;
 });
 console.log('All '+n+' passed'); process.exit(0);
