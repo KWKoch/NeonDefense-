@@ -4010,7 +4010,9 @@ const HIVE_DRIFT={x:0.7,fx:0.35,y:30,fy:0.55};   /* phase 1 only (Keith: "That's
    follow health lost first. Each stance owes one spawn per n-th of its third of her health (slice = 1/3/n of her total), released one at a time at least
    HIVE_MIN s apart; gap (real s) is only the backup clock for a slow player, restarted by every spawn. n matches the build 411 totals over his "3 to 4 min"
    fight target (about 70 s a stance): 3, 3 and 38 spawns. */
-const HIVE_PACE={brood:{gap:22.7,first:2,n:3,seq:['egg']},nurse:{gap:24.9,first:2,n:3,seq:['jelly','egg','egg','jelly','egg']},flood:{gap:1.84,first:2,n:38,seq:['jelly'].concat(Array(36).fill('wall'))}}, HIVE_MIN=0.6;
+/* build 417, then Keith the same day: "Phase one should be one ever 14 seconds"; jelly phase "Make it two every 11 seconds". The clock (gap, s) queues per
+   mobs each time it runs out, released one at a time HIVE_MIN apart; a health spawn restarts it. n now matches the clocks over about 70 s a stance: 5, 13, 38. */
+const HIVE_PACE={brood:{gap:14,per:1,first:2,n:5,seq:['egg']},nurse:{gap:11,per:2,first:2,n:13,seq:['jelly','egg','egg','jelly','egg']},flood:{gap:1.84,per:1,first:2,n:38,seq:['jelly'].concat(Array(36).fill('wall'))}}, HIVE_MIN=0.6;
 const HIVE_NURSE=[0.004,0.006], HIVE_NURSE_N=3, hiveNurses=B=>G.enemies.filter(o=>!o.dead&&o.nurse===B), CAR_DRONES=3, PRISM_BLINK=5, IDR_LURCH={t:1.6,dx:90}, IDR_BURST={every:8,n:8}, PRISM_K={pk:'k',pb:'b',pe:'e'}, PRISM_LOW=0.25, PRISM_HIGH=1.3, CMD_SHIELD_N=4, CMD_ESC_CAP=12, CAR_BAY_HP=0.12, DREAD_GEN_HP=0.07, DREAD_PLATE_K=[0.3,0.5,0.7,0.9];
 /* build 323 (Keith, Dec 26 2026: "The tool tips on the boss suck. Delete them and let them figure it out as they go"): bosses show no words. Their callouts
    and narration lines go through these two and are off; the phase changes keep their flash, ring, shake and pause. */
@@ -4230,10 +4232,11 @@ function bossAct(e,d,k,esc,el){
     if(nur.length&&e.hp<e.maxhp) e.hp=Math.min(e.maxhp,e.hp+e.maxhp*(G.elite?HIVE_NURSE[1]:HIVE_NURSE[0])*Math.min(HIVE_NURSE_N,nur.length)*d);
     const jelly=b=>{ if(hiveNurses(e).length<HIVE_NURSE_N+(G.elite?1:0)) spawn('tender',b.x,b.y+30,{cr:0,bossDrop:1,brood:true,nurse:e}); }, side=()=>{ e.hs=(e.hs|0)+1; return from[e.hs%2]; };
     /* build 411 (413: own field names; e.hk is the hit recoil): one mob at a time, a steady HIVE_PACE[k].gap apart (real seconds, not slowed by BOSS_PRESS); each stance starts its own clock */
-    const HP=HIVE_PACE[k]; if(e.hvk!==k){ e.hvk=k; e.hvi=0; e.hvw=0; e.hvT=HP.first; e.hvM=e.hp; e.hvO=0; e.hvG=0; }
+    const HP=HIVE_PACE[k]; if(e.hvk!==k){ e.hvk=k; e.hvi=0; e.hvw=0; e.hvT=HP.first; e.hvM=e.hp; e.hvO=0; e.hvC=0; e.hvG=0; }
     const sl=e.maxhp/3/HP.n; while(e.hp<=e.hvM-sl){ e.hvM-=sl; e.hvO++; }   /* build 417: health lost owes spawns first */
-    e.hvT-=d*(e.fp?BOSS_FP_X:1); e.hvG-=d;
-    if(e.hvG<=0&&(e.hvO>0||e.hvT<=0)){ if(e.hvO>0) e.hvO--; e.hvG=HIVE_MIN; e.hvT=HP.gap*el; const s=HP.seq[e.hvi%HP.seq.length]; e.hvi++;
+    e.hvT-=d*(e.fp?BOSS_FP_X:1); e.hvG-=d; e.hvC=e.hvC|0;
+    if(e.hvT<=0&&!e.hvO&&!e.hvC){ e.hvC=HP.per; e.hvT=HP.gap*el; }   /* the backup clock: per mobs every gap s */
+    if(e.hvG<=0&&(e.hvO>0||e.hvC>0)){ if(e.hvO>0){ e.hvO--; e.hvT=HP.gap*el; } else e.hvC--; e.hvG=HIVE_MIN; const s=HP.seq[e.hvi%HP.seq.length]; e.hvi++;
       if(s==='jelly') jelly(k==='flood'?{x:clamp(e.x+rnd(-80,80),30,W-30),y:e.y}:side());
       else if(s==='wall'){ const i=e.hvw%5; e.hvw++; if(!i) bossTip(W/2,e.y+e.r+70,'EGG WALL','#c6ff7a'); spawn('egg',60+i*(W-120)/4,e.y+e.r+40,{cr:0}); }
       else { const b=side(); spawn('egg',clamp(b.x,30,W-30),b.y+24,{cr:0}); } }
@@ -12046,14 +12049,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 417</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 418</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=417; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=418; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
