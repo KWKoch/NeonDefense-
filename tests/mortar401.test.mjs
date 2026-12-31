@@ -26,9 +26,9 @@ const mob=(R,x,y,hp)=>{ const e=R.spawn('rock',x,y,{}); e.vx=0; e.vy=0; e.hp=e.m
 const shot=(R,G)=>{ G.amT=0; const n0=G.shells.length; R.autoMortar(1/30); return G.shells.length>n0?G.shells[G.shells.length-1]:null; };
 
 const egg=(R,x,y)=>{ const e=R.spawn('egg',x,y,{}); e.vx=0; e.vy=0; e.hc=1e9; return e; };
-await t('egg sacs take about 70% of turret damage at levels 21-24 (was about 53%)', async()=>{
+await t('egg sacs take full turret damage at levels 21-24 (build 405; was about 70% in 401, 53% before)', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr;
-  for(const n of [21,24]){ const G=play(w,n); G.mut=null; const e=R.spawn('egg',300,200,{}); const k=e.res.k; assert(k>=0.66&&k<=0.74,'level '+n+' kinetic '+k.toFixed(3)); }
+  for(const n of [21,24]){ const G=play(w,n); G.mut=null; const e=R.spawn('egg',300,200,{}); const k=R.turK(e); assert(k>=1,'level '+n+' turret on an egg sac x'+k.toFixed(3)+' (build 405: biologicals take full turret damage)'); }
   assert.deepEqual(errs,[]); });
 await t('the mortar shells an egg sac over a pair of small mobs and over a tougher lone mob', async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr; const G=play(w,21); G.tools={mortar:true}; G.mort=2;

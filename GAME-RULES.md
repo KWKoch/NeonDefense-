@@ -1275,9 +1275,22 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   and lets it count as a group shot, and scores a shell on one mob that spawns nothing at MORT_LONE_K (0.8; 0.6 let the turret-only build win level 15 6 of 20). The turret is aimed by the player, so its
   targeting is unchanged. tests/mortar401.test.mjs checks it.
 - Dec 31 2026, build 403 (Keith, on the turret at level 24: "The turret Seems in effective against all mobs on 24", then picked "Smooth level 24"): level
-  24's health band was 0.477, about 3x levels 23 (0.146) and 25 (0.125), so its mobs had 7 to 9 times their health there. Halved to LV24_BAND (0.2385);
-  level 24 mobs stay heavier than on 23 and 25. Levels 26 and 28 (same kind of spike) are left as they are. tests/lv24_403.test.mjs checks it.
+  24's band 0.477 halved. Superseded by build 405.
+- Dec 31 2026, build 405 (Keith: "Ensure that no level ever spikes like that. I was assured you did a power rating chwck to ensure this wasn't an issue. We
+  want a progressive difficulty curve that is winnable"): every level 6-80 refit in the sims (LVBAL_405) so the average player (mortar, laser, cryo and
+  rail paths, 10 runs each; levels 15-20 the mixed build) wins inside its band: chapters 1-3 normal 60-100% (aim 75%), breathers 80-100%, soft walls and
+  boss levels 30-80%; chapters 4-8 normal 30-80% (aim 55%), breathers 60-100%, soft walls 20-60%, boss walls 10-50%. Levels 9 and 19 lose to leaks
+  whatever their health, so their head count moved (9 x0.79, 19 x0.54; level 18 is the mortar wall and plays in the wall band 30-80%); level 30 is decided by its boss, so the normal Hive Mother has 0.275 of her health
+  (BOSS_NX, elite unchanged). Why 24, 26 and 28 got through: build 313 set every band from the threat budget, then builds 326, 337, 339, 340 and 353
+  refit levels one at a time to win rates, nothing compared a level with its neighbours, and the old Rules check played only 11 sample levels.
+  tests/curve404.test.mjs now plays every level 6-80 on each push and fails any level outside its band. A change that moves a level's toughness
+  must keep it in its band.
 - Dec 31 2026, build 404 (Keith: "Elite should open with a perfect clear of a level"; then "no damage was not the requirement I sent it, further you
   were told to comply with the 3 star clear for elite"): all three stars on a normal level (clear it, hold the ozone line, its third goal) open that
   level's elite. Build 403 wrongly used a no-damage clear. The level-30 lock and the chapter lock (beat elite 10(c-1) first) from build 313 are gone.
   tests/brood313.test.mjs checks it.
+- Dec 31 2026, build 405 (Keith: "I'm getting resist from biologicals on the turret that shouldn't be"; Dec 27: "Turret stays generalist"): every
+  biological mob and boss takes the turret's full kinetic damage (turK). Kinetic values raised to 1: Latcher 0.8, Hive tender 0.7, Egg sac 0.75, Hydra
+  cell 0.6, Spore sac 0.7, Centipede 0.8, Crust beetle 0.5 (the bio bosses Carrier, Leviathan and Hive Mother had about 0.7 from level scaling). A turret
+  hit on a biological ignores level scaling, an elite veteran's kinetic halving and a beetle's crust. Mech, mineral and ethereal mobs keep their values.
+  The level curve check still passes on all 75 levels after it. tests/biok405.test.mjs checks it.
