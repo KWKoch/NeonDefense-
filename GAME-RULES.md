@@ -14,6 +14,12 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   one sac every 1.84 s laid left to right across the field, a jelly every 37th slot (same totals; was five sacs at once every 9.3 s, 6.2 s in the final
   push, the first the moment the stance began). Elite x0.8 gap, final push 1.5x faster. Her sacs are spore sacs: they never hatch. She stays anchored
   in the later stances. Tests: tests/boss335.test.mjs.
+- **Boss spawns follow encounter health first (Dec 31 2026, build 417).** "The phasing should be a percent of encounter health first to ensure fast dps
+  still gets spawns to deal with." Default for every boss that spawns mobs: spawns are owed by health lost (one per fixed slice of the encounter's
+  health), released one at a time; a time clock is only the backup for a slow player. Phase changes stay on health. Hive Mother (HIVE_PACE): one spawn
+  per 1/9 of her health (11.1%) in phase 1 and the jelly phase, one per 1/114 (0.88%) in the egg wall phase, at least HIVE_MIN 0.6 s apart; backup
+  clocks 22.7 s, 24.9 s and 1.84 s. Slice counts (3, 3, 38 per phase) match build 411's totals over his "3 to 4 min" fight target (an assumption about
+  real fight length, not measured). Other bosses not converted yet.
 - **No sims without Keith's permission (Dec 31 2026).** "I want all Sim testing to cease, only make the changes. I will test." Then: "Turn it off,
   you may suggest but you require permission to sim." Make the change he asks for and stop; he tests it. No sim runs, level reports, curve checks or
   win-rate tuning, and no changing his numbers from sims, unless he says yes to that sim first. A session may suggest a sim in words and ask.

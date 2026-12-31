@@ -58,4 +58,16 @@ await t('build 411: every stance of the Hive Mother sends one mob at a time at a
     R.MAN.ai=true;
   }
 });
+await t('build 417: her spawns follow health lost first, one at a time, so fast damage still gets spawns', async()=>{
+  /* Keith, Dec 31 2026: "The phasing should be a percent of encounter health first to ensure fast dps still gets spawns to deal with." */
+  for(const [hp,k] of [[1,'brood'],[0.6,'nurse'],[0.3,'flood']]){
+    const G=bossFight(LB().hive,'belt'), b=G.boss; R.MAN.ai=false; tick(6); b.hp=b.maxhp*hp; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],k); b.wind=0; tick(1/30);
+    const P=R.HIVE_PACE[k], sl=b.maxhp/3/P.n, mine=()=>G.enemies.filter(e=>!e.dead&&(e.type==='egg'||e.nurse===b)).length;
+    b.hvT=1e9; for(const e of G.enemies) if(e.type==='egg'||e.nurse===b) e.dead=true;   /* the backup clock out of the way: only health can bring them */
+    let got=0, last=-9, tt=0;
+    for(let i=0;i<30*12;i++){ if(i%15===0&&b.hp>b.maxhp*(hp-1/3)+sl) b.hp-=sl*0.5;   /* fast damage: a slice every second */
+      tick(1/30); tt+=1/30; b.hvT=1e9; const m=mine(); assert(m<=1,k+': one at a time'); if(m){ got++; assert(tt-last>=R.HIVE_MIN-0.05,k+': spaced '+(tt-last).toFixed(2)+' s'); last=tt; for(const e of G.enemies) if(e.type==='egg'||e.nurse===b) e.dead=true; } }
+    assert(got>=Math.min(P.n-1,6),k+': '+got+' spawns from health alone'); R.MAN.ai=true;
+  }
+});
 console.log('All '+n+' passed'); process.exit(0);
