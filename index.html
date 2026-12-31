@@ -10590,12 +10590,13 @@ const CRATE_R={s:0.4,m:1.6,l:5};
 /* build 313 (Keith, Dec 26 2026: "Elite opens one chapter at a time from 30"): elite chapter 1 (elite 1-10) opens once level 30 is beaten; each later elite
    chapter c opens once normal level 10c is beaten and elite 10(c-1), the boss of the elite chapter before it, is cleared. Inside an open chapter each elite
    level still needs a perfect clear of its normal level. */
-/* build 403 (Keith, Dec 31 2026: "Elite should open with a perfect clear of a level", then "I gave you the parameter I wanted obey"): a perfect clear
-   (a win with no base damage) of a normal level alone opens that level's elite. The level-30 lock and the chapter lock (beat elite 10(c-1)) are gone. */
+/* build 403/404 (Keith, Dec 31 2026: "Elite should open with a perfect clear of a level"; build 404, Keith: "no damage was not the requirement I sent it,
+   further you were told to comply with the 3 star clear for elite"): all three stars on a normal level open that level's elite (stars: clear it, hold the
+   ozone line, the level's own third goal). No level-30 lock and no chapter lock. */
 const ELITE_FROM=1;
 const eliteChapOk=()=>true;
-const eliteOk=(n,pr)=>{ pr=pr||pw(P)||{}; return !!(pr.perf||{})[n]; };
-const eliteLockTxt=n=>'Clear level '+n+' without taking any base damage to unlock Elite.';
+const eliteOk=(n,pr)=>{ pr=pr||pw(P)||{}; return popc(((pr.stars||{})[n])|0)===3; };
+const eliteLockTxt=n=>'Earn all three stars on level '+n+' to unlock Elite.';
 function frontier(){ const pr=pw(P)||{best:0,perf:{},eclr:{}}; let e=0; for(let n=1;n<=LEVELS;n++) if(pr.perf&&eliteOk(n,pr)) e=n; return e>0?{n:e,el:true}:{n:Math.min(LEVELS,(pr.best|0)+1),el:false}; }
 const replayCry=(n,el)=>Math.round(dropCount(n,1,true,el)*earlyX(n,el)*dropVal(n,el));
 const packCry=pk=>{ const f=frontier(); return Math.max(pk.cry,Math.round((CRATE_R[pk.id]||0)*replayCry(f.n,f.el))); };
@@ -11346,7 +11347,7 @@ armoryEl.addEventListener('click',e=>{
   if(UI.gs&&!e.target.closest('.gsheet,[data-orb]')){ const shown=!!armoryEl.querySelector('.gsheet'); UI.gs=''; if(shown){ renderArmory(); if(!e.target.closest('[data-nav],[data-stab],[data-cx],[data-rv]')) return; } }
   if(e.target.closest('[data-gsx]')){ UI.gs=''; UI.s2=0; renderArmory(); return; }
   { const pt=e.target.closest('[data-pkt]'); if(pt&&String(UI.gs||'').indexOf('pk:')===0){ const id=UI.gs.slice(3); UI.gs=''; UI.ct=pt.dataset.pkt; openPack(id,pt.dataset.pkt); renderArmory(); return; } }   /* build 294: the type tap buys the crate */
-  if(e.target.closest('[data-s2play]')){ UI.s2=0; UI.endless=0; const pr=pw(P), pf=Object.keys(pr.perf||{}).map(Number).filter(n=>eliteOk(n,pr)&&!(pr.eclr||{})[n]).sort((a,b)=>a-b)[0]; if(pf){ UI.elite=true; P.sel=pf; } else { UI.elite=false; P.sel=clamp((pr.best|0)+1,1,LEVELS); } UI.nav='battle'; renderArmory(); return; }   /* build 309: Earn goes to the first elite level open to play (a full-base clear opens it), else the next level */
+  if(e.target.closest('[data-s2play]')){ UI.s2=0; UI.endless=0; const pr=pw(P), pf=Object.keys(pr.stars||{}).map(Number).filter(n=>eliteOk(n,pr)&&!(pr.eclr||{})[n]).sort((a,b)=>a-b)[0]; if(pf){ UI.elite=true; P.sel=pf; } else { UI.elite=false; P.sel=clamp((pr.best|0)+1,1,LEVELS); } UI.nav='battle'; renderArmory(); return; }   /* build 309: Earn goes to the first elite level open to play (a full-base clear opens it), else the next level */
   { const rv=e.target.closest('[data-rv]'); if(rv){ UI.rv=rv.dataset.rv; renderArmory(); return; } }
   if(e.target.closest('[data-orb]')){ if(orbOpen) closeOrb(); else openOrb(); return; }
   const ac=e.target.closest('[data-acct]'); if(ac&&window.RRcloud){ const a=ac.dataset.acct; if(a==='del'&&!confirm('Delete your account and cloud save? This cannot be undone.')) return; RRcloud.action(a); return; }
@@ -11988,14 +11989,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 403</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 404</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=403; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=404; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

@@ -49,8 +49,8 @@ await t('gates: endless at 25, the slot buy at 25, the slot earned at 40, talent
   assert.equal(R.ENDLESS_OPEN,25); assert.equal(R.SLOT2_BUY_LV,25); assert.deepEqual(Object.assign({},R.WACCT),{mortar:1,laser:1,cryo:15,rail:24}); assert.equal(R.TN2_LV,31); assert.equal(R.TN3_LV,61);
   R.P.prog={belt:{best:39,sel:1,perf:{},eclr:{},stars:{}}}; assert(!R.slot2Earned()); R.P.prog.belt.best=40; assert(R.slot2Earned());
 });
-await t('elite opens on a perfect clear of that level alone (build 403)', async()=>{
-  const pr={best:5,perf:{1:true,24:true},eclr:{}}; assert(R.eliteOk(1,pr)); assert(R.eliteOk(24,pr),'no level-30 or chapter lock'); assert(!R.eliteOk(2,pr),'still needs its perfect clear');
+await t('elite opens on a 3-star clear of that level alone (build 404)', async()=>{
+  const pr={best:5,perf:{2:true},stars:{1:7,24:7,2:3,3:5},eclr:{}}; assert(R.eliteOk(1,pr)); assert(R.eliteOk(24,pr),'no level-30 or chapter lock'); assert(!R.eliteOk(2,pr),'a no-damage clear without 3 stars does not open it'); assert(!R.eliteOk(3,pr),'two stars do not open it'); assert(/three stars/.test(R.eliteLockTxt(5)));
 });
 await t('the Brood draw and play without errors across the arc', async()=>{
   for(const k of [32,42,50,55,61,70,73,80]){ lvl(k); R.startWave(1); for(let i=0;i<15*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); if(i%6===0) R.render(1/30); } }

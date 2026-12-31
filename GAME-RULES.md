@@ -612,7 +612,7 @@ items it names below; everything else in build 309 stands.
 - **Gates.** Endless and the weekly league open after beating 25; the second-slot buy opens at 25; the second slot is earned by the first elite clear or by
   beating 40 (default). Tier 2 talents at 31, the tier 3 capstone at 61. Elite opens one chapter at a time from 30: elite chapter 1 once 30 is beaten, each later
   elite chapter c once normal 10c is beaten and elite 10(c-1) is cleared; each elite level still needs a perfect clear of its normal level.
-  (Replaced Dec 31 2026, build 403: a perfect clear of a level alone opens its elite.)
+  (Replaced Dec 31 2026, build 404: a 3-star clear of a level alone opens its elite.)
 - **Balance by power rating and threat budget (Keith: "Make sure we are balancing by power rating and level threat budget").** The average player's power
   rating by level comes from the economy model (tests/sim/power-curve.json: about 56 at level 40, 514 at 80). Each level's threat is every mob its waves plan,
   priced by the measured effort to break it (threat-prices.json), times the measured Brood and infested multipliers (brood-prices.json, 0.82 to 1.1) and a
@@ -1277,6 +1277,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Dec 31 2026, build 403 (Keith, on the turret at level 24: "The turret Seems in effective against all mobs on 24", then picked "Smooth level 24"): level
   24's health band was 0.477, about 3x levels 23 (0.146) and 25 (0.125), so its mobs had 7 to 9 times their health there. Halved to LV24_BAND (0.2385);
   level 24 mobs stay heavier than on 23 and 25. Levels 26 and 28 (same kind of spike) are left as they are. tests/lv24_403.test.mjs checks it.
-- Dec 31 2026, build 403 (Keith: "Elite should open with a perfect clear of a level", then "I gave you the parameter I wanted obey"): a perfect clear
-  (a win with no base damage) of a normal level alone opens that level's elite. The level-30 lock and the chapter lock (beat elite 10(c-1) first) from
-  build 313 are gone. Three stars don't count, since they allow base damage. tests/brood313.test.mjs checks it.
+- Dec 31 2026, build 404 (Keith: "Elite should open with a perfect clear of a level"; then "no damage was not the requirement I sent it, further you
+  were told to comply with the 3 star clear for elite"): all three stars on a normal level (clear it, hold the ozone line, its third goal) open that
+  level's elite. Build 403 wrongly used a no-damage clear. The level-30 lock and the chapter lock (beat elite 10(c-1) first) from build 313 are gone.
+  tests/brood313.test.mjs checks it.
