@@ -146,6 +146,9 @@ jobs:
       # build 406: Ionized, Hardened and Bunkered removed; every other level keeps its twist
       - run: node tests/notwists406.test.mjs
         if: success() || failure()
+      # build 422: card draws fill by threat killed, boss fights by health chunk
+      - run: node tests/thr422.test.mjs
+        if: success() || failure()
       # build 401: egg sacs resist the turret less; the mortar prefers spawners over lone mobs
       - run: node tests/mortar401.test.mjs
         if: success() || failure()

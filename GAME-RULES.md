@@ -5,6 +5,15 @@ are a short summary of what he decided, with the date. Add each new standing rul
 change it governs. If a new request seems to conflict with a rule here, ask Keith which one wins before building.
 
 ## Balance
+- **In-run card draws come from threat killed (Dec 31 2026, build 422).** Dec 30: draws come from "how many kills weighted by threat (fast movers count
+  less than a heal or shield or tank)". Dec 31, after the level 30 boss gave no cards: "Cards draws are to be built on threat". No card is drawn at a wave
+  start. Every mob the player kills fills a draw meter by its threat; each time the meter passes the level's threshold, the player draws a card. A mob's
+  threat is its health divided by the seconds before it does harm: a mover's time to the ozone line, an egg sac's time until its first hatchlings land
+  (his heavy egg rule, Dec 31: "Had to kill fast"), an invader formation's time to reach the line. A shield drone's dome counts as health; healers weigh
+  more (THR.heal); hatchlings, pieces and Carrier drops count less (THR.child) so a spawner's threat isn't paid twice; what a boss launches counts in full;
+  a boss feeds the meter per 10% of its health lost. The threshold is the level's planned threat divided by its draw count, and the draw count stays what
+  the old wave rule gave (levels 1-5 one a wave from wave 2; later levels waves 2-7 then every other wave), with 2 of those planned for the boss on a boss
+  level. The bonus ship and the Head start boost still give their extra pick. THR numbers are first guesses. Test: tests/thr422.test.mjs.
 - **Level 30 Hive Mother (Dec 31 2026, builds 410-411).** "Level 30 boss is boring. It just sits there and very occasionally spawns egg sacs. It should move
   around very slowly and span them twice as fast." Then: "That's first phase, second phase is much to hard spawning so many at the same time." Then, after
   410: "Phase two did not change. Still get waves of five at a time. Phase one still has significant dead time between spawns." Phase 1: she glides
@@ -14,7 +23,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   one sac every 1.84 s laid left to right across the field, a jelly every 37th slot (same totals; was five sacs at once every 9.3 s, 6.2 s in the final
   push, the first the moment the stance began). Elite x0.8 gap, final push 1.5x faster. Her sacs are spore sacs: they never hatch. She stays anchored
   in the later stances. Tests: tests/boss335.test.mjs.
-- **No blanket self-healing (Dec 31 2026, build 420).** "Also, remove the self healing living trait. That's only for select mobs. I didn't agree to that."
+- **No blanket self-healing (Dec 31 2026, build 422).** "Also, remove the self healing living trait. That's only for select mobs. I didn't agree to that."
   Bio mobs and bio bosses no longer regrow on their own (build 337 had given every bio mob 2.5% of its health per second after 1.2 s without a hit).
   Self-regrowth is only for mobs whose own design is healing: the hydra cell keeps its regen. Healing that is a mob's designed mechanic stays: hive
   tenders healing others, the Hive Mother's jellies, latchers healing by what they drain, the Leviathan's new skin, the elite Commander's escort
