@@ -24,7 +24,7 @@ await t('the Hive Mother glides slowly around the middle (build 410); the Warden
   const vmax=Math.max(...h.xs.slice(1).map((x,i)=>Math.abs(x-h.xs[i])*30));   /* sideways speed; her drop in from the top is unchanged */
   assert(rx>60,'she moves around: '+Math.round(rx)+' px in 20 s'); assert(vmax<45,'very slowly, never a jump: '+vmax.toFixed(1)+' px/s');
   const n=path(LB().hive,8,0.5), nx=n.xs.slice(-90); assert(Math.max(...nx)-Math.min(...nx)<30,'phase 2 glides back and stays anchored'); assert(Math.max(...n.xs.slice(1).map((x,i)=>Math.abs(x-n.xs[i])*30))<300,'the way back is a glide, not a jump'); 
-  assert.equal(R.HIVE_PACE.brood.gap,22.7,'phase 1: a sac every 22.7 s, the 410 rate evenly spaced (build 411)');
+  assert.equal(R.HIVE_PACE.brood.gap,14,'phase 1: a sac every 14 s (Keith, build 418: "Phase one should be one ever 14 seconds")'); assert.equal(R.HIVE_PACE.nurse.gap,11); assert.equal(R.HIVE_PACE.nurse.per,2,'jelly phase: two every 11 s');
   const p=path(LB().prism,20); const jumps=p.xs.slice(1).filter((x,i)=>Math.abs(x-p.xs[i])>80).length; assert(jumps>=2,'blinks: '+jumps);
   const spots=new Set(p.xs.map(x=>Math.round(x/R.W*10))); assert(spots.size<=4,'only a few spots: '+[...spots]);
 });
