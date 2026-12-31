@@ -24,7 +24,7 @@ await t('the Hive Mother glides slowly around the middle (build 410); the Warden
   const vmax=Math.max(...h.xs.slice(1).map((x,i)=>Math.abs(x-h.xs[i])*30));   /* sideways speed; her drop in from the top is unchanged */
   assert(rx>60,'she moves around: '+Math.round(rx)+' px in 20 s'); assert(vmax<45,'very slowly, never a jump: '+vmax.toFixed(1)+' px/s');
   const n=path(LB().hive,8,0.5), nx=n.xs.slice(-90); assert(Math.max(...nx)-Math.min(...nx)<30,'phase 2 glides back and stays anchored'); assert(Math.max(...n.xs.slice(1).map((x,i)=>Math.abs(x-n.xs[i])*30))<300,'the way back is a glide, not a jump'); 
-  assert.equal(R.HIVE_EGG_K,0.5,'egg sacs come twice as fast (build 410)');
+  assert.equal(R.HIVE_PACE.brood.gap,22.7,'phase 1: a sac every 22.7 s, the 410 rate evenly spaced (build 411)');
   const p=path(LB().prism,20); const jumps=p.xs.slice(1).filter((x,i)=>Math.abs(x-p.xs[i])>80).length; assert(jumps>=2,'blinks: '+jumps);
   const spots=new Set(p.xs.map(x=>Math.round(x/R.W*10))); assert(spots.size<=4,'only a few spots: '+[...spots]);
 });
@@ -44,10 +44,18 @@ await t('the Infested Dreadnought has no flak, no shield core and never opens it
   const D=bossFight(40,'belt'), c=D.boss; tick(6); c.hp=c.maxhp*0.3; tick(0.1); assert.equal(c.plates,0,'the Core Dreadnought still opens its core');
   assert.deepStrictEqual(errs,[]);
 });
-await t('build 410: in phase 2 the Hive Mother sends her jellies and egg sacs one at a time, not in bursts', async()=>{
-  const G=bossFight(LB().hive,'belt'), b=G.boss; R.MAN.ai=false; tick(6); b.hp=b.maxhp*0.5; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'nurse');
-  for(const e of G.enemies) if(e.type==='egg'||e.nurse===b) e.dead=true; const mine=()=>G.enemies.filter(e=>!e.dead&&(e.type==='egg'||e.nurse===b)).length;
-  b.wind=0; b.t1=0; b.t2=0; b.t3=0; b.hqT=0; b.hq=[]; const n0=mine(); tick(0.2); assert.equal(mine()-n0,1,'only one comes out at first');
-  tick(R.HIVE_GAP); assert.equal(mine()-n0,2,'the next one waits its turn'); R.MAN.ai=true;
+await t('build 411: every stance of the Hive Mother sends one mob at a time at a steady pace, never a group', async()=>{
+  /* Keith, Dec 31 2026: "Phase two did not change. Still get waves of five at a time. Phase one still has significant dead time between spawns." */
+  for(const [hp,k] of [[1,'brood'],[0.5,'nurse'],[0.2,'flood']]){
+    const G=bossFight(LB().hive,'belt'), b=G.boss; R.MAN.ai=false; tick(6); b.hp=b.maxhp*hp; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],k); b.wind=0;
+    const mine=()=>G.enemies.filter(e=>!e.dead&&(e.type==='egg'||e.nurse===b)).length; for(const e of G.enemies) if(e.type==='egg'||e.nurse===b) e.dead=true;
+    const gp=R.HIVE_PACE[k].gap*(b.fp?1/1.5:1), at=[]; let prev=mine(), tt=0;
+    for(let i=0;i<Math.round((gp*6+3)*30);i++){ tick(1/30); tt+=1/30; const m=mine(); assert(m-prev<=1,k+': two or more at once at '+tt.toFixed(1)+' s'); if(m>prev) at.push(tt);
+      for(const e of G.enemies) if(!e.dead&&(e.type==='egg'||e.nurse===b)) e.dead=true; prev=mine(); }   /* cleared each frame, so three jellies never cap her */
+    assert(at.length>=4,k+': spawns keep coming ('+at.length+')'); assert(at[0]<=3,k+': the first one comes quickly, at '+at[0].toFixed(1)+' s');
+    const gaps=at.slice(1).map((x,i)=>x-at[i]), mx=Math.max(...gaps);
+    assert(mx<=gp+0.5,k+': steady pace, longest gap '+mx.toFixed(1)+' s vs '+gp.toFixed(1));
+    R.MAN.ai=true;
+  }
 });
 console.log('All '+n+' passed'); process.exit(0);

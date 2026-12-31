@@ -5,11 +5,15 @@ are a short summary of what he decided, with the date. Add each new standing rul
 change it governs. If a new request seems to conflict with a rule here, ask Keith which one wins before building.
 
 ## Balance
-- **Level 30 Hive Mother (Dec 31 2026, build 410).** "Level 30 boss is boring. It just sits there and very occasionally spawns egg sacs. It should move around
-  very slowly and span them twice as fast." Then: "That's first phase, second phase is much to hard spawning so many at the same time." Phase 1: she glides
-  slowly around the middle of her hover band (HIVE_DRIFT, about 25 px/s at most) and her egg sac timers are halved (HIVE_EGG_K 0.5: pair 8 s -> 4 s, single
-  8 s -> 4 s). Phase 2: same totals, but every jelly and egg sac comes out one at a time, HIVE_GAP 1.5 s apart (was 2 jellies at once every 9 s and 2 sacs
-  at once every 10 s, plus 1 sac every 8 s). Phase 3 unchanged. She stays anchored in phases 2 and 3. Tests: tests/boss335.test.mjs.
+- **Level 30 Hive Mother (Dec 31 2026, builds 410-411).** "Level 30 boss is boring. It just sits there and very occasionally spawns egg sacs. It should move
+  around very slowly and span them twice as fast." Then: "That's first phase, second phase is much to hard spawning so many at the same time." Then, after
+  410: "Phase two did not change. Still get waves of five at a time. Phase one still has significant dead time between spawns." Phase 1: she glides
+  slowly around the middle of her hover band (HIVE_DRIFT, about 25 px/s at most). Her spawns never come in groups: every stance releases one mob at a time
+  on its own steady clock in real seconds (HIVE_PACE, not slowed by BOSS_PRESS). Phase 1: one egg sac every 22.7 s (twice the old rate; was a pair, a
+  single 17 s later, then 51 s of nothing). Middle stance: one mob every 24.9 s, jelly, sac, sac, jelly, sac (same totals as before). Egg wall stance:
+  one sac every 1.84 s laid left to right across the field, a jelly every 37th slot (same totals; was five sacs at once every 9.3 s, 6.2 s in the final
+  push, the first the moment the stance began). Elite x0.8 gap, final push 1.5x faster. Her sacs are spore sacs: they never hatch. She stays anchored
+  in the later stances. Tests: tests/boss335.test.mjs.
 - **No sims without Keith's permission (Dec 31 2026).** "I want all Sim testing to cease, only make the changes. I will test." Then: "Turn it off,
   you may suggest but you require permission to sim." Make the change he asks for and stop; he tests it. No sim runs, level reports, curve checks or
   win-rate tuning, and no changing his numbers from sims, unless he says yes to that sim first. A session may suggest a sim in words and ask.
