@@ -81,7 +81,7 @@ await t('Ultimates need 5 elite clears, Evolutions endless wave 15, then gems', 
 await t('crates grow with the frontier: the heavy crate is about five replays of the hardest open level', async()=>{
   const pk=R.PACKS.find(x=>x.id==='l'), sm=R.PACKS.find(x=>x.id==='s');
   R.P.prog.belt={best:3,sel:3,perf:{},eclr:{},stars:{}}; assert.equal(R.packCry(pk),pk.cry,'early: the fixed amount');
-  R.P.prog.belt={best:40,sel:25,perf:{20:true},eclr:{10:true},stars:{}}; const f=R.frontier();   /* build 313: elite 20 needs level 30 beaten and elite 10 cleared */ assert.deepEqual([f.n,f.el],[20,true]);
+  R.P.prog.belt={best:40,sel:25,perf:{},eclr:{10:true},stars:{20:7}}; const f=R.frontier();   /* build 404: elite 20 opens on a 3-star clear of level 20 */ assert.deepEqual([f.n,f.el],[20,true]);
   assert.equal(R.packCry(pk),Math.max(pk.cry,Math.round(5*R.replayCry(20,true)))); assert(R.packCry(pk)>pk.cry,'late: bigger than fixed '+R.packCry(pk));
   const v=x=>R.packCry(x)/x.cost; assert(v(pk)>=v(sm),'the heavy crate stays the better value');
 });
