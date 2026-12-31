@@ -6717,7 +6717,7 @@ const MORT_GRP=LONE_N+1, mortLow=e=>e.y+e.r>=ozY(e.x);
    mortar single target priority and raise priority for such mobs as the egg sac"). The egg sac's kinetic resistance is 0.75 (was 0.6), so it takes about 70%
    of turret damage at levels 21-24 (53% before). The mortar's auto-aim scores spawners MORT_SPAWN times higher (egg sacs, Brood sacs included, and Carrier
    drop ships), scores a shell that catches one as a group of MORT_GRP mobs and lets it count as a group shot, and scores a shell on one mob that spawns nothing at MORT_LONE_K. */
-const MORT_SPAWN={egg:2.5,drop:2}, MORT_LONE_K=0.6;
+const MORT_SPAWN={egg:2.5,drop:2}, MORT_LONE_K=0.8;
 function autoMortar(dt){
   if(!canMortar()||aiOff('mortar')) return;
   G.amT=(G.amT||0)-dt; if(G.amT>0) return; G.amT=0.25;
@@ -11983,14 +11983,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 401</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 402</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=401; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=402; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

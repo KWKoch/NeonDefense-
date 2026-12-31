@@ -1271,5 +1271,5 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   reduce mortar single target priority and raise priority for such mobs as the egg sac"). Egg sac kinetic resistance 0.6 -> 0.75 (about 70% of turret
   damage at levels 21-24, was about 53%): a lone sac takes the turret about 35 s at level 24 with his upgrades (was 46). The mortar's auto-aim scores
   spawners MORT_SPAWN times higher (egg sacs, Brood sacs included, x2.5; Carrier drop ships x2), scores a shell that catches one as a group of MORT_GRP
-  and lets it count as a group shot, and scores a shell on one mob that spawns nothing at MORT_LONE_K (0.6). The turret is aimed by the player, so its
+  and lets it count as a group shot, and scores a shell on one mob that spawns nothing at MORT_LONE_K (0.8; 0.6 let the turret-only build win level 15 6 of 20). The turret is aimed by the player, so its
   targeting is unchanged. tests/mortar401.test.mjs checks it.
