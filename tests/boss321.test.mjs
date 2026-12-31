@@ -54,7 +54,7 @@ await t('the Leviathan loops over the whole field, and the Sovereign drifts in i
 await t('the Carrier regrows its bays and creeps toward the line; the Hive Mother builds an egg wall', async()=>{
   let G=carFight(); let b=G.boss; tick(6); for(const p of R.bossParts(b,'bay')) R.killEnemy(p,true); b.hp=b.maxhp*0.3; tick(0.1); assert.equal(R.bossParts(b,'bay').length,2,'regrown'); const y0=b.y; tick(60); assert(b.y>y0+20,'crept '+Math.round(b.y-y0)); assert(b.y+b.r<R.OZ_Y);
   G=bossFight(LB().hive,'belt'); b=G.boss; tick(6); b.hp=b.maxhp*0.3; tick(0.1); b.wind=0; const eggs=()=>G.enemies.filter(e=>e.type==='egg'), seen=new Set(eggs()), xs=[];   /* build 411 (Keith: "Still get waves of five at a time"): the wall is laid one sac at a time, left to right */
-  for(let i=0;i<Math.round((R.HIVE_PACE.flood.first+R.HIVE_PACE.flood.gap*6+0.5)*30);i++){ tick(1/30); const nw=eggs().filter(e=>!seen.has(e)); assert(nw.length<=1,'one sac at a time'); for(const e of nw){ seen.add(e); xs.push(Math.round(e.x)); } }
+  for(let i=0;i<Math.round((R.HIVE_PACE.flood.first+R.HIVE_PACE.flood.gap*6+0.5)*30);i++){ tick(1/30); const nw=eggs().filter(e=>!seen.has(e)); assert(nw.length<=1,'one sac at a time'); for(const e of nw){ seen.add(e); xs.push(Math.round(e.lch?e.lch.tx:e.x)); }   /* build 349: boss spawns launch out of the hull toward their spot */ }
   assert(xs.length>=5,'egg wall: '+xs.length); const w=xs.slice(0,5); assert(w.every((x,i)=>!i||x>w[i-1]),'laid left to right: '+w);
 });
 await t('every boss runs its whole fight, through all phases and the final push, without errors', async()=>{
