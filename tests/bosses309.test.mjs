@@ -63,7 +63,7 @@ await t('rail hits crack the Leviathan\'s armored head and the Dreadnought\'s pl
 });
 await t('the Hive Mother changes tactic with her health (build 321); since build 335 she has no side sacs and her lantern jellies heal her', async()=>{
   const G=bossFight(LB().hive,'belt'); const b=G.boss; tick(6); const s0=b.st; assert.equal(R.bossParts(b,'bay').length,0,'no side sacs'); assert.equal(R.bossDR(b),1);
-  b.hp=b.maxhp*0.62; tick(0.1); b.wind=0; b.hpT=0; R.MAN.ai=false; tick(0.2);   /* build 411: phase 2 opens with a jelly, one mob at a time */ const nur=G.enemies.filter(e=>!e.dead&&e.nurse===b); assert(nur.length>=1&&nur.every(e=>e.brood==='jelly'),'her jellies come out');
+  b.hp=b.maxhp*0.62; tick(0.1); b.wind=0; R.MAN.ai=false; tick(R.HIVE_PACE.nurse.first+0.2);   /* build 411: phase 2 opens with a jelly, one mob at a time, HIVE_PACE.nurse.first s in */ const nur=G.enemies.filter(e=>!e.dead&&e.nurse===b); assert(nur.length>=1&&nur.every(e=>e.brood==='jelly'),'her jellies come out');
   const h0=b.hp; tick(2); assert(b.hp>h0,'they heal her'); for(const e of nur) R.killEnemy(e,true); const h1=b.hp; tick(2); assert(b.hp<=h1+1e-6,'no healing once they are gone'); R.MAN.ai=true;
   b.hp=b.maxhp*0.9; tick(0.1);
   b.hp=b.maxhp*0.6; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'nurse'); b.hp=b.maxhp*0.3; tick(0.1); assert.equal(R.BOSS_ST.hive[b.st],'flood');
