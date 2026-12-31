@@ -24,7 +24,7 @@ await t('the Hive Mother glides slowly around the middle (build 410); the Warden
   const vmax=Math.max(...h.xs.slice(1).map((x,i)=>Math.abs(x-h.xs[i])*30));   /* sideways speed; her drop in from the top is unchanged */
   assert(rx>60,'she moves around: '+Math.round(rx)+' px in 20 s'); assert(vmax<45,'very slowly, never a jump: '+vmax.toFixed(1)+' px/s');
   const n=path(LB().hive,8,0.5), nx=n.xs.slice(-90); assert(Math.max(...nx)-Math.min(...nx)<30,'phase 2 glides back and stays anchored'); assert(Math.max(...n.xs.slice(1).map((x,i)=>Math.abs(x-n.xs[i])*30))<300,'the way back is a glide, not a jump'); 
-  assert.equal(R.HIVE_PACE.brood.gap,14,'phase 1: a sac every 14 s (Keith, build 418: "Phase one should be one ever 14 seconds")'); assert.equal(R.HIVE_PACE.nurse.gap,11); assert.equal(R.HIVE_PACE.nurse.per,2,'jelly phase: two every 11 s');
+  assert.equal(R.HIVE_PACE.brood.gap,28,'phase 1: a sac every 28 s (Keith, build 421: "Double the spawn rate time")'); assert.equal(R.HIVE_PACE.nurse.per,2,'jelly phase: two at a time'); assert.equal(R.HIVE_PACE.flood.gap,3.68,'egg wall: a sac every 3.68 s');
   const p=path(LB().prism,20); const jumps=p.xs.slice(1).filter((x,i)=>Math.abs(x-p.xs[i])>80).length; assert(jumps>=2,'blinks: '+jumps);
   const spots=new Set(p.xs.map(x=>Math.round(x/R.W*10))); assert(spots.size<=4,'only a few spots: '+[...spots]);
 });
@@ -67,7 +67,7 @@ await t('build 417: her spawns follow health lost first, one at a time, so fast 
     let got=0, last=-9, tt=0;
     for(let i=0;i<30*12;i++){ if(i%15===0&&b.hp>b.maxhp*(hp-1/3)+sl) b.hp-=sl*0.5;   /* fast damage: a slice every second */
       tick(1/30); tt+=1/30; b.hvT=1e9; const m=mine(); assert(m<=1,k+': one at a time'); if(m){ got++; assert(tt-last>=R.HIVE_MIN-0.05,k+': spaced '+(tt-last).toFixed(2)+' s'); last=tt; for(const e of G.enemies) if(e.type==='egg'||e.nurse===b) e.dead=true; } }
-    assert(got>=Math.min(P.n-1,6),k+': '+got+' spawns from health alone'); R.MAN.ai=true;
+    assert(got>=Math.min(Math.floor(P.n)-1,6),k+': '+got+' spawns from health alone'); R.MAN.ai=true;
   }
 });
 console.log('All '+n+' passed'); process.exit(0);

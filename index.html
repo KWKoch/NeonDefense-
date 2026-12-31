@@ -4012,7 +4012,11 @@ const HIVE_DRIFT={x:0.7,fx:0.35,y:30,fy:0.55};   /* phase 1 only (Keith: "That's
    fight target (about 70 s a stance): 3, 3 and 38 spawns. */
 /* build 417, then Keith the same day: "Phase one should be one ever 14 seconds"; jelly phase "Make it two every 11 seconds". The clock (gap, s) queues per
    mobs each time it runs out, released one at a time HIVE_MIN apart; a health spawn restarts it. n now matches the clocks over about 70 s a stance: 5, 13, 38. */
-const HIVE_PACE={brood:{gap:14,per:1,first:2,n:5,seq:['egg']},nurse:{gap:11,per:2,first:2,n:13,seq:['jelly','egg','egg','jelly','egg']},flood:{gap:1.84,per:1,first:2,n:38,seq:['jelly'].concat(Array(36).fill('wall'))}}, HIVE_MIN=0.6;
+/* build 421 (Keith, Dec 31 2026: "The egg sacs spawn needs to slow down so that damage can be done to her. Double the spawn rate time in those oahses"):
+   twice the time between egg sacs in every phase, jellies at the same rate as before. Phase 1: 28 s, slice 1/7.5 (13.3%). Jelly phase: two every
+   15.7 s in the order jelly, sac, jelly, sac, jelly, sac, jelly (a jelly every 13.75 s as before, a sac every 18.3 s, was 9.2), slice 1/27 (3.7%).
+   Egg wall: a sac every 3.68 s, a jelly every 19th slot (about 70 s, as before), slice 1/57 (1.75%). */
+const HIVE_PACE={brood:{gap:28,per:1,first:2,n:2.5,seq:['egg']},nurse:{gap:110/7,per:2,first:2,n:9,seq:['jelly','egg','jelly','egg','jelly','egg','jelly']},flood:{gap:3.68,per:1,first:2,n:19,seq:['jelly'].concat(Array(18).fill('wall'))}}, HIVE_MIN=0.6;
 const HIVE_NURSE=[0.004,0.006], HIVE_NURSE_N=3, hiveNurses=B=>G.enemies.filter(o=>!o.dead&&o.nurse===B), CAR_DRONES=3, PRISM_BLINK=5, IDR_LURCH={t:1.6,dx:90}, IDR_BURST={every:8,n:8}, PRISM_K={pk:'k',pb:'b',pe:'e'}, PRISM_LOW=0.25, PRISM_HIGH=1.3, CMD_SHIELD_N=4, CMD_ESC_CAP=12, CAR_BAY_HP=0.12, DREAD_GEN_HP=0.07, DREAD_PLATE_K=[0.3,0.5,0.7,0.9];
 /* build 323 (Keith, Dec 26 2026: "The tool tips on the boss suck. Delete them and let them figure it out as they go"): bosses show no words. Their callouts
    and narration lines go through these two and are off; the phase changes keep their flash, ring, shake and pause. */
@@ -12048,14 +12052,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 420</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 421</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=420; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=421; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

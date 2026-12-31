@@ -9,8 +9,8 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   around very slowly and span them twice as fast." Then: "That's first phase, second phase is much to hard spawning so many at the same time." Then, after
   410: "Phase two did not change. Still get waves of five at a time. Phase one still has significant dead time between spawns." Phase 1: she glides
   slowly around the middle of her hover band (HIVE_DRIFT, about 25 px/s at most). Her spawns never come in groups: every stance releases one mob at a time
-  on its own steady clock in real seconds (HIVE_PACE, not slowed by BOSS_PRESS). Phase 1 (build 417): one egg sac every 14 s (was a pair, a
-  single 17 s later, then 51 s of nothing). Jelly phase (build 417): two every 11 s, jelly, sac, sac, jelly, sac. Egg wall stance:
+  on its own steady clock in real seconds (HIVE_PACE, not slowed by BOSS_PRESS). Phase 1 (build 421): one egg sac every 28 s (was a pair, a
+  single 17 s later, then 51 s of nothing). Jelly phase (build 421): two every 15.7 s, jelly, sac, jelly, sac, jelly, sac, jelly. Egg wall stance:
   one sac every 1.84 s laid left to right across the field, a jelly every 37th slot (same totals; was five sacs at once every 9.3 s, 6.2 s in the final
   push, the first the moment the stance began). Elite x0.8 gap, final push 1.5x faster. Her sacs are spore sacs: they never hatch. She stays anchored
   in the later stances. Tests: tests/boss335.test.mjs.
@@ -22,10 +22,13 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Boss spawns follow encounter health first (Dec 31 2026, build 417).** "The phasing should be a percent of encounter health first to ensure fast dps
   still gets spawns to deal with." Default for every boss that spawns mobs: spawns are owed by health lost (one per fixed slice of the encounter's
   health), released one at a time; a time clock is only the backup for a slow player. Phase changes stay on health. Hive Mother (HIVE_PACE), with
-  Keith's clocks the same day: "Phase one should be one ever 14 seconds"; jelly phase "Make it two every 11 seconds". Phase 1: one sac per 1/15 of her
-  health (6.7%), backup clock one sac every 14 s. Jelly phase: one per 1/39 (2.6%), backup clock two every 11 s (0.6 s apart). Egg wall phase: one per
-  1/114 (0.88%), backup one every 1.84 s. Every spawn at least HIVE_MIN 0.6 s after the last; a health spawn restarts the clock. Slice counts (5, 13,
-  38 per phase) match those clocks over about 70 s a phase, from his "3 to 4 min" fight target (an assumption about real fight length, not measured).
+  Keith's clocks the same day: "Phase one should be one ever 14 seconds"; jelly phase "Make it two every 11 seconds"; then "The egg sacs spawn needs to
+  slow down so that damage can be done to her. Double the spawn rate time in those oahses" (build 421: twice the time between sacs, jellies unchanged).
+  Phase 1: one sac per 1/7.5 of her health (13.3%), backup clock one sac every 28 s. Jelly phase: one per 1/27 (3.7%), backup clock two every 15.7 s
+  (0.6 s apart) in the order jelly, sac, jelly, sac, jelly, sac, jelly, so a jelly every 13.75 s as before and a sac every 18.3 s (was 9.2). Egg wall
+  phase: one per 1/57 (1.75%), backup a sac every 3.68 s, a jelly every 19th slot (about every 70 s, as before). Every spawn at least HIVE_MIN 0.6 s
+  after the last; a health spawn restarts the clock. Slice counts match those clocks over about 70 s a phase, from his "3 to 4 min" fight target (an
+  assumption about real fight length, not measured).
   Elite clocks x0.8 and the final push 1.5x faster, as before. Other bosses not converted yet.
 - **No sims without Keith's permission (Dec 31 2026).** "I want all Sim testing to cease, only make the changes. I will test." Then: "Turn it off,
   you may suggest but you require permission to sim." Make the change he asks for and stop; he tests it. No sim runs, level reports, curve checks or
