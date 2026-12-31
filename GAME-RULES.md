@@ -678,8 +678,8 @@ Numbers Keith left open use the defaults below; each is marked "default" and can
   endless skins stay). The week runs Monday to Monday UTC. Defaults: tiers Bronze, Silver, Gold, Platinum, Diamond (marks 12 / 20 / 30 / 42 / 58 waves); top 65%
   of real players earn gems growing with rank (top place 60 / 90 / 130 / 180 / 250 gems by tier at a full pool), the top 10% add a damage boost, the top 3 a crate;
   the pool is full at 30 real players and 30% of full with one; top 20% of real players who reach the tier's mark move up, a week with no runs moves down.
-  AI pilots fill the group to 30, are marked AI, sit under the tier's mark, and never count toward percentiles or reward places (Play's Deceptive Behavior
-  policy: "Developers must not attempt to deceive users"). Settlement is simulated on the device on testing; real weekly payouts need a server-side
+  AI pilots fill the group to 30, sit under the tier's mark, and never count toward percentiles or reward places. Build 407 (Dec 31 2026) replaces the AI
+  marking: they carry player-style names and show no AI tag (see Endless mode and leaderboard). Settlement is simulated on the device on testing; real weekly payouts need a server-side
   settlement (Cloud Function) and Keith's go-ahead.
 - **A boss per boss level.** "we need different bosses for each boss level", "boss hp much higher so it takes longer to defeat", "Elite bosses are same but with
   added capabilities", "the boss strat rotates not the loadout", "3 to 4 min", then "We agreed on all build items. Ensure they are completed as agreed" (all five
@@ -842,6 +842,10 @@ and item IDs and a buy call are filled in after the invite. The site and APK are
 - **Leaderboard.** Each world's endless best waves, top 10, with each pilot's equipped turret skin beside the name (first name and last initial from the account).
   A run posts only when it beats the player's own best. The Firestore rule change that allows the skin (field sk) was published on Dec 24 2026
   (Keith: "Publish the rule"); the console's live rules match firestore.rules. If a write with sk is ever refused, the game sends it again without the skin.
+- **League fillers look like players (Dec 31 2026, build 407).** Keith: "The endless Ai players need to have names that seem like players, and don't show the Ai tag".
+  The weekly league's AI pilots take player-style handles from LG_NAMES (gamer tags plus a few first-name-and-initial names, no repeats on one board, the same
+  all week) and the board shows no AI tag and no note about AI pilots. They still sit under the tier's mark and never count toward percentiles or reward
+  places, so they never cost a real player a reward. tests/league309.test.mjs checks it.
 
 ## Season pass is money only (Dec 24 2026, build 281)
 "Let's make the pass money only. And offer a one time month, monthly, and annual". Test: tests/pass281.test.mjs.

@@ -23,8 +23,9 @@ let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const base={lv:{},prog:{belt:{best:12,sel:12,perf:{},eclr:{},stars:{}}},gems:0,intro:1,lvx:3};
 const w=await boot({'rave-rampart-v5':JSON.stringify({lv:{},prog:{belt:{best:25,sel:25,perf:{},eclr:{},stars:{}}},gems:0,intro:1,lvx:3,en:50})}); const R=w.__rr;
 await t('the week starts on Monday (UTC)', async()=>{ assert.equal(R.lgWeek(Date.UTC(2026,11,26,12)),'2026-12-21'); assert.equal(R.lgWeek(Date.UTC(2026,11,28,0,0,1)),'2026-12-28'); });
-await t('AI pilots are marked, sit under the tier mark (very beatable), and are the same all week', async()=>{
-  const b=R.lgBots('2026-12-21',0,29); assert.equal(b.length,29); assert(b.every(x=>x.ai&&x.wave<R.LG_TIERS[0].mark)); assert.deepEqual(JSON.parse(JSON.stringify(R.lgBots('2026-12-21',0,29))),JSON.parse(JSON.stringify(b)));
+await t('AI pilots have player-style names (no repeats on a board), sit under the tier mark (very beatable), and are the same all week', async()=>{
+  const b=R.lgBots('2026-12-21',0,29); assert.equal(b.length,29); assert(b.every(x=>x.ai&&x.wave<R.LG_TIERS[0].mark));
+  for(const tier of [0,1,2,3,4]) for(const wk of ['2026-12-21','2026-12-28','2027-01-04']){ const nm=R.lgBots(wk,tier,29).map(x=>x.name); assert.equal(new Set(nm).size,29,'no repeated name '+wk+' '+tier); assert(nm.every(x=>R.LG_NAMES.includes(x)),'names come from the pool'); } assert.deepEqual(JSON.parse(JSON.stringify(R.lgBots('2026-12-21',0,29))),JSON.parse(JSON.stringify(b)));
 });
 await t('rewards: top 65% only, growing with rank, the pool growing with real players up to a cap', async()=>{
   assert.equal(R.lgReward(0,66,30),null); const a=R.lgReward(0,60,30).gems, b=R.lgReward(0,10,30).gems, c=R.lgReward(0,0,30).gems; assert(a<b&&b<c,[a,b,c]);
@@ -34,7 +35,8 @@ await t('rewards: top 65% only, growing with rank, the pool growing with real pl
 await t('an endless run counts toward the week; AI pilots never change the percentile', async()=>{
   const g=R.lgState(); g.best=0; g.runs=0; R.leagueRun(7); R.leagueRun(5); assert.equal(g.best,7); assert.equal(g.runs,2);
   const r=R.lgResult(g); assert.equal(r.N,1,'only real players count'); assert.equal(r.rank,1); assert.equal(r.p,0);
-  R.UI.endless=true; const h=R.battleHtml(); assert(/Bronze league/.test(h)&&/aitag/.test(h)&&/simulated/.test(h),'the league shows on the endless screen');
+  R.UI.endless=true; const h=R.battleHtml(); assert(/Bronze league/.test(h)&&/simulated/.test(h),'the league shows on the endless screen');
+  const lg=h.slice(h.indexOf('Bronze league')); assert(!/aitag|\bAI\b|AI pilot/.test(lg.slice(0,lg.indexOf('Top pilots'))),'build 407: no AI tag or AI note on the league board (Keith)');
 });
 await t('week end: promotion needs the tier mark, the reward waits to be claimed, then pays once', async()=>{
   const g=R.lgState(); g.best=R.LG_TIERS[0].mark; g.runs=1; g.wk='2026-01-05'; const g0=R.P.gems;
