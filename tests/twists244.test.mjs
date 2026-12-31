@@ -24,7 +24,7 @@ let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 const w=await boot({}); const R=w.__rr;
 await t('each twist has half its old effect',()=>{
   const X=R.MUTX, M=R.MUTRES;
-  assert.equal(M.ionized.e,0.7); assert.equal(M.hardened.k,0.72); assert.equal(M.bunkered.b,0.72);
+  assert.deepEqual(Object.keys(M),[]);   /* build 406: Ionized, Hardened and Bunkered removed */
   assert.equal(X.swiftSp,1.125); assert.equal(X.swiftHp,0.925); assert.equal(X.armHp,1.15); assert.equal(X.armCnt,0.925); assert.equal(X.denseCnt,1.1); assert.equal(X.denseHp,0.9); assert.equal(X.warpP,0.25);
 });
 await t('Swift (level 6) and Dense (level 7) use the softer numbers in a run',()=>{

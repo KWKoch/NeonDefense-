@@ -8,8 +8,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
 - **Twists are softened, never stacked (Dec 20 2026).** "soften all the twists", then "Compensate to make sure they are still challenging".
   On Dec 23 2026 Keith approved how that works ("Build both"): a twist is only its softened effect, and any extra challenge on a twist level
   comes from that level's own band value (LVBAL), never from extra twist health (MUTX.lvHp may only ease, at 1 or below).
-  Softened limits: Armored health x1.15 and count x0.925, Swift speed x1.125, Dense count x1.1, Warp 25% of mobs, Ionized energy damage 70%,
-  Hardened bullet damage 72%, Bunkered blast damage 72%.
+  Softened limits: Armored health x1.15 and count x0.925, Swift speed x1.125, Dense count x1.1, Warp 25% of mobs.
+- **No twist cuts weapon damage (Dec 31 2026, build 406).** "Remove ionized bunkered and hardened. They are the biggest issue. Our uniqueness will come
+  from mob types, volume, and health pool." Ionized, Hardened and Bunkered are gone from normal and elite levels (MUTRES stays empty). Warp, Swift,
+  Armored and Dense stay. The twist roll still draws from the old seven so every other level keeps its twist; a level that drew a removed one has none,
+  and an elite level that also had Warp or Swift keeps that one. tests/rules-static.mjs and tests/notwists406.test.mjs check this.
 - **Twists and specials stay within the average player's power (Dec 20 2026).** The average player is defined in tests/sim/players.json,
   tuned from real runs (Run log pull workflow). Retune it when more real runs come in; never from a sim player alone.
 - **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.

@@ -140,6 +140,9 @@ jobs:
       # build 405: biological mobs and bosses take full turret damage
       - run: node tests/biok405.test.mjs
         if: success() || failure()
+      # build 406: Ionized, Hardened and Bunkered removed; every other level keeps its twist
+      - run: node tests/notwists406.test.mjs
+        if: success() || failure()
       # build 401: egg sacs resist the turret less; the mortar prefers spawners over lone mobs
       - run: node tests/mortar401.test.mjs
         if: success() || failure()
