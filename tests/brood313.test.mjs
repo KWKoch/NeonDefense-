@@ -21,7 +21,7 @@ await t('the scale is stretched: level 40 stands where old level 25 stood, level
 await t('Brood creatures arrive on their planned levels only; they mirror their engine mobs and carry the traits', async()=>{
   for(let k=1;k<=31;k++){ const p=R.BELT_PLAN[k]||{}; assert(!p.b&&!p.i,'no Brood before 32 (level '+k+')'); }
   assert(R.BELT_PLAN[32].b.egg); assert(R.BELT_PLAN[34].b.dart); assert(R.BELT_PLAN[38].b.leech); assert(R.BELT_PLAN[42].b.invader); assert(R.BELT_PLAN[44].b.tender); assert(R.BELT_PLAN[46].b.rock); assert(R.BELT_PLAN[48].b.brute);
-  const G=lvl(41); const e=R.spawn('swarm',200,200,{brood:true}); assert.equal(e.brood,'mite'); assert(e.w2); assert(e.regen>0);
+  const G=lvl(41); const e=R.spawn('swarm',200,200,{brood:true}); assert.equal(e.brood,'mite'); assert(e.w2); assert(!(e.regen>0),'no self-regrowth (build 420, Keith: "remove the self healing living trait")');
   R.cryoChill(e,1); assert(!(e.frz>0.31),'cryo only slows them'); assert(e.chl>0);
   const a=R.spawn('invader',100,150,{brood:true,form:{ox:0,oy:0,dir:1,vx:1,slow:1,n0:1,rush:1,bt:0},col:0,row:0}); assert.equal(a.brood,'ray');
   const s=R.spawn('egg',200,100,{brood:true}); assert.equal(s.brood,'sac');

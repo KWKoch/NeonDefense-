@@ -14,6 +14,11 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   one sac every 1.84 s laid left to right across the field, a jelly every 37th slot (same totals; was five sacs at once every 9.3 s, 6.2 s in the final
   push, the first the moment the stance began). Elite x0.8 gap, final push 1.5x faster. Her sacs are spore sacs: they never hatch. She stays anchored
   in the later stances. Tests: tests/boss335.test.mjs.
+- **No blanket self-healing (Dec 31 2026, build 420).** "Also, remove the self healing living trait. That's only for select mobs. I didn't agree to that."
+  Bio mobs and bio bosses no longer regrow on their own (build 337 had given every bio mob 2.5% of its health per second after 1.2 s without a hit).
+  Self-regrowth is only for mobs whose own design is healing: the hydra cell keeps its regen. Healing that is a mob's designed mechanic stays: hive
+  tenders healing others, the Hive Mother's jellies, latchers healing by what they drain, the Leviathan's new skin, the elite Commander's escort
+  shield, molting. Never give a whole class of mobs healing without his OK.
 - **Boss spawns follow encounter health first (Dec 31 2026, build 417).** "The phasing should be a percent of encounter health first to ensure fast dps
   still gets spawns to deal with." Default for every boss that spawns mobs: spawns are owed by health lost (one per fixed slice of the encounter's
   health), released one at a time; a time clock is only the backup for a slow player. Phase changes stay on health. Hive Mother (HIVE_PACE), with

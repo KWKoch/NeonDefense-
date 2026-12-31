@@ -1540,7 +1540,7 @@ const MOB={
 /* Mob classes: the system behind strengths and weaknesses. */
 /* build 337 (Keith, Dec 27 2026: "remove 'factions'. All mobs are from the same place, and I want a good spread of focus/mix amongst the types of mobs
    (bio/mech/geo/etherial)"): four mob types. 'mineral' is the Geo type (the key stays for saved boosts). Which mob is which, first guesses Keith may correct. */
-const CLS={mineral:{name:'Geo',color:C.orange,note:'Rock and ice. Blasts and armor-piercing slugs crack it open; the laser barely scratches it.'},mech:{name:'Mech',color:C.blue,note:'Machines. Energy and armor-piercing slugs tear through them, and the cold slows them less.'},bio:{name:'Bio',color:'#ff5c8a',note:'Living things. They regrow unless burning, heat hurts them, and the cold barely touches them.'},eth:{name:'Ethereal',color:'#c9a6ff',note:'Only half here. Bullets, shells and slugs mostly pass through; cold and energy hit in full.'}};
+const CLS={mineral:{name:'Geo',color:C.orange,note:'Rock and ice. Blasts and armor-piercing slugs crack it open; the laser barely scratches it.'},mech:{name:'Mech',color:C.blue,note:'Machines. Energy and armor-piercing slugs tear through them, and the cold slows them less.'},bio:{name:'Bio',color:'#ff5c8a',note:'Living things. Heat hurts them, and the cold barely touches them.'},eth:{name:'Ethereal',color:'#c9a6ff',note:'Only half here. Bullets, shells and slugs mostly pass through; cold and energy hit in full.'}};
 const CLSOF={rock:'mineral',small:'mineral',chunk:'mineral',brute:'mech',dart:'eth',invader:'mech',swarm:'mech',shield:'mech',orb:'eth',boss:'mech',phantom:'eth',leech:'bio',tender:'bio',egg:'bio',regen:'bio',hatch:'bio',drop:'mech',bay:'mech',gen:'mech'};
 for(const k in MOB) MOB[k].cls=CLSOF[k]||'mech';
 const BOSSCOL=[C.red,C.magenta,C.violet,C.orange,C.cyan];
@@ -4378,7 +4378,7 @@ const BRD_INFO={
   jelly:{n:'Lantern jelly',c:'#d5a6ff',r:[.8,1.2,1.5],note:'A glowing jelly that links nearby creatures so they share every hit. Kill the jelly to break the link.'},
   shard:{n:'Ice shard',c:'#9fe2ff',r:[1,1.1,1.2],note:'A shard of ring ice with a living core. Once hit, it slowly grows, so finish it fast.'},
   beetle:{n:'Crust beetle',c:'#ffb35c',r:[1,1.4,1.3],note:'A heavy beetle armored in ring ice that lands on the city and chews until killed. When its crust cracks, it spills ring mites.'}};
-const BRD_TRAITS='Living creatures regrow unless burning, take extra damage from heat, and the cold only slows them.';
+const BRD_TRAITS='Living creatures take extra damage from heat, and the cold only slows them.';
 /* ================= build 337: mob types, weapon jobs and the level map =================
    Keith, Dec 27 2026: "on low pop heavy health levels you need the single target heavy hitters, and on high pop low/med health levels you need ape and cc",
    "there being versions of each for different types of mobs (mech - bio - geo) gives users a strategy point", "That's the whole point of all the diff mob
@@ -4616,7 +4616,7 @@ function broodShape(g,key,r,o){
 function infestShape(g,r,o){ g.save(); g.shadowBlur=0; g.fillStyle='#c6ff7a'; for(let k=0;k<5;k++){ const a=k*1.3+0.4+(o.seed||0); g.beginPath(); g.arc(Math.cos(a)*r*0.55,Math.sin(a)*r*0.55,1.8,0,6.2832); g.fill(); }
   g.globalAlpha=0.45; g.strokeStyle='#c6ff7a'; g.lineWidth=1; g.setLineDash([3,4]); g.beginPath(); g.arc(0,0,r*1.15,0,6.2832); g.stroke(); g.setLineDash([]); g.restore(); }
 
-function w2Spawn(e){ if(mtOf(e)!=='bio') return; e.w2=1; e.regen=Math.max(e.regen||0,W2_REGROW); if(e.brood==='beetle') e.crust=1; }   /* build 337: every bio mob has the living traits (was the Brood and infested Reavers) */
+function w2Spawn(e){ if(mtOf(e)!=='bio') return; e.w2=1; if(e.brood==='beetle') e.crust=1; }   /* build 420 (Keith, Dec 31 2026: "remove the self healing living trait. That's only for select mobs. I didn't agree to that"): bio mobs no longer regrow; only the hydra cell keeps its own regen (MOB.regen) */   /* build 337: every bio mob has the living traits (was the Brood and infested Reavers) */
 function w2Res(e,kind,src){ return 1;   /* build 340: no damage bonuses (fire still stops regrowth) */
   if(!e.w2) return 1; let m=1; const heat=src==='laser'||src==='laser-ignite'; if(heat) m*=W2_HEAT*(G.sunW===undefined?1:W2_SUN[G.sunW?'warm':'cold'].heat); return m; }
 function w2Cold(e){ return !!(e&&e.w2); }   /* cryo only slows world 2's cold-adapted mobs */
@@ -4629,7 +4629,6 @@ function w2Tick(dt){
   const spread=G.w2sp>=W2_SPREAD_T; if(spread) G.w2sp=0;
   const live=G.enemies.filter(e=>!e.dead&&e.w2);
   for(const e of live){
-    e.regen=Math.max((MOB[e.type]&&MOB[e.type].regen)||0,W2_REGROW*S.regrow);   /* build 337: hydra cells keep their own faster regrowth */
     if(e.crust&&e.hp<e.maxhp*0.5){ e.crust=0; e.res=Object.assign({},e.res,{k:Math.min(1,e.res.k*2)}); armorBreak(e,5); if(e.brood==='beetle') for(let k=0;k<BM.beetleMites;k++) spawn('hatch',e.x+(k-1)*16,e.y+e.r*0.4,{cr:0,brood:true}); }   /* build 314: mites spill from the cracked crust */   /* Crust beetle: the ice crust cracks off */
     if(spread&&ignBurning(e)){ for(const o of live){ if(o===e||ignBurning(o)) continue; if(Math.hypot(o.x-e.x,o.y-e.y)<W2_SPREAD_R+o.r){ ignSet(o,e.ign.dps*0.6,2); break; } } }
     if(w2Has('molt')&&!e.molted&&e.type!=='boss'&&!e.host&&e.y>0){ e.mt=(e.mt||0)+dt; if(e.mt>=W2_MOLT_T&&e.hp>e.maxhp*0.4){ e.molted=1; e.coc=1.6; } }
@@ -12049,14 +12048,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 419</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 420</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=419; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=420; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
