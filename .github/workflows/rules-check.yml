@@ -146,6 +146,13 @@ jobs:
       # build 401: egg sacs resist the turret less; the mortar prefers spawners over lone mobs
       - run: node tests/mortar401.test.mjs
         if: success() || failure()
+      # build 408 (Keith): Searing Beam replaces Hot Ignite, Momentum replaces Needle Shot and Deep Pierce, Vampire Shot has no per-wave cap
+      - run: node tests/cards273.test.mjs
+        if: success() || failure()
+      - run: node tests/cards203.test.mjs
+        if: success() || failure()
+      - run: node tests/turret_talents.test.mjs
+        if: success() || failure()
   # build 404 (Keith, Dec 31 2026: "Ensure that no level ever spikes like that ... a progressive difficulty curve that is winnable"): the average player
   # plays every level 6-80 and each must win inside its band on the approved curve (tests/curve404.test.mjs). Four shards run side by side.
   curve:

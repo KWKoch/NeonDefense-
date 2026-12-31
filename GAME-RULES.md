@@ -1301,3 +1301,13 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   cell 0.6, Spore sac 0.7, Centipede 0.8, Crust beetle 0.5 (the bio bosses Carrier, Leviathan and Hive Mother had about 0.7 from level scaling). A turret
   hit on a biological ignores level scaling, an elite veteran's kinetic halving and a beetle's crust. Mech, mineral and ethereal mobs keep their values.
   The level curve check still passes on all 75 levels after it. tests/biok405.test.mjs checks it.
+- Dec 31 2026, build 408 (Keith: "Hot ignite is redundant give me a replacement", then picked "Searing beam"): the laser's in-run card Hot Ignite
+  ('lign', more Ignite on top of the Ignite upgrade line) is gone. Searing Beam ('lsear', one pick) takes its place: the laser beam does +40% damage
+  (SEAR_X) to mobs below 30% of their health (SEAR_HP); the Ignite burn it leaves gets no bonus. Searing Beam now unlocks Long Burn, which still unlocks
+  Wildfire. The Ignite upgrade line is unchanged. Numbers are first guesses, not sim-tuned.
+- Dec 31 2026, build 408 (Keith: the in-run pierce cards "are redundant for turret", then picked "Momentum"): Needle Shot ('pierce') and Deep Pierce
+  ('deep') are gone; the turret's Pierce upgrade line is unchanged. Momentum ('mom', one pick) takes their place: each turret kill adds +5% turret fire
+  rate (MOM_X) for 3 s (MOM_T), up to 6 stacks (MOM_N, +30%); each stack keeps its own timer. Sharpshooter now unlocks off Momentum. In the sims the
+  average player's old Needle Shot preference moved to Momentum (tests/sim/players.json). Numbers are first guesses, not sim-tuned.
+- Dec 31 2026, build 408 (Keith: "Also remove the per wave cap for vampire"): Vampire Shot (turret talent) heals the city 5% of each turret killing
+  blow's damage with no cap a wave (was 2 health a wave). The 5% is unchanged.

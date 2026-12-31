@@ -17,7 +17,7 @@ t('the three bonus skills are Last Line, Vampire Shot and Elite Hunter and scale
 });
 t('the capstone still scales damage and fire rate',()=>{ assert(by('ap').cap&&by('ap').eff.dmg>1&&by('ap').eff.rate<1); });
 t('tuning stays in sane bounds',()=>{
-  assert(num('CRIT_CAP')<=0.5); assert(num('LL_X')>1&&num('EH_X')>1); assert(num('VS_K')<=0.1&&num('VS_CAP')<=5,'Vampire Shot heal stays tiny');
+  assert(num('CRIT_CAP')<=0.5); assert(num('LL_X')>1&&num('EH_X')>1); assert(num('VS_K')<=0.1,'Vampire Shot heal stays small'); assert(!/VS_CAP|G\.vamp/.test(src),'build 408 (Keith): no per-wave cap on Vampire Shot');
   assert(num('HB_X')===3);
   assert(num('COOL_MIN')>=0.03); assert(num('BULLET_CAP')<=400); assert(num('RICO_X')<=0.25);   /* build 231: Ricochet passes on 25% and never chains */
 });
