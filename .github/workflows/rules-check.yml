@@ -17,7 +17,9 @@ jobs:
         with: { node-version: 22 }
       - run: node tests/rules-static.mjs
       - run: npm i --no-save jsdom >/dev/null 2>&1
-      - run: node tests/rules.test.mjs
+      # Dec 31 2026 (Keith: "I want all Sim testing to cease, only make the changes. I will test." / "Turn it off, you may suggest but you require
+      # permission to sim"): tests/rules.test.mjs (win-rate bands), tests/gaps330.test.mjs (whole levels played by the AI) and the every-level curve job
+      # no longer run on push. Run them only with Keith's permission.
       # build 271: the retro arcade rules (rock break, formation rush, bonus courier, battle look on the Vector art switch)
       # they run even when the level 18 check above flips (it sits on the 80% line, see GAME-RULES.md)
       - run: node tests/splitter202.test.mjs
@@ -118,7 +120,6 @@ jobs:
       - run: node tests/prices322.test.mjs
       - run: node tests/update326.test.mjs
       - run: node tests/skinpack328.test.mjs
-      - run: node tests/gaps330.test.mjs
       - run: node tests/level10_331.test.mjs
       - run: node tests/boss334.test.mjs
       - run: node tests/boss335.test.mjs
@@ -153,18 +154,3 @@ jobs:
         if: success() || failure()
       - run: node tests/turret_talents.test.mjs
         if: success() || failure()
-  # build 404 (Keith, Dec 31 2026: "Ensure that no level ever spikes like that ... a progressive difficulty curve that is winnable"): the average player
-  # plays every level 6-80 and each must win inside its band on the approved curve (tests/curve404.test.mjs). Four shards run side by side.
-  curve:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm i --no-save jsdom >/dev/null 2>&1
-      - run: node tests/curve404.test.mjs ${{ matrix.shard }}

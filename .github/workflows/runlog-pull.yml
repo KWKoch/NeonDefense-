@@ -13,9 +13,9 @@ on:
         required: false
         default: ''
       replay:
-        description: Replay each real setup in the human-style sim (tests/sim/human-sim.mjs)
+        description: Replay each real setup in the human-style sim (tests/sim/human-sim.mjs). Only with Keith's permission (Dec 31 2026).
         type: boolean
-        default: true
+        default: false
       seeds:
         description: Sim runs per setup and aim
         default: '10'

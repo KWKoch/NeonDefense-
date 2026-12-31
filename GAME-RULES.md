@@ -5,6 +5,11 @@ are a short summary of what he decided, with the date. Add each new standing rul
 change it governs. If a new request seems to conflict with a rule here, ask Keith which one wins before building.
 
 ## Balance
+- **No sims without Keith's permission (Dec 31 2026).** "I want all Sim testing to cease, only make the changes. I will test." Then: "Turn it off,
+  you may suggest but you require permission to sim." Make the change he asks for and stop; he tests it. No sim runs, level reports, curve checks or
+  win-rate tuning, and no changing his numbers from sims, unless he says yes to that sim first. A session may suggest a sim in words and ask.
+  The win-rate checks (tests/rules.test.mjs, tests/gaps330.test.mjs, the every-level curve job tests/curve404.test.mjs) were taken out of the
+  Rules check on push, and the run log pull no longer replays runs in the sim unless asked. Rules below that cite sim win rates are history, not checks.
 - **Twists are softened, never stacked (Dec 20 2026).** "soften all the twists", then "Compensate to make sure they are still challenging".
   On Dec 23 2026 Keith approved how that works ("Build both"): a twist is only its softened effect, and any extra challenge on a twist level
   comes from that level's own band value (LVBAL), never from extra twist health (MUTX.lvHp may only ease, at 1 or below).
