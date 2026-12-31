@@ -137,3 +137,6 @@ jobs:
       # build 400: bosses hold 40% down the visible screen
       - run: node tests/bosshome400.test.mjs
         if: success() || failure()
+      # build 401: egg sacs resist the turret less; the mortar prefers spawners over lone mobs
+      - run: node tests/mortar401.test.mjs
+        if: success() || failure()

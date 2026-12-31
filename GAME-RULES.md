@@ -1267,3 +1267,9 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   (40%) down the screen the player sees, from its top (-TOPX) to the bottom of the field (bossHomeY), not 40% of the base field. The Leviathan's loops, the
   Hive Mother's breathing, the Sovereign's drift and the Carrier's creep move with it; the Commander keeps its own screen-span routes and the Hauler its
   screen-top spots. A standard screen is unchanged. tests/bosshome400.test.mjs checks it.
+- Dec 30 2026, build 401 (Keith, on the turret against egg sacs: "reduce turret resistance I would suggest"; "Turret targets where the human is. Further
+  reduce mortar single target priority and raise priority for such mobs as the egg sac"). Egg sac kinetic resistance 0.6 -> 0.75 (about 70% of turret
+  damage at levels 21-24, was about 53%): a lone sac takes the turret about 35 s at level 24 with his upgrades (was 46). The mortar's auto-aim scores
+  spawners MORT_SPAWN times higher (egg sacs, Brood sacs included, x2.5; Carrier drop ships x2), scores a shell that catches one as a group of MORT_GRP
+  and lets it count as a group shot, and scores a shell on one mob that spawns nothing at MORT_LONE_K (0.6). The turret is aimed by the player, so its
+  targeting is unchanged. tests/mortar401.test.mjs checks it.
