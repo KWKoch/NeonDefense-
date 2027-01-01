@@ -3897,7 +3897,8 @@ const WARP_K=0.5, warpMaxY=x=>Math.round(-TOPX+WARP_K*(ozY(x)+TOPX));   /* halfw
 const WARP_T=1.2, wHash=n=>{ const s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); }, wEase=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
 function warpIn(type,x,y,o){ y=clamp(y,10-TOPX,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:WARP_T,max:WARP_T,ang:o&&o.form?0:(Math.random()-0.5)*0.7,sd:Math.floor(Math.random()*997)}); }
 function updateWarps(dt){
-  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true); if(w.cb) w.cb(e);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); G.rings.push({x:w.x,y:w.y,r:e.r*0.5,max:e.r*4.5,life:0.45,t:0,color:'#ffffff'}); burst(w.x,w.y,e.color,10,160); } }
+  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true); if(w.cb) w.cb(e);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ if(w.o&&w.o.form) G.rings.push({x:w.x,y:w.y,r:e.r*0.9,max:e.r*1.6,life:0.3,t:0,color:e.color});   /* build 441 (Keith: "Invaders still are flipping as they appear"): an invader just settles into its slot, with one faint ring, no white flash or spray over the ship */
+    else { G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); G.rings.push({x:w.x,y:w.y,r:e.r*0.5,max:e.r*4.5,life:0.45,t:0,color:'#ffffff'}); burst(w.x,w.y,e.color,10,160); } } }
   G.warps=G.warps.filter(w=>!w.done);
 }
 function drawWarps(){
@@ -12191,14 +12192,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 440</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 441</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=440; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=441; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

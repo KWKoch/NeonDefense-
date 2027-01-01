@@ -1414,3 +1414,5 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Jan 1 2027, build 440 (Keith: "Invaders still are flipping as they appear"): since invaders warp in across the top (build 435), a row could arrive
   near an edge already heading into it, so it turned round and stepped down within a second of appearing. A new invader row now always starts marching
   toward the side with more room (both sides about equal: either way), so no row turns round right after it appears. Art never mirrors or rotates.
+- Jan 1 2027, build 441 (same ask): an invader's arrival no longer covers the ship with a white flash and a spray of sparks; it settles into its slot
+  with one faint ring. Other mobs' warp arrivals are unchanged.
