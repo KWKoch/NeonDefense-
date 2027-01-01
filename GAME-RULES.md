@@ -1371,3 +1371,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
     crowd size count as before. Every level 1-80's multiplier is re-fit against that reference at the same 5% margin.
   - **Chapter 1 ramps in.** Level 1 asks 40% of the reference, rising evenly to 105% at level 10, and no chapter 1 mob ever has less health than
     it had on build 425 (hpxK floors levels 1-10 at 1x per mob type). Prices, type curves, Heavy Shell, mob counts, mix and spacing unchanged.
+- Jan 1 2027, build 428 (Keith: "add a draw meter to show the progress to next draw. Make it as least obsteusive as possible but easy to track"):
+  a thin 3 px line along the bottom of the battle header (under Level, Wave and Base) fills as kills fill the in-run card draw meter (G.thr.m of
+  G.thr.t) and flashes once each time a draw is earned. No numbers or text, nothing to tap, same in every art look. Draw rules unchanged.
+  Test tests/drawbar428 in the Rules check.

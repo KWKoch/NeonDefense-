@@ -41,6 +41,12 @@ button{font-family:inherit}
 #hud .val{font-size:clamp(13px,4.2cqw,19px); text-shadow:0 0 3px #000,0 0 8px #000}
 #hud .bar{height:clamp(12px,3.6cqw,16px); background:rgba(0,0,0,.35)}
 #hud .bar.sh{height:5px; background:rgba(0,0,0,.35)}
+/* build 428 (Keith, Jan 1 2027: "add a draw meter to show the progress to next draw. Make it as least obtrusive as possible but easy to track"):
+   a thin line along the bottom of the header that fills as kills fill the card draw meter, and flashes once when a draw is earned */
+#drawBar{position:absolute; left:max(8px,2.4cqw); right:max(8px,2.4cqw); bottom:0; height:3px; border-radius:2px; background:rgba(255,255,255,.07); overflow:hidden}
+#drawFill{display:block; height:100%; width:0; background:rgba(255,196,0,.55); box-shadow:0 0 4px rgba(255,196,0,.5); transition:width .25s}
+#drawBar.pop #drawFill{animation:drawPop .7s ease-out}
+@keyframes drawPop{0%{background:#fff3b0; box-shadow:0 0 10px #ffc400} 100%{background:rgba(255,196,0,.55); box-shadow:0 0 4px rgba(255,196,0,.5)}}
 .stat{display:flex; flex-direction:column; gap:3px; min-width:0}
 .lbl{font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
 .val{font-size:20px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap}
@@ -1450,6 +1456,7 @@ html.apk{--sbf:52px}
         <div class="hl"><div class="stat"><span class="lbl">Level</span><span class="val" id="lvlVal">1/50</span></div>
         <div class="stat"><span class="lbl">Wave</span><span class="val" id="credVal">1/20</span></div></div>
         <div class="stat hb"><span class="lbl">Base</span><div class="bar" id="bar"><i id="hpFill"></i><span id="hpTxt"></span></div><div class="bar sh" id="shBar" hidden><i id="shFill"></i></div></div>
+        <div id="drawBar" aria-hidden="true"><i id="drawFill"></i></div>
       </div>
       <div id="banner" aria-live="polite"></div>
       <div id="overlay" hidden></div>
@@ -9458,7 +9465,7 @@ function render(dt){
 
 /* ================= views, HUD, tools UI ================= */
 const appEl=$('app'), armoryEl=$('armory'), overlay=$('overlay'), bannerEl=$('banner'), play=$('play'), stage=$('stage');
-const lvlVal=$('lvlVal'), credVal=$('credVal'), hpFill=$('hpFill'), hpTxt=$('hpTxt'), bar=$('bar'), shFill=$('shFill');
+const lvlVal=$('lvlVal'), credVal=$('credVal'), hpFill=$('hpFill'), hpTxt=$('hpTxt'), bar=$('bar'), shFill=$('shFill'); const drawBar=$('drawBar'), drawFill=$('drawFill'); let drawSeen=-1;
 const IC={
   mine:'<circle cx="8" cy="8" r="3.2"/><path d="M8 1.5v2.3M8 12.2v2.3M1.5 8h2.3M12.2 8h2.3"/>',
   field:'<path d="M2 8h12M2 5.5v5M14 5.5v5M5 6.5v3M8 6.5v3M11 6.5v3"/>',
@@ -9539,8 +9546,12 @@ function say(t,s){
   bannerEl.classList.remove('show'); void bannerEl.offsetWidth; bannerEl.classList.add('show');
 }
 function renderHud(){
-  const k=G.n+'|'+(G.elite?1:0)+'|'+G.wave+'|'+G.NW+'|'+G.hp+'|'+Math.round(G.sh||0)+'|'+G.maxHp+'|'+wcount()+'|'+G.pickQ+'|'+G.state;
+  const ts=G.thr, tOk=!!(ts&&ts.t>0&&ts.t<1e8), dF=tOk?Math.min(1,Math.max(0,ts.m/ts.t)):0, dN=tOk?Math.round((ts.got-ts.m)/ts.t):0;
+  const k=G.n+'|'+(G.elite?1:0)+'|'+G.wave+'|'+G.NW+'|'+G.hp+'|'+Math.round(G.sh||0)+'|'+G.maxHp+'|'+wcount()+'|'+G.pickQ+'|'+G.state+'|'+Math.round(dF*200)+'|'+dN;
   if(k===hudKey) return; hudKey=k;
+  /* build 428: the draw meter shows the real meter (G.thr.m of G.thr.t); each draw earned flashes it once */
+  drawBar.hidden=!tOk; drawFill.style.width=(dF*100)+'%';
+  if(drawSeen<0||dN<drawSeen) drawSeen=dN; else if(dN>drawSeen){ drawSeen=dN; drawBar.classList.remove('pop'); void drawBar.offsetWidth; drawBar.classList.add('pop'); }
   lvlVal.textContent=G.endless?'END':G.n+'/'+LEVELS+(G.elite?' E':''); credVal.textContent=G.endless?String(G.wave):G.wave+'/'+G.NW;
   hpFill.style.width=(G.hp/G.maxHp*100)+'%'; hpTxt.textContent=Math.max(0,Math.ceil(G.hp))+'/'+Math.round(G.maxHp); shFill.style.width=(G.shMax?Math.max(0,G.sh)/G.shMax*100:0)+'%'; bar.classList.toggle('low',G.hp/G.maxHp<0.3);
 }
@@ -12142,14 +12153,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 427</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 428</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=427; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=428; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
