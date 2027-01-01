@@ -37,4 +37,4 @@ await t('build 428: the draw meter line fills with the real card draw meter and 
   assert(bar.classList.contains('pop'),'a draw flashes the line');
   assert.strictEqual(errs.length,0,errs.join(' | '));
 });
-console.log(n+' passed');
+console.log(n+' passed'); process.exit(0);
