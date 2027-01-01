@@ -6324,12 +6324,18 @@ const lasWant=e=>{ const p=defPos('laser'); return clamp(Math.atan2(e.x-p.x,(p.y
 /* build 398 (Keith, Dec 30 2026, picked "Emitter holds still"): on every new target the emitter first holds still for LAS_SETTLE s (game time), with no
    lock ring, then swings to the target and fires as soon as it lines up. Before, it swung at once and held the wait on the target, so the turn looked like
    an instant retarget. The total wait is the same. */
+/* build 433 (Keith, Jan 1 2027: "The laser's still not being shut off for a full half second in between targets"): whatever picks the next target (a kill,
+   a lost target, a switch to a closer or focus mob, a manual aim, a card or talent), the main beam stays off, dealing no damage and drawing nothing, for at
+   least LAS_SETTLE real seconds since it last fired before it fires on a new target. G.lasOffT counts real time (game time / game speed), so 2x and 3x
+   don't shorten it, and nothing carries over to shorten it. Split Beam's second beam waits the same real LAS_SETTLE on each new target. */
+const lasRealDt=dt=>dt/Math.max(1,G.speed||1);
+const lasOffOk=()=>G.lasOffT==null||G.lasOffT>=LAS_SETTLE;
 function lasSlew(dt){ const b=G.las; if(G.lasA==null) G.lasA=0;
   if(b&&!b.on&&(b.hold||0)<LAS_SETTLE){ b.hold=(b.hold||0)+dt; b.age=(b.age||0)+dt; return; }   /* holding still */
   const ta=b?lasWant(b.e):Math.sin(G.time*0.8)*0.4, d=ta-G.lasA, st=LAS_TURN*dt;
   if(b&&b.on){ G.lasA=ta; return; }
   G.lasA+=Math.abs(d)<=st?d:Math.sign(d)*st;
-  if(b){ b.age=(b.age||0)+dt; if(Math.abs(ta-G.lasA)<=LAS_AIM_TOL){ b.aim+=dt; if(b.age>=(b.kill?lasRet():0)) b.on=true; } else b.aim=0; } }   /* after a kill a lock takes at least lasRet() (about 0.5 s, the old pause); a switch to a closer mob only the swing */
+  if(b){ b.age=(b.age||0)+dt; if(Math.abs(ta-G.lasA)<=LAS_AIM_TOL){ b.aim+=dt; if(b.age>=(b.kill?lasRet():0)&&lasOffOk()) b.on=true; } else b.aim=0; } }   /* after a kill a lock takes at least lasRet() (about 0.5 s, the old pause); a switch to a closer mob only the swing */
 /* build 257 Ignite (Keith, Dec 23 2026: "an additional burn dot called ignite", "Not after, during, but it can stay for the duration of a few damage tics if the laser moves"):
    while a beam is on a mob it burns for Ignite's share of the base beam damage, in ticks of IGN_TICK s. When the beam leaves, the burn keeps ticking IGN_LINGER_TICKS more times. */
 const IGN_TICK=0.5, IGN_LINGER_TICKS=3;
@@ -6380,9 +6386,9 @@ function updateLaser(dt){
   if(G.las&&G.las.on&&!G.las.man&&!aiOff('laser')){ const f=typeFocus('e'), c=G.las.e;   /* build 379: no switching mid-swing, or it never locks */ if(f&&f!==c&&((f.park&&!c.park)||(!c.park&&f.y-ozY(f.x)>c.y-ozY(c.x)+LAS_SW))){ lasLastT=G.las.t; G.las=lasNew(f); } }   /* build 231: switch to the focus mob */   /* the player is aiming it, or it is set to Manual */
   if(!G.las){ G.lasT=Math.max(0,G.lasT-dt*bdK()); if(G.lasT<=0&&!aiOff('laser')){ const e=lasTough(); if(e){ G.las=lasNew(e); G.las.kill=G.lasKill; G.lasKill=0; const c=G.lasCarry; if(c){ G.las.hold=c.hold; G.las.age=c.age; } G.lasCarry=null; Music.place(true); } } }
   lasSlew(dt);   /* build 379: swing to the target and lock first */
-  if(G.las&&G.las.on) lasBurn(G.las,dt,1);
+  if(G.las&&G.las.on){ lasBurn(G.las,dt,1); G.lasOffT=0; } else G.lasOffT=(G.lasOffT==null?LAS_SETTLE:G.lasOffT)+lasRealDt(dt);   /* build 433 */
   if(G.las&&G.las.on){ G.lasH=(G.lasH||0)+dt/LAS_OH_RUN; if(G.lasH>=1){ lasOverheat(); return; } } else if(!G.las&&G.lasT<=0) G.lasH=Math.max(0,(G.lasH||0)-dt*bdK()/LAS_OH_COOL);   /* build 369: overheat; the short lock between targets doesn't cool it, only real idle time */
-  if(bst('lsplit')&&G.las&&G.las.on){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0,w:0}; } if(G.las2){ G.las2.w=(G.las2.w||0)+dt; if(G.las2.w>=LAS_SETTLE) lasBurn(G.las2,dt,bst('lsplit2')?0.99:0.6); } }   /* build 394: the split beam's second beam waits LAS_SETTLE on each new target too (it jumped instantly) */   /* build 273 Split Beam+: the second beam at full power (0.99 keeps Prism Lance on the main beam) */
+  if(bst('lsplit')&&G.las&&G.las.on){ if(lasGone(G.las2)||(G.las2&&G.las2.e===G.las.e)) G.las2=null; if(!G.las2){ const e=lasTough(0,0,0,G.las.e); if(e) G.las2={e:e,t:0,w:0}; } if(G.las2){ G.las2.w=(G.las2.w||0)+lasRealDt(dt); if(G.las2.w>=LAS_SETTLE) lasBurn(G.las2,dt,bst('lsplit2')?0.99:0.6); } }   /* build 394: the split beam's second beam waits LAS_SETTLE on each new target too (it jumped instantly) */   /* build 273 Split Beam+: the second beam at full power (0.99 keeps Prism Lance on the main beam) */
   else G.las2=null;
 }
 /* where the beam stops: the target, or the edge of the shield covering it */
@@ -12167,14 +12173,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 432</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 433</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=432; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=433; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

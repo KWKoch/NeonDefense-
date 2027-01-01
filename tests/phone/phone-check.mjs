@@ -248,18 +248,18 @@ async function runDevice(d, url, expectBuild) {
     const lzT = await page.evaluate(() => new Promise(res => { try { const R = __rr, G = R.G; G.speed = 1; if (G.state !== 'playing') G.state = 'playing'; G.paused = false; G.tools.laser = true; G.las = null; G.las2 = null; G.lasOH = false; G.lasH = 0;
       const keep = () => { G.enemies = G.enemies.filter(e => e === A || e === B); G.pickQ = 0; if (G.state !== 'playing') G.state = 'playing'; };
       const A = R.spawn('rock', 150, 300, { cr: 0 }), B = R.spawn('rock', 470, 330, { cr: 0 }); for (const e of [A, B]) { e.vx = 0; e.vy = 0; e.hp = e.maxhp = 1e7; e.res = { k: 1, b: 1, e: 1 }; }
-      A.hp = A.maxhp = 2e7; keep(); G.las = R.lasNew(A); G.lasT = 0; const t0 = performance.now(); let kill = 0, a0 = 0, turn = 0, on = 0, out = {}, gk = 0, fr = 0, X = null, onAt = 0;
+      A.hp = A.maxhp = 2e7; keep(); G.las = R.lasNew(A); G.lasT = 0; const t0 = performance.now(); let kill = 0, a0 = 0, turn = 0, on = 0, out = {}, gk = 0, fr = 0, X = null, onAt = 0, lastOn = 0;
       const tick = () => { keep(); const now = performance.now(), b = G.las;
         if (!X && b && b.on) { X = b.e; onAt = now; } if (X && !kill && !X.dead && now - onAt > 300) R.killEnemy(X, true, 'laser');
-        fr++; if (X && !kill && X.dead) { kill = now; a0 = G.lasA; gk = G.waveT; }
+        fr++; if (X && !kill && b && b.on && b.e === X) lastOn = now; if (X && !kill && X.dead) { kill = now; a0 = G.lasA; gk = G.time; }
         if (kill && !turn && Math.abs(G.lasA - a0) > 0.01) turn = now;
-        if (kill && b && b.on && b.e !== X) { on = now; out = { turn: Math.round(turn - kill), beam: Math.round(on - kill), gameBeam: +(G.waveT - gk).toFixed(3), fps: Math.round(fr / ((now - t0) / 1000)), tgt: b.e === B ? 'B' : b.e === A ? 'A' : b.e.type }; }
+        if (kill && b && b.on && b.e !== X) { on = now; out = { turn: Math.round(turn - kill), beam: Math.round(on - kill), gameBeam: +(G.time - gk).toFixed(3), off: Math.round(on - (lastOn || kill)), fps: Math.round(fr / ((now - t0) / 1000)), tgt: b.e === B ? 'B' : b.e === A ? 'A' : b.e.type }; }
         if (on) { A.dead = true; B.hp = 0; B.dead = true; G.las = null; delete G.tools.laser; return res(out); }
         if (now - t0 > 30000) { delete G.tools.laser; return res({ err: kill ? 'no new beam' : 'no kill', state: G.state, las: b ? (b.e === A ? 'A' : b.e === B ? 'B' : b.e.type) + (b.on ? ' on' : ' wait') + ' h' + (b.hold || 0).toFixed(2) : 'none', fps: Math.round(fr / 30) }); }
         requestAnimationFrame(tick); };
       requestAnimationFrame(tick); } catch (e) { res({ err: e.message }); } }));
     console.log('LASER-RETARGET ' + JSON.stringify(lzT));
-    if (await page.evaluate(() => (__rr.G.las, true) && __rr.LAS_SETTLE >= 0.5)) chk('after a kill the laser holds still, then reaches the next mob no sooner than 0.5 s (real time, 1x)', !lzT.err && lzT.gameBeam >= 0.5 && lzT.beam >= 480 && (!lzT.turn || lzT.turn >= 480), JSON.stringify(lzT));
+    if (await page.evaluate(() => (__rr.G.las, true) && __rr.LAS_SETTLE >= 0.5)) chk('after a kill the laser beam is fully off for at least 0.5 s before it fires on the next mob (real time, 1x; build 433)', !lzT.err && lzT.gameBeam >= 0.5 && lzT.beam >= 480 && lzT.off >= 480 && (!lzT.turn || lzT.turn >= 480), JSON.stringify(lzT));   // build 433: game time from G.time (G.waveT resets when a new wave starts, which made the old reading negative)
     // build 230: spaceships stop just above the ozone and fire at the city (screenshot for review)
     const shOk = await page.evaluate(() => { try { const R = __rr, G = R.G; G.teachQ = []; const ms = [];
       for (const [ty, x] of [['dart', 140], ['brute', 300], ['shield', 460]]) { const e = R.spawn(ty, x, R.ozY(x) - 30, { cr: 0 }); e.hp = e.maxhp = 1e7; ms.push(e); }

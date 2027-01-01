@@ -1391,3 +1391,8 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   and better tooltip to the highlighted level", "featured bubble"): the level select screen shows no wave count and no crystals-per-clear estimate. Today's
   featured level shows a bubble in the preview's corner (gold title "Featured today", and "Win for a first clear's crystals and Season XP"; once
   claimed, "Featured ✓" and "Today's bonus is claimed"), in both the classic and vector looks.
+- Jan 1 2027, build 433 (Keith: "The laser's still not being shut off for a full half second in between targets"): between any two targets the laser's
+  main beam is fully off (no damage, nothing drawn) for at least 0.5 real seconds since it last fired, whatever picked the new target (a kill, a lost
+  target, a switch to a closer or focus mob, a manual aim, a card). The wait counts real time, so 2x and 3x game speed don't shorten it (at 2x it was
+  0.35 s, at 3x 0.23 s). Split Beam's second beam waits the same real 0.5 s on each new target. Tests: tests/laser433 (Rules check) and the phone
+  check's laser step, which now reads game time from G.time (G.waveT resets at each new wave and read negative).
