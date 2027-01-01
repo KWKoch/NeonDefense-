@@ -1396,3 +1396,9 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   target, a switch to a closer or focus mob, a manual aim, a card). The wait counts real time, so 2x and 3x game speed don't shorten it (at 2x it was
   0.35 s, at 3x 0.23 s). Split Beam's second beam waits the same real 0.5 s on each new target. Tests: tests/laser433 (Rules check) and the phone
   check's laser step, which now reads game time from G.time (G.waveT resets at each new wave and read negative).
+- Jan 1 2027, build 435 (Keith: "Level nine introduces a new spawn mechanic for Invaders and it sucks. Either warp or top down for now", then "We can use
+  warp for Invaders actually I like that"): every invader formation used to appear at the top centre of the field, so from level 9, with about eleven
+  small formations a wave, rows kept popping out of one spot like a spawner. From level 9 (normal and elite, not endless) a wave's invader formations
+  warp in instead: each ship shows the warp-in effect at a random place across the top of the visible field, and the formation marches once it arrives.
+  Same ships, health, speed and wave timing. Levels 1-8, level 10's Commander approach and boss escorts keep the old top-centre entry (FORM_CENTER,
+  kept in code). Warp is a mob mechanic here, not a level twist.

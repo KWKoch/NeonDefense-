@@ -3488,7 +3488,8 @@ function buildWave(n,w){
       const cols=fcols, rows=frows, c=n===1?Math.min(cols*rows*1.5,budget):cols*rows*1.5;   /* build 309: level 1 is formations only, one always fits */
       if(c>budget||c<=0){ forms=maxForms; continue; }
       forms++; pay('invader',c,cols*rows); const sp=36+dl*0.7;
-      add(t,()=>spawnFormation(cols,rows,sp,c));
+      const wp=n>=FORM_WARP_LV&&!G.endless?{warp:1,ox:R(24,Math.max(24,W-24-(cols-1)*56)),oy:0}:null;   /* build 435: from level 9 formations warp in */
+      add(t,()=>{ if(wp) wp.oy=Math.max(34-TOPX,-70); spawnFormation(cols,rows,sp,c,wp); });
       /* a Latcher pair often rides along behind a formation */
       if(has('leech')&&rng()<0.5&&budget>=10){ pay('leech',10,2); for(let i=0;i<2;i++){ const lx=R(80,W-80); add(t+1.2+i*0.6,()=>spawn('leech',lx,-30,{vx:0})); } }
       continue;
@@ -3897,7 +3898,7 @@ const WARP_K=0.5, warpMaxY=x=>Math.round(-TOPX+WARP_K*(ozY(x)+TOPX));   /* halfw
 const WARP_T=1.2, wHash=n=>{ const s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); }, wEase=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
 function warpIn(type,x,y,o){ y=clamp(y,10-TOPX,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:WARP_T,max:WARP_T,ang:(Math.random()-0.5)*0.7,sd:Math.floor(Math.random()*997)}); }
 function updateWarps(dt){
-  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); G.rings.push({x:w.x,y:w.y,r:e.r*0.5,max:e.r*4.5,life:0.45,t:0,color:'#ffffff'}); burst(w.x,w.y,e.color,10,160); } }
+  for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true); if(w.cb) w.cb(e);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); G.rings.push({x:w.x,y:w.y,r:e.r*0.5,max:e.r*4.5,life:0.45,t:0,color:'#ffffff'}); burst(w.x,w.y,e.color,10,160); } }
   G.warps=G.warps.filter(w=>!w.done);
 }
 function drawWarps(){
@@ -3951,9 +3952,17 @@ function drawWarps(){
    It hits the edges more often, so its drop at each edge shrinks by the same factor and it reaches the ozone line no sooner than before.
    The march beat (Music.march) quickens with it. */
 const FORM={rush:0.5,beat:0.6};   /* build 271 (Keith picked "Gentler speed-up"): tops out at 1.5x, not 1.9x */
-function spawnFormation(cols,rows,speed,pts){
+/* build 435 (Keith, Jan 1 2027: "Level nine introduces a new spawn mechanic for Invaders and it sucks", then "We can use warp for Invaders actually I
+   like that"): every formation used to appear at the top centre of the field (FORM_CENTER), so from level 9 on, where a wave brings about eleven small
+   formations, rows kept popping out of one spot and sliding apart like a spawner. From level 9 (FORM_WARP_LV) a wave's invader formations warp in
+   instead: each ship of the formation gets the warp-in effect at a random place across the top of the visible field and the formation starts marching
+   once it has arrived. Same ships, health, speed and wave timing. The centred start stays in code for levels 1-8, level 10's Commander approach and
+   boss escorts. Warp is a mob mechanic here, not a level twist. */
+const FORM_CENTER=(cols)=>(W-(cols-1)*56)/2, FORM_WARP_LV=9;
+function spawnFormation(cols,rows,speed,pts,at){
   const hp=Math.max(1,Math.round(MOB.invader.hp*G.hpS*(G.wFac||1)*(crowdOf(G.n)<1?(G.wHpK||1):1)));
-  const f={ox:(W-(cols-1)*56)/2,oy:-70,dir:Math.random()<0.5?-1:1,vx:speed*G.spS/(1+G.n*0.014)*(1+G.n*0.014),slow:1,n0:cols*rows,rush:1,bt:0};
+  const f={ox:at?at.ox:FORM_CENTER(cols),oy:at?at.oy:-70,dir:Math.random()<0.5?-1:1,vx:speed*G.spS/(1+G.n*0.014)*(1+G.n*0.014),slow:1,n0:cols*rows,rush:1,bt:0};
+  if(at&&at.warp){ for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ warpIn('invader',f.ox+c*56,f.oy+r*50,{form:f,col:c,row:r}); const q=G.warps[G.warps.length-1]; q.x=f.ox+c*56; q.y=f.oy+r*50; q.cb=e=>{ e.hp=e.maxhp=Math.max(1,Math.round(hp*hpxK(G.n,e.brood||'invader'))); e.thr=thrOf(e); }; } return f; }   /* build 435: the formation warps in ship by ship */
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const e=spawn('invader',f.ox+c*56,f.oy+r*50,{form:f,col:c,row:r}); e.hp=e.maxhp=Math.max(1,Math.round(hp*hpxK(G.n,e.brood||'invader')));   /* build 426: formations take the level's health curve too */ e.thr=thrOf(e); }
   return f;
 }
@@ -11603,7 +11612,7 @@ function thrPlan(){
       let o; try{ o=buildWave(n,w); }catch(err){ continue; }
       G.wHpK=!G.elite&&!G.endless&&LVCNT[n]?1:o.hpk||1; G.events=o.ev.slice().sort((a,b)=>a.t-b.t); G.waveT=0;
       for(let i=0;i<G.events.length&&i<40000;i++){ G.waveT=G.events[i].t; try{ G.events[i].fn(); }catch(err){} }
-      for(const q of G.warps.slice()){ try{ spawn(q.type,q.x,q.y,q.o,true); }catch(err){} }
+      for(const q of G.warps.slice()){ try{ const e=spawn(q.type,q.x,q.y,q.o,true); if(q.cb) q.cb(e); }catch(err){} }   /* build 435: warped formation ships take their formation's health */
       for(const e of G.enemies) tot+=e.thr||0;
     }
   } finally {
@@ -12173,14 +12182,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 434</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 435</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=434; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=435; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
