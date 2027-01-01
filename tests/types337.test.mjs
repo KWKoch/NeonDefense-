@@ -74,7 +74,7 @@ await t('build 340: five lanes, nothing above 1.0, mortar weak on armor and lone
   const ph=R.spawn('phantom',100,100,{cr:0}); R.VER_ON=true; R.P.ver={mortar:'me'}; assert.equal(R.mtMul(ph,'mortar'),1,'Ion Shells cancel it'); R.P.ver={}; R.VER_ON=false;
   G.enemies.length=0; const a=R.spawn('rock',300,300,{cr:0}); a.vy=0; a.hp=a.maxhp=1e6; R.blast(300,300,60,100,0,'mortar'); const lone=1e6-a.hp;
   const b2=R.spawn('rock',305,300,{cr:0}), c2=R.spawn('rock',295,300,{cr:0}); for(const e of [b2,c2]){ e.vy=0; e.hp=e.maxhp=1e6; } a.hp=1e6; R.blast(300,300,60,100,0,'mortar'); const crowd=1e6-a.hp;
-  assert(Math.abs(lone/crowd-R.LONE_X)<0.02,'lone shell '+(lone/crowd).toFixed(2));
+  assert(Math.abs(lone/crowd-R.MORT_LONE_X)<0.02,'lone shell '+(lone/crowd).toFixed(2)); assert.equal(R.MORT_LONE_X,1/4,'build 423: a lone mortar shell does a quarter'); assert.equal(R.LONE_X,1/3,'cryo keeps a third');
   assert.equal(R.lvType(15).ch,2); assert(R.lvType(15).set.includes('mech'),'chapter 2 has mech');
 });
 console.log('All '+n+' passed'); process.exit(0);
