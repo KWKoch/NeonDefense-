@@ -310,6 +310,15 @@ async function runDevice(d, url, expectBuild) {
     await page.evaluate(() => __rr.vecSet(true, false)); await lvl14(); const rOn = await stage(); await page.waitForTimeout(220); await shot(page, '04r-retro-on');
     await page.evaluate(() => __rr.vecSet(false, false)); await stage(); await page.waitForTimeout(220); await shot(page, '04s-retro-off');
     const rOk = await page.evaluate(() => { const G = __rr.G; return !!G.bonus && G.enemies.some(e => e.brk) && G.enemies.some(e => e.type === 'invader'); });
+    // build 437 (Keith, Jan 1 2027: "There is still a weird flip mechanic on spawn ... I want them to warp in, in final march position"): an invader
+    // formation warping in, shot frame by frame (classic look, then Vector), so how the ships appear can be judged.
+    for (const vec of [false, true]) {
+      await page.evaluate(v => { const R = __rr, G = R.G; R.vecSet(v, false); G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.speed = 1;
+        G.enemies.length = 0; G.warps.length = 0; G.bullets.length = 0; G.parts.length = 0; G.rings.length = 0; G.events = []; G.nextT = 1e9; G.bonus = null; G.floats.length = 0;
+        R.spawnFormation(5, 2, 30, 0, { rx: 0.5 }); const a = document.getElementById('achToast'); if (a) a.style.display = 'none'; }, vec);
+      let t0 = 0; for (const [ms, nm] of [[250, 'a'], [550, 'b'], [850, 'c'], [1100, 'd'], [1250, 'e'], [1500, 'f'], [2200, 'g']]) { await page.waitForTimeout(ms - t0); t0 = ms;
+        const st = await page.evaluate(() => { const G = __rr.G; const s = G.enemies.filter(e => e.type === 'invader'); return G.warps.length + ' warping, ' + s.length + ' in play' + (s[0] ? ', first at ' + Math.round(s[0].x) + ',' + Math.round(s[0].y) + ' form ' + Math.round(s[0].form.ox) + ',' + Math.round(s[0].form.oy) + ' dir ' + s[0].form.dir : ''); });
+        note('warp-in ' + (vec ? 'vector ' : 'classic ') + ms + ' ms', st); await shot(page, '04w-warp-' + (vec ? 'v' : 'c') + '-' + nm); } }
     await page.evaluate(() => __rr.vecSet(true, false));
     // build 274 (Keith, Dec 24 2026: "Make each unique ... the round skins can be more than just colors. Think fun shapes that still pass as rounds."):
     // each pair below is a turret skin and a round skin, staged with rounds in flight among a few mobs, so the shapes can be judged next to what they hit
