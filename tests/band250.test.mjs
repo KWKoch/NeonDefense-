@@ -28,5 +28,5 @@ await t('a level scales by its band factor, others do not', async()=>{
   for(const [n,f] of [[14,2.77],[7,0.59],[1,1]]){ const a=hpS(n); const keep=R.LVBAL[n]; delete R.LVBAL[n]; const b=hpS(n); if(keep!==undefined) R.LVBAL[n]=keep; assert(Math.abs(a/b-f)<1e-9,n+': '+a/b); }
 });
 await t('elite levels are untouched', async()=>{ const a=hpS(14,true); const keep=R.LVBAL[14]; delete R.LVBAL[14]; const b=hpS(14,true); R.LVBAL[14]=keep; assert.equal(a,b); });
-await t('twist share stays on top of the band', async()=>{ R.startLevel(13,'belt',false); assert(Math.abs(R.G.mutHp-R.MUTX.armHp)<1e-9); });   /* build 254: the twist is its softened effect only */
+await t('no twist health on top of the band (build 424: no twists)', async()=>{ R.startLevel(13,'belt',false); assert.equal(R.G.mutHp,1); });
 assert.deepEqual(errs,[]); console.log('All '+n+' passed'); process.exit(0);

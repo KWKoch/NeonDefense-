@@ -144,7 +144,7 @@ jobs:
       - run: node tests/biok405.test.mjs
         if: success() || failure()
       # build 406: Ionized, Hardened and Bunkered removed; every other level keeps its twist
-      - run: node tests/notwists406.test.mjs
+      - run: node tests/notwists424.test.mjs
         if: success() || failure()
       # build 422: card draws fill by threat killed, boss fights by health chunk
       - run: node tests/thr422.test.mjs

@@ -49,16 +49,14 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   win-rate tuning, and no changing his numbers from sims, unless he says yes to that sim first. A session may suggest a sim in words and ask.
   The win-rate checks (tests/rules.test.mjs, tests/gaps330.test.mjs, the every-level curve job tests/curve404.test.mjs) were taken out of the
   Rules check on push, and the run log pull no longer replays runs in the sim unless asked. Rules below that cite sim win rates are history, not checks.
-- **Twists are softened, never stacked (Dec 20 2026).** "soften all the twists", then "Compensate to make sure they are still challenging".
-  On Dec 23 2026 Keith approved how that works ("Build both"): a twist is only its softened effect, and any extra challenge on a twist level
-  comes from that level's own band value (LVBAL), never from extra twist health (MUTX.lvHp may only ease, at 1 or below).
-  Softened limits: Armored health x1.15 and count x0.925, Swift speed x1.125, Dense count x1.1, Warp 25% of mobs.
-- **No twist cuts weapon damage (Dec 31 2026, build 406).** "Remove ionized bunkered and hardened. They are the biggest issue. Our uniqueness will come
-  from mob types, volume, and health pool." Ionized, Hardened and Bunkered are gone from normal and elite levels (MUTRES stays empty). Warp, Swift,
-  Armored and Dense stay. The twist roll still draws from the old seven so every other level keeps its twist; a level that drew a removed one has none,
-  and an elite level that also had Warp or Swift keeps that one. tests/rules-static.mjs and tests/notwists406.test.mjs check this.
-- **Twists and specials stay within the average player's power (Dec 20 2026).** The average player is defined in tests/sim/players.json,
-  tuned from real runs (Run log pull workflow). Retune it when more real runs come in; never from a sim player alone.
+- **Neon has no level twists (Jan 1 2027, build 424).** "remove all 4, but we are going to utilize warp as a mob mechanic, and we may add that specific
+  mechanic to types of waves or chapters." Also Jan 1: "How many fucking times do we have to say that there's no twist?" Warp storm, Swift, Armored and
+  Dense are gone from normal and elite levels (build 406 had already removed Ionized, Hardened and Bunkered, Dec 31: "Our uniqueness will come from mob
+  types, volume, and health pool"). MUTS, MUTX, MUTRES and MUTK are empty and nothing rolls a twist; no sheet, brief or plan uses a twist factor.
+  Difficulty and uniqueness come from mob mechanics, mob health and mob density. The warp-in code (warpIn, warpMaxY, the elite Ambush doctrine,
+  phantoms) stays for the warp mob mechanic he plans; adding it to waves or chapters waits on his word. The old twist roll still draws its random
+  numbers so every level keeps the roster, name, doctrines and cargo it had. Checks: tests/rules-static.mjs (bump.sh) and tests/notwists424.test.mjs.
+  The twist rules of Dec 20 2026 ("soften all the twists") and Dec 23 ("Twist effect and squad design come first") are history now.
 - **Target band (Dec 21 2026, build 250).** Each level's own health value (LVBAL) aims for the average player winning with about half the base left.
   Exception: the breather levels 11 and 21 (build 279, see Loop and offers).
 - **Level 19 is tuned to his real gear (Dec 23 2026).** "We are pretty maxed out on most weapons and still failing on 19", then he picked "Retune 19".
@@ -71,7 +69,7 @@ change it governs. If a new request seems to conflict with a rule here, ask Keit
   and 21 to 25 keep the same shape scaled to it (build 262: 21 3.5, 22 2.8, 23 2.8, 24 1.4, 25 1.05). The Rules check plays a level only once his real gear for it is in
   tests/sim/players.json (18 and 19 for now).
   Superseded by the build 309 retune (Dec 26 2026).
-- **Twist effect and squad design come first (Dec 23 2026).** "Please make twist effect and squad design primary design considerations". Before a level's
+- **Squad design comes first (Dec 23 2026; the twist part ended with build 424).** "Please make twist effect and squad design primary design considerations". Before a level's
   toughness is tuned, read its settings and measure what its twist and squads do in play (tests/sim/level-report.mjs). Fix a twist or squad that dominates;
   never lower toughness to hide it. Healing and self-repair may give back at most a fifth of the damage dealt (the Rules check fails above that).
 - **Healers come in planned squads (Dec 23 2026).** "No keep 9pct, and keep the stacking. But test out planned squads with dedicated healers, and occasional
@@ -1266,10 +1264,10 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   Awards screen (build 377). Checks: tests/achres389.test.mjs (Rules check) and the phone check's 17-results-award picture.
 
 ## Checks that enforce this
-- `node tests/rules-static.mjs`: the twist limits, no packages needed. bump.sh runs it and refuses to make a build that breaks it.
+- `node tests/rules-static.mjs`: no level twists (build 424), no packages needed. bump.sh runs it and refuses to make a build that breaks it.
 - `node tests/splitter202.test.mjs`, `node tests/retro271.test.mjs` and `node tests/pieces_at_parent.test.mjs` (need jsdom): the rock break, formation rush, bonus courier and the battle look on the Vector art switch.
   The Rules check workflow runs both too.
-- `node tests/rules.test.mjs` (needs jsdom): the twist limits on every level of the real game, and the average player must win
+- `node tests/rules.test.mjs` (needs jsdom, out of the Rules check since Dec 31): the old twist limits on every level of the real game, and the average player must win
   at least 8 of 10 runs on every level it has real gear for. The Rules check workflow runs it on every push to testing.
   Build 309: it also plays checked levels on the turret-first average player's model gear and fails a level outside its band (easy, normal, breather,
   soft wall, hard wall; see Build 309 above).

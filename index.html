@@ -1812,7 +1812,10 @@ const WORLDS=[
    ALL_WORLDS keeps every world for the awards list, so awards already earned and the Command Points they gave never drop. */
 const ALL_WORLDS=WORLDS.slice(), SHIP_WORLDS=1,   /* build 309 (testing): world 2 ships on testing; production stays at 1 until Keith approves */ WORLDS_HIDDEN=ALL_WORLDS.length>SHIP_WORLDS;
 WORLDS.length=Math.min(WORLDS.length,SHIP_WORLDS);
-const MUTS={warp:{name:'Warp storm',note:'Enemies warp in without warning.'},swift:{name:'Swift',note:'Enemies move faster but have less health.'},armored:{name:'Armored',note:'There are fewer enemies, but each one has more health.'},dense:{name:'Dense',note:'There are more enemies, but each one has less health.'}};
+/* build 424 (Keith, Jan 1 2027: "remove all 4, but we are going to utilize warp as a mob mechanic, and we may add that specific mechanic to types of waves or chapters"):
+   Neon has no level twists. Warp storm, Swift, Armored and Dense are gone from normal and elite levels, so MUTS is empty and no level rolls one.
+   The warp-in code itself (warpIn, warpMaxY, the elite Ambush doctrine, phantoms) stays for the warp mob mechanic he plans. */
+const MUTS={};
 /* build 406 (Keith, Dec 31 2026: "Remove ionized bunkered and hardened. They are the biggest issue. Our uniqueness will come from mob types, volume, and health pool"):
    the three damage twists are gone from normal and elite levels. No twist cuts a weapon's damage any more. */
 /* build 243 (Keith, Dec 20 2026: "Soften Ionized"): energy damage on Ionized levels goes from 40% to 70%. Level 8 is the only Ionized level on Meteor Belt, and its cut fell mostly on the cryo gun. */
@@ -1907,14 +1910,14 @@ const BREATHER={11:1,21:1,31:1,41:1,51:1,61:1,71:1};
    build 262 (Keith, Dec 23 2026: "8 feels like a huge over correction. Let's go to 1.4 adjust the rest to match that curve"): level 20 0.8 -> 1.4, and 21 to 25 raised by
    the same share (x1.75): 21 2 -> 3.5, 22 1.6 -> 2.8, 23 1.6 -> 2.8, 24 0.8 -> 1.4, 25 0.6 -> 1.05. With his level 20 gear the average player won 0/10 on 20, 22, 23, 24, 25
    and 6/10 on 21 (mortar + rail), so the rules check doesn't play 20 to 25 until he has gear from real runs there. */
-const MUTX={swiftSp:1.125,swiftHp:0.925,armHp:1.15,armCnt:0.925,denseCnt:1.1,denseHp:0.9,warpP:0.25,lvHp:{7:0.7}};
+const MUTX={};   /* build 424: no twists (was swiftSp 1.125, swiftHp 0.925, armHp 1.15, armCnt 0.925, denseCnt 1.1, denseHp 0.9, warpP 0.25, lvHp {7:0.7}) */
 /* build 254 (Keith, Dec 23 2026: "Build both"): a twist is only its softened effect (Keith, Dec 20: "soften all the twists"). The extra health builds 244 and 248 put on
    twist levels 11, 12, 13, 18 and 21 (x1.5 to x3) undid the softening and is gone. A twist level's challenge comes from its own LVBAL band value, checked against the
    average player (tests/sim/players.json). lvHp may only ease a twist (7 stays at x0.7). tests/rules.test.mjs fails any build that breaks this; see GAME-RULES.md. */
-const MUTK=['warp','swift','armored','dense'];
+const MUTK=[];   /* build 424: no twists */
 /* build 406: the twist roll still draws from the old seven, so every level keeps the same Warp, Swift, Armored or Dense twist it had; a level that drew a removed
    damage twist gets none (an elite level that also drew a second twist keeps that one). */
-const MUT_ROLL=['warp','swift','armored','dense','ionized','hardened','bunkered'], MUT_GONE={ionized:1,hardened:1,bunkered:1};
+const MUT_GONE={ionized:1,hardened:1,bunkered:1,warp:1,swift:1,armored:1,dense:1};   /* build 424: every twist is gone */
 /* Elite doctrines: tactics that only Elite runs use, so replaying a level means answering a different problem and not only taking more damage. */
 const DOCS={
   veterans:{name:'Veterans',note:'Some enemies are veterans, marked with a gold ring. They have extra health and heavy armor against one kind of damage.'},
@@ -2138,13 +2141,13 @@ function profileFor(wd,n,elite){
   if(wd.id==='belt') roster=alignRoster(roster,n,avail,uw);   /* build 337 */
   if(elite&&n>=5&&uw.invader!==undefined&&roster.indexOf('invader')<0&&(wd.id!=='belt'||lvOnType('invader',n))) roster.push('invader');   /* elite 5+: a Gunner formation every level */
   const fc=roster.filter(k=>k!=='rock'); const feat=plan?roster[0]:debut[0]||(fc.length?fc[Math.floor(rng()*fc.length)]:roster[0]);
-  let mut=null;
-  if(!isBoss(n,wd.id)&&n>=5&&(elite||rng()<0.55)){ const ks=MUT_ROLL.filter(k=>dl>=10||!MUT_GONE[k]).filter(k=>dl>=14||k!=='hardened'); mut=ks[Math.floor(rng()*ks.length)]; }
-  if(mut==='armored'&&roster.some(k=>k==='tender'||k==='regen'||k==='egg')) mut='swift';   /* never stack armor on top of healers */
-  let mut2=null, doc=[];
+  /* build 424: no twists. The old twist roll still draws its random numbers (rolled) so every level keeps the same roster, doctrines and cargo it had. */
+  const mut=null, mut2=null; let rolled=false;
+  if(!isBoss(n,wd.id)&&n>=5&&(elite||rng()<0.55)){ rng(); rolled=true; }
+  let doc=[];
   if(elite){
     const r2=mulberry(n*5381+(wi+1)*131+7);
-    if(mut&&dl>=20) mut2=['warp','swift'].filter(k=>k!==mut)[Math.floor(r2()*(mut==='warp'||mut==='swift'?1:2))]||null;
+    if(rolled&&dl>=20) r2();   /* build 424: was the second twist roll */
     const cargo=CARGO.filter(k=>roster.indexOf(k)>=0), carrier=CARRIER.filter(k=>roster.indexOf(k)>=0);
     const dp=['veterans','pincer','surge'];
     if(dl>=8) dp.push('ambush');
@@ -2153,7 +2156,6 @@ function profileFor(wd,n,elite){
     while(doc.length<want&&dp.length) doc.push(dp.splice(Math.floor(r2()*dp.length),1)[0]);
     var cargoT=cargo.length?cargo[Math.floor(r2()*cargo.length)]:null, carrierT=carrier.length?carrier[Math.floor(r2()*carrier.length)]:null;
   }
-  if(MUT_GONE[mut]){ mut=mut2; mut2=null; }   /* build 406: removed damage twists */
   const p={s3:plan&&!elite?plan.s:null,bro:plan&&plan.b||null,inf:plan&&plan.i||null,roster:roster,feat:feat,mut:mut,mut2:mut2,doc:doc,cargo:cargoT||null,carrier:carrierT||null,debut:debut,name:isBoss(n,wd.id)?(plan?plan.t:n===LEVELS?'Mega boss':skinName(wd.id,'boss')):(plan?plan.t:(themeFor(wd.id,feat)||'Skirmish'))+(plan&&wd.id==='belt'?'':(mut?' \u00b7 '+MUTS[mut].name:'')+(doc.length?' \u00b7 '+doc.map(k=>DOCS[k].name).join(' + '):''))};   /* build 342: story titles carry no twist label */
   return PROF[key]=p;
 }
@@ -3368,12 +3370,12 @@ function buildWave(n,w){
   const elite=w%5===0&&!last, span=(dl<=10?10+0.5*dl:15+Math.min(5,dl*0.1))*(n===10&&!G.elite&&!G.endless?L10_SPAN:1);   /* build 331: level 10's waves come closer together */
   if(n===1&&w===1){ add(1.0,()=>spawnFormation(5,1,32)); return {ev:ev,span:span,elite:false}; }   /* build 318 (Keith, Dec 26 2026: "why are first mobs asteroids again? We changed that to the green marching mobs"): level 1's first wave is one row of the green marching invaders; it was still the old five-meteor opener */
   const prof=profileFor(G.wd,n,G.elite), mut=prof.mut;
-  let budget=waveBudget(n,w,elite)*mobnG(n)*LATE_CNT(n)*(G.wd&&G.wd.cntF&&!G.endless?G.wd.cntF(n):1)*(G.elite?1.2:1)*(mut==='armored'?MUTX.armCnt:mut==='dense'?MUTX.denseCnt:1)*openRamp(n,w,NW)*cntK(n)*upN(n);   /* build 378 */
+  let budget=waveBudget(n,w,elite)*mobnG(n)*LATE_CNT(n)*(G.wd&&G.wd.cntF&&!G.endless?G.wd.cntF(n):1)*(G.elite?1.2:1)*openRamp(n,w,NW)*cntK(n)*upN(n);   /* build 378 */
   const UWc=curUW(), sigs=(G.wd&&G.wd.sig)||[];
   let pool=prof.roster.filter(k=>UWc[k]!==undefined&&(UWc[k]<=gpOf(n,w)||(G.elite&&n>=5&&k==='invader')));   /* elite 5+ brings Gunner formations before invaders unlock on normal */
   if(!pool.length) pool=['rock'];
   const docs=G.elite?(prof.doc||[]):[], hasD=k=>docs.indexOf(k)>=0;
-  const warpP=(mut==='warp'||prof.mut2==='warp'?MUTX.warpP:0)+(hasD('ambush')?0.4:0), wyHi=warpMaxY(W/2)-4, wyLo=hasD('ambush')?wyHi-120:30-TOPX;
+  const warpP=hasD('ambush')?0.4:0,   /* build 424: the Warp storm twist is gone; the elite Ambush doctrine still warps mobs in */ wyHi=warpMaxY(W/2)-4, wyLo=hasD('ambush')?wyHi-120:30-TOPX;
   const vetO=type=>(hasD('veterans')&&type!=='swarm'&&type!=='invader'&&rng()<0.2)?{vet:1,vr:Math.floor(rng()*3)}:{};
   if(hasD('convoy')&&prof.cargo&&prof.carrier&&w>=2&&(w%2===0||elite)){
     const nc=1+Math.floor(dl/20); budget-=14*nc;
@@ -9677,7 +9679,7 @@ function startLevel(n,world,elite){
   G.run={rz:{},hold:{},kw:{}}; G.ozFlash=0; G.maxHp=ST.armor(0)*wbX('hull'); G.hp=G.maxHp; G.shMax=OZ_SHIELD?ST.shield(L('armor')):0; G.sh=G.shMax; G.shRg=ST.shreg(L('armor')); G.shT=0; G.shFlash=0; G.shBreak=0; G.shOk=Math.random()<SH_CARD_P; G.ozsM=0; G.mend=0; G.peeps=[]; G.scorch=[]; G.pplT=1; G.earned=0; G.kills=0; G.hb={k:0,on:0,rest:0}; G.pot=0; G.credits=0; G.boost={}; G.mom=null; G.pity={}; G.sinceW=0; G.revived=false; G.shieldUntil=0; G.tools={}; G.pickQ=0; G.rerolls=1; G.offer=[]; G.superOn=0; G.superCd=10; G.chainT=2; G.blobs=[]; G.chips=[]; G.teachQ=[]; { const to=document.getElementById('teachov'); if(to) to.remove(); } G.cpend=null; G.las=null; G.las2=null; G.lasT=0.5; G.lasH=0; G.lasOH=false; G.lasOHn=0; G.lasA=null; G.lasCarry=null; G.cryoT=1.5; G.cyb=[]; G.cyj=[]; G.cyc=[]; G.cyf=[]; G.blizT=18; G.cyAim=0; G.flashA=0; G.sawCd=0; G.stormT=12; G.mort=2; G.mortT=0; G.saws=[]; G.rail=null; G.railT=0.8; G.railQ=null; G.rslugs=[]; G.railA=0; G.bolts=[]; G.eshots=[]; G.shells=[]; G.fires=[]; G.delay=[]; G.ovc=0; G.snapT=0; G.snapC=null; G.dk={}; G.dprev={}; G.dMa=0; G.focus=0; lastCred=0;
   cmdStart(); rlStart(); if(G.wb) G.rl.wb=G.wb;   /* run log: the wheel boost this run had (wb) */
   lasLastT=0; bonusReset(n); G.enemies=[]; G.bullets=[]; G.parts=[]; G.vap=[]; G.splash=[]; G.rings=[]; G.floats=[]; G.mines=[]; G.fields=[]; G.boss=null; G.pbeam=null; G.flakT=0; G.vic=0; G.vcont=null; G.debris=[]; G.sovM=null; G.sunT=0; G.sunW=undefined; G.spores=[]; G.mites=[]; G.miteHeatT=0; G.pods=0; G.bio=[]; G.bioN=0; G.bioK=0; G.w2hp=undefined; G.shY=undefined; G.carA=0; G.tag=null; G.warps=[]; G.jets=[]; G.bubbles=[]; G.pulses=[]; G.ab={}; G.lances=[]; G.swUsed=0;
-  { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=(pf.mut==='armored'?MUTX.armHp:pf.mut==='dense'?MUTX.denseHp:pf.mut==='swift'?MUTX.swiftHp:1)*(pf.mut2==='swift'?MUTX.swiftHp:1)*(!G.elite&&pf.mut?(MUTX.lvHp[n]||1):1); G.mutSp=(pf.mut==='swift'?MUTX.swiftSp:1)*(pf.mut2==='swift'?MUTX.swiftSp:1); }
+  { const pf=profileFor(G.wd,n,G.elite); G.prof=pf; G.mutHp=1; G.mutSp=1; }   /* build 424: no twists */
   G.waveT=0; G.shake=0; G.armed=null; G.ghost.show=false; G.placing=false; G.autoT=0.5;
   G.stock=0; G.mineT=0; G.fieldCd=0; G.pin={}; grabEnd(false);
   T.x=W/2; input.x=W/2; T.cool=0; T.recoil=0; T.target=null; T.idle=0; input.active=false;
@@ -12120,14 +12122,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 423</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 424</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=423; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=424; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
