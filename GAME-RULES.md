@@ -1402,3 +1402,8 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   warp in instead: each ship shows the warp-in effect at a random place across the top of the visible field, and the formation marches once it arrives.
   Same ships, health, speed and wave timing. Levels 1-8, level 10's Commander approach and boss escorts keep the old top-centre entry (FORM_CENTER,
   kept in code). Warp is a mob mechanic here, not a level twist.
+- Jan 1 2027, build 436 (Keith: "No Invaders are a warp class period"): invaders are a warp class. Every invader formation, on every level, in normal,
+  elite and endless, warps in ship by ship with the warp-in effect, then marches once it has arrived. Wave rows warp in across the top of the visible
+  field (level 1's first row in the middle); boss escort rows warp in at their slot (the Commander's under its hull), no longer launching out of it. Same
+  ships, health, speed and wave timing. The old top-centre slide-in stays in code behind INV_WARP. Warp is a mob mechanic, not a level twist. Any new
+  invader spawn must warp in too.

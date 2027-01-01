@@ -16,9 +16,11 @@ await t('level 10 waves carry close to level 9 head count (it had a sixth of it)
   assert(a.avg>=0.7*b.avg,'level 10 '+a.avg.toFixed(1)+' vs level 9 '+b.avg.toFixed(1)); });
 await t('the Commander rows grow from one to three, shoot back on waves 5 and 10, and come two at once on wave 11', async()=>{
   const G=start(10,false); const rows=[], guns=[], forms=[];
-  for(let wv=1;wv<G.NW;wv++){ G.wave=wv; G.enemies.length=0; const o=R.buildWave(10,wv); for(const e of o.ev) e.fn();
-    const fs=[...new Set(G.enemies.filter(e=>e.type==='invader').map(e=>e.form))]; forms.push(fs.length);
-    rows.push(Math.max(...fs.map(f=>1+Math.max(...G.enemies.filter(e=>e.form===f).map(e=>e.row))))); guns.push(fs.some(f=>f.gunner)); }
+  for(let wv=1;wv<G.NW;wv++){ G.wave=wv; G.enemies.length=0; if(G.warps) G.warps.length=0; const o=R.buildWave(10,wv); for(const e of o.ev) e.fn();
+    /* build 436: invaders are a warp class, so a wave's ships are still warping in (G.warps) right after their events run */
+    const ships=[...G.enemies.filter(e=>e.type==='invader').map(e=>({form:e.form,row:e.row})),...(G.warps||[]).filter(q=>q.type==='invader').map(q=>({form:q.o.form,row:q.o.row}))];
+    const fs=[...new Set(ships.map(e=>e.form))]; forms.push(fs.length);
+    rows.push(Math.max(...fs.map(f=>1+Math.max(...ships.filter(e=>e.form===f).map(e=>e.row))))); guns.push(fs.some(f=>f.gunner)); }
   assert.deepEqual(rows,[1,1,1,2,2,2,2,3,3,3,3]); assert.deepEqual(guns.map((g,i)=>g?i+1:0).filter(Boolean),[5,10]); assert.equal(forms[10],2);
   assert(forms.slice(0,10).every(k=>k===1),'one formation a wave before 11: '+forms); });
 console.log('All '+n+' passed'); process.exit(0);

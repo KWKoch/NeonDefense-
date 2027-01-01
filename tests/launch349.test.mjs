@@ -7,15 +7,17 @@ const B0=await boot(); if(!B0){ console.log('SKIP: jsdom is not installed (npm i
 const {w,R}=B0;
 const bossFight=(lv)=>{ R.P.world='belt'; R.P.prog={belt:{best:80,sel:lv,perf:{},eclr:{},stars:{}}}; R.P.own={belt:true}; R.startLevel(lv,'belt',false); const G=R.G; G.teachQ=[]; G.state='playing'; G.enemies.length=0; R.startWave(G.NW); for(const ev of G.events) ev.fn(); G.events=[]; G.nextT=1e9; G.hp=G.maxHp=1e9; G.state='playing'; return G; };
 const tick=(s)=>{ for(let i=0;i<s*30;i++){ if(R.G.state!=='playing'){ R.G.teachQ=[]; R.G.state='playing'; } R.update(1/30); } };
-await t('the Commander\'s escort rows launch from its hull, one by one, protected until they reach their slots', async()=>{
-  const G=bossFight(10), b=G.boss; tick(6); for(const e of G.enemies) if(e!==b) e.dead=true; tick(0.1);
+/* build 436 (Keith, Jan 1 2027: "No Invaders are a warp class period"): the Commander's escort rows no longer launch out of its hull; like every
+   invader they warp in, at their slot under it, and take no hits until they have arrived. Its shots and other drops still launch. */
+await t('the Commander\'s escort rows warp in at their slots under its hull, then join the fight', async()=>{
+  const G=bossFight(10), b=G.boss; tick(6); for(const e of G.enemies) if(e!==b) e.dead=true; tick(0.1); G.warps.length=0;
   b.wind=0; b.t1=0; b.st=0; b.ph=0; const before=new Set(G.enemies); tick(1/30);
-  const esc=G.enemies.filter(e=>!before.has(e)&&e.type==='invader'&&!e.dead); assert(esc.length>=6,'escort row launched: '+esc.length);
-  for(const e of esc){ assert(e.lch&&e.lch.k==='mob','launching'); assert(Math.hypot(e.x-b.x,e.y-(b.y+b.r*0.25))<b.r*0.6,'starts inside the hull'); }
-  const delays=new Set(esc.map(e=>e.lch.t.toFixed(2))); assert(delays.size>=esc.length-1,'they leave one by one');
-  const e0=esc[esc.length-1]; tick(0.3); const h0=e0.hp; R.hurt(e0,999,'k',false,false,'turret'); assert.equal(e0.hp,h0,'protected while launching');
-  tick(2.5); for(const e of esc){ assert(!e.lch,'in formation'); assert(Math.abs(e.x-(e.form.ox+e.col*56))<1&&Math.abs(e.y-(e.form.oy+e.row*50))<1,'in its slot'); }
-  const h1=esc[0].hp; R.hurt(esc[0],1,'k',false,false,'turret'); assert(esc[0].hp<h1||esc[0].dead,'in play once in place');
+  const ws=G.warps.filter(q=>q.type==='invader'); assert(ws.length>=6,'escort row warping in: '+ws.length);
+  assert(!G.enemies.some(e=>!before.has(e)&&e.type==='invader'),'no escort launched out of the hull');
+  for(const q of ws) assert(q.y>b.y,'its slot is below the Commander');
+  tick(1.5); const esc=G.enemies.filter(e=>!before.has(e)&&e.type==='invader'&&!e.dead); assert(esc.length>=6,'escort row arrived: '+esc.length);
+  for(const e of esc){ assert(e.esc===b,'counts as its escort'); assert(!e.lch,'not launched'); }
+  const h1=esc[0].hp; R.hurt(esc[0],1,'k',false,false,'turret'); assert(esc[0].hp<h1||esc[0].dead,'in play once it has arrived');
 });
 await t('boss shots leave from the boss with a flash, then fly on', async()=>{
   const G=bossFight(10), b=G.boss; tick(6); const before=new Set(G.enemies); G.lchB=b; R.bossShoot(b,'orb',3,46,{zz:1}); G.lchB=null;

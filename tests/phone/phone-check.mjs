@@ -302,7 +302,7 @@ async function runDevice(d, url, expectBuild) {
     const lvl14 = async () => { await page.evaluate(() => { const R = __rr; R.P.seen = R.P.seen || {}; for (const k in R.MOB) R.P.seen[k] = 1; R.startLevel(14, 'belt', false); const G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.events = []; G.nextT = 999; G.bonusT = -1; });
       await page.waitForTimeout(3600); };   // let the level intro finish
     const stage = () => page.evaluate(() => { const R = __rr, G = R.G; G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.enemies.length = 0; G.bullets.length = 0; G.parts.length = 0;
-      R.spawnFormation(5, 2, 0, 0); const ms = G.enemies.filter(e => e.type === 'invader'); ms.forEach((e, i) => { if (i % 3 === 0) e.dead = true; }); ms[0].form.oy = 170; ms[0].form.vx = 0;
+      R.spawnFormation(5, 2, 0, 0, { warp: 0 }); const ms = G.enemies.filter(e => e.type === 'invader'); ms.forEach((e, i) => { if (i % 3 === 0) e.dead = true; }); ms[0].form.oy = 170; ms[0].form.vx = 0;
       const c = R.spawn('chunk', 150, 330, {}); c.vy = 0; R.killEnemy(c, true, 'turret'); const mids = G.enemies.filter(e => e.brk); R.killEnemy(mids[0], true, 'turret');
       for (const e of G.enemies) if (e.type === 'small') { e.vy = 2; e.vx *= 0.15; } const k = R.spawn('chunk', 450, 330, {}); k.vy = 2; const d = R.spawn('dart', 300, 300, {}); d.vy = 1;
       R.bonusSpawn(); G.bonus.x = 300; G.bonus.vx = 6; const x = R.spawn('dart', 420, 270, {}); R.killEnemy(x, true, 'turret'); G.floats.length = 0;

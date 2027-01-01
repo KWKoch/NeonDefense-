@@ -26,7 +26,7 @@ let n=0; const t=async(name,fn)=>{ await fn(); n++; console.log('PASS',name); };
 
 await t('a formation moves sideways faster as it loses ships, up to 1.5x with one left, and reaches the line no sooner',async()=>{
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,8);
-  R.spawnFormation(5,2,40,0); const ms=G.enemies.filter(e=>e.type==='invader'); const f=ms[0].form;
+  R.spawnFormation(5,2,40,0,{warp:0}); const ms=G.enemies.filter(e=>e.type==='invader');   /* build 436: spawned straight in (no warp) so the march can be timed from its first frame */ const f=ms[0].form;
   assert.strictEqual(f.n0,10);
   R.update(0.01); assert(Math.abs(f.rush-1)<1e-9,'full formation at normal speed');
   for(let i=0;i<5;i++) ms[i].dead=true; R.update(0.01); assert(Math.abs(f.rush-(1+R.FORM.rush*0.5))<1e-9,'half left: '+f.rush);
