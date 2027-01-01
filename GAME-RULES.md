@@ -1407,3 +1407,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   field (level 1's first row in the middle); boss escort rows warp in at their slot (the Commander's under its hull), no longer launching out of it. Same
   ships, health, speed and wave timing. The old top-centre slide-in stays in code behind INV_WARP. Warp is a mob mechanic, not a level twist. Any new
   invader spawn must warp in too.
+- Jan 1 2027, build 438 (Keith: "There is still a weird flip mechanic on spawn for defenders. Get rid of it. I want them to warp in, in final march
+  position"): an invader's warp used to be a tilted tear that opened like an eye with the ship squeezed inside, so each ship seemed to flip over as it
+  came in. Now every invader shows upright, full size, in its own march slot from the first frame of its warp (faint, then solid), inside a level warp
+  glow, and its row marches from that exact spot. No tilt, squeeze or slide. Other mobs' warps are unchanged.

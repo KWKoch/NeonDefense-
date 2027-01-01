@@ -3895,7 +3895,7 @@ const WARP_K=0.5, warpMaxY=x=>Math.round(-TOPX+WARP_K*(ozY(x)+TOPX));   /* halfw
 /* build 221: warp-ins open a rift in spacetime first. A hairline crack forms and crackles, space dims and ripples inward,
    then the crack tears open into a glowing lens with a dark void inside, and the ship slides out of it. The warning lasts 1.2 s. */
 const WARP_T=1.2, wHash=n=>{ const s=Math.sin(n*127.1+311.7)*43758.5453; return s-Math.floor(s); }, wEase=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
-function warpIn(type,x,y,o){ y=clamp(y,10-TOPX,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:WARP_T,max:WARP_T,ang:(Math.random()-0.5)*0.7,sd:Math.floor(Math.random()*997)}); }
+function warpIn(type,x,y,o){ y=clamp(y,10-TOPX,warpMaxY(x)); G.warps.push({type:type,x:x,y:y,o:o||{},t:WARP_T,max:WARP_T,ang:o&&o.form?0:(Math.random()-0.5)*0.7,sd:Math.floor(Math.random()*997)}); }
 function updateWarps(dt){
   for(const w of G.warps){ w.t-=dt; if(w.t<=0){ w.done=true; const e=spawn(w.type,w.x,w.y,w.o,true); if(w.cb) w.cb(e);   /* build 208: a warp-in high in the sky on a tall phone used to be moved up off the screen as it arrived, so it looked like it blew up */ G.rings.push({x:w.x,y:w.y,r:6,max:e.r*3,life:0.35,t:0,color:e.color}); G.rings.push({x:w.x,y:w.y,r:e.r*0.5,max:e.r*4.5,life:0.45,t:0,color:'#ffffff'}); burst(w.x,w.y,e.color,10,160); } }
   G.warps=G.warps.filter(w=>!w.done);
@@ -3917,6 +3917,11 @@ function drawWarps(){
     ctx.restore();
     /* light and dust pulled in toward the tear */
     ctx.fillStyle=col; for(let i=0;i<8;i++){ const f=(G.time*1.4+wHash(sd+i*3.1))%1, a=wHash(sd+i*5.7)*6.2832+f*1.4, rr=L*0.95*(1-f); ctx.globalAlpha=Math.min(1,p*3)*f*0.9*fade; ctx.fillRect(Math.cos(a)*rr-1,Math.sin(a)*rr*0.7-1,2,2); }
+    if(w.o&&w.o.form){   /* build 438 (Keith, Jan 1 2027: "There is still a weird flip mechanic on spawn ... I want them to warp in, in final march position"): an
+         invader's tear used to be a tilted slit that opened into a lens with the ship squeezed inside it, so each ship seemed to flip over as it came in. Now the
+         ship shows upright at full size in its own slot from the start, faint at first and solid as it arrives, inside the same dimmed, glowing warp. */
+      ctx.restore(); ctx.save(); ctx.translate(w.x,w.y); ctx.globalAlpha=(0.12+0.8*wEase(p))*fade;
+      shape(ctx,w.type,d.r,{color:col,flash:0,t:G.time,rot:0,vx:0,vy:1,bs:sx,lw:2,col:w.o.col||0}); ctx.restore(); ctx.globalAlpha=1; ctx.shadowBlur=0; continue; }
     ctx.rotate(w.ang||0);
     const lens=(k,dy)=>{ ctx.beginPath(); for(let i=0;i<N;i++){ const u=i/(N-1); ctx.lineTo(cx[i],cy[i]-k*Math.pow(Math.sin(Math.PI*u),0.8)*(0.75+0.5*wHash(sd+i*2.1))+dy); } for(let i=N-1;i>=0;i--){ const u=i/(N-1); ctx.lineTo(cx[i],cy[i]+k*Math.pow(Math.sin(Math.PI*u),0.8)*(0.75+0.5*wHash(sd+i*3.7+5))+dy); } ctx.closePath(); };
     const h=d.r*0.75*open;
@@ -12185,14 +12190,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 437</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 438</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=437; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=438; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
