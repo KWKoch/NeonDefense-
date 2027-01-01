@@ -1366,3 +1366,8 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   - **Upgrade prices slow from chapter 5.** Every upgrade costs PRICE_CH times as many crystals, by the player's furthest level: chapters 1-4 x1,
     chapter 5 x2, 6 x4, 7 x8, 8 x16. No hard caps.
   - Numbers come from the sheet, not from sims (Keith, Dec 31: no sims; he tests).
+- Jan 1 2027, build 427 (Keith: "Review last run of lvl one. Hard fail, this would discourage a new player", then "Ramp + hit rate"):
+  - **Level health reference counts a 0.70 hit rate** on the turret and railgun (shot weapons). The laser's beam and the mortar's and cryo's real
+    crowd size count as before. Every level 1-80's multiplier is re-fit against that reference at the same 5% margin.
+  - **Chapter 1 ramps in.** Level 1 asks 40% of the reference, rising evenly to 105% at level 10, and no chapter 1 mob ever has less health than
+    it had on build 425 (hpxK floors levels 1-10 at 1x per mob type). Prices, type curves, Heavy Shell, mob counts, mix and spacing unchanged.
