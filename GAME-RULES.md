@@ -1355,3 +1355,14 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   average player's old Needle Shot preference moved to Momentum (tests/sim/players.json). Numbers are first guesses, not sim-tuned.
 - Dec 31 2026, build 408 (Keith: "Also remove the per wave cap for vampire"): Vampire Shot (turret talent) heals the city 5% of each turret killing
   blow's damage with no cap a wave (was 2 health a wave). The 5% is unchanged.
+- Jan 1 2027, build 426 (Keith, on the sheet "Neon Defense weapon damage and level DPS": "Lower the base and adjust the upgrade curve", "Smooth per mob type",
+  "Yes, do both", then the level plan "Proceed with that exact plan", then "Slow the upgrade costs. Make all changes to date in code and update apk"):
+  - **Mob health per type and per level.** Each mob type follows its own steady, raise-only health curve across the chapters (never weaker in a later
+    chapter), and each normal level 1-80 gets one health multiplier on top so the level's peak DPS needed sits 5% above the best loadout's first-run DPS
+    (crystals from first clears only, no cards, revives or boosts). Table HPX_L (level multiplier, factor per type), read in spawn() and by invader
+    formations; Splitter pieces follow their Splitter. Mob counts, mix, spacing and density are unchanged. Bosses, elite and endless are unchanged.
+  - **Heavy Shell.** 1.05 per mob at level 0 (HS_HIT), 161 levels with no cap, 20 a chapter, costs HS_COST; at each chapter's end the full stack on an
+    average run does 0.75 of the reference mob's (Meteor) health. The mortar stays one flat number on every mob it hits (build 425).
+  - **Upgrade prices slow from chapter 5.** Every upgrade costs PRICE_CH times as many crystals, by the player's furthest level: chapters 1-4 x1,
+    chapter 5 x2, 6 x4, 7 x8, 8 x16. No hard caps.
+  - Numbers come from the sheet, not from sims (Keith, Dec 31: no sims; he tests).
