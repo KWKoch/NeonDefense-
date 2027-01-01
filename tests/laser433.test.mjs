@@ -28,7 +28,7 @@ async function gapAfterKill(speed){
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,25);
   G.speed=speed; G.tools.laser=true; G.las=null; G.las2=null; G.lasOH=false; G.lasH=0; G.maxHp=G.hp=1e9;
   const mk=(x,y)=>{ const e=R.spawn('rock',x,y,{cr:0}); e.vx=0; e.vy=0; e.hp=e.maxhp=1e7; e.res={k:1,b:1,e:1}; return e; };
-  const A=mk(150,300), B=mk(470,330); A.hp=A.maxhp=2e7;
+  const A=mk(150,300), B=mk(470,330); A.hp=A.maxhp=2e7; G.las=R.lasNew(A);
   const keep=()=>{ G.enemies=G.enemies.filter(e=>e===A||e===B||e.type==='orb'); G.pickQ=0; if(G.state!=='playing') G.state='playing'; G.events=[]; };
   let lastOn=-1, kill=-1, next=-1, f0=0;
   run(R,G,60*20,f=>{ keep(); const b=G.las; if(kill<0&&b&&b.on&&b.e===A){ lastOn=f; if(!f0) f0=f; if(f-f0>30){ R.killEnemy(A,true,'laser'); kill=f; } }
