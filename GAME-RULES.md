@@ -1381,3 +1381,9 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
     and real crowd size; the reference player is a new account on first clears only, spending with no look-ahead, no cards, 70% of turret and
     railgun shots landing. Chapter 1 ramp kept (40% at level 1 to 105% at level 10), 1.05 from level 11. The build 427 floor at build 425 health is
     removed. Levels 21-80 unchanged. Levels 2, 4 and 5 sit at 1 health per mob and still ask more than the ramp; flagged to Keith, counts unchanged.
+- Jan 1 2027, build 431 (Keith: "Build it", to cutting mob counts on the early levels so health can come back up, and fixing Heavy Shell's first upgrade):
+  - **Fewer mobs on levels 2, 3, 4, 5 and 7** (CNT_EARLY: x0.16, 0.16, 0.2, 0.37, 0.54 on each wave's head count and formation count). Same mix, spacing
+    rules and waves. Each mob's crystal value is divided by the same factor, so a level pays what it paid before. Levels 1, 6, 8, 9 and 10 keep their counts.
+    Not elite or endless.
+  - **Levels 1-10 health re-fit** on the build 429 model (overlapping waves, new player, 70% hits, ramp 40% to 105%), so mobs take a few turret hits again.
+  - **Heavy Shell level 1 hits 1.11** (was 1.05, the same as level 0). The rest of the curve and all prices unchanged.
