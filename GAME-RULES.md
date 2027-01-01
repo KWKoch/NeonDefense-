@@ -1387,3 +1387,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
     Not elite or endless.
   - **Levels 1-10 health re-fit** on the build 429 model (overlapping waves, new player, 70% hits, ramp 40% to 105%), so mobs take a few turret hits again.
   - **Heavy Shell level 1 hits 1.11** (was 1.05, the same as level 0). The rest of the curve and all prices unchanged.
+- Jan 1 2027, build 432 (Keith: "remove the wave and estimated gem reward from the level select screen. And let's go ahead and give a little bit bigger
+  and better tooltip to the highlighted level", "featured bubble"): the level select screen shows no wave count and no crystals-per-clear estimate. Today's
+  featured level shows a bubble in the preview's corner (gold title "Featured today", and "Win for a first clear's crystals and Season XP"; once
+  claimed, "Featured ✓" and "Today's bonus is claimed"), in both the classic and vector looks.

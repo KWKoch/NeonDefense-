@@ -27,7 +27,7 @@ const winAt=(lvl,el)=>{ const G=play(lvl,el); R.P.adw=1; R.win(); assert.equal(G
 
 await t('featured level: one cleared level a day; its first win pays first-clear crystals and Season XP, once', async()=>{
   R.P.fts=null; R.P.ftd=''; const f=R.featN(); assert(f>=1&&f<=9,'featured is a cleared level'); assert.equal(R.featN(),f,'fixed for the day');
-  R.P.sel=f; R.UI.elite=false; assert(/FEATURED/.test(R.battleHtml()),'level select tags it');
+  R.P.sel=f; R.UI.elite=false; assert(/class="ftb[^"]*"><b>Featured/.test(R.battleHtml()),'level select shows the featured bubble (build 432)');
   R.P.sel=f===1?2:1; assert(new RegExp('Featured: '+f).test(R.battleHtml()),'other levels offer a jump to it');
   R.P.ss=null; let xp0=R.ssCur().pts; winAt(f); assert.equal(R.P.ftd,R.today()); assert.equal(R.ssCur().pts-xp0>=10,true,'first-clear XP');
   assert(/Featured level bonus/.test(d.getElementById('overlay').innerHTML));
