@@ -1375,3 +1375,9 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   a thin 3 px line along the bottom of the battle header (under Level, Wave and Base) fills as kills fill the in-run card draw meter (G.thr.m of
   G.thr.t) and flashes once each time a draw is earned. No numbers or text, nothing to tap, same in every art look. Draw rules unchanged.
   Test tests/drawbar428 in the Rules check.
+- Jan 1 2027, build 429 (Keith: "Update the early levels and make sure that we are tuning all aspects for current data"):
+  - Levels 1-20 re-fit with health only (mob counts, mix and spacing unchanged) against current data: each level's need is measured across the
+    whole level with waves overlapping (the next wave starts once the last one has finished arriving, so survivors carry over), effective health
+    and real crowd size; the reference player is a new account on first clears only, spending with no look-ahead, no cards, 70% of turret and
+    railgun shots landing. Chapter 1 ramp kept (40% at level 1 to 105% at level 10), 1.05 from level 11. The build 427 floor at build 425 health is
+    removed. Levels 21-80 unchanged. Levels 2, 4 and 5 sit at 1 health per mob and still ask more than the ramp; flagged to Keith, counts unchanged.
