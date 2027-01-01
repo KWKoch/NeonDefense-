@@ -1411,3 +1411,6 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   position"): an invader's warp used to be a tilted tear that opened like an eye with the ship squeezed inside, so each ship seemed to flip over as it
   came in. Now every invader shows upright, full size, in its own march slot from the first frame of its warp (faint, then solid), inside a level warp
   glow, and its row marches from that exact spot. No tilt, squeeze or slide. Other mobs' warps are unchanged.
+- Jan 1 2027, build 440 (Keith: "Invaders still are flipping as they appear"): since invaders warp in across the top (build 435), a row could arrive
+  near an edge already heading into it, so it turned round and stepped down within a second of appearing. A new invader row now always starts marching
+  toward the side with more room (both sides about equal: either way), so no row turns round right after it appears. Art never mirrors or rotates.

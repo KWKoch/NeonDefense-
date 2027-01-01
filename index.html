@@ -3968,6 +3968,7 @@ function spawnFormation(cols,rows,speed,pts,at){
   const hp=Math.max(1,Math.round(MOB.invader.hp*G.hpS*(G.wFac||1)*(crowdOf(G.n)<1?(G.wHpK||1):1)));
   if(INV_WARP){ at=Object.assign({warp:1},at||{}); if(at.ox==null) at.ox=formX(cols,at.rx); if(at.oy==null) at.oy=formTopY(); }   /* build 436: invaders are a warp class */
   const f={ox:at&&at.ox!=null?at.ox:FORM_CENTER(cols),oy:at&&at.oy!=null?at.oy:-70,dir:Math.random()<0.5?-1:1,vx:speed*G.spS/(1+G.n*0.014)*(1+G.n*0.014),slow:1,n0:cols*rows,rush:1,bt:0};
+  { const lr=f.ox-26, rr=(W-26)-(f.ox+(cols-1)*56); if(Math.abs(rr-lr)>=20) f.dir=rr>lr?1:-1; }   /* build 439 (Keith, Jan 1 2027: "Invaders still are flipping as they appear"): a row that arrived near an edge marched into it at once and turned round with a step down within a second. A new row now starts toward the side with more room */
   if(at&&at.warp){ for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ warpIn('invader',f.ox+c*56,f.oy+r*50,{form:f,col:c,row:r}); const q=G.warps[G.warps.length-1]; q.x=f.ox+c*56; q.y=f.oy+r*50; q.cb=e=>{ e.hp=e.maxhp=Math.max(1,Math.round(hp*hpxK(G.n,e.brood||'invader'))); e.thr=thrOf(e); if(at.post) at.post(e); }; } return f; }   /* build 435: the formation warps in ship by ship */
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const e=spawn('invader',f.ox+c*56,f.oy+r*50,{form:f,col:c,row:r}); e.hp=e.maxhp=Math.max(1,Math.round(hp*hpxK(G.n,e.brood||'invader')));   /* build 426: formations take the level's health curve too */ e.thr=thrOf(e); }
   return f;
@@ -12190,14 +12191,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 439</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 440</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=439; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=440; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
