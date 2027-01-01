@@ -5,11 +5,13 @@ are a short summary of what he decided, with the date. Add each new standing rul
 change it governs. If a new request seems to conflict with a rule here, ask Keith which one wins before building.
 
 ## Balance
-- **The mortar is a low single-target weapon (Jan 1 2027, build 423).** "We need to nerf the mortar a bit, we are already at 94 damage with a few
-  upgrades... this should be a low single target damage doer with higher group dps." A mortar shell that catches 2 mobs or fewer (LONE_N) now does a
-  quarter to each (MORT_LONE_X 1/4, was 1/3); named bosses feel half of the cut (5/8 of a shell, was 2/3). A shell that catches 3 or more does full damage
-  to each, unchanged, so group damage holds. Levels 1-5 and endless stay exempt. The cryo burst keeps its own third (LONE_X). The Heavy Shell number
-  shown in the Arsenal (20 base x 1.6 hands-off bonus x 1.18 per two levels) is what each mob in a group takes. No sims run (Keith, Dec 31).
+- **The mortar does one number to every mob it hits (Jan 1 2027, build 425).** "We need to nerf the mortar a bit, we are already at 94 damage with a
+  few upgrades... this should be a low single target damage doer with higher group dps." Then: "Your approach to the aoe is crap. I want a base number
+  that the mortar does, applied to each mob it hits. The higher dps comes from more mobs hit." Every mob in a shell's blast takes the same Heavy Shell
+  number: no lone-target cut (build 340's third and build 423's quarter are gone for the mortar), no drop-off toward the blast edge, bosses the same.
+  The hidden 1.6 hands-off bonus no longer applies to the mortar, so MORT_BASE (20) is the per-mob number at Heavy Shell 0 and the Arsenal line shows
+  what each mob takes (about 59 at Heavy Shell 13; was 94). Type rules still apply on top (ethereal and armored a quarter). The cryo burst keeps its own
+  lone-target third. No sims (Keith, Dec 31).
 - **In-run card draws come from threat killed (Dec 31 2026, build 422).** Dec 30: draws come from "how many kills weighted by threat (fast movers count
   less than a heal or shield or tank)". Dec 31, after the level 30 boss gave no cards: "Cards draws are to be built on threat". No card is drawn at a wave
   start. Every mob the player kills fills a draw meter by its threat; each time the meter passes the level's threshold, the player draws a card. A mob's
@@ -276,7 +278,7 @@ breaker. Without mods."; "Mods should make it at most 1.0"; "The bonus IS the cr
   ethereal; cryo 0.25 on bio; rail 0.25 on ethereal; laser 0.25 on geo. Everything else 1.0. Bosses feel half of any penalty.
 - **Mortar is not an armor breaker:** armored mobs (brute, shield drone, splitter chunk, carrier drop, crust beetle, a boss with plates) take 0.25 from plain
   shells, whatever their old blast weakness. The Nutcracker charge cancels it. Rail keeps the armor-breaker job.
-- **AoE's edge is the crowd, not bigger numbers:** a mortar shell or a cryo burst that catches 2 mobs or fewer does a third to each (LONE_N 2, LONE_X 1/3; the mortar a quarter from build 423,
+- **AoE's edge is the crowd, not bigger numbers:** a mortar shell or a cryo burst that catches 2 mobs or fewer does a third to each (LONE_N 2, LONE_X 1/3; the mortar has no lone cut from build 425,
   first guesses). Bosses feel half of it. Levels 1-5 and endless are exempt.
 - **Mods and versions only cancel a penalty, up to 1.0:** Ion Shells, or fire (Hot Shells or Firebed), bring the mortar to full on ethereal; Frostbite brings
   cryo to full on bio; Drill Beam brings the laser to full on geo; Phase Slug brings the rail to full on ethereal; Phase Rounds bring the turret to full on
