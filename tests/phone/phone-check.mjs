@@ -319,6 +319,17 @@ async function runDevice(d, url, expectBuild) {
       let t0 = 0; for (const [ms, nm] of [[250, 'a'], [550, 'b'], [850, 'c'], [1100, 'd'], [1250, 'e'], [1500, 'f'], [2200, 'g']]) { await page.waitForTimeout(ms - t0); t0 = ms;
         const st = await page.evaluate(() => { const G = __rr.G; const s = G.enemies.filter(e => e.type === 'invader'); return G.warps.length + ' warping, ' + s.length + ' in play' + (s[0] ? ', first at ' + Math.round(s[0].x) + ',' + Math.round(s[0].y) + ' form ' + Math.round(s[0].form.ox) + ',' + Math.round(s[0].form.oy) + ' dir ' + s[0].form.dir : ''); });
         note('warp-in ' + (vec ? 'vector ' : 'classic ') + ms + ' ms', st); await shot(page, '04w-warp-' + (vec ? 'v' : 'c') + '-' + nm); } }
+    // build 439 (Keith, Jan 1 2027: "Invaders still are flipping as they appear"): close-ups of one formation from its first frame through 2 s of marching,
+    // in the cartoon, classic and vector looks. Printed as SHOTZ lines (higher resolution, cropped to the row).
+    for (const look of ['toon', 'classic', 'vector']) {
+      await page.evaluate(l => { const R = __rr, G = R.G; R.toonSet(l === 'toon'); R.vecSet(l === 'vector', false); G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.speed = 1;
+        G.enemies.length = 0; G.warps.length = 0; G.bullets.length = 0; G.parts.length = 0; G.rings.length = 0; G.events = []; G.nextT = 1e9; G.bonus = null; G.floats.length = 0;
+        R.spawnFormation(5, 2, 30, 0, { rx: 0.5 }); const a = document.getElementById('achToast'); if (a) a.style.display = 'none'; }, look);
+      let t0 = 0; for (const ms of [150, 600, 1050, 1150, 1210, 1260, 1330, 1450, 1700, 2100, 2600, 3200]) { await page.waitForTimeout(ms - t0); t0 = ms;
+        const st = await page.evaluate(() => { const G = __rr.G; const s = G.enemies.filter(e => e.type === 'invader'); return G.warps.length + 'w/' + s.length + 'p' + (s[0] ? ' x' + Math.round(s[0].x) + ' vx' + Math.round(s[0].vx) + ' dir' + s[0].form.dir + ' t' + s[0].t.toFixed(2) : ''); });
+        const j = await page.screenshot({ type: 'jpeg', quality: 70, clip: { x: 90, y: 190, width: 240, height: 125 } });
+        if (process.env.PHONE_LOG_SHOTS) console.log(`SHOTZ ${d.id}/04x-${look}-${String(ms).padStart(4, '0')} ${st.replace(/ /g, '_')} ${j.toString('base64')}`); } }
+    await page.evaluate(() => __rr.toonSet(true));
     await page.evaluate(() => __rr.vecSet(true, false));
     // build 274 (Keith, Dec 24 2026: "Make each unique ... the round skins can be more than just colors. Think fun shapes that still pass as rounds."):
     // each pair below is a turret skin and a round skin, staged with rounds in flight among a few mobs, so the shapes can be judged next to what they hit
