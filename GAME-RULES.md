@@ -1420,3 +1420,8 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   animation"): the green invader ship has no animation at all, in every look (cartoon, classic, vector), in play, in its warp and in the Codex. No bob,
   no 4-frame picture cycle, no wing flap, no engine flicker, no banking or vapor when its row turns, no tall-phone fade after it arrives. It shows as one
   still picture. It comes in with the build 441 warp: upright, full size in its march slot, faint then solid, one faint ring as it lands.
+- Jan 2 2027, build 443 (Keith: "isolate where the flip animation is and destroy it"): found it. Build 426 stored each mob's level health factor in
+  e.hk, which is the build 355 hit-recoil timer. The drawing squashes a mob by hk^2 (scale 1+0.13h, 1-0.15h), so every new mob was squashed on its first
+  frames, and with a factor past about 2.6 (green invaders 6.75 on level 9, 2.9 on levels 7 and 10) it was drawn upside down and flipped back over
+  about a second. The health factor now lives in e.hxk (splitter pieces read it there), e.hk is only the hit recoil, and the squash is capped at a
+  normal hit. The green invader ship also skips the build 355 idle bob and tilt and the hit squash (Keith: no animations on it).
