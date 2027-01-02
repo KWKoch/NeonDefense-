@@ -29,6 +29,9 @@ jobs:
       # build 428: the battle header's card draw meter follows the real draw meter
       - run: node tests/drawbar428.test.mjs
         if: success() || failure()
+      # build 449: normal levels cap the mobs on screen; the next spawn waits with the wave clock still (cheap mobs have their own limit)
+      - run: node tests/ons449.test.mjs
+        if: success() || failure()
       # build 433: the laser beam is off at least 0.5 real seconds between targets, at any game speed
       - run: node tests/laser433.test.mjs
         if: success() || failure()

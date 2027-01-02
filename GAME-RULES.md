@@ -1441,3 +1441,15 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   target that is above it. Everywhere: all levels, elite, endless.
 - Jan 2 2027, build 448 (Keith: "Reduce invader volume on nine starting level five by another 50 pct"): normal level 9, waves 5 to 13, now keeps 4 of
   its 13 invader formations (INV_CUT k 0.7): 32 invaders a wave become 16 (52 before build 445), 400 to 256 for the level. All else unchanged.
+- Jan 2 2027, build 449 (Keith: "Build the estimate, also 3 with 2 and 4, scaling with levels and capability. Fine tuned by health"):
+  1. On-screen cap (normal levels only): the next spawn waits, with the wave clock standing still, while the mobs on the field (warps on their way
+     included) plus the ones it brings would pass the level's cap (ONS_CAP). It rises with the level from the first-run capability curve: 31 on level 1,
+     34 on level 9 (Keith's level 9 play), 38 on 20, 42 on 30, 47 on 40, 52 on 50, 57 on 60, 63 on 70, 70 on 80. Invaders and swarmers have their own
+     limit inside it, half the cap (ONS_CHEAP), so cheap mobs can't fill the field. An empty field (or an empty cheap share) always takes the next event.
+     Elite, endless and boss fights are not capped. No mob is removed: the same mobs come, paced by the field. The numbers are placeholders (my pick).
+  2. Damage estimate: counts only damage that lowers a living mob's health. Turret: shots to kill at the 70% hit rate plus slide to the next mob beyond
+     the reload. Laser: turn to each mob (3 rad/s) + the 0.5 s lock + burn time with ramp and Ignite, x1.25 for overheat, only while a mob is in its
+     bottom 75%. Rail: every mob on its best line, each hit capped. Mortar and cryo: mobs caught per shell from a replay of the field with the cap,
+     group shots and lone saves near the ozone (lone cut 1/3), each hit capped at the mob's remaining share. Level 9 keeps Keith's cuts.
+  3. Health: each normal level's multiplier (HPX_L) is refitted so the level's need with the cap sits at the margin above that estimate (chapter 1 ramp
+     40% to 105%, then 105%). No level's health is cut more than 75% in this build; where that floor binds, the level needs fewer mobs (Keith's call).
