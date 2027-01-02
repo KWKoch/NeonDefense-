@@ -1435,3 +1435,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   timing and waves 1 to 4 are unchanged (the left-out formations' budget stays spent). Elite and endless level 9 are unchanged.
 - Jan 2 2027, build 446 (Keith: "Reduce swarmers by 50 pct", playing level 9): on normal level 9 every swarmer pack is half size (SWARM_CUT), every
   wave: 432 swarmers to 216 for the level. Other mobs, invaders (build 445), health and timing unchanged. Elite and endless level 9 unchanged.
+- Jan 2 2027, build 447 (Keith: "Reduce the lasers range to bottom 75pct of screen"): the laser reaches only the bottom 75% of the visible screen
+  (LAS_REACH). The line sits a quarter of the way down from the top of the visible screen: y 200 on a standard screen, lower in field units on a taller
+  phone but always 25% of what the player sees. Mobs above it can't be picked by the AI, a tap, the focus pick or Split Beam, and a beam lets go of a
+  target that is above it. Everywhere: all levels, elite, endless.

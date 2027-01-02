@@ -6379,8 +6379,11 @@ function ignTick(dt){
 function lasHeat(b){ return 1+(lasMax()-1)*clamp(b.t/LAS_RAMPT,0,1); }
 /* build 265 (Phase 4, laser is the priority killer): the beam goes for healers, shield drones with a dome up and hydra cells before anything else, toughest first. */
 const LAS_PRIO={tender:1,regen:1}, lasPrio=e=>!!LAS_PRIO[e.type]||(e.type==='shield'&&e.bub>0);
-function lasTough(x,y,rad,ex){ if(!rad){ const f=typeFocus('e',ex); if(f) return f; } let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||e.y<-TOPX+4||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; const sc=e.hp+(lasPrio(e)?1e6:0); if(sc>bh){ bh=sc; b=e; } } return b; }
-const lasGone=b=>!b||b.e.dead||b.e.y<-TOPX||b.e.y>GROUND;
+function lasTough(x,y,rad,ex){ if(!rad){ const f=typeFocus('e',ex); if(f&&lasIn(f)) return f; } let b=null,bh=-1; for(const e of G.enemies){ if(e.dead||e===ex||!lasIn(e)||e.y>GROUND-4||e.type==='orb'||clk(e)) continue; if(rad&&Math.hypot(e.x-x,e.y-y)>rad) continue; const sc=e.hp+(lasPrio(e)?1e6:0); if(sc>bh){ bh=sc; b=e; } } return b; }
+/* build 447 (Keith, Jan 2 2027: "Reduce the lasers range to bottom 75pct of screen"): the laser reaches only the bottom LAS_REACH of the visible screen. A mob
+   above the line (the top quarter) can't be picked, by the AI, the player's tap, the focus pick or Split Beam, and a beam drops a target that is above it. */
+const LAS_REACH=0.75, lasTopY=()=>-TOPX+(1-LAS_REACH)*(H+TOPX), lasIn=e=>!!e&&e.y>=lasTopY();
+const lasGone=b=>!b||b.e.dead||!lasIn(b.e)||b.e.y>GROUND;
 function lasFrom(){ const p=defPos('laser'); return {x:p.x,y:p.y-44}; }
 /* build 306 laser talents (Keith, Dec 25 2026): Conflagration ignites mobs within CONF_R of the beam without touching them; Refraction splits the main beam at
    the target to the REF_N nearest mobs within REF_R for REF_K of its damage; Core Shot gives a CS_P chance every CS_T s on target (scaled by heat, at least a
@@ -6412,7 +6415,7 @@ function updateLaser(dt){
   if(G.lasOH){ G.las=null; G.las2=null; G.lasH=Math.max(0,(G.lasH||0)-dt*bdK()/LAS_OH_COOL); if(G.lasH<=0){ G.lasOH=false; G.lasH=0; } return; }   /* build 369: cooling down */
   if(G.las&&lasGone(G.las)){ const ob=G.las; G.lasCarry=ob.on?null:{hold:ob.hold||0,age:ob.age||0,kill:ob.kill}; lasLastT=ob.t; G.las=null; G.lasT=0; G.lasKill=ob.on?1:(ob.kill||0); }   /* build 398: a target lost before the beam fired doesn't restart the emitter's hold (it hasn't moved yet) */   /* build 379: the lock on the next target (lasSlew) is the wait now; it was a fixed lasRet() pause after each kill */
   if(G.las&&!G.las.man&&aiOff('laser')) G.las=null;
-  if(G.las&&G.las.on&&!G.las.man&&!aiOff('laser')){ const f=typeFocus('e'), c=G.las.e;   /* build 379: no switching mid-swing, or it never locks */ if(f&&f!==c&&((f.park&&!c.park)||(!c.park&&f.y-ozY(f.x)>c.y-ozY(c.x)+LAS_SW))){ lasLastT=G.las.t; G.las=lasNew(f); } }   /* build 231: switch to the focus mob */   /* the player is aiming it, or it is set to Manual */
+  if(G.las&&G.las.on&&!G.las.man&&!aiOff('laser')){ const f=typeFocus('e'), c=G.las.e;   /* build 379: no switching mid-swing, or it never locks */ if(f&&f!==c&&lasIn(f)&&((f.park&&!c.park)||(!c.park&&f.y-ozY(f.x)>c.y-ozY(c.x)+LAS_SW))){ lasLastT=G.las.t; G.las=lasNew(f); } }   /* build 231: switch to the focus mob */   /* the player is aiming it, or it is set to Manual */
   if(!G.las){ G.lasT=Math.max(0,G.lasT-dt*bdK()); if(G.lasT<=0&&!aiOff('laser')){ const e=lasTough(); if(e){ G.las=lasNew(e); G.las.kill=G.lasKill; G.lasKill=0; const c=G.lasCarry; if(c){ G.las.hold=c.hold; G.las.age=c.age; } G.lasCarry=null; Music.place(true); } } }
   lasSlew(dt);   /* build 379: swing to the target and lock first */
   if(G.las&&G.las.on){ lasBurn(G.las,dt,1); G.lasOffT=0; } else G.lasOffT=(G.lasOffT==null?LAS_SETTLE:G.lasOffT)+lasRealDt(dt);   /* build 433 */
@@ -12221,14 +12224,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 446</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 447</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=446; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=447; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
