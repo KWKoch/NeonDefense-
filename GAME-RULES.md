@@ -1416,3 +1416,7 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   toward the side with more room (both sides about equal: either way), so no row turns round right after it appears. Art never mirrors or rotates.
 - Jan 1 2027, build 441 (same ask): an invader's arrival no longer covers the ship with a white flash and a spray of sparks; it settles into its slot
   with one faint ring. Other mobs' warp arrivals are unchanged.
+- Jan 1 2027, build 442 (Keith: "I checked the codex it's the green ship. Remove all animations from it. And rebuild it with the redesigned warp
+  animation"): the green invader ship has no animation at all, in every look (cartoon, classic, vector), in play, in its warp and in the Codex. No bob,
+  no 4-frame picture cycle, no wing flap, no engine flicker, no banking or vapor when its row turns, no tall-phone fade after it arrives. It shows as one
+  still picture. It comes in with the build 441 warp: upright, full size in its march slot, faint then solid, one faint ring as it lands.

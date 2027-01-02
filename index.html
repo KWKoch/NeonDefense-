@@ -2655,7 +2655,7 @@ function toonDraw(g,type,r,o){
   g.save(); g.shadowBlur=0;
   if(!o.brood&&type==='dart') g.rotate(Math.atan2(-o.vx,o.vy||1)+Math.PI);
   else if(!o.brood&&type==='swarm') g.rotate(Math.atan2(-o.vx*0.6,o.vy||1));
-  else if(type==='invader') g.translate(0,Math.sin(t*5+(o.col||0))*1.5);
+  else if(type==='invader'){}   /* build 442 (Keith: "Remove all animations from it"): the green invader ship holds still */
   else if(type!=='boss') g.translate(0,Math.sin(t*2.4+sd)*r*0.05);
   if(k==='phantom') g.globalAlpha=ga*(0.55+0.4*Math.sin(t*8));
   if(k==='sac'||k==='boss_hive'||k==='egg'){ const br=1+0.04*Math.sin(t*2.2+sd); g.scale(br,1/br); }
@@ -3922,7 +3922,7 @@ function drawWarps(){
          invader's tear used to be a tilted slit that opened into a lens with the ship squeezed inside it, so each ship seemed to flip over as it came in. Now the
          ship shows upright at full size in its own slot from the start, faint at first and solid as it arrives, inside the same dimmed, glowing warp. */
       ctx.restore(); ctx.save(); ctx.translate(w.x,w.y); ctx.globalAlpha=(0.12+0.8*wEase(p))*fade;
-      shape(ctx,w.type,d.r,{color:col,flash:0,t:G.time,rot:0,vx:0,vy:1,bs:sx,lw:2,col:w.o.col||0}); ctx.restore(); ctx.globalAlpha=1; ctx.shadowBlur=0; continue; }
+      shape(ctx,w.type,d.r,{color:col,flash:0,t:0,rot:0,vx:0,vy:1,bs:sx,lw:2,col:w.o.col||0,tn:0}); ctx.restore(); ctx.globalAlpha=1; ctx.shadowBlur=0; continue; }   /* build 442: the same still picture the ship keeps */
     ctx.rotate(w.ang||0);
     const lens=(k,dy)=>{ ctx.beginPath(); for(let i=0;i<N;i++){ const u=i/(N-1); ctx.lineTo(cx[i],cy[i]-k*Math.pow(Math.sin(Math.PI*u),0.8)*(0.75+0.5*wHash(sd+i*2.1))+dy); } for(let i=N-1;i>=0;i--){ const u=i/(N-1); ctx.lineTo(cx[i],cy[i]+k*Math.pow(Math.sin(Math.PI*u),0.8)*(0.75+0.5*wHash(sd+i*3.7+5))+dy); } ctx.closePath(); };
     const h=d.r*0.75*open;
@@ -7395,7 +7395,7 @@ function shapeRaw(g,type,r,o){
   if(o.brood&&type!=='boss'){ broodShape(g,o.brood,r,o); return; }   /* build 313: the Brood */
   if(false&&o.w2&&type!=='boss'){   /* build 309 world 2 looks, replaced by broodShape (build 313) */
     if(type==='swarm'){ g.rotate(Math.atan2(-o.vx,o.vy||1)); circ(0,0,r*.6,true); thin(); for(let k=0;k<3;k++){ const a=-.6+k*.6, w=Math.sin(o.t*14+k)*.15; line(r*.5,0,r*1.1,(a+w)*r); line(-r*.5,0,-r*1.1,(a-w)*r); } }
-    else if(type==='invader'){ const f=Math.sin(o.t*5+(o.col||0))*.12; g.beginPath(); g.moveTo(0,r*.8); g.quadraticCurveTo(r*1.3,r*(.1+f),r*1.15,-r*.3); g.quadraticCurveTo(r*.4,-r*.15,0,-r*.5); g.quadraticCurveTo(-r*.4,-r*.15,-r*1.15,-r*.3); g.quadraticCurveTo(-r*1.3,r*(.1+f),0,r*.8); g.fillStyle=grad(r); g.fill(); g.stroke(); thin(); line(0,-r*.5,0,-r*1.2); g.fillStyle=col; dot(-r*.25,r*.25,1.4); dot(r*.25,r*.25,1.4); }
+    else if(type==='invader'){ const f=0;   /* build 442: no flap */ g.beginPath(); g.moveTo(0,r*.8); g.quadraticCurveTo(r*1.3,r*(.1+f),r*1.15,-r*.3); g.quadraticCurveTo(r*.4,-r*.15,0,-r*.5); g.quadraticCurveTo(-r*.4,-r*.15,-r*1.15,-r*.3); g.quadraticCurveTo(-r*1.3,r*(.1+f),0,r*.8); g.fillStyle=grad(r); g.fill(); g.stroke(); thin(); line(0,-r*.5,0,-r*1.2); g.fillStyle=col; dot(-r*.25,r*.25,1.4); dot(r*.25,r*.25,1.4); }
     else if(type==='egg'){ lump(r,9,0.15,true); thin(); g.fillStyle=col; for(let k=0;k<5;k++) dot(Math.cos(k*1.3)*r*.45,Math.sin(k*1.7)*r*.4,r*.1); }
     else if(type==='hatch'||type==='dart'){ g.rotate(Math.atan2(-o.vx,o.vy||1)); g.beginPath(); g.moveTo(0,r); g.quadraticCurveTo(r,0,0,-r); g.quadraticCurveTo(-r,0,0,r); g.fillStyle=grad(r); g.fill(); g.stroke(); }
     else if(type==='tender'){ g.beginPath(); g.arc(0,0,r*.85,Math.PI,0); g.quadraticCurveTo(0,r*.2,-r*.85,0); g.fillStyle=grad(r); g.fill(); g.stroke(); thin(); for(let k=-2;k<=2;k++){ g.beginPath(); g.moveTo(k*r*.3,r*.1); g.quadraticCurveTo(k*r*.3+Math.sin(o.t*4+k)*r*.25,r*.6,k*r*.3,r*1.1); g.stroke(); } g.fillStyle=col; dot(0,-r*.35,r*.14); }
@@ -7423,7 +7423,7 @@ function shapeRaw(g,type,r,o){
       g.globalAlpha=.7; line(-r*.2,-r*.4,r*.05,-r*.1); line(r*.05,-r*.1,-r*.1,r*.2); line(r*.05,-r*.1,r*.3,r*.15); g.globalAlpha=1;
       break;
     case 'invader': {   /* formation gunship: armored hull, two side engine pods, twin cannons aimed at the base, a lit cockpit dome */
-      g.translate(0,Math.sin(o.t*5+o.col)*1.5);
+      /* build 442: no bob, the ship holds still */
       poly([[0,.48],[.5,.48],[.72,.02],[.52,-.36],[0,-.36]],true);
       g.beginPath(); g.rect(-r*1.02,-r*.5,r*.32,r*.9); g.rect(r*.7,-r*.5,r*.32,r*.9); g.fillStyle=grad(r); g.fill(); g.stroke(); thin();
       line(-.86*r,.4*r,-.86*r,.92*r); line(.86*r,.4*r,.86*r,.92*r); line(-.5*r,.1*r,.5*r,.1*r);
@@ -7598,7 +7598,8 @@ function shapeRaw(g,type,r,o){
 const SPR={live:false,on:(()=>{ try{ return localStorage.getItem('nd-spr')!=='0'; }catch(e){ return true; } })(),m:new Map(),cap:700,hit:0,miss:0};
 /* rotation the picture carries (1 rock spin, 2 half spin, 3 heading, 4 soft heading); period of the animated frames in seconds and how many */
 const SPR_TY={rock:{rot:1,v:8},small:{rot:1,v:8},chunk:{rot:2,v:8},dart:{rot:3,per:0.2,nf:4},leech:{rot:3},swarm:{rot:4,per:0.2,nf:4},hatch:{rot:4},
-  invader:{per:0.2,nf:4,bob:'inv'},drop:{per:0.2,nf:4},brute:{per:0.2,nf:4,bob:'bru'},shield:{per:0.6833,nf:12},phantom:{per:0.2,nf:4,ph:1}};
+  invader:{},   /* build 442 (Keith: "Remove all animations from it"): one still picture, no frames, no bob (was per 0.2, nf 4, bob 'inv') */
+ drop:{per:0.2,nf:4},brute:{per:0.2,nf:4,bob:'bru'},shield:{per:0.6833,nf:12},phantom:{per:0.2,nf:4,ph:1}};
 function sprOk(g,type,o){
   if(!SPR.on||!SPR.live||(TOON.on&&toonKey(type,o))||o.brood||o.inf||o.w2||o.zz||!SPR_TY[type]||g.globalCompositeOperation!=='source-over') return false;
   return g===ctx||(WGL.on&&g===WGL.tctx);
@@ -7851,7 +7852,7 @@ function drawDome(e){
 /* build 199: atmosphere. Below the ozone line mobs fall a little slower (ATMO.drag at full depth, eased in over the first 60 px),
    glow with an entry burn on their leading edge, and punch a puff of vapor as they cross. Ships also bend their engine plumes
    and shed vapor when they turn hard. Vapor is a capped pool of soft puffs, no glow. */
-const ATMO={drag:0.15}, SHIPS={dart:1,swarm:1,invader:1,shield:1,drop:1,phantom:1,boss:1};
+const ATMO={drag:0.15}, SHIPS={dart:1,swarm:1,shield:1,drop:1,phantom:1,boss:1};
 function atmoK(e){ return 1-ATMO.drag*clamp((e.y-ozY(e.x))/60,0,1); }
 function puff(x,y,vx,vy,r,L){ const v=G.vap||(G.vap=[]); if(v.length<90) v.push({x:x,y:y,vx:vx,vy:vy,r:r,L:L,b:G.time}); }
 function steer(e){   /* how hard the mob is turning sideways, -1..1, from its on-screen motion */
@@ -8003,9 +8004,10 @@ function drawEnemy(e){
     if(bs){ const pu=1+0.018*Math.sin(G.time*3.1+ip); ctx.scale(pu,pu); }
     if(e.hk>0){ const h=e.hk*e.hk; ctx.translate(Math.cos(e.hka||0)*h*1.2,-h*2.2); ctx.scale(1+0.13*h,1-0.15*h); }   /* hit recoil and squash */
   } else if(POLISH.on&&e.hk>0&&!REDUCED_MOTION){ const h=e.hk*e.hk; ctx.scale(1+0.13*h,1-0.15*h); }
-  if(TOPX>0&&e.type==='invader'&&e.y<30) ctx.globalAlpha=clamp((e.y+100)/130,0.12,1);   /* a formation fades in instead of popping into the taller field */
+  if(!INV_WARP&&TOPX>0&&e.type==='invader'&&e.y<30) ctx.globalAlpha=clamp((e.y+100)/130,0.12,1);   /* a formation fades in instead of popping into the taller field */
   if(ROCKY[e.type]){ const tg=0.55+0.45*Math.max(0,Math.min(1,e.hp/e.maxhp)); e.sc=e.sc===undefined?1:e.sc+(tg-e.sc)*0.25; ctx.scale(e.sc,e.sc); }
-  shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:e.tn||0,bk:e.bk,st:e.st,plates:e.plates,ph:e.ph,ref:e,w2:e.w2,brood:e.brood,inf:e.inf});   /* build 309: boss kind, tactic, plates, world 2 look */
+  const still=e.type==='invader';   /* build 442 (Keith: "Remove all animations from it"): the green invader ship is drawn still, with no clock and no turn */
+  shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:still?0:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:still?0:(e.tn||0),bk:e.bk,st:e.st,plates:e.plates,ph:e.ph,ref:e,w2:e.w2,brood:e.brood,inf:e.inf});   /* build 309: boss kind, tactic, plates, world 2 look */
   if(e.inf) infestShape(ctx,e.r,{seed:e.ph});   /* build 313: infested Reavers */
   ctx.restore();
   if(burn) entryBurn(e,true);
@@ -9295,7 +9297,7 @@ function menuTurret(g,t,hot,ang){ const sk=skinT();
   else paintStock(g,{t:t,hot:hot||0,recoil:hot||0,n:1,k:1,ang:ang||0}); }
 function menuShip(g,k,x,y,sz,t,o){ const m=MOB[k]; if(!m) return; const sc=sz/m.r; o=o||{};
   g.save(); g.translate(x,y); g.scale(sc,sc); g.lineJoin='round';
-  shape(g,k,m.r,{color:o.color||m.color,flash:o.flash||0,t:t,rot:o.rot||0,vx:o.vx||0,vy:o.vy==null?1:o.vy,bs:1,lw:(o.lw||2.2)/Math.max(0.35,sc),col:0,seed:o.seed||0,tn:o.tn||0});
+  shape(g,k,m.r,{color:o.color||m.color,flash:o.flash||0,t:k==='invader'?0:t,rot:o.rot||0,vx:o.vx||0,vy:o.vy==null?1:o.vy,bs:1,lw:(o.lw||2.2)/Math.max(0.35,sc),col:0,seed:o.seed||0,tn:o.tn||0});
   g.restore(); }
 /* the city exactly as a run draws it at full health, in game units (W x H, ground at GROUND) */
 function menuCity(g,t){ const keep={hp:G.hp,maxHp:G.maxHp,sc:G.scorch,pp:G.peeps,tm:G.time};
@@ -12192,14 +12194,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 441</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 442</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=441; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=442; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
