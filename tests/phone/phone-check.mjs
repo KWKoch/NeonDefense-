@@ -319,18 +319,17 @@ async function runDevice(d, url, expectBuild) {
       let t0 = 0; for (const [ms, nm] of [[250, 'a'], [550, 'b'], [850, 'c'], [1100, 'd'], [1250, 'e'], [1500, 'f'], [2200, 'g']]) { await page.waitForTimeout(ms - t0); t0 = ms;
         const st = await page.evaluate(() => { const G = __rr.G; const s = G.enemies.filter(e => e.type === 'invader'); return G.warps.length + ' warping, ' + s.length + ' in play' + (s[0] ? ', first at ' + Math.round(s[0].x) + ',' + Math.round(s[0].y) + ' form ' + Math.round(s[0].form.ox) + ',' + Math.round(s[0].form.oy) + ' dir ' + s[0].form.dir : ''); });
         note('warp-in ' + (vec ? 'vector ' : 'classic ') + ms + ' ms', st); await shot(page, '04w-warp-' + (vec ? 'v' : 'c') + '-' + nm); } }
-    // build 443 (Keith, Jan 1 2027: "isolate where the flip animation is and destroy it"): a level 9 row (health factor 6.75) warping in, shot on the
-    // game's own renderer from the frame before it lands through 1.5 s of marching. 'old' puts the health factor back in the hit-recoil field the way builds
-    // 426-442 did (the ship was drawn squashed by its square, upside down, and flipped back); 'new' is the game as built. Printed as SHOTZ lines.
-    for (const mode of ['old', 'new']) {
-      await page.evaluate(m => { const R = __rr, G = R.G; R.toonSet(true); R.vecSet(false, false); G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.speed = 1;
+    // build 444 (Keith, Jan 2 2027: "add some travel animation to make the mob interesting as it advances"): a level 9 row warping in near the left edge,
+    // then close-ups of its first ships every 0.25 s for 3 s after landing (engine glow, running lights, scan line), in the cartoon, classic and vector looks.
+    for (const look of ['toon', 'classic', 'vector']) {
+      await page.evaluate(l => { const R = __rr, G = R.G; R.toonSet(l === 'toon'); R.vecSet(l === 'vector', false); G.teachQ = []; const o = document.getElementById('teachov'); if (o) o.remove(); G.state = 'playing'; G.speed = 1;
         G.enemies.length = 0; G.warps.length = 0; G.bullets.length = 0; G.parts.length = 0; G.rings.length = 0; G.events = []; G.nextT = 1e9; G.bonus = null; G.floats.length = 0; G.n = 9;
-        R.spawnFormation(5, 2, 30, 0, { rx: 0.03 }); if (m === 'old') for (const q of G.warps) { const c = q.cb; q.cb = e => { if (c) c(e); e.hk = e.hxk; }; }
-        const a = document.getElementById('achToast'); if (a) a.style.display = 'none'; }, mode);
-      let t0 = 0; for (const ms of [1100, 1230, 1300, 1380, 1480, 1600, 1800, 2100, 2700]) { await page.waitForTimeout(ms - t0); t0 = ms;
-        const st = await page.evaluate(() => { const G = __rr.G, R = __rr; const s = G.enemies.filter(e => e.type === 'invader'); return (R.WGL && R.WGL.on ? 'webgl ' : 'canvas ') + G.warps.length + 'w/' + s.length + 'p' + (s[0] ? ' hk' + (s[0].hk || 0).toFixed(2) + ' hxk' + (s[0].hxk || 0).toFixed(2) : ''); });
-        const j = await page.screenshot({ type: 'jpeg', quality: 70, clip: { x: 0, y: 160, width: 260, height: 200 } });
-        if (process.env.PHONE_LOG_SHOTS) console.log(`SHOTZ ${d.id}/04x-${mode}-${String(ms).padStart(4, '0')} ${st.replace(/ /g, '_')} ${j.toString('base64')}`); } }
+        R.spawnFormation(5, 2, 30, 0, { rx: 0.03 }); const a = document.getElementById('achToast'); if (a) a.style.display = 'none'; }, look);
+      const times = look === 'toon' ? [1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 4000] : [2000, 2600, 3200];
+      let t0 = 0; for (const ms of times) { await page.waitForTimeout(ms - t0); t0 = ms;
+        const st = await page.evaluate(() => { const G = __rr.G, R = __rr; const s = G.enemies.filter(e => e.type === 'invader'); return (R.WGL && R.WGL.on ? 'webgl ' : 'canvas ') + s.length + 'p' + (s[0] ? ' t' + s[0].t.toFixed(2) : ''); });
+        const j = await page.screenshot({ type: 'jpeg', quality: 80, clip: { x: 0, y: 165, width: 170, height: 115 } });
+        if (process.env.PHONE_LOG_SHOTS) console.log(`SHOTZ ${d.id}/04x-${look}-${String(ms).padStart(4, '0')} ${st.replace(/ /g, '_')} ${j.toString('base64')}`); } }
     await page.evaluate(() => __rr.toonSet(true));
     await page.evaluate(() => __rr.vecSet(true, false));
     // build 274 (Keith, Dec 24 2026: "Make each unique ... the round skins can be more than just colors. Think fun shapes that still pass as rounds."):

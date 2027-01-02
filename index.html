@@ -8011,6 +8011,7 @@ function drawEnemy(e){
   const still=e.type==='invader';   /* build 442 (Keith: "Remove all animations from it"): the green invader ship is drawn still, with no clock and no turn */
   shape(ctx,e.type,e.r,{color:e.color,flash:e.flash,t:still?0:G.time,rot:e.rot,vx:e.vx,vy:e.vy,bs:sx,lw:2.2,col:e.col||0,seed:e.ph,tn:still?0:(e.tn||0),bk:e.bk,st:e.st,plates:e.plates,ph:e.ph,ref:e,w2:e.w2,brood:e.brood,inf:e.inf});   /* build 309: boss kind, tactic, plates, world 2 look */
   if(e.inf) infestShape(ctx,e.r,{seed:e.ph});   /* build 313: infested Reavers */
+  if(still&&!e.dead) invTravel(ctx,e.r,G.time+(e.col||0)*0.37+(e.row||0)*0.21,clamp((e.t-INV_TRAV.land)/INV_TRAV.ramp,0,1));   /* build 444: travel look, once landed */
   ctx.restore();
   if(burn) entryBurn(e,true);
   if(POLISH.on&&e.type==='boss'&&e.wind>0&&!e.dead){   /* build 355: wind-up before a boss acts: dashed rings close in on the hull and it brightens */
@@ -9297,9 +9298,25 @@ function onCtx(g,fn){ const keep=ctx; ctx=g; try{ fn(); } finally{ ctx=keep; } }
 function menuTurret(g,t,hot,ang){ const sk=skinT();
   if(sk&&sk.look) paintTurret(g,{id:'sk_'+sk.id,rgb:hexRgb(sk.color),look:sk.look,r:sk.r||0,t:t,hot:hot||0,recoil:hot||0,over:0,n:1+Math.min(2,sk.r||0),sh:0,flash:0,a1:false,a2:false,c1:0});
   else paintStock(g,{t:t,hot:hot||0,recoil:hot||0,n:1,k:1,ang:ang||0}); }
+/* build 444 (Keith, Jan 2 2027: "Now add some travel animation to make the mob interesting as it advances"): the green invader ship itself stays still (build 442),
+   and its travel look is drawn over it: a pulsing engine glow at its back, blinking running lights (red left, green right, taking turns) and a faint scan line
+   sweeping down the hull. No turn, tilt, squash or slide. k fades it in after the ship has landed (0 on its first frames, 1 once settled). */
+const INV_TRAV={land:0.35,ramp:0.5,blink:1.1,scan:1.9};
+function invTravel(g,r,t,k){
+  if(!(k>0)) return; g.save(); g.shadowBlur=0; g.globalCompositeOperation='lighter'; const a0=g.globalAlpha;
+  const pu=0.8+0.2*Math.sin(t*7.3), er=r*0.55*pu, gy=-r*0.62, eg=g.createRadialGradient(0,gy,0,0,gy,er);
+  eg.addColorStop(0,'rgba(190,255,120,0.9)'); eg.addColorStop(0.5,'rgba(120,255,80,0.35)'); eg.addColorStop(1,'rgba(120,255,80,0)');
+  g.globalAlpha=a0*k*(0.55+0.25*pu); g.fillStyle=eg; g.beginPath(); g.arc(0,gy,er,0,6.2832); g.fill();
+  const ph=(t%INV_TRAV.blink)/INV_TRAV.blink, lit=ph<0.5?-1:1, on=Math.sin(Math.min(1,(ph%0.5)*4)*Math.PI);
+  for(const sd of [-1,1]){ const x=sd*r*0.78, y=r*0.18, b=sd===lit?on:0.12; g.globalAlpha=a0*k*b; g.fillStyle=sd<0?'#ff3b5c':'#3dff8b';
+    g.beginPath(); g.arc(x,y,r*0.11,0,6.2832); g.fill(); g.globalAlpha=a0*k*b*0.35; g.beginPath(); g.arc(x,y,r*0.26,0,6.2832); g.fill(); }
+  const u=(t%INV_TRAV.scan)/INV_TRAV.scan; if(u<0.55){ const v=u/0.55, y=-r*0.55+v*r*1.1; g.globalAlpha=a0*k*0.32*Math.sin(v*Math.PI); g.strokeStyle='#c8ffe0'; g.lineWidth=Math.max(1,r*0.07);
+    g.beginPath(); g.moveTo(-r*0.62,y); g.lineTo(r*0.62,y); g.stroke(); }
+  g.restore(); }
 function menuShip(g,k,x,y,sz,t,o){ const m=MOB[k]; if(!m) return; const sc=sz/m.r; o=o||{};
   g.save(); g.translate(x,y); g.scale(sc,sc); g.lineJoin='round';
   shape(g,k,m.r,{color:o.color||m.color,flash:o.flash||0,t:k==='invader'?0:t,rot:o.rot||0,vx:o.vx||0,vy:o.vy==null?1:o.vy,bs:1,lw:(o.lw||2.2)/Math.max(0.35,sc),col:0,seed:o.seed||0,tn:o.tn||0});
+  if(k==='invader') invTravel(g,m.r,t||0,1);   /* build 444: its travel look in the Codex and menus too */
   g.restore(); }
 /* the city exactly as a run draws it at full health, in game units (W x H, ground at GROUND) */
 function menuCity(g,t){ const keep={hp:G.hp,maxHp:G.maxHp,sc:G.scorch,pp:G.peeps,tm:G.time};
@@ -12196,14 +12213,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 443</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 444</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=443; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=444; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

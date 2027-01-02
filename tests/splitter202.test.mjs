@@ -26,7 +26,8 @@ await t('a Splitter breaks big to medium to small in its own colour (build 271),
   const w=await boot({'rave-rampart-v5':save({})}), R=w.__rr, G=play(w,14);
   const s=R.spawn('chunk',300,200,{}); s.color='#123456';
   R.killEnemy(s,true,'turret');
-  const F=Math.max(2,Math.round(s.maxhp*0.1))+2;   /* what one of the old three pieces had (builds 202-267) */
+  assert(!(s.hk>0),'a new Splitter is not drawn squashed: the health factor is not in the hit-recoil field (build 443)');
+  const hk=s.hxk||1, F=Math.max(2,Math.round((Math.max(2,Math.round(s.maxhp/hk*0.1))+2)*hk));   /* what one of the old three pieces had (builds 202-267), with the level's health factor on the flat part (build 426) */
   const mids=G.enemies.filter(e=>e.type==='small');
   assert.strictEqual(mids.length,2);
   for(const k of mids){ assert.strictEqual(k.color,'#123456'); assert(k.kid&&k.brk); assert.strictEqual(k.r,16); assert.strictEqual(k.maxhp,Math.max(2,Math.round(F*0.75))); assert.strictEqual(k.hp,k.maxhp); }

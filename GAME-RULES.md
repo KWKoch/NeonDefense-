@@ -1425,3 +1425,8 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   frames, and with a factor past about 2.6 (green invaders 6.75 on level 9, 2.9 on levels 7 and 10) it was drawn upside down and flipped back over
   about a second. The health factor now lives in e.hxk (splitter pieces read it there), e.hk is only the hit recoil, and the squash is capped at a
   normal hit. The green invader ship also skips the build 355 idle bob and tilt and the hit squash (Keith: no animations on it).
+- Jan 2 2027, build 444 (Keith: "Now add some travel animation to make the mob interesting as it advances, and yes check the splitter"): the green
+  invader ship stays still, and a travel look is drawn over it once it has landed (fades in from 0.35 s after landing): a pulsing engine glow at its back,
+  running lights that blink in turn (red left, green right) and a faint scan line sweeping down the hull. Never a turn, tilt, squash, flip or slide. In
+  every look and in the Codex. Splitter: the test still expected the pre-426 piece health; it now checks the build 426 rule (pieces follow the Splitter's
+  health factor) and that a new Splitter is not drawn squashed. In play, before 443, pieces had read the hit-recoil value instead of the factor.
