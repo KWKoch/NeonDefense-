@@ -1439,3 +1439,5 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   (LAS_REACH). The line sits a quarter of the way down from the top of the visible screen: y 200 on a standard screen, lower in field units on a taller
   phone but always 25% of what the player sees. Mobs above it can't be picked by the AI, a tap, the focus pick or Split Beam, and a beam lets go of a
   target that is above it. Everywhere: all levels, elite, endless.
+- Jan 2 2027, build 448 (Keith: "Reduce invader volume on nine starting level five by another 50 pct"): normal level 9, waves 5 to 13, now keeps 4 of
+  its 13 invader formations (INV_CUT k 0.7): 32 invaders a wave become 16 (52 before build 445), 400 to 256 for the level. All else unchanged.
