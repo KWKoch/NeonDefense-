@@ -1430,3 +1430,6 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
   running lights that blink in turn (red left, green right) and a faint scan line sweeping down the hull. Never a turn, tilt, squash, flip or slide. In
   every look and in the Codex. Splitter: the test still expected the pre-426 piece health; it now checks the build 426 rule (pieces follow the Splitter's
   health factor) and that a new Splitter is not drawn squashed. In play, before 443, pieces had read the hit-recoil value instead of the factor.
+- Jan 2 2027, build 445 (Keith: "Reduce invader count by 40 pct on level nine starting at wave five"): normal level 9, waves 5 to 13, leaves out two of
+  every five invader formations (INV_CUT): 52 invaders a wave become 32 (13 formations of 4 become 8), 580 to 400 for the level. Other mobs, health,
+  timing and waves 1 to 4 are unchanged (the left-out formations' budget stays spent). Elite and endless level 9 are unchanged.

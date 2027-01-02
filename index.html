@@ -3488,7 +3488,8 @@ function buildWave(n,w){
       const cols=fcols, rows=frows, c=n===1?Math.min(cols*rows*1.5,budget):cols*rows*1.5;   /* build 309: level 1 is formations only, one always fits */
       if(c>budget||c<=0){ forms=maxForms; continue; }
       forms++; pay('invader',c,cols*rows); const sp=36+dl*0.7;
-      const rx=wHash(n*131+w*17+forms*7.3+t); add(t,()=>spawnFormation(cols,rows,sp,c,{rx:rx}));   /* build 436: every formation warps in, at a place across the top the level picks (a hash, so the wave's own dice are untouched) */
+      const fk=forms-1, cut=INV_CUT[n]&&!G.elite&&!G.endless&&w>=INV_CUT[n].from&&Math.floor((fk+1)*INV_CUT[n].k)>Math.floor(fk*INV_CUT[n].k);   /* build 445: skip this formation (its budget stays spent, so the other mobs are untouched) */
+      const rx=wHash(n*131+w*17+forms*7.3+t); if(!cut) add(t,()=>spawnFormation(cols,rows,sp,c,{rx:rx}));   /* build 436: every formation warps in, at a place across the top the level picks (a hash, so the wave's own dice are untouched) */
       /* a Latcher pair often rides along behind a formation */
       if(has('leech')&&rng()<0.5&&budget>=10){ pay('leech',10,2); for(let i=0;i<2;i++){ const lx=R(80,W-80); add(t+1.2+i*0.6,()=>spawn('leech',lx,-30,{vx:0})); } }
       continue;
@@ -3966,6 +3967,10 @@ const FORM={rush:0.5,beat:0.6};   /* build 271 (Keith picked "Gentler speed-up")
    elite and endless, warps in ship by ship with the warp-in effect and starts marching once it has arrived: a wave's rows at a place across the top of
    the visible field (the level builder picks it), boss escort rows at their slot (the Commander's under its hull; they no longer launch out of it).
    Same ships, health, speed and wave timing. The old top-centre slide-in stays in code behind INV_WARP for later. Warp is a mob mechanic, not a twist. */
+/* build 445 (Keith, Jan 2 2027: "Reduce invader count by 40 pct on level nine starting at wave five"): on normal level 9, from wave 5, two of every five invader
+   formations the wave would bring are left out (13 formations of 4 become 8: 52 invaders to 32 a wave). Their budget stays spent, so every other mob, the
+   health and the timing stay exactly as they were. */
+const INV_CUT={9:{from:5,k:0.4}};
 const FORM_CENTER=(cols)=>(W-(cols-1)*56)/2, INV_WARP=true, formTopY=()=>Math.max(34-TOPX,-70), formX=(cols,rnd)=>{ const lo=24, hi=Math.max(24,W-24-(cols-1)*56); return lo+(rnd==null?Math.random():rnd)*(hi-lo); };
 function spawnFormation(cols,rows,speed,pts,at){
   const hp=Math.max(1,Math.round(MOB.invader.hp*G.hpS*(G.wFac||1)*(crowdOf(G.n)<1?(G.wHpK||1):1)));
@@ -12213,14 +12218,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 444</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 445</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=444; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=445; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');
