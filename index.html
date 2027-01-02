@@ -3526,7 +3526,7 @@ function buildWave(n,w){
     }
     { const nbq=(type==='brute'?1:0)+mem.filter(m=>m.t==='brute').length, dq=type==='shield'||mem.some(m=>m.t==='shield'); paceNext=dq||nbq?{d:dq,b:nbq}:false; }   /* build 194: squads with a drone wait while DRONE_LIVE drones are already up; build 216: squads with a Brute wait while BRUTE_LIVE Brutes are up */
     if(type==='swarm'){
-      const cnt=Math.min(5,2+Math.floor(dl/12));
+      const cnt0=Math.min(5,2+Math.floor(dl/12)), cnt=SWARM_CUT[n]&&!G.elite&&!G.endless?Math.max(1,Math.round(cnt0*SWARM_CUT[n])):cnt0;   /* build 446: level 9 packs are half size */
       if(warp) add(t,()=>{ for(let i=0;i<cnt;i++) warpIn('swarm',clamp(x+(i%3-1)*22,20,W-20),wy-Math.floor(i/3)*16,{}); });
       else add(t,()=>{ for(let i=0;i<cnt;i++) spawn('swarm',clamp(x+(i%3-1)*22,20,W-20),-14-i*13,{}); });
     } else if(type==='dart'){
@@ -3971,6 +3971,9 @@ const FORM={rush:0.5,beat:0.6};   /* build 271 (Keith picked "Gentler speed-up")
    formations the wave would bring are left out (13 formations of 4 become 8: 52 invaders to 32 a wave). Their budget stays spent, so every other mob, the
    health and the timing stay exactly as they were. */
 const INV_CUT={9:{from:5,k:0.4}};
+/* build 446 (Keith, Jan 2 2027: "Reduce swarmers by 50 pct", on level 9): on normal level 9 every swarmer pack is half its size (2 become 1), every wave.
+   The pack's budget and timing stay as they were, so every other mob, the health and the timing are unchanged. */
+const SWARM_CUT={9:0.5};
 const FORM_CENTER=(cols)=>(W-(cols-1)*56)/2, INV_WARP=true, formTopY=()=>Math.max(34-TOPX,-70), formX=(cols,rnd)=>{ const lo=24, hi=Math.max(24,W-24-(cols-1)*56); return lo+(rnd==null?Math.random():rnd)*(hi-lo); };
 function spawnFormation(cols,rows,speed,pts,at){
   const hp=Math.max(1,Math.round(MOB.invader.hp*G.hpS*(G.wFac||1)*(crowdOf(G.n)<1?(G.wHpK||1):1)));
@@ -12218,14 +12221,14 @@ Object.assign(window.__rr,{upTxt:upTxt,cuName:cuName,CU_NAME:CU_NAME,loginTick:l
 </script>
 
 <script type="module" src="cloud.js"></script>
-<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 445</div>
+<div id="buildtag" style="position:fixed;right:6px;bottom:2px;font:10px/1 monospace;color:#5a6b75;z-index:5;pointer-events:none">build 446</div>
 <script>
 /* Freshness check: compare this page's build number to the server's.
    Build 326 (Keith, Dec 27 2026: "updates only get pushed on load, or require a forced accept update in between runs. So only when they're on the menu
    screens"): a newer build found while the page is loading (the first check, before any run) reloads straight away. Found later, it waits: never during a
    run, its level-up picks, pause, the win or loss screens or an ad; once the player is back on a menu screen, a full-screen "Update ready" card with one
    button, Update now, saves and reloads. There is no way to skip it, and no reload ever happens mid-run (the service worker no longer reloads the page). */
-(function(){ const BUILD=445; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
+(function(){ const BUILD=446; window.__BUILD=BUILD; let busy=false, shown=false, pending=0, first=true;
   /* the game state comes from window.__rr.G (the game's own G is not visible from this script, so the old mid-run test always read "not in a run") */
   const gs=()=>{ try{ const g=window.__rr&&window.__rr.G; return g?g.state:null; }catch(e){ return null; } };
   const onMenu=()=>gs()==='armory'&&!(window.Ads&&Ads.busy)&&!document.getElementById('introov');

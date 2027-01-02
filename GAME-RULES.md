@@ -1433,3 +1433,5 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
 - Jan 2 2027, build 445 (Keith: "Reduce invader count by 40 pct on level nine starting at wave five"): normal level 9, waves 5 to 13, leaves out two of
   every five invader formations (INV_CUT): 52 invaders a wave become 32 (13 formations of 4 become 8), 580 to 400 for the level. Other mobs, health,
   timing and waves 1 to 4 are unchanged (the left-out formations' budget stays spent). Elite and endless level 9 are unchanged.
+- Jan 2 2027, build 446 (Keith: "Reduce swarmers by 50 pct", playing level 9): on normal level 9 every swarmer pack is half size (SWARM_CUT), every
+  wave: 432 swarmers to 216 for the level. Other mobs, invaders (build 445), health and timing unchanged. Elite and endless level 9 unchanged.
