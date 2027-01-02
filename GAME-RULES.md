@@ -1453,3 +1453,8 @@ yearly out", and "Both" (build VIP and the offer cadence). Test: tests/vip365.te
      group shots and lone saves near the ozone (lone cut 1/3), each hit capped at the mob's remaining share. Level 9 keeps Keith's cuts.
   3. Health: each normal level's multiplier (HPX_L) is refitted so the level's need with the cap sits at the margin above that estimate (chapter 1 ramp
      40% to 105%, then 105%). No level's health is cut more than 75% in this build; where that floor binds, the level needs fewer mobs (Keith's call).
+- Jan 2 2027, build 450 (Keith: "So then we cap the game at 70, then we use hp and mob mechanics to control difficulty", then "Refit with health"):
+  70 on screen is the whole-game ceiling (the build 449 cap already rises 31 to 70 and never passes 70). Difficulty is set by health and mob mechanics,
+  never by cutting mob counts. The 75% health-cut limit from build 449 (my own, not Keith's) is gone: the 38 levels it held (23, 25, 29-45 but 46, 47,
+  49, 50, 52, 53, 55, 57, 59, 60, 62-65, 67-70, 74, 75, 77-80) are refitted by health alone against the tuned estimate, counting that no mob goes below
+  1 health. On 12 of them (32, 37, 39, 40, 45, 59, 65, 67, 75, 77, 79, 80) every mob is now 1 health. Other levels, the cap and level 9's cuts unchanged.
